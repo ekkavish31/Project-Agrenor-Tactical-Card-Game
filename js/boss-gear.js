@@ -28,7 +28,7 @@
   function giveGear(g, id) {
     const r = root.Progression?.ZONE_RECIPES?.[id]; if (!r) return false;
     const inv = g.inventory ||= [], next = Math.max(g.nextId || 1, 1 + inv.reduce((m, x) => Math.max(m, +x.id || 0), 0));
-    inv.push({ id: next, kind: r.kind, recipe: id, quality: r.kind === 'armor' || r.kind === 'trinket' ? 1 : 3 }); g.nextId = next + 1; return true;
+    inv.push({ id: next, kind: r.kind, recipe: id, quality: ['armor', 'trinket', 'offhand'].includes(r.kind) ? 1 : 3 }); g.nextId = next + 1; return true;
   }
   /* the game page (this frame or a parent) owns the collection and the "new card" scene */
   function gamePage() { let w = root; for (let i = 0; i < 5; i++) { try { if (w.StarterKit?.unlock) return w } catch (e) { return null } let p; try { p = w.parent } catch (e) { return null } if (!p || p === w) return null; w = p } return null }

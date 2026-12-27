@@ -71,11 +71,29 @@ for (const [k, r] of Object.entries(P.ZONE_RECIPES)) {
     ok(r.armor >= 1 && r.armor <= 4 && r.ahp >= 0 && r.level >= 1 && r.sell > 0, `armour recipe ${k} has sane stats`);
     ok(/^ช่างตี/.test(r.zone) || (r.goods && Object.keys(r.goods).length), `armour recipe ${k} from a zone needs zone goods`);
     ok(!r.star, `armour recipe ${k} has no weapon star`);
-  } else if (r.kind !== 'trinket') ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
+  } else if (r.kind !== 'trinket' && r.kind !== 'offhand') ok(r.star >= 2 && r.goods && r.level >= 2, `zone recipe ${k} is tiered`);
 }
 { const A = Object.values(P.ZONE_RECIPES).filter(r => r.kind === 'armor'); ok(A.length >= 14, 'armour: 8 of phase 1 + 8 of v98.1645'); }
 /* v98.1428 · armour (phase 1) and trinkets (phase 2) are not star-tiered weapons: they need a level, a price, and give only their own values (no element) */
-for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (r.kind === 'armor' || r.kind === 'trinket') ok(r.level >= 1 && r.sell > 0 && !r.chaos && !r.element && (r.armor || r.ahp || r.tpow || r.tcrit || r.tst || r.tspell), `gear recipe ${k} has a level, a price and a value`);
+for (const [k, r] of Object.entries(P.ZONE_RECIPES)) if (['armor', 'trinket', 'offhand'].includes(r.kind)) ok(r.level >= 1 && r.sell > 0 && !r.chaos && !r.element && (r.armor || r.ahp || r.tpow || r.tcrit || r.tst || r.tspell || r.gplus), `gear recipe ${k} has a level, a price and a value`);
+/* v98.1673 · the off hand (g.equippedOff): beside a one-handed main weapon only · a second blade / a tome lends half its bonus, at least 1 · old saves have no slot */
+{ const inv = [{ id: 1, kind: 'sword', recipe: 'frostBlade', quality: 3 }, { id: 2, kind: 'spear', recipe: 'spear', quality: 1 }, { id: 3, kind: 'offhand', recipe: 'crystalShield', quality: 1 }, { id: 4, kind: 'offhand', recipe: 'iceOrb', quality: 1 }, { id: 5, kind: 'tome', recipe: 'tome', quality: 5 }, { id: 6, kind: 'knife', recipe: 'oldKnife', quality: 1 }, { id: 7, kind: 'armor', recipe: 'chainMail' }];
+  const g = { equipped: 1, inventory: inv, village: { character: { level: 1, xp: 0, points: 0, stats: {} }, party: [] } }, c0 = P.heroCombat(g), h0 = P.battleHero(g);
+  ok(P.offhandItem(g) === null && h0.offhand === null && !h0.guardPlus, 'a save without the slot fights as before');
+  const wear = id => { ok(P.wearOffhand(g, id), 'off hand takes item ' + id); return P.heroCombat(g) };
+  let c = wear(3); ok(c.armor === c0.armor + 2 && c.def === c0.def + 2 && c.guard === 3 && c.power === c0.power && P.battleHero(g).guardPlus === 3 && P.battleHero(g).offhand.hold === 'shield' && P.wornBy(g, 3) === 'hero', 'a shield gives armour and guard');
+  c = wear(4); ok(c.spell === c0.spell + 3 && c.armor === c0.armor && P.battleHero(g).offhand.hold === 'orb' && P.wornBy(g, 3) === null, 'an orb gives element power and replaces the shield');
+  c = wear(5); ok(c.spell === c0.spell + Math.floor(P.weaponAtk(inv[4]) / 2) && c.power === c0.power && P.battleHero(g).weapon === 'sword', 'a tome lends half');
+  c = wear(6); ok(c.power === c0.power + 1 && c.atk === c0.atk + 1 && P.battleHero(g).offhand.art === 'oldKnife', 'a second blade lends at least 1');
+  ok(!P.wearOffhand(g, 1) && !P.wearOffhand(g, 2) && !P.wearOffhand(g, 7) && !P.wearOffhand(g, 99) && g.equippedOff === 6, 'not the main weapon itself, a two-handed one, armour or a missing item');
+  g.equipped = 2; ok(P.offhandItem(g) === null && P.wornBy(g, 6) === null && P.battleHero(g).offhand === null && !P.wearOffhand(g, 3), 'a two-handed main weapon leaves no hand free');
+  { const q = { inventory: [{ id: 1, kind: 'sword', recipe: 'sword' }, { id: 2, kind: 'offhand', recipe: 'clawShield' }, { id: 3, kind: 'offhand', recipe: 'rimShield' }], equipped: 1, equippedOff: 2, village: {} }, L = P.offhandLook(q);
+    ok(L.hold === 'shield' && L.art === 'clawShield' && P.artOf(q.inventory[2]) === null, 'the picture in the left hand: its own when the piece has one, the wooden shield otherwise');
+    for (const [id, r] of Object.entries(P.ZONE_RECIPES || {})) if (r.kind === 'offhand' && r.art) ok(require('fs').existsSync(path.join(__dirname, '..', 'assets/tactics', id + '.webp')), id + ' has its picture'); }
+  g.equipped = null; ok(P.offhandItem(g) === null, 'bare hands: no off hand'); g.equipped = 6; ok(P.offhandItem(g) === null, 'the off-hand blade moved to the main hand counts once');
+  g.equipped = 1; ok(P.wearOffhand(g, null) && P.heroCombat(g).power === c0.power, 'taken off');
+  g.village.character.job = 'guardian'; P.wearOffhand(g, 3); ok(P.battleHero(g).guardPlus === 7, 'the guardian passive adds to the shield');
+  ok(Object.values(P.ZONE_RECIPES).filter(r => r.kind === 'offhand').every(r => ['shield', 'orb'].includes(r.hold)), 'every off-hand piece says how it is held') }
 { const g = { inventory: [{ id: 1, kind: 'trinket', recipe: 'owlPin' }, { id: 2, kind: 'armor', recipe: 'chainMail' }], village: { character: { level: 1, xp: 0, points: 0, stats: {} }, party: [{ key: 'bram', hp: 40, max: 40 }] } };
   const c0 = P.heroCombat(g).crit; g.equippedTrinket = 1; ok(Math.abs(P.heroCombat(g).crit - c0 - .04) < 1e-9, 'trinket adds its crit');
   ok(P.wearArmor(g, 'bram', 2) && g.village.party[0].armor === 2 && P.wornBy(g, 2) === 'bram', 'a companion wears armour');
@@ -120,5 +138,8 @@ ok(Math.ceil(100 / win) >= 3 && Math.ceil(100 / win) <= 4, 'level 2 after 3–4 
   P.wearPath(g, ['warrior']); ok(P.mixFound(g, 'mixWM') && !P.wearPath(g, ['warrior', 'mage']).fresh, 'stays found after taking it off'); ok(JSON.parse(JSON.stringify(g)).village.character.found.join() === 'mixWM', 'kept in the save');
   g = mk({ job: 'cleric', mix: ['mage'], jobs: lv({ cleric: 4, mage: 4 }) }); ok(P.mixFound(g, 'mixMC'), 'an older save knows the mix it is wearing'); ok(!P.wearPath(g, ['cleric', 'cleric']) && !P.wearPath(g, []), 'no doubled or empty path');
   g = mk({ jobs: lv({ warrior: 9 }) }); g.village.story = { ...(g.village.story || {}), mode: 'active' }; ok(!P.wearPath(g, ['warrior']), 'closed during the prologue') }
+/* v98.1685 · an off-hand shield keeps its card bonus whichever line a card takes its passive from */
+{ const FB = require(path.join(__dirname, '..', 'js', 'flat-battle.js')), g = game(); P.sync(g); Object.assign(g.village.character, { jobRev: 2, job: 'warrior', mix: ['guardian'], jobs: { warrior: { lv: 4, jp: 0 }, guardian: { lv: 4, jp: 0 } } });
+  const h = P.battleHero(g, P.ZONE_RECIPES); ok(h.passes.length === 2 && !h.guardPlus && !h.gearGuard, 'no shield, nothing extra'); ok(P.heroCombat(g, P.ZONE_RECIPES).guard === 6, 'the stats page shows the guardian line of a mix'); ok(typeof FB.create === 'function') }
 console.log(`progression: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -962,7 +962,7 @@
       if (far) return p.rangePlus ? 1 : 0;
       const b = Math.max(1, rule.dmg + flat); return (b + (rule.range === 1 ? p.meleePlus || 0 : 0)) * (SPELL_CARDS.has(id) ? p.spellMult || 1 : 1) * (rule.range > 1 ? p.rangedMult || 1 : 1) * (side ? p.flankPlus || 1 : 1) - b };
     let best = null, bv = 1e-6; for (const p of h.passes) { const v = gain(p); if (v > bv) { bv = v; best = p } }
-    for (const k of PASS_KEYS) { if (best?.[k]) h[k] = best[k]; else delete h[k] } return best?.line || null }
+    for (const k of PASS_KEYS) { if (best?.[k]) h[k] = best[k]; else delete h[k] } if (h.gearGuard) h.guardPlus = (h.guardPlus || 0) + h.gearGuard; return best?.line || null }
   /* playing cards of two different lines in one turn gives stamina back: 3 with two lines, 5 with three */
   const SWITCH_ST = { 2: 3, 3: 5 };
   function lineSwitch(st, h, id, used, out) { const own = deckLib()?.JOB_LINE?.[id]?.[0], line = h.passes?.some(p => p.line === own) ? own : used; if (!h.passes || !line) return;

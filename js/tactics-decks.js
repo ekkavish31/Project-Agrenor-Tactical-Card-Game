@@ -62,7 +62,7 @@ const WEAPON_TH={sword:'ดาบ',knife:'มีด',rapier:'เรเพีย�
 const MELEE=['sword','knife','rapier','spear','axe','hammer','log'];
 /* v98.1675 · job lines (js/progression.js JOBS): which line a card belongs to · tier 1 = needs that line worn at Advance or mixed in · tier 2 = only while that line is worn alone at Expert */
 const JOB_LINE={skill:['warrior'],whirl:['warrior'],riposteCut:['warrior',1],stormBlade:['warrior',2],snipe:['ranger'],dive:['ranger'],arrowRain:['ranger',1],sunfall:['ranger',2],thunder:['mage'],frost:['mage'],chainCast:['mage',1],spellCollapse:['mage',2],mend:['cleric'],bless:['cleric'],cleanseLight:['cleric',1],dawnWard:['cleric',2],backstab:['rogue'],ambush:['rogue'],shadowFlip:['rogue',1],moonless:['rogue',2],wall:['guardian'],formation:['guardian'],coverShield:['guardian',1],lastRampart:['guardian',2]};
-const LINE_TH={warrior:'นักรบ',ranger:'นักล่า',mage:'จอมเวท',cleric:'นักบวช',rogue:'นักฉวย',guardian:'อัศวินโล่'};
+const LINE_TH={warrior:'นักรบ',ranger:'นักล่า',mage:'จอมเวท',cleric:'นักบวช',rogue:'โจร',guardian:'อัศวินโล่'};
 /* '' = the card may be played with these lines worn (lines: ids, tier 0–2) */
 /* v98.1676 · signature cards of the mixed jobs (js/progression.js MIX): the capitals in the id are the lines · never owned or put in a deck, the battle hands one out while that mix is worn */
 const MIX_LINE={W:'warrior',R:'ranger',M:'mage',C:'cleric',S:'rogue',G:'guardian'};

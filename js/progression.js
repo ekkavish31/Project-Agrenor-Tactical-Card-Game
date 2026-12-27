@@ -92,6 +92,12 @@
     yetiPike: { reward: 1, name: 'หอกเขาเยติ', kind: 'spear', art: 1, tst: 10, level: 99, cost: {}, sell: 180, xp: 0, star: 3, zone: 'ป้อมหิมะเก่า' },
     fireCloak: { reward: 1, name: 'ผ้าคลุมผู้เฝ้าไฟ', kind: 'armor', armor: 2, ahp: 14, level: 99, cost: {}, sell: 140, xp: 0, zone: 'ป้อมหิมะเก่า' },
     shrineRapier: { reward: 1, name: 'เรเพียร์ศาลหิมะ', kind: 'rapier', art: 1, tspell: 1, tcrit: .04, level: 99, cost: {}, sell: 200, xp: 0, star: 3, zone: 'ศาลโบราณในถ้ำเขาหิมะ' },
+    /* v98.1673 · ของมือรอง (kind 'offhand' · hold = ท่าถือ) — ค่าตามร่างที่ผู้สร้างเลือก 26 ธ.ค. 2026 · ใช้คู่กับอาวุธมือเดียวเท่านั้น (offhandOk) */
+    rimShield: { name: 'โล่ไม้ขอบเหล็ก', kind: 'offhand', hold: 'shield', gplus: 2, level: 1, cost: { iron: 1, wood: 3 }, sell: 35, xp: 15, zone: 'ช่างตีเหล็ก' },
+    clawShield: { name: 'โล่ก้ามปู', kind: 'offhand', hold: 'shield', art: 1, armor: 1, gplus: 2, level: 3, cost: { iron: 2 }, goods: { crabClaw: 3 }, sell: 95, xp: 40, zone: 'หาดทราย (ปู)' },
+    crystalShield: { name: 'โล่ผลึกแร่', kind: 'offhand', hold: 'shield', art: 1, armor: 2, gplus: 3, level: 4, cost: { iron: 4, coal: 2 }, goods: { crystalShard: 3 }, sell: 165, xp: 60, zone: 'เนินเขา · บึง' },
+    wispOrb: { name: 'ลูกแก้วพราย', kind: 'offhand', hold: 'orb', art: 1, tspell: 1, level: 2, cost: { coal: 1 }, goods: { wispAsh: 2, glowCrystal: 1 }, sell: 60, xp: 22, zone: 'บึง (พรายไฟ) · เนินเขา' },
+    iceOrb: { name: 'ลูกแก้วแก่นน้ำแข็ง', kind: 'offhand', hold: 'orb', art: 1, tspell: 3, level: 4, cost: { coal: 2 }, goods: { iceCore: 2, pearl: 1 }, sell: 170, xp: 60, zone: 'ทุ่งหิมะ + หาดทราย' },
     gladeChain: { name: 'สร้อยแก่นป่า', kind: 'trinket', ahp: 6, tst: 6, level: 3, cost: { iron: 1 }, goods: { gladeCore: 1 }, sell: 100, xp: 40, zone: 'ป่า (เจ้าป่ากวางงาม)' },
     rotRing: { name: 'แหวนแก่นหนอง', kind: 'trinket', armor: 1, tcrit: .02, level: 3, cost: { iron: 1 }, goods: { bogCore: 1 }, sell: 100, xp: 40, zone: 'บึง (แม่ปลิงบึง)' },
     frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' },
@@ -162,7 +168,7 @@
     ranger: { name: 'นักล่า', titles: ['นักล่า', 'พรานไพร', 'เนตรอินทรี'], icon: '➶', col: '#3f8f3a', desc: 'ระยะไกล แม่นยำ', passive: 'การ์ดระยะไกล ระยะ +1', mods: { crit: .06 }, tiers: [{ rangePlus: 1 }, { rangePlus: 1, rangedMult: 1.15 }, { rangePlus: 2, rangedMult: 1.25 }], tierText: ['การ์ดไกล ระยะ +1', 'ไกล ระยะ +1 แรง +15%', 'ไกล ระยะ +2 แรง +25%'], look: { hue: 105, sat: .42, light: .02, aura: 'leaf' }, cards: ['snipe', 'dive', 'arrowRain', 'sunfall'] },
     mage: { name: 'จอมเวท', titles: ['จอมเวท', 'มหาเวท', 'ผู้ถักดารา'], icon: '✶', col: '#7a4fd0', desc: 'พลังธาตุ ตัวบาง', passive: 'การ์ดธาตุแรงขึ้น ×1.15', mods: { spell: 3, hp: -6 }, tiers: [{ spellMult: 1.15 }, { spellMult: 1.25 }, { spellMult: 1.4 }], tierText: ['การ์ดธาตุ ×1.15', 'การ์ดธาตุ ×1.25', 'การ์ดธาตุ ×1.4'], look: { hue: 272, sat: .55, light: .02, aura: 'spark' }, cards: ['thunder', 'frost', 'chainCast', 'spellCollapse'] },
     cleric: { name: 'นักบวช', titles: ['นักบวช', 'ผู้จุดประทีป', 'ผู้เชิญอรุณ'], icon: '✚', col: '#d8c06a', desc: 'ฟื้นฟูและปกป้อง', passive: 'การ์ดฟื้นฟู/ป้องกัน ได้ผล ×1.4', mods: { spell: 1, hp: 4 }, tiers: [{ supportMult: 1.4 }, { supportMult: 1.6 }, { supportMult: 2 }], tierText: ['ฟื้นฟู/ป้องกัน ×1.4', 'ฟื้นฟู/ป้องกัน ×1.6', 'ฟื้นฟู/ป้องกัน ×2'], look: { hue: 44, sat: .22, light: .5, aura: 'halo' }, cards: ['mend', 'bless', 'cleanseLight', 'dawnWard'] },
-    rogue: { name: 'นักฉวย', titles: ['นักฉวย', 'เงาเร้น', 'ราชันไร้เงา'], icon: '☾', col: '#4a4f74', desc: 'ลอบตี ฉวยจังหวะ', passive: 'ตีด้านหลัง/ข้าง แรงขึ้นอีก ×1.15', mods: { crit: .1, armor: -1 }, tiers: [{ flankPlus: 1.15 }, { flankPlus: 1.25 }, { flankPlus: 1.5, meleePlus: 9 }], tierText: ['ตีข้าง/หลัง ×1.15', 'ตีข้าง/หลัง ×1.25', 'ตีข้าง/หลัง ×1.5 · ประชิด +9'], look: { hue: 232, sat: .22, light: -.14, aura: 'shadow' }, cards: ['backstab', 'ambush', 'shadowFlip', 'moonless'], need: ['ranger', 3] },
+    rogue: { name: 'โจร', titles: ['โจร', 'เงาเร้น', 'ราชันไร้เงา'], icon: '☾', col: '#4a4f74', desc: 'ลอบตี ฉวยจังหวะ', passive: 'ตีด้านหลัง/ข้าง แรงขึ้นอีก ×1.15', mods: { crit: .1, armor: -1 }, tiers: [{ flankPlus: 1.15 }, { flankPlus: 1.25 }, { flankPlus: 1.5, meleePlus: 9 }], tierText: ['ตีข้าง/หลัง ×1.15', 'ตีข้าง/หลัง ×1.25', 'ตีข้าง/หลัง ×1.5 · ประชิด +9'], look: { hue: 232, sat: .22, light: -.14, aura: 'shadow' }, cards: ['backstab', 'ambush', 'shadowFlip', 'moonless'], need: ['ranger', 3] },
     guardian: { name: 'อัศวินโล่', titles: ['อัศวินโล่', 'ปราการเหล็ก', 'ผู้ค้ำขุนเขา'], icon: '⛨', col: '#4f7fb0', desc: 'กำแพงของทีม', passive: 'การ์ดป้องกัน +4 · เกราะหนา', mods: { armor: 2, hp: 12, power: -1 }, tiers: [{ guardPlus: 4 }, { guardPlus: 6 }, { guardPlus: 10 }], tierText: ['การ์ดป้องกัน +4', 'การ์ดป้องกัน +6', 'การ์ดป้องกัน +10'], look: { hue: 208, sat: .42, light: .06, aura: 'shield' }, cards: ['wall', 'formation', 'coverShield', 'lastRampart'], need: ['warrior', 3] }
   };
   /* v98.1675 · job tiers (owner 26 Dec): every line has 9 levels — Basic 1–3 · Advance 4–6 · Expert 7–9. One line alone climbs to Expert;
@@ -259,12 +265,31 @@
   /* v98.1645 · what the weapon in hand gives besides its bonus damage */
   function weaponBonus(g, recipes) { const it = equipped(g), r = it ? recipeOf(it, recipes) : null; return { power: r?.tpow || 0, crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0, spell: r?.tspell || 0 } }
   /* one short line of what a recipe gives (the smith's book) */
-  function recipeText(r) { return r ? [r.armor && 'เกราะ +' + r.armor, r.ahp && 'HP +' + r.ahp, r.tpow && 'การ์ดอาวุธ +' + r.tpow, r.tspell && 'การ์ดธาตุ +' + r.tspell, r.tcrit && 'คริติคอล +' + Math.round(r.tcrit * 100) + '%', r.tst && 'แรงในสนามรบ +' + r.tst].filter(Boolean).join(' · ') : '' }
+  function recipeText(r) { return r ? [r.armor && 'เกราะ +' + r.armor, r.ahp && 'HP +' + r.ahp, r.tpow && 'การ์ดอาวุธ +' + r.tpow, r.tspell && 'การ์ดธาตุ +' + r.tspell, r.tcrit && 'คริติคอล +' + Math.round(r.tcrit * 100) + '%', r.tst && 'แรงในสนามรบ +' + r.tst, r.gplus && 'การ์ดป้องกัน +' + r.gplus].filter(Boolean).join(' · ') : '' }
   /* v98.1428 · เฟส 2: เครื่องประดับ (g.equippedTrinket) + เกราะของเพื่อนร่วมทีม (s.village.party[i].armor = inventory id · ชิ้นหนึ่งสวมได้คนเดียว) */
   function trinketBonus(g, recipes) { const it = (g.inventory || []).find(x => x.id === g.equippedTrinket && x.kind === 'trinket'); const r = it ? recipeOf(it, recipes) : null; return { item: it || null, power: r?.tpow || 0, crit: r?.tcrit || 0, st: r?.tst || 0, hp: r?.ahp || 0, armor: r?.armor || 0, spell: r?.tspell || 0 } }
   function allyArmor(g, m, recipes) { const it = m?.armor != null ? (g.inventory || []).find(x => x.id === m.armor && x.kind === 'armor') : null; const r = it ? recipeOf(it, recipes) : null; return { item: it || null, armor: r?.armor || 0, hp: r?.ahp || 0 } }
+  /* v98.1673 · THE OFF HAND (g.equippedOff = inventory id): a shield or an orb (kind 'offhand'), a second one-handed blade, or a tome — beside a ONE-HANDED main weapon only.
+     The slot is remembered, but the piece counts (and is "worn") only while the main weapon leaves the hand free: offhandItem is the one place that decides. */
+  const ONE_HAND = ['knife', 'sword', 'rapier'], OFF_KINDS = ['offhand', 'tome', ...ONE_HAND];
+  const offhandFree = g => ONE_HAND.includes(equipped(g)?.kind);
+  const offhandOk = (g, it) => !!it && offhandFree(g) && it.id !== g.equipped && OFF_KINDS.includes(it.kind);
+  function offhandItem(g) { if (g.equippedOff == null) return null; const it = (g.inventory || []).find(x => x.id === g.equippedOff); return offhandOk(g, it) ? it : null }
+  function wearOffhand(g, id) { if (id == null) { g.equippedOff = null; return true } if (!offhandOk(g, (g.inventory || []).find(x => x.id === id))) return false; g.equippedOff = id; return true }
+  /* what one piece gives in the off hand: a blade or a book lends half its own bonus (at least 1), without its specials (crit, HP …) */
+  function offhandGives(it, recipes) {
+    const o = { item: it || null, hold: null, power: 0, spell: 0, armor: 0, guard: 0 }; if (!it) return o;
+    if (it.kind === 'offhand') { const r = recipeOf(it, recipes) || {}; return { ...o, hold: r.hold || 'shield', power: r.tpow || 0, spell: r.tspell || 0, armor: r.armor || 0, guard: r.gplus || 0 } }
+    const half = Math.max(1, Math.floor(weaponAtk(it, recipes) / 2)); return it.kind === 'tome' ? { ...o, hold: 'tome', spell: half } : { ...o, hold: 'dual', power: half };
+  }
+  const offhandBonus = (g, recipes) => offhandGives(offhandItem(g), recipes);
+  /* the recipe id when the piece has its own picture (assets/tactics/<recipe>.webp) */
+  const artOf = (it, recipes) => it?.kind === 'knife' && it.recipe === 'oldKnife' ? 'oldKnife' : recipeOf(it, recipes)?.art ? it.recipe : null;
+  /* what is seen in the left hand: hold = dual | shield | tome | orb · wk = the weapon kind in it · art = its own picture */
+  function offhandLook(g, recipes) { const O = offhandBonus(g, recipes); return O.hold ? { hold: O.hold, wk: O.item.kind === 'offhand' ? O.hold : O.item.kind, art: artOf(O.item, recipes) } : null }
+  const offhandText = o => [o.armor && 'เกราะ +' + o.armor, o.power && 'การ์ดอาวุธ +' + o.power, o.spell && 'การ์ดธาตุ +' + o.spell, o.guard && 'การ์ดป้องกัน +' + o.guard].filter(Boolean).join(' · ');
   /* who wears this inventory piece: 'hero' · the companion's key · null */
-  function wornBy(g, id) { if (id == null) return null; if (g.equipped === id || g.equippedArmor === id || g.equippedTrinket === id) return 'hero'; const m = (g.village?.party || []).find(p => p.armor === id); return m ? m.key : null }
+  function wornBy(g, id) { if (id == null) return null; if (g.equipped === id || g.equippedArmor === id || g.equippedTrinket === id || offhandItem(g)?.id === id) return 'hero'; const m = (g.village?.party || []).find(p => p.armor === id); return m ? m.key : null }
   /* put an armour piece on someone ('hero' or a companion key) — taken off whoever wore it first; id null = take off */
   function wearArmor(g, who, id) {
     const it = id == null ? null : (g.inventory || []).find(x => x.id === id && x.kind === 'armor'); if (id != null && !it) return false;
@@ -274,8 +299,8 @@
   }
   function allyGear(g, recipes) { const o = {}; for (const m of g.village?.party || []) { const A = allyArmor(g, m, recipes); if (A.item) o[m.key] = { armor: A.armor, hp: A.hp } } return o }
   function heroCombat(g, recipes) {
-    const AB = armorBonus(g, recipes), TB = trinketBonus(g, recipes), WB = weaponBonus(g, recipes);
-    AB.armor += TB.armor + WB.armor; AB.hp += TB.hp + WB.hp; TB.crit += WB.crit; TB.st += WB.st + AB.st;
+    const AB = armorBonus(g, recipes), TB = trinketBonus(g, recipes), WB = weaponBonus(g, recipes), OB = offhandBonus(g, recipes);
+    AB.armor += TB.armor + WB.armor + OB.armor; WB.power += OB.power; WB.spell += OB.spell; AB.hp += TB.hp + WB.hp; TB.crit += WB.crit; TB.st += WB.st + AB.st;
     const lv = heroLevel(g), w = equipped(g), wb = weaponAtk(w, recipes);
     const power = wb + Math.floor((lv - 1) / 3) + Math.floor(stat(g, 'strength') / 2) + WB.power, 
       /* v98.1645 · a staff or a tome also lends half its bonus to the element cards, so its quality is worth something to a caster */
@@ -284,14 +309,15 @@
     const J = jobCombat(g).mods;   /* v97.18: the job's stat changes */
     const TM = root.Titles?.mods(g) || {};   /* v98.41: equipped titles (js/titles.js) */
     { const AM = root.Chaos?.affixMods(w?.affix) || {}; for (const k of Object.keys(AM)) TM[k] = (TM[k] || 0) + AM[k] }   /* v98.66 · the weapon's chaos affix (js/chaos.js) */
-    return { power: power + (J.power || 0) + (TM.power || 0) + TB.power, spell: spell + (J.spell || 0) + (TM.spell || 0), crit: Math.min(.35, .02 * stat(g, 'precision') + (J.crit || 0) + (TM.crit || 0) + TB.crit), armor: Math.max(0, armor + (J.armor || 0) + (TM.armor || 0) + AB.armor), stMax: stMax + (TM.st || 0) + TB.st, level: lv, weapon: wb, atk: BASE_ATK + power + (J.power || 0) + (TM.power || 0) + TB.power, def: BASE_DEF + armor + (TM.armor || 0) + AB.armor, hpMod: (J.hp || 0) + (TM.hp || 0) + AB.hp };
+    return { power: power + (J.power || 0) + (TM.power || 0) + TB.power, spell: spell + (J.spell || 0) + (TM.spell || 0), crit: Math.min(.35, .02 * stat(g, 'precision') + (J.crit || 0) + (TM.crit || 0) + TB.crit), armor: Math.max(0, armor + (J.armor || 0) + (TM.armor || 0) + AB.armor), stMax: stMax + (TM.st || 0) + TB.st, level: lv, weapon: wb, atk: BASE_ATK + power + (J.power || 0) + (TM.power || 0) + TB.power, def: BASE_DEF + armor + (TM.armor || 0) + AB.armor, hpMod: (J.hp || 0) + (TM.hp || 0) + AB.hp, guard: OB.guard + (jc => Math.max(0, ...(jc.passes || [jc.pass]).map(p => p.guardPlus || 0)))(jobCombat(g)) };
   }
   /* the hero as sent into a battle frame: combat profile + the stamina to start with (tired heroes start lower) */
   function battleHero(g, recipes) {
     const c = heroCombat(g, recipes);
     const j = jobCombat(g);   /* v97.18: job id, passive and look go into the battle (the arena page does not load this file) */
     const gear = equipped(g), wk = gear?.kind;   /* v98.332 · the lead fights with what he carries: the father's knife until he forges something else */
-    return { weaponArt: wk === 'knife' && gear?.recipe === 'oldKnife' ? 'oldKnife' : recipeOf(gear, recipes)?.art ? gear.recipe : null, weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, lines: j.lines, lineLv: j.lines.map(l => jobLevel(g, l)), tier: j.tier, cls: className(g), ...(mixOf(j.lines) ? { trait: (({ id, name, on, do: d }) => ({ card: id, name, on, do: d }))(mixOf(j.lines)) } : {}), allyGear: allyGear(g, recipes), ...(j.passes ? { passes: j.passes } : j.pass), look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
+    const OG = offhandBonus(g, recipes).guard;   /* the shield's own card bonus stays whichever line a card takes its passive from (js/flat-battle.js wearLine) */
+    return { weaponArt: artOf(gear, recipes), offhand: offhandLook(g, recipes), weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, lines: j.lines, lineLv: j.lines.map(l => jobLevel(g, l)), tier: j.tier, cls: className(g), ...(mixOf(j.lines) ? { trait: (({ id, name, on, do: d }) => ({ card: id, name, on, do: d }))(mixOf(j.lines)) } : {}), allyGear: allyGear(g, recipes), ...(j.passes ? { passes: j.passes, gearGuard: OG || undefined } : j.pass), guardPlus: (j.passes ? OG : c.guard) || undefined, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name } : null };
   }
   const battleParam = (g, recipes) => 'hero=' + encodeURIComponent(JSON.stringify(battleHero(g, recipes)));
   /* missing materials for a recipe (materials in v.materials, goods in v.bag) — '' when enough */
@@ -309,13 +335,13 @@
   function statsHtml(g) {
     const lv = heroLevel(g), c = heroCombat(g, api.recipes), next = Object.keys(LEVEL_CARDS).map(Number).find(n => n > lv), w = equipped(g);
     const D = root.TacticsDecks?.COMBAT || {}, nm = x => D[x.id]?.name || x.id;
-    return `<p class="small">♥ HP สูงสุด <b>${heroMaxHp(lv)}</b> · ϟ แรงในสนามรบ <b>${c.stMax}</b> · ⚔ การ์ดอาวุธ <b>+${c.power}</b> · ✧ การ์ดธาตุ <b>+${c.spell}</b> · ⛨ เกราะ <b>${c.armor}</b> · คริติคอล <b>${Math.round(15 + c.crit * 100)}%</b><br>${w ? 'อาวุธ ' + starText(w, api.recipes) + ' +' + c.weapon : 'ไม่มีอาวุธ'}${next ? ' · Lv.' + next + ' ได้การ์ด ' + LEVEL_CARDS[next].map(nm).join(', ') : ''}</p>`;
+    return `<p class="small">♥ HP สูงสุด <b>${heroMaxHp(lv)}</b> · ϟ แรงในสนามรบ <b>${c.stMax}</b> · ⚔ การ์ดอาวุธ <b>+${c.power}</b> · ✧ การ์ดธาตุ <b>+${c.spell}</b> · ⛨ เกราะ <b>${c.armor}</b>${c.guard ? ' · 🛡 การ์ดป้องกัน <b>+' + c.guard + '</b>' : ''} · คริติคอล <b>${Math.round(15 + c.crit * 100)}%</b><br>${w ? 'อาวุธ ' + starText(w, api.recipes) + ' +' + c.weapon : 'ไม่มีอาวุธ'}${next ? ' · Lv.' + next + ' ได้การ์ด ' + LEVEL_CARDS[next].map(nm).join(', ') : ''}</p>`;
   }
   /* v95.00 · monsters keep up a little with the hero (danger still decides most): HP +7 % and hits +5 % per hero level above 3 */
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, mixFound, tierFound, foundCount, pathNeeds, pathOpen, wearPath, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { ONE_HAND, OFF_KINDS, offhandFree, offhandOk, offhandItem, wearOffhand, offhandGives, offhandBonus, offhandLook, artOf, offhandText, MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, mixFound, tierFound, foundCount, pathNeeds, pathOpen, wearPath, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 
