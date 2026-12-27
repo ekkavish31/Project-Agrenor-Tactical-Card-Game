@@ -819,6 +819,8 @@
   }
   /* ---------- v98.486 · ทางแยก ⑂ / อีเวนต์คาบเกี่ยว: สถานการณ์ในเมือง + ทางเลือกที่มีราคา (js/crossroads.js · docs/PROPOSAL-CROSSROADS-TH.md) ---------- */
   const faceBox = (who, w = 84, h = 96, mood = 'neutral') => { const f = who && window.StoryCast?.face(who, mood); return f ? `<span style="float:left;width:${w}px;height:${h}px;margin:0 12px 6px 0;background:url('${f.src}') ${f.pos}/${f.size} no-repeat #1a2b26;border:2px solid #d8b46a;border-radius:6px"></span>` : '' };
+  /* v98.1697 · who tells a crossroad: a named person of the town has a face of their own (js/local-faces.js) */
+  function crWho(e, town) { if (e.who) return e.who; const id = window.LocalFaces?.idOf(town, e.cast) || null, CS = id && topCutscene(); if (CS) CS.speakers[id] ||= { name: e.cast, color: '#d8c08a' }; return id }
   /* v98.487 · ฉากจบ (js/endings.js · N5): ลงชั้นล่างที่ดีปแคร์นเมื่อถึงหมุดไคลแมกซ์ — ตัดสินใจ 2 ครั้ง อ่านแนวโน้มจากทางแยกที่ผ่านมา */
   /* v98.1270 · TODO §48.1: the story beats of the mid/late game play in the SAME cutscene player as the prologue (typed text · faces · voices · backdrop · log/auto/skip)
      when the game page hosts it (window.top.Cutscene); a stand-alone world map falls back to the old modal pages. Choices stay modals. */
@@ -947,7 +949,7 @@
     /* v98.585 · the team speaks first: the follower and companions lean toward a choice by their nature (js/crossroads.js voices) */
     const CSx = topCutscene(), LK = window.CrossroadsLikes;
     const sibSays = (() => { try { return (C.voices?.(g, S, e) || []).filter(v => v.who === 'sib') } catch (x) { return [] } })();   /* the sibling says it in the talk; companions answer with their faces (js/crossroads-likes.js) */
-    const place = { town: id, event: e.id }, who = e.who || null;
+    const place = { town: id, event: e.id }, who = crWho(e, id);
     const SW = window.StoryWalks, walk = !!SW?.has(e.id), marksOf = i => LK ? LK.of(S, e, i).map(x => ({ key: x.key, name: x.name, d: x.d, mark: x.mark, why: x.why, pos: LK.FACE[x.key] })) : [];   /* v98.1682 · these are chosen by walking (js/story-walks.js), not from the list */
     let v = await askScene(e.icon + ' ' + e.title, { ctx: place, bg: e.localeArt?.file, card: { kicker: LK?.big(e) ? 'เรื่องนี้จะเปลี่ยนเส้นทาง' : e.cast || '', title: e.title }, who, mood: who ? e.mood || window.StoryCast?.mood?.(e.text) : null,
       lines: [{ who: null, text: C.textOf(e, id) }, ...sibSays.map(x => ({ who: 'sib', text: x.text }))], text: walk ? 'ไปดูด้วยกันไหม' : 'จะทำอย่างไร',
@@ -972,7 +974,7 @@
     /* v98.536 · the speaker answers with a face that fits how it went: won / safe → happy · lost / fled / failed check → worry · else from the words of the result */
     const rm = outcome === 'win' ? 'happy' : (outcome === 'lose' || outcome === 'flee' || b.checkFailed) ? 'worry' : (e.choices[v]?.mood || window.StoryCast?.mood?.(lines.join(' ')));
     if (CSx) { try { const sc = storyScene('', [{ who: null, text: '▸ ' + (b.choice || '') }, ...lines.filter(l => !/^✦/.test(l)).map(l => ({ who: null, text: l }))], { town: id, event: e.id }); sc.card = null; await CSx.play(sc); const notes = lines.filter(l => /^✦/.test(l)); for (const n of notes) toast(n); return } catch (x) { } }
-    await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${faceBox(e.who, 84, 96, rm)}<p><b>${esc(b.choice || '')}</b></p>${lines.map(l => `<p>${esc(l)}</p>`).join('')}<div style="clear:both"></div>`);
+    await modal(`<h2>${e.icon} ${esc(e.title)}</h2>${faceBox(crWho(e, id), 84, 96, rm)}<p><b>${esc(b.choice || '')}</b></p>${lines.map(l => `<p>${esc(l)}</p>`).join('')}<div style="clear:both"></div>`);
     });
   }
 
@@ -1031,8 +1033,8 @@
     const VT = topVillageTown(), TW = window.TownWalkMaps; if (!VT?.walkTown || !TW) return Promise.resolve('leave');
     const map = TW.mapOf(id), acts = opts.filter(o => o && o.value).map(o => ({ id: String(o.value), name: o.label, reason: o.disabled ? 'ยังใช้ไม่ได้' : '', with: [TW.anchor(String(o.value), id, map)] }));
     { const mq = (() => { try { return window.MainQuests?.stepAt(WS.game(), id) } catch (e) { return null } })(); if (mq?.at) { const f = mq.who && window.StoryCast?.face(mq.who); acts.unshift({ id: 'mq:' + mq.id, name: '◆ ' + mq.title, reason: '', with: [mq.at], quest: true, ...(f?.src ? { face: f.src, faceName: mq.whoName || '' } : {}) }) } }   /* v98.1328 · TODO §48.13 */
-    for (const q of (() => { try { return window.SideQuests?.inTown(WS.game(), id) || [] } catch (e) { return [] } })()) acts.unshift({ id: 'sq:' + q.id, name: '◇ ' + (q.walk ? q.goal : q.quest + ' · ' + q.person), reason: '', with: [q.inn ? TW.anchor('inn', id, map) : TW.person(null, q.person, id, map)], quest: true });   /* v98.1587 */
-    { const e = (() => { try { return window.Crossroads?.pick(WS.game(), S, id) } catch (x) { return null } })(); if (e) { const f = e.who && window.StoryCast?.face(e.who, e.mood || window.StoryCast?.mood?.(e.text)); acts.unshift({ id: 'cr:' + e.id, name: '⑂ ' + e.title + (e.cast ? ' · ' + e.cast : ''), reason: '', with: [e.who ? TW.person(e.who, e.cast, id, map) : TW.anchor('people', id, map)], quest: true, ...(e.who ? { who: e.who } : {}), ...(f?.src ? { face: f.src, faceName: topCutscene()?.speakers?.[e.who]?.name || e.cast || '' } : {}) }) } }   /* v98.1331 · TODO §48.14 C */
+    for (const q of (() => { try { return window.SideQuests?.inTown(WS.game(), id) || [] } catch (e) { return [] } })()) acts.unshift({ id: 'sq:' + q.id, name: '◇ ' + (q.walk ? q.goal : q.quest + ' · ' + q.person), reason: '', with: [q.inn ? TW.anchor('inn', id, map) : TW.person(null, q.person, id, map)], quest: true, ...(f => f ? { face: f.src, faceName: q.person } : {})(window.LocalFaces?.face(window.LocalFaces.idOf(id, q.person))) });   /* v98.1587 */
+    { const e = (() => { try { return window.Crossroads?.pick(WS.game(), S, id) } catch (x) { return null } })(); if (e) { const cw = crWho(e, id), f = cw && window.StoryCast?.face(cw, e.mood || window.StoryCast?.mood?.(e.text)); acts.unshift({ id: 'cr:' + e.id, name: '⑂ ' + e.title + (e.cast ? ' · ' + e.cast : ''), reason: '', with: [e.who ? TW.person(e.who, e.cast, id, map) : TW.anchor('people', id, map)], quest: true, ...(e.who ? { who: e.who } : {}), ...(f?.src ? { face: f.src, faceName: topCutscene()?.speakers?.[e.who]?.name || e.cast || '' } : {}) }) } }   /* v98.1331 · TODO §48.14 C */
     talkers.forEach((p, i) => acts.push({ id: 'talk:' + i, name: '💬 ' + p.n + ' · ' + p.role, reason: '', with: [TW.person(p.pid, p.n, id, map)], ...(p.pid ? { who: p.pid } : {}) }));   /* v98.1284 · §48.5d */
     acts.push({ id: 'people', name: '👥 คุยกับคนในเมือง', reason: '', with: [TW.anchor('people', id, map)] });
     /* v98.1390 · TODO §48.16d: today's town event is DONE in the map (chase the thief · walk the patrol posts · walk up to the stall / box / caravan) — no 'event' button at a station */
@@ -1081,7 +1083,7 @@
       const localsRaw = (window.StoryCast ? StoryCast.locals(WS.game(), id, ST?.LOCALS?.[id] || []) : (ST?.LOCALS?.[id] || [])).map(l => { const x = window.SideQuests?.lines(WS.game(), l[0]); return x?.length ? [l[0], l[1], [...x, ...l[2]], l[3]] : l });   /* v98.1587 · what the side quests changed comes first */
       /* v98.1284 · TODO §48.5d: everyone in town, for the walk map (each waits at the station of their work) */
       const talkers = [...localsRaw.map(([n, role, ls, pid]) => ({ n, role, ls, pid, lid: pid || window.Settlements?.localId?.(id, n) || null })), ...folk.map(p => ({ n: p.name, role: p.role, ls: p.lines?.[per] || p.lines?.day || p.lines?.evening || ['…'], pid: p.id }))];
-      const locals = localsRaw.map(([n, role, ls, pid]) => `<p>${faceBox(pid, 42, 48)}👤 <b>${esc(n)}</b> <small>${esc(role)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p>`).join('');
+      const locals = localsRaw.map(([n, role, ls, pid]) => `<p>${faceBox(pid || window.Settlements?.localId?.(id, n), 42, 48)}👤 <b>${esc(n)}</b> <small>${esc(role)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p>`).join('');
       const opts = [...(tev?.button ? [tev.button] : []), ...(window.TownServices ? TownServices.list(S, id).map(o => ({ label: o.label + (o.disabled && o.title ? ' (' + o.title + ')' : ''), value: 'svc:' + o.key, disabled: o.disabled })) : []), { label: '🛏 พักโรงเตี๊ยม · ' + (pInn ? pInn + ' 💰' : 'ไม่เสียเงิน'), value: 'inn', disabled: S.gold < pInn }, { label: 'เสบียง 4 ห่อ · ' + pFood + ' 💰', value: 'food', disabled: S.gold < pFood }, { label: 'ยาฟื้นฟู · ' + pPot + ' 💰', value: 'pot', disabled: S.gold < pPot }, ...(ST ? [{ label: '🛒 ซื้อขายสินค้า', value: 'trade' }] : []), ...(window.Estates || ST || window.Offices ? [{ label: '🏛 ศาลากลาง', value: 'hall' }] : []), { label: '📜 ฟังข่าวลือ', value: 'rumor' }];
       const canWalk = !!(window.TownWalkMaps?.has(id) && topVillageTown()?.walkTown);
       let v;
@@ -1095,7 +1097,7 @@
       if (typeof v === 'string' && v.startsWith('talk:')) {   /* v98.1284 · a person in the walk map */
         const p = talkers[+v.slice(5)]; if (p) { let line = null; try { line = p.lid && window.Mind?.talkLocal ? window.Mind.talkLocal(p.lid, { name: p.n, role: p.role, lines: p.ls }, { town: id })?.text : null } catch (e) { line = null }   /* v98.1367 · N6: a town person with an id remembers you, never repeats, keeps to the knowledge gate */
           line = String(line || p.ls[Math.floor(Math.random() * p.ls.length)] || '…').replace(/\{name\}/g, window.WorldState?.heroName() || '');
-          await atDialogue({ town: id, who: p.pid }, () => modal(`<h2>${esc(p.n)}</h2><p>${faceBox(p.pid)}<small>${esc(p.role)}</small></p><p>“${esc(line)}”</p>`, [{ label: 'กลับ', value: 'back' }])) }
+          await atDialogue({ town: id, who: p.pid }, () => modal(`<h2>${esc(p.n)}</h2><p>${faceBox(p.pid || p.lid, 132, 150, window.StoryCast?.mood?.(line))}<small>${esc(p.role)}</small></p><p>“${esc(line)}”</p><div style="clear:both"></div>`, [{ label: 'กลับ', value: 'back' }])) }
         continue }
       if (v === 'people') { await modal(`<h2>👥 คนใน${esc(poi.name)}</h2>${locals}${people}`, [{ label: 'กลับ', value: 'back' }]); continue }
       /* v97.76 · land, petitions and offices sit behind the town hall so the card keeps to the everyday things */

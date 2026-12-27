@@ -29,7 +29,7 @@
      Falls back to the code-drawn figure until a standing picture has loaded. */
   /* v98.126 · new cast pictures (standing SW/NE + one walking picture SW/NE each, SE/NW = mirrored files): bram / luna / the recruits use walk 1 (contact, stand, contact, stand) */
   const SPR_INFO = { darren: { dirs: ['sw', 'ne'], walk: 1 }, helga: { dirs: ['sw', 'ne'], walk: 1 }, ingrid: { dirs: ['sw', 'ne'], walk: 1 },
-    /* v98.1696 · story people who only stand in their town (no walking pictures) */
+    /* v98.1698 · story people who only stand in their town (no walking pictures) */
     corvin: { dirs: ['sw', 'ne'], walk: 0 }, mierris: { dirs: ['sw', 'ne'], walk: 0 }, lorrik: { dirs: ['sw', 'ne'], walk: 0 }, serrien: { dirs: ['sw', 'ne'], walk: 0 }, vik: { dirs: ['sw', 'ne'], walk: 0 }, irene: { dirs: ['sw', 'ne'], walk: 0 }, torben: { dirs: ['sw', 'ne'], walk: 0 },
     mil: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 0 }, graven: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, tess: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, ash: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, pell: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, hugo: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, pim: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1, ageScaleBaked: true }, pip: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1, ageScaleBaked: true },
     finn: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, berg: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, ken: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, shep: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 }, vera: { dirs: ['sw', 'se', 'ne', 'nw'], walk: 1 },

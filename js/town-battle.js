@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1696';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1698';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -139,7 +139,7 @@
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
     window.HeroAttacks?.backFiles().forEach(im);
     for (const pose of ['windup','strike']) im('assets/characters/hero-female/attack/'+pose+'-ne.webp');
-    window.HeroStances?.preload(); window.OffHand?.preload(); window.BattleText?.preload();
+    window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); window.BattleText?.preload();
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
     window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'hit', 'down', 'loot']);
   }
@@ -1201,7 +1201,7 @@
     try { await wait(reduced ? Math.min(220, duration) : duration) } finally { u._chg = null }
   }
   async function heroAction(r) {
-    const h = FB.hero(st), m = r.target || FB.monster(st); h._far = !r.leap && !!m && m !== h && FB.dist(h, m) > (h.weapon === 'spear' ? 2 : 1); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
+    const h = FB.hero(st), m = r.target || FB.monster(st), jl = !r.item && jobOfCard(h, r.card); if (jl) h._crest = { id: jl, t0: now(), last: now() + 500 }; h._far = !r.leap && !!m && m !== h && FB.dist(h, m) > (h.weapon === 'spear' ? 2 : 1); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
     if (r.self) {
       const drink = r.item && ['potion','bigPotion','elixir','tonic'].includes(r.card);
       if(drink) h._act={kind:'drink'};
@@ -2320,7 +2320,13 @@
      outfit: the cloth pixels (the old green cloak, or the dull dark brown between shoulders and boots of the current outfit) take the job's hue / saturation / lightness — skin and hair stay;
      done once per picture and job, then cached · aura: code-drawn, behind and around the hero · emblem: the job sign next to the HP bar */
   const jobPic = (img, src, L) => window.JobLook ? JobLook.pic(img, src, L) : img;
-  const jobAura = (g, u, p, size, t, front) => { if (u.hp > 0) window.JobLook?.aura(g, u.look, p, size, t, front) };
+  const jobAura = (g, u, p, size, t, front) => { if (u.hp <= 0) return; window.JobLook?.aura(g, u.look, p, size, t, front); if (!front) jobCrest(g, u, p, size, t) };
+  /* v98.1696 · a card of a job the lead wears lights that line's ring and seal; they stay through the blow and fade after it */
+  const jobOfCard = (u, id) => { const m = TD?.mixLines?.(id), k = m ? u.lines?.[0] : TD?.JOB_LINE?.[id]?.[0]; return k && u.lines?.includes(k) ? k : null };
+  function jobCrest(g, u, p, size, t) {
+    const c = u._crest; if (!c) return; if (['windup', 'strike', 'cast', 'guard'].includes(u.pose) && !u._rdy) c.last = Math.max(c.last, t);
+    const out = 1 - (t - c.last - 250) / 450; if (out <= 0) { u._crest = null; return } window.JobLook?.cast?.(g, c.id, p, size, t, Math.min(1, (t - c.t0) / 180, out));
+  }
   const medalPic = {};
   function jobEmblem(g, u, p, top) { if (silPass) return;
     const k = u.lines?.[0]; if (!u.look?.icon || !/^[a-z]+$/.test(k || '')) return; const n = u.lineLv?.[0], M = 30, x = p.x - 41, y = top - 7;   /* v98.1681 · the painted medal of the main line with its level on the edge */
@@ -2398,7 +2404,7 @@
     const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
     const sizeId = heroLookOf(u) === 'female' ? 'hero-female' : 'hero';   /* v98.1577 · the sibling in the team takes the size of THEIR OWN look, not the lead's */
     const size = artK * UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', sizeId, window.CHARACTER_SCALE_ADJUST) || 1) * (window.CharScaleAdjust?.poseFactor(sizeId, u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, window.CHARACTER_SCALE_ADJUST, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
-    let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null;   /* a frame that has not arrived yet shows the last one instead of nothing */
+    let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null; const dressed = i;   /* a frame that has not arrived yet shows the last one instead of nothing */
     let ox = 0; if (u.pose === 'hit') ox = Math.sin(t * .07) * 3;
     const live = stance && i && window.ArzLiving?.frame(i,stance.src,t);
     const pm = poseMotion(u,t);
@@ -2425,7 +2431,8 @@
     if (carried) { if (!['NE', 'NW'].includes(u.dir)) onBack() }
     else if (useFloat) { if (faceAway && !anchoredW) actionWeapon(g, u, t, u.weapon, A, p.x, top, size) }
     else if (OLDPOSE && f.rightBehind) sword();
-    const body = () => { if (f.flipImage) { g.save(); g.translate(left + size / 2, 0); g.scale(-1, 1); g.drawImage(i, -size / 2, top, size, size); g.restore() } else g.drawImage(i, left, top, size, size) };
+    const above = x => window.JobLook?.over?.(g, dressed, x + (live ? live.x * size : 0), top + (live ? live.y * size : 0), size, t);   /* v98.1696 · hat top and Expert symbol: they rise above the 384 picture and go with the head */
+    const body = () => { if (f.flipImage) { g.save(); g.translate(left + size / 2, 0); g.scale(-1, 1); g.drawImage(i, -size / 2, top, size, size); above(-size / 2); g.restore() } else { g.drawImage(i, left, top, size, size); above(left) } };
     if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, left, top) }); g.restore() }
     if (anchoredW && u.pose === 'strike') pushTip(g, u, t, anchoredW, size, left, top);   /* v98.1539 · the swing trail starts with the strike: the wind-up tip (high above the head) made the crescent start off-screen */
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, left, top);
@@ -2451,7 +2458,7 @@
     if (anchoredW && i) window.WeaponAnchors.coverDraw(g, i, !!f.flipImage, 'hero-' + heroLookOf(u), atk ? atk.anchorKey : u.pose, u.dir, size, left, top);   /* v98.1237 · painted cover mask: fingers / arm stay in front of the weapon */
     jobAura(g, u, p, size, t, true);
     g.restore();
-    const barY = p.y - size / artK * (A.anchor[1] - .12); bar(g, p, barY, u.shown / u.maxHp, '#6fd18a'); staBar(g, p, barY, u); jobEmblem(g, u, p, barY);   /* the bars stay put when the picture's own factor changes */
+    const barY = p.y - size / artK * (A.anchor[1] - .12) - size * (u._rise = window.JobLook?.rise?.(dressed) || 0); bar(g, p, barY, u.shown / u.maxHp, '#6fd18a'); staBar(g, p, barY, u); jobEmblem(g, u, p, barY);   /* the bars stay put when the picture's own factor changes */
   }
   /* monster: old MonsterArt clips (idle/walk/windup/strike/hit/down, SE/NE + mirror); static picture until the clip loads */
   /* companions: the old per-character pictures (<key>_<se|ne>_<idle|windup|strike|hit|guard|down>.webp), SW/NW mirrored, moved with poseMotion */
@@ -2974,7 +2981,7 @@
     if (!EDIT) for (const c of things) { if (st.units.some(u => u.hp > 0 && u.u === c.u && u.v === c.v)) continue; const p = project(c.u + .5, c.v + .5); g.save(); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(c.name, p.x, p.y + 5); g.fillStyle = '#e6f7ff'; g.fillText(c.name, p.x, p.y + 5); g.restore() }
     if (SCENE?.tide && !EDIT) for (const c of SCENE.tide.levers) { if (st.units.some(u => u.hp > 0 && u.u === c.u && u.v === c.v)) continue; const done = st.tide?.pulled[c.id], p = project(c.u + .5, c.v + .5), s = done ? 'ดึงแล้ว' : c.name; g.save(); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5); g.restore() }
     /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
-    if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * 2.0, { size: 13 }) } catch (e) { } } }
+    if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * (2 + (u._rise || 0) * 2.1), { size: 13 }) } catch (e) { } } }
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
     /* v96: units hidden behind higher ground show through as a ghost in normal colours (Tactics Ogre / Triangle Strategy style) */
     /* v98.1439 · §61 D2: a unit hidden by higher ground in front shows through as a tinted silhouette with a rim (team teal · enemies red) — only where the ground covers it; WebGL (js/battle-ghost-gl.js), no WebGL = nothing */
@@ -2985,7 +2992,7 @@
     if (!st.outcome) { const au = actUnit && actUnit.hp > 0 ? actUnit : FB.queue(st, 1)[0];
       if (au && au.hp > 0 && !(au.deadAt && t > au.deadAt) && !window.BattleText?.busy(texts, au, t)) { const foe = au.side === 'monster', pic = im('assets/fx/plumbob-' + (foe ? 'foe' : 'ally') + '.webp'), ha = window.HeadArrow?.ready();
         if (ha) { /* v98.662 · whose turn it is = the head arrow (js/head-arrow.js): teal for the team, red for enemies; bobs 20 % of its own length */
-          const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1; HeadArrow.draw(g, q.x + ko.x, q.y + ko.y - UNIT * 1.42 * big, UNIT * .74, t, { foe }) }
+          const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1; HeadArrow.draw(g, q.x + ko.x, q.y + ko.y - UNIT * (1.42 * big + (au._rise || 0) * 2.1), UNIT * .74, t, { foe }) }
         else if (pic || CODE_ART) { const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1, ph = UNIT * .98, pw = ph * 100 / 160, bob = Math.sin(t * .0042) * UNIT * .05, cx = q.x + ko.x, cy = q.y + ko.y - UNIT * (1.78 * big + .1) + bob;
           if (CODE_ART) GroundArtCode.crystal(g, cx, cy, ph * .8, t, foe ? 'foe' : 'ally'); else g.drawImage(pic, (Math.floor(t / 110) % 8) * 100, 0, 100, 160, cx - pw / 2, cy - ph / 2, pw, ph) } } }
     /* v98.253 · grey crystal (no ring) over the fighter picked in the queue */
