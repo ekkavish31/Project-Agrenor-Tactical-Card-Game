@@ -237,6 +237,8 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-tabs.cb-side.L button.on,.cb-v2 .cb-tabs.cb-side.R button.on{width:calc(var(--u)*11)!important}
 .cb-v2 .cb-tabs.cb-side.L button{padding-right:calc(var(--u)*1.1)!important}
 .cb-v2 .cb-tabs.cb-side.R button{padding-left:calc(var(--u)*1.1)!important}
-/* the close X sits on the right leather edge of the cover, off the cards of the right page (same place on the book and on a card's detail page) */
-.cb-v2 .cb-close,dialog#collectionFocus.grim .collection-close{right:calc(var(--u)*1.55)!important}
-.cb-v2 .cb-close{top:calc(var(--u)*10.7)!important}dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*10.7)!important}
+/* v98.1716 · the close X sits in the top-right corner of the PAPER of the right page (creator 27 Dec; the page picture has no ornament there), same place on the book and on a card's detail page.
+   The right page's cards stand a little further left, so a full page never touches it. */
+.cb-v2 .cb-pg.R{left:52.1%!important;width:37.8%!important}
+.cb-v2 .cb-close,dialog#collectionFocus.grim .collection-close{right:calc(var(--u)*6.2)!important;width:calc(var(--u)*3.8)!important;height:calc(var(--u)*3.8)!important}
+.cb-v2 .cb-close{top:calc(var(--u)*3.4)!important}dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*3.4)!important}
