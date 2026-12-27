@@ -33,7 +33,7 @@
 | นักล่า (`hunter`) | ตามรอยสัตว์ตาขุ่น แล้วเจอลอร์ริก (นักล่าเงา · มีอยู่แล้ว) ตามรอยเดียวกัน — ช่วง wake ขึ้นไปเมื่อเขาอยู่ธอร์นวอตช์ | ศึกแผนที่โลก biome ป่า |
 | จอมเวท (`magus`) | ช่วยอาจารย์ซีลัสที่หอคอยวัดผลึก Xyriel | ไม่มีศึก · ใช้ของ (เศษ Xyriel) |
 | นักบวช (`warden`) | ช่วยหมอหญิงไอรีนดูแลผู้อพยพที่เรือนพยาบาลวิลโลว์ชอร์หนึ่งวัน | บริการ `clinic` เดิม |
-| นักฉวย (`eye`) | ลักลอบส่งจดหมายผ่านด่านเมียร์นูล | ทอยลูกเต๋า (กติกา MECH เดิม) |
+| โจร (`eye`) | ลักลอบส่งจดหมายผ่านด่านเมียร์นูล | ทอยลูกเต๋า (กติกา MECH เดิม) |
 - ใช้ **รายชื่ออาชีพชุดเริ่มต้น v97.18** (คำตัดสิน §6.5) · คนในเควสเป็นคนที่มีอยู่แล้ว (เซอร์ดาร์เรน · อาจารย์ซีลัส · หมอหญิงไอรีน · ลอร์ริก)
 
 ## R6 · ฝ่ายและการเมือง — "คำขอของฝ่าย" (1 ภารกิจต่อฝ่ายใหม่)
@@ -63,7 +63,7 @@
 | R1 | `gravenPartner` (signs–release · ฟาลเฟรน/เฟิร์นเวล) → `gravenCart` (release–mine · ชอราซา/ด่านเมียร์นูล) → `gravenWar` เดิม | `r1Partner` `r1Ledger` `r1Cart` |
 | R6 เสบียง | `supplyLedger` (chase–climax · ชอราซา · ต้องเคยเห็นบัญชี) | `r6Supply` |
 | R2 | `gusOrders` (signs–release · เฟิร์นเวล · กัส) → `darrenArmor` (release–chase · ดีปแคร์น) | `r2Gus` `r2Told` |
-| R3 | `jobWatch` นักรบ/อัศวินโล่ · `jobHunt` นักล่า · `jobMagus` จอมเวท · `jobWarden` นักบวช · `jobEye` นักฉวย | `r3Job` |
+| R3 | `jobWatch` นักรบ/อัศวินโล่ · `jobHunt` นักล่า · `jobMagus` จอมเวท · `jobWarden` นักบวช · `jobEye` โจร | `r3Job` |
 | R6 ฝ่าย | `lightNews` · `shadowTrail` · `northAsk` (หลังจบ · ใช้เสบียง 2) | `r6Light` `r6Shadow` `r6North` |
 | ranger | `rangersMeet` (chase–climax · ธอร์นวอตช์) | `rangersWay` |
 | N9 | `n9Ask` (vaelari ≥ 3) → `n9Mine` · `n9Shrine` · `n9Swamp` | `n9Asked` `n9Copies` |
