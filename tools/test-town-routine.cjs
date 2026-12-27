@@ -1,5 +1,5 @@
 /* node tools/test-town-routine.cjs
-   v98.1707 · the townspeople's day (js/town-routine.js): every walk of every trade ends at a door or at a thing, nobody shares a spot, people meet facing each other, and the town sleeps at night.
+   v98.1708 · the townspeople's day (js/town-routine.js): every walk of every trade ends at a door or at a thing, nobody shares a spot, people meet facing each other, and the town sleeps at night.
    Pure (no browser): the spots are made up here; js/town3d/spots.js finds the real ones from the plan of the 3D town. */
 'use strict';
 const assert = require('assert'), path = require('path'), R = f => path.join(__dirname, '..', f); globalThis.window = globalThis;
