@@ -162,14 +162,15 @@
   /* ---------- v97.18 · jobs (docs/TODO.md "อาชีพและอาวุธ"): any weapon in any job · a job changes stats, gives one passive and teaches
      its cards (kept when you change job; v98.1675: Lv.2, 4, 5, 7). The look comes from the same hero picture: outfit colour (hue/sat/light of the
      green cloak), an aura and an emblem. Base jobs open when the prologue is over; rogue and guardian need Lv.3 in ranger / warrior. ---------- */
+  /* v98.1711 · job names are English (user, 27 Dec 2026: the Thai ones were long and looked dated); descriptions stay Thai, and a Thai sentence puts a space round the name */
   const JOBS = {
-    adventurer: { name: 'นักผจญภัย', icon: '✦', col: '#8a9a6a', desc: 'ยังไม่เลือกทาง · ทุกอย่างสมดุล', passive: 'ไม่มี', mods: {}, look: null, cards: [] },
-    warrior: { name: 'นักรบ', titles: ['นักรบ', 'ขุนศึก', 'จอมดาบไร้พ่าย'], icon: '⚔', col: '#c8402e', desc: 'ประชิดตัว ทนทาน', passive: 'การ์ดโจมตีประชิด +3', mods: { power: 2, armor: 1, hp: 8 }, tiers: [{ meleePlus: 3 }, { meleePlus: 5 }, { meleePlus: 8 }], tierText: ['การ์ดประชิด +3', 'การ์ดประชิด +5', 'การ์ดประชิด +8'], look: { hue: 4, sat: .5, light: 0, aura: 'ember' }, cards: ['skill', 'whirl', 'riposteCut', 'stormBlade'] },
-    ranger: { name: 'นักล่า', titles: ['นักล่า', 'พรานไพร', 'เนตรอินทรี'], icon: '➶', col: '#3f8f3a', desc: 'ระยะไกล แม่นยำ', passive: 'การ์ดระยะไกล ระยะ +1', mods: { crit: .06 }, tiers: [{ rangePlus: 1 }, { rangePlus: 1, rangedMult: 1.15 }, { rangePlus: 2, rangedMult: 1.25 }], tierText: ['การ์ดไกล ระยะ +1', 'ไกล ระยะ +1 แรง +15%', 'ไกล ระยะ +2 แรง +25%'], look: { hue: 105, sat: .42, light: .02, aura: 'leaf' }, cards: ['snipe', 'dive', 'arrowRain', 'sunfall'] },
-    mage: { name: 'จอมเวท', titles: ['จอมเวท', 'มหาเวท', 'ผู้ถักดารา'], icon: '✶', col: '#7a4fd0', desc: 'พลังธาตุ ตัวบาง', passive: 'การ์ดธาตุแรงขึ้น ×1.15', mods: { spell: 3, hp: -6 }, tiers: [{ spellMult: 1.15 }, { spellMult: 1.25 }, { spellMult: 1.4 }], tierText: ['การ์ดธาตุ ×1.15', 'การ์ดธาตุ ×1.25', 'การ์ดธาตุ ×1.4'], look: { hue: 272, sat: .55, light: .02, aura: 'spark' }, cards: ['thunder', 'frost', 'chainCast', 'spellCollapse'] },
-    cleric: { name: 'นักบวช', titles: ['นักบวช', 'ผู้จุดประทีป', 'ผู้เชิญอรุณ'], icon: '✚', col: '#d8c06a', desc: 'ฟื้นฟูและปกป้อง', passive: 'การ์ดฟื้นฟู/ป้องกัน ได้ผล ×1.4', mods: { spell: 1, hp: 4 }, tiers: [{ supportMult: 1.4 }, { supportMult: 1.6 }, { supportMult: 2 }], tierText: ['ฟื้นฟู/ป้องกัน ×1.4', 'ฟื้นฟู/ป้องกัน ×1.6', 'ฟื้นฟู/ป้องกัน ×2'], look: { hue: 44, sat: .22, light: .5, aura: 'halo' }, cards: ['mend', 'bless', 'cleanseLight', 'dawnWard'] },
-    rogue: { name: 'โจร', titles: ['โจร', 'เงาเร้น', 'ราชันไร้เงา'], icon: '☾', col: '#4a4f74', desc: 'ลอบตี ฉวยจังหวะ', passive: 'ตีด้านหลัง/ข้าง แรงขึ้นอีก ×1.15', mods: { crit: .1, armor: -1 }, tiers: [{ flankPlus: 1.15 }, { flankPlus: 1.25 }, { flankPlus: 1.5, meleePlus: 9 }], tierText: ['ตีข้าง/หลัง ×1.15', 'ตีข้าง/หลัง ×1.25', 'ตีข้าง/หลัง ×1.5 · ประชิด +9'], look: { hue: 232, sat: .22, light: -.14, aura: 'shadow' }, cards: ['backstab', 'ambush', 'shadowFlip', 'moonless'], need: ['ranger', 3] },
-    guardian: { name: 'อัศวินโล่', titles: ['อัศวินโล่', 'ปราการเหล็ก', 'ผู้ค้ำขุนเขา'], icon: '⛨', col: '#4f7fb0', desc: 'กำแพงของทีม', passive: 'การ์ดป้องกัน +4 · เกราะหนา', mods: { armor: 2, hp: 12, power: -1 }, tiers: [{ guardPlus: 4 }, { guardPlus: 6 }, { guardPlus: 10 }], tierText: ['การ์ดป้องกัน +4', 'การ์ดป้องกัน +6', 'การ์ดป้องกัน +10'], look: { hue: 208, sat: .42, light: .06, aura: 'shield' }, cards: ['wall', 'formation', 'coverShield', 'lastRampart'], need: ['warrior', 3] }
+    adventurer: { name: 'Adventurer', icon: '✦', col: '#8a9a6a', desc: 'ยังไม่เลือกทาง · ทุกอย่างสมดุล', passive: 'ไม่มี', mods: {}, look: null, cards: [] },
+    warrior: { name: 'Warrior', titles: ['Warrior', 'Warlord', 'Blademaster'], icon: '⚔', col: '#c8402e', desc: 'ประชิดตัว ทนทาน', passive: 'การ์ดโจมตีประชิด +3', mods: { power: 2, armor: 1, hp: 8 }, tiers: [{ meleePlus: 3 }, { meleePlus: 5 }, { meleePlus: 8 }], tierText: ['การ์ดประชิด +3', 'การ์ดประชิด +5', 'การ์ดประชิด +8'], look: { hue: 4, sat: .5, light: 0, aura: 'ember' }, cards: ['skill', 'whirl', 'riposteCut', 'stormBlade'] },
+    ranger: { name: 'Ranger', titles: ['Ranger', 'Trailblazer', 'Eagle Eye'], icon: '➶', col: '#3f8f3a', desc: 'ระยะไกล แม่นยำ', passive: 'การ์ดระยะไกล ระยะ +1', mods: { crit: .06 }, tiers: [{ rangePlus: 1 }, { rangePlus: 1, rangedMult: 1.15 }, { rangePlus: 2, rangedMult: 1.25 }], tierText: ['การ์ดไกล ระยะ +1', 'ไกล ระยะ +1 แรง +15%', 'ไกล ระยะ +2 แรง +25%'], look: { hue: 105, sat: .42, light: .02, aura: 'leaf' }, cards: ['snipe', 'dive', 'arrowRain', 'sunfall'] },
+    mage: { name: 'Mage', titles: ['Mage', 'Archmage', 'Starweaver'], icon: '✶', col: '#7a4fd0', desc: 'พลังธาตุ ตัวบาง', passive: 'การ์ดธาตุแรงขึ้น ×1.15', mods: { spell: 3, hp: -6 }, tiers: [{ spellMult: 1.15 }, { spellMult: 1.25 }, { spellMult: 1.4 }], tierText: ['การ์ดธาตุ ×1.15', 'การ์ดธาตุ ×1.25', 'การ์ดธาตุ ×1.4'], look: { hue: 272, sat: .55, light: .02, aura: 'spark' }, cards: ['thunder', 'frost', 'chainCast', 'spellCollapse'] },
+    cleric: { name: 'Cleric', titles: ['Cleric', 'Lightbearer', 'Dawncaller'], icon: '✚', col: '#d8c06a', desc: 'ฟื้นฟูและปกป้อง', passive: 'การ์ดฟื้นฟู/ป้องกัน ได้ผล ×1.4', mods: { spell: 1, hp: 4 }, tiers: [{ supportMult: 1.4 }, { supportMult: 1.6 }, { supportMult: 2 }], tierText: ['ฟื้นฟู/ป้องกัน ×1.4', 'ฟื้นฟู/ป้องกัน ×1.6', 'ฟื้นฟู/ป้องกัน ×2'], look: { hue: 44, sat: .22, light: .5, aura: 'halo' }, cards: ['mend', 'bless', 'cleanseLight', 'dawnWard'] },
+    rogue: { name: 'Rogue', titles: ['Rogue', 'Shade', 'Phantom'], icon: '☾', col: '#4a4f74', desc: 'ลอบตี ฉวยจังหวะ', passive: 'ตีด้านหลัง/ข้าง แรงขึ้นอีก ×1.15', mods: { crit: .1, armor: -1 }, tiers: [{ flankPlus: 1.15 }, { flankPlus: 1.25 }, { flankPlus: 1.5, meleePlus: 9 }], tierText: ['ตีข้าง/หลัง ×1.15', 'ตีข้าง/หลัง ×1.25', 'ตีข้าง/หลัง ×1.5 · ประชิด +9'], look: { hue: 232, sat: .22, light: -.14, aura: 'shadow' }, cards: ['backstab', 'ambush', 'shadowFlip', 'moonless'], need: ['ranger', 3] },
+    guardian: { name: 'Guardian', titles: ['Guardian', 'Bulwark', 'Colossus'], icon: '⛨', col: '#4f7fb0', desc: 'กำแพงของทีม', passive: 'การ์ดป้องกัน +4 · เกราะหนา', mods: { armor: 2, hp: 12, power: -1 }, tiers: [{ guardPlus: 4 }, { guardPlus: 6 }, { guardPlus: 10 }], tierText: ['การ์ดป้องกัน +4', 'การ์ดป้องกัน +6', 'การ์ดป้องกัน +10'], look: { hue: 208, sat: .42, light: .06, aura: 'shield' }, cards: ['wall', 'formation', 'coverShield', 'lastRampart'], need: ['warrior', 3] }
   };
   /* v98.1675 · job tiers (owner 26 Dec): every line has 9 levels — Basic 1–3 · Advance 4–6 · Expert 7–9. One line alone climbs to Expert;
      or 2–3 Advance lines are mixed (c.job = main line, c.mix = the others): 2 lines use the Advance values, 3 lines the Basic values but keep every line's cards.
@@ -215,41 +216,41 @@
   /* v98.1676 · every mix of lines is a job of its own: a name, one signature card (id = the key, rule in js/flat-battle.js CARD, played only while that very mix is worn)
      and one trait: when `on` happens, `do` is given (js/flat-battle.js TRAIT). Order of the lines worn does not matter. */
   const MIX = {
-    mixWR: { name: 'นักดาบพเนจร', desc: 'ไล่ต้อนจากไกล ปิดฉากด้วยคมดาบ', lines: ['warrior', 'ranger'], on: 'kill', do: { st: 10 } },
-    mixWM: { name: 'นักดาบเวท', desc: 'คมดาบที่มีวงจรเวทไหลอยู่ข้างใน', lines: ['warrior', 'mage'], on: 'spell', do: { ambush: 1.15 } },
-    mixWC: { name: 'นักรบแสงรุ่ง', desc: 'บุกแนวหน้าและยังยืนได้เสมอ', lines: ['warrior', 'cleric'], on: 'melee', do: { heal: 3 } },
-    mixWS: { name: 'นักดาบเงา', desc: 'ฟันสองครั้งก่อนอีกฝ่ายจะหันทัน', lines: ['warrior', 'rogue'], on: 'back', do: { st: 4 } },
-    mixWG: { name: 'ขุนพล', desc: 'นำหน้าทั้งแถวและไม่ถอย', lines: ['warrior', 'guardian'], on: 'turn', do: { guard: 4 } },
-    mixRM: { name: 'พรานเวท', desc: 'ศรทุกดอกมีเวทเดินทางไปด้วย', lines: ['ranger', 'mage'], on: 'spell', do: { status: ['weak', 0.25] } },
-    mixRC: { name: 'ผู้เฝ้าพงไพร', desc: 'ป่าให้ชีวิตแก่คนที่รู้จักขอ', lines: ['ranger', 'cleric'], on: 'turn', do: { heal: 3 } },
-    mixRS: { name: 'นักล่าเงา', desc: 'เหยื่อไม่เคยรู้ว่าถูกตามมา', lines: ['ranger', 'rogue'], on: 'start', do: { ambush: 1.4 } },
-    mixRG: { name: 'ยามชายแดน', desc: 'เห็นก่อน ยิงก่อน และยืนอยู่จนเช้า', lines: ['ranger', 'guardian'], on: 'ranged', do: { guard: 4 } },
-    mixMC: { name: 'ปราชญ์แสง', desc: 'รู้ว่าเวทใดทำลาย และเวทใดเยียวยา', lines: ['mage', 'cleric'], on: 'heal', do: { focus: 1.2 } },
-    mixMS: { name: 'นักมายา', desc: 'สิ่งที่เห็นไม่ใช่สิ่งที่อยู่ตรงนั้น', lines: ['mage', 'rogue'], on: 'kill', do: { evade: 1 } },
-    mixMG: { name: 'ผู้ผนึกศิลา', desc: 'ก่อกำแพงด้วยถ้อยคำ', lines: ['mage', 'guardian'], on: 'spell', do: { guard: 4 } },
-    mixCS: { name: 'หมอเงา', desc: 'ยากับพิษต่างกันแค่ปริมาณ', lines: ['cleric', 'rogue'], on: 'crit', do: { heal: 8 } },
-    mixCG: { name: 'ผู้พิทักษ์วิหาร', desc: 'โล่หนึ่งใบสำหรับทุกคนข้างหลัง', lines: ['cleric', 'guardian'], on: 'turn', do: { teamHeal: 2 } },
-    mixSG: { name: 'องครักษ์เงา', desc: 'ยืนอยู่ในที่ที่ไม่มีใครสังเกต', lines: ['rogue', 'guardian'], on: 'start', do: { counter: 1, guard: 8 } },
-    mixWRM: { name: 'จอมสมรภูมิ', desc: 'ใช้ทุกอย่างที่สนามรบมีให้', lines: ['warrior', 'ranger', 'mage'], on: 'switch', do: { guard: 3 } },
-    mixWRC: { name: 'ธงนำคาราวาน', desc: 'พาทุกคนไปถึงปลายทาง', lines: ['warrior', 'ranger', 'cleric'], on: 'kill', do: { teamHeal: 4 } },
-    mixWRS: { name: 'จ้าวป่าทมิฬ', desc: 'ล่าเป็นฝูงแม้จะมาคนเดียว', lines: ['warrior', 'ranger', 'rogue'], on: 'kill', do: { ambush: 1.3 } },
-    mixWRG: { name: 'นายกองหน้าด่าน', desc: 'สั่งครั้งเดียว ทั้งแนวขยับพร้อมกัน', lines: ['warrior', 'ranger', 'guardian'], on: 'start', do: { teamGuard: 8 } },
-    mixWMC: { name: 'อัศวินรุ่งอรุณ', desc: 'ดาบ เวท และแสงในคนคนเดียว', lines: ['warrior', 'mage', 'cleric'], on: 'switch', do: { heal: 3 } },
-    mixWMS: { name: 'นักดาบมายา', desc: 'ฟันจริงหนึ่ง ฟันลวงสาม', lines: ['warrior', 'mage', 'rogue'], on: 'crit', do: { focus: 1.25 } },
-    mixWMG: { name: 'อัศวินอาคม', desc: 'เกราะที่มีสายฟ้าวิ่งอยู่ข้างใน', lines: ['warrior', 'mage', 'guardian'], on: 'melee', do: { guard: 3 } },
-    mixWCS: { name: 'ดาบสองใจ', desc: 'ช่วยคนด้วยมือที่เพิ่งถือดาบ', lines: ['warrior', 'cleric', 'rogue'], on: 'back', do: { heal: 4 } },
-    mixWCG: { name: 'แม่ทัพประทีป', desc: 'ที่ใดมีแสงนี้ ที่นั่นยังมีแนวรบ', lines: ['warrior', 'cleric', 'guardian'], on: 'guard', do: { heal: 3 } },
-    mixWSG: { name: 'แม่ทัพเงา', desc: 'ชนะศึกก่อนที่ศึกจะเริ่ม', lines: ['warrior', 'rogue', 'guardian'], on: 'kill', do: { guard: 8 } },
-    mixRMC: { name: 'ผู้ฟังเสียงดาว', desc: 'เงียบพอจะได้ยินว่าท้องฟ้าพูดอะไร', lines: ['ranger', 'mage', 'cleric'], on: 'ranged', do: { heal: 3 } },
-    mixRMS: { name: 'พรานมายา', desc: 'กับดักที่ดีที่สุดคือสิ่งที่เหยื่ออยากเชื่อ', lines: ['ranger', 'mage', 'rogue'], on: 'crit', do: { evade: 1 } },
-    mixRMG: { name: 'ผู้เฝ้าหอดารา', desc: 'หอคอยอยู่ตรงที่เขายืน', lines: ['ranger', 'mage', 'guardian'], on: 'start', do: { focus: 1.3 } },
-    mixRCS: { name: 'หมอพเนจร', desc: 'มียาสำหรับทุกอย่าง รวมถึงคนที่ไม่ยอมหลับ', lines: ['ranger', 'cleric', 'rogue'], on: 'turn', do: { st: 4 } },
-    mixRCG: { name: 'ผู้คุ้มครองพงไพร', desc: 'ป่าทั้งป่ายืนอยู่ข้างหลังเขา', lines: ['ranger', 'cleric', 'guardian'], on: 'heal', do: { guard: 4 } },
-    mixRSG: { name: 'ผู้วางกับดัก', desc: 'รู้ว่าศัตรูจะเหยียบตรงไหน', lines: ['ranger', 'rogue', 'guardian'], on: 'ranged', do: { status: ['bind', 0.2] } },
-    mixMCS: { name: 'ผู้เสกจันทรา', desc: 'ยืมแสงจากดวงจันทร์และไม่เคยคืน', lines: ['mage', 'cleric', 'rogue'], on: 'spell', do: { heal: 2 } },
-    mixMCG: { name: 'ผู้ผนึกแสง', desc: 'ขังแสงไว้ในผลึกเพื่อวันที่มืดที่สุด', lines: ['mage', 'cleric', 'guardian'], on: 'guard', do: { focus: 1.15 } },
-    mixMSG: { name: 'ผู้คุมกระจกเงา', desc: 'ทุกการโจมตีมีทางกลับ', lines: ['mage', 'rogue', 'guardian'], on: 'switch', do: { focus: 1.15 } },
-    mixCSG: { name: 'ผู้เฝ้ารัตติกาล', desc: 'ตื่นอยู่เพื่อให้คนอื่นได้หลับ', lines: ['cleric', 'rogue', 'guardian'], on: 'low', do: { heal: 6 } }
+    mixWR: { name: 'Strider', desc: 'ไล่ต้อนจากไกล ปิดฉากด้วยคมดาบ', lines: ['warrior', 'ranger'], on: 'kill', do: { st: 10 } },
+    mixWM: { name: 'Spellblade', desc: 'คมดาบที่มีวงจรเวทไหลอยู่ข้างใน', lines: ['warrior', 'mage'], on: 'spell', do: { ambush: 1.15 } },
+    mixWC: { name: 'Crusader', desc: 'บุกแนวหน้าและยังยืนได้เสมอ', lines: ['warrior', 'cleric'], on: 'melee', do: { heal: 3 } },
+    mixWS: { name: 'Shadowblade', desc: 'ฟันสองครั้งก่อนอีกฝ่ายจะหันทัน', lines: ['warrior', 'rogue'], on: 'back', do: { st: 4 } },
+    mixWG: { name: 'Vanguard', desc: 'นำหน้าทั้งแถวและไม่ถอย', lines: ['warrior', 'guardian'], on: 'turn', do: { guard: 4 } },
+    mixRM: { name: 'Spellbow', desc: 'ศรทุกดอกมีเวทเดินทางไปด้วย', lines: ['ranger', 'mage'], on: 'spell', do: { status: ['weak', 0.25] } },
+    mixRC: { name: 'Warden', desc: 'ป่าให้ชีวิตแก่คนที่รู้จักขอ', lines: ['ranger', 'cleric'], on: 'turn', do: { heal: 3 } },
+    mixRS: { name: 'Stalker', desc: 'เหยื่อไม่เคยรู้ว่าถูกตามมา', lines: ['ranger', 'rogue'], on: 'start', do: { ambush: 1.4 } },
+    mixRG: { name: 'Sentinel', desc: 'เห็นก่อน ยิงก่อน และยืนอยู่จนเช้า', lines: ['ranger', 'guardian'], on: 'ranged', do: { guard: 4 } },
+    mixMC: { name: 'Sage', desc: 'รู้ว่าเวทใดทำลาย และเวทใดเยียวยา', lines: ['mage', 'cleric'], on: 'heal', do: { focus: 1.2 } },
+    mixMS: { name: 'Illusionist', desc: 'สิ่งที่เห็นไม่ใช่สิ่งที่อยู่ตรงนั้น', lines: ['mage', 'rogue'], on: 'kill', do: { evade: 1 } },
+    mixMG: { name: 'Geomancer', desc: 'ก่อกำแพงด้วยถ้อยคำ', lines: ['mage', 'guardian'], on: 'spell', do: { guard: 4 } },
+    mixCS: { name: 'Apothecary', desc: 'ยากับพิษต่างกันแค่ปริมาณ', lines: ['cleric', 'rogue'], on: 'crit', do: { heal: 8 } },
+    mixCG: { name: 'Templar', desc: 'โล่หนึ่งใบสำหรับทุกคนข้างหลัง', lines: ['cleric', 'guardian'], on: 'turn', do: { teamHeal: 2 } },
+    mixSG: { name: 'Shadowguard', desc: 'ยืนอยู่ในที่ที่ไม่มีใครสังเกต', lines: ['rogue', 'guardian'], on: 'start', do: { counter: 1, guard: 8 } },
+    mixWRM: { name: 'Warmaster', desc: 'ใช้ทุกอย่างที่สนามรบมีให้', lines: ['warrior', 'ranger', 'mage'], on: 'switch', do: { guard: 3 } },
+    mixWRC: { name: 'Banneret', desc: 'พาทุกคนไปถึงปลายทาง', lines: ['warrior', 'ranger', 'cleric'], on: 'kill', do: { teamHeal: 4 } },
+    mixWRS: { name: 'Packlord', desc: 'ล่าเป็นฝูงแม้จะมาคนเดียว', lines: ['warrior', 'ranger', 'rogue'], on: 'kill', do: { ambush: 1.3 } },
+    mixWRG: { name: 'Captain', desc: 'สั่งครั้งเดียว ทั้งแนวขยับพร้อมกัน', lines: ['warrior', 'ranger', 'guardian'], on: 'start', do: { teamGuard: 8 } },
+    mixWMC: { name: 'Paladin', desc: 'ดาบ เวท และแสงในคนคนเดียว', lines: ['warrior', 'mage', 'cleric'], on: 'switch', do: { heal: 3 } },
+    mixWMS: { name: 'Mirage Blade', desc: 'ฟันจริงหนึ่ง ฟันลวงสาม', lines: ['warrior', 'mage', 'rogue'], on: 'crit', do: { focus: 1.25 } },
+    mixWMG: { name: 'Rune Knight', desc: 'เกราะที่มีสายฟ้าวิ่งอยู่ข้างใน', lines: ['warrior', 'mage', 'guardian'], on: 'melee', do: { guard: 3 } },
+    mixWCS: { name: 'Redeemer', desc: 'ช่วยคนด้วยมือที่เพิ่งถือดาบ', lines: ['warrior', 'cleric', 'rogue'], on: 'back', do: { heal: 4 } },
+    mixWCG: { name: 'Marshal', desc: 'ที่ใดมีแสงนี้ ที่นั่นยังมีแนวรบ', lines: ['warrior', 'cleric', 'guardian'], on: 'guard', do: { heal: 3 } },
+    mixWSG: { name: 'Strategist', desc: 'ชนะศึกก่อนที่ศึกจะเริ่ม', lines: ['warrior', 'rogue', 'guardian'], on: 'kill', do: { guard: 8 } },
+    mixRMC: { name: 'Stargazer', desc: 'เงียบพอจะได้ยินว่าท้องฟ้าพูดอะไร', lines: ['ranger', 'mage', 'cleric'], on: 'ranged', do: { heal: 3 } },
+    mixRMS: { name: 'Trickster', desc: 'กับดักที่ดีที่สุดคือสิ่งที่เหยื่ออยากเชื่อ', lines: ['ranger', 'mage', 'rogue'], on: 'crit', do: { evade: 1 } },
+    mixRMG: { name: 'Skywarden', desc: 'หอคอยอยู่ตรงที่เขายืน', lines: ['ranger', 'mage', 'guardian'], on: 'start', do: { focus: 1.3 } },
+    mixRCS: { name: 'Herbalist', desc: 'มียาสำหรับทุกอย่าง รวมถึงคนที่ไม่ยอมหลับ', lines: ['ranger', 'cleric', 'rogue'], on: 'turn', do: { st: 4 } },
+    mixRCG: { name: 'Grovekeeper', desc: 'ป่าทั้งป่ายืนอยู่ข้างหลังเขา', lines: ['ranger', 'cleric', 'guardian'], on: 'heal', do: { guard: 4 } },
+    mixRSG: { name: 'Trapper', desc: 'รู้ว่าศัตรูจะเหยียบตรงไหน', lines: ['ranger', 'rogue', 'guardian'], on: 'ranged', do: { status: ['bind', 0.2] } },
+    mixMCS: { name: 'Mooncaller', desc: 'ยืมแสงจากดวงจันทร์และไม่เคยคืน', lines: ['mage', 'cleric', 'rogue'], on: 'spell', do: { heal: 2 } },
+    mixMCG: { name: 'Lightbinder', desc: 'ขังแสงไว้ในผลึกเพื่อวันที่มืดที่สุด', lines: ['mage', 'cleric', 'guardian'], on: 'guard', do: { focus: 1.15 } },
+    mixMSG: { name: 'Mirrorkeeper', desc: 'ทุกการโจมตีมีทางกลับ', lines: ['mage', 'rogue', 'guardian'], on: 'switch', do: { focus: 1.15 } },
+    mixCSG: { name: 'Nightwatcher', desc: 'ตื่นอยู่เพื่อให้คนอื่นได้หลับ', lines: ['cleric', 'rogue', 'guardian'], on: 'low', do: { heal: 6 } }
   };
   const ON_TH = { start: 'เริ่มการต่อสู้', turn: 'ต้นเทิร์นทุกครั้ง', low: 'ต้นเทิร์นเมื่อ HP ต่ำกว่า 40%', kill: 'ล้มศัตรูด้วยการ์ด', spell: 'ใช้การ์ดธาตุ', melee: 'ตีด้วยการ์ดประชิด', ranged: 'ตีด้วยการ์ดระยะไกล', heal: 'ใช้การ์ดที่ฟื้น HP', guard: 'ใช้การ์ดที่ให้ป้องกัน', switch: 'สลับใช้การ์ดคนละสาย', crit: 'ตีติดคริติคอล', back: 'ตีจากข้างหลัง' };
   const ST_TH = { weak: 'อ่อนแรง', bind: 'ติดเถาวัลย์' };

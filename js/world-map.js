@@ -21,7 +21,7 @@
   const IN3D = !!window.World3D && !LORE && SCx === 2 && !!G.generate.real; let V3 = null;
   const K = G.key, wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let bord = null, bordSegs = [], bordNames = [], hamletList = [], placeList = [], realmMap = null, frontierD = new Map(), frontD = new Map();   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
+  let bord = null, bordSegs = [], bordNames = [], placeList = [], realmMap = null, frontierD = new Map(), frontD = new Map();   /* v98.1295 · the polity border layer (tint) + border lines + realm names */
   let W = 0, H = 0, dpr = 1, world = null, S = null, busy = false, modalOpen = false, hover = null;
   const cam = { x: WW / 2, y: WH / 2, z: 1, tx: null, ty: null, tz: null }, token = { x: 0, y: 0, bob: 0, walking: false, face: 1 };
 
@@ -181,11 +181,6 @@
   function sign(p, txt, col, size, up, near = 0) { const q = V3.spot(p.x, p.y, up); if (!q.on || q.k < near) return; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.font = `700 ${size}px VillageThai,system-ui,sans-serif`; const w = g.measureText(txt).width / 2 + 4, b = [q.x - w, q.y - size, q.x + w, q.y + 5]; if (!written.some(o => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1])) { written.push(b); label(g, txt, q.x, q.y, col, size) } g.restore() }
   function drawBorders() {
     if (bord) g.drawImage(bord, 0, 0, WW, WH);
-    /* v98.1301 · hamlets (js/realm-map.js · unnamed, map only) — little roofs, shown when zoomed in */
-    if (hamletList.length && cam.z > .28) { const vx0h = cam.x - W / 2 / cam.z - 30, vx1h = cam.x + W / 2 / cam.z + 30, vy0h = cam.y - H / 2 / cam.z - 30, vy1h = cam.y + H / 2 / cam.z + 30; g.save(); g.globalAlpha = Math.min(1, (cam.z - .28) / .12);
-      for (const hm of hamletList) { const p = center(hm.c, hm.r); if (p.x < vx0h || p.x > vx1h || p.y < vy0h || p.y > vy1h) continue; const sz = 9 * hm.s * (hm.big ? 1.35 : 1);
-        house(g, p.x - sz * .4, p.y + 2, sz, '#a8462f'); if (hm.big) house(g, p.x + sz * .45, p.y + 5, sz * .85, '#b4523a') }
-      g.restore() }
     /* v98.1307 · canon places with no name yet (§M14): a sign on the map + a role label when zoomed in */
     if (placeList.length) { g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
       for (const o of placeList) { const p = center(o.c, o.r), fs = Math.max(16, 16 / cam.z); placeBadge(o.kind, p.x, p.y, fs);
@@ -216,7 +211,6 @@
       const SW = window.StoryMapWorld, gk = window.WorldScale?.geo || { k: window.NORCHORTAL?.scale || 1, o: [0, 0] }, land = h => h && h.biome !== 'water', realm = new Map();
       const RMm = window.RealmMap?.realms(world, gk);   /* v98.1301 · borders that follow rivers and ridges (js/realm-map.js) · else the zone polygons */
       for (const h of all) if (land(h)) realm.set(h, RMm ? (RMm.get(K(h.c, h.r)) ?? null) : SW.realmAtCell(h.c, h.r, gk.k, gk.o));
-      hamletList = window.RealmMap ? RealmMap.hamlets(world, gk, RMm) : [];
       /* v98.1308 · step 4 (js/realm-rules.js): who holds each hex + how far it is from the frontier and from the Talchor–Nuleth war line */
       realmMap = new Map(); for (const [h, z] of realm) realmMap.set(K(h.c, h.r), z);
       { const bfs = seed => { const d = new Map(), q = []; for (const h of seed) { d.set(K(h.c, h.r), 0); q.push(h) } for (let i = 0; i < q.length; i++) { const h = q[i], dd = d.get(K(h.c, h.r)); if (dd >= 40) continue; for (const [c, r] of G.neighbors(h.c, h.r)) { const n = tile(c, r), k = K(c, r); if (!land(n) || d.has(k)) continue; d.set(k, dd + 1); q.push(n) } } return d };
@@ -639,7 +633,7 @@
   }
   /* the land is made behind a curtain; the panels of the game already work in front of it */
   async function start3d() {
-    const W3 = window.World3D, stands = new Map(hamletList.map(h => [K(h.c, h.r), 'hamlet'])); for (const o of placeList) stands.set(K(o.c, o.r), o.kind === 'fort' ? 'tower' : 'hamlet'); for (const k of window.SideQuests?.TOWERS || []) { const o = SideQuests.locate(world, G, k); if (o) stands.set(K(o.c, o.r), 'tower') }
+    const W3 = window.World3D, stands = new Map(); for (const o of placeList) stands.set(K(o.c, o.r), o.kind === 'fort' ? 'tower' : 'hamlet'); for (const k of window.SideQuests?.TOWERS || []) { const o = SideQuests.locate(world, G, k); if (o) stands.set(K(o.c, o.r), 'tower') }
     const v = await W3.make({ world, G, stands, gone: t => !!S.cleared[K(t.c, t.r)] }); v.resize(W, H); v.borders(bordSegs, bord, WW, WH); V3 = v; fogDirty = true; mist3d(true); await v.settle(cam); cv.style.background = 'none'; requestAnimationFrame(() => W3.shown(v));
   }
 
