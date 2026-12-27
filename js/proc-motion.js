@@ -14,7 +14,9 @@ function set(key,cfg){const a={...all()};if(!cfg||cfg.type==='auto')delete a[key
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h%1000/1000*6.283};
 function defaultFor(info){if(info&&info.npc&&info.pose==='walk')return{type:'bob',amp:.3,speed:.6};   /* v98.968 · a person drawn by VillagerDraw (NPC / friend in the village) bobs with every step by default — 0.3× strength · 0.6× speed — whatever the number of walk frames */
  if(!info||(info.frames||1)>1)return null;if(info.pose==='idle'||info.pose==='guard')return info.skipIdle?null:{type:'breathe',amp:info.pose==='guard'?.6:1,speed:1};if(info.pose==='walk')return{type:'bob',amp:.3,speed:.6};return null}
-function config(key,info){const s=all()[key];return s?(s.type==='none'?null:s):defaultFor(info)}
+/* v98.1698 · a walk drawn with 4 pictures or more already rises and sinks with its own steps: the code hop on top of it had another rhythm and shook the body up and down, also where a saved setting asked for it (owner 27 Dec 2026) */
+const ownWalk=info=>!!info&&info.pose==='walk'&&(info.frames||1)>=4;
+function config(key,info){const s=all()[key],c=s?(s.type==='none'?null:s):defaultFor(info);return c&&c.type==='bob'&&ownWalk(info)?null:c}
 // matrix [a,b,c,d,e,f] for ctx.transform, origin = feet, h = drawn sprite height in px
 function matrix(cfg,time,h,id){const A=cfg.amp??1,w=(cfg.speed??1),ph=hash(id),T=time/1000;
  switch(cfg.type){

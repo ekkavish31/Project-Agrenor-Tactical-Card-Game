@@ -25,7 +25,10 @@ for (const [char, weapon, name] of [
     if ((dir === 'NE' || dir === 'NW') && !(attacks.setFor(char, weapon).backSrcs && attacks.hasBack(attacks.setFor(char, weapon)))) { assert.equal(start, null); assert.equal(impact, null); continue }
     assert.ok(start && impact);
     assert.equal(start.n, 1);
-    assert.equal(impact.n, ['bowdraw', 'read'].includes(name) ? 1 : 3);
+    /* v98.1698 · the wind-up is held on the picture with the weapon farthest back; held on picture 1, picture 2 opens the strike */
+    const one = ['bowdraw', 'read'].includes(name), hold = attacks.holdOf(char, name, dir), held = attacks.pick(char, weapon, 'windup', 5000, profile, dir), blow = attacks.pick(char, weapon, 'strike', profile.strikeMs * .5, profile, dir);
+    assert.equal(held.n, one ? 1 : hold); assert.equal(blow.n, one ? 1 : 3);
+    assert.equal(impact.n, one ? 1 : hold === 1 ? 2 : 3);
     assert.ok(fs.existsSync(path.join(root, impact.src)), impact.src);
     assert.ok(anchors.get(owner, impact.anchorKey, dir), owner + ' ' + impact.anchorKey + ' ' + dir);
   }
@@ -33,7 +36,7 @@ for (const [char, weapon, name] of [
 // A studio override remains authoritative for rear views, including its own reflection flag.
 const profile = profiles.get('slash');
 const custom = { slashFrames: [1, 2, 3, 4].map(n => ({ src: 'custom-' + n, flipImage: false })) };
-assert.equal(attacks.pick('female', 'sword', 'strike', 0, profile, 'NE', custom).src, 'custom-3');
+assert.equal(attacks.pick('female', 'sword', 'strike', 60, profile, 'NE', custom).src, 'custom-3');
 assert.equal(attacks.pick('female', 'sword', 'strike', 0, profile, 'NE', custom).flip, false);
 assert.equal(attacks.pick('female', 'sword', 'guard', 0, profile, 'SW'), null);
 assert.equal(attacks.setFor('bram', 'bow'), null);

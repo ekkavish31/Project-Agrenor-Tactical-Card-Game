@@ -2180,13 +2180,13 @@
     if (u._lp !== name) { u._lp = name; u._pt = t }
     if (OLDPOSE || (name !== 'windup' && name !== 'strike')) return m;
     const e = Math.max(0, t - u._pt), T = MON[u.evoShow || u.kind] || MT, fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, up = ['NE', 'NW'].includes(u.dir) ? -1 : 1, ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-    const far = u._far || ((T.range || 1) > 2 && !T.boss && !u.boss), size = Math.min(1.2, Math.max(.75, T.scale || 1)), back = (far ? .03 : .14) * UNIT * size, reach = .26 * UNIT * size;   /* reach: the muzzle touches the target; more and the head goes behind a target standing in front */
+    const far = u._far || ((T.range || 1) > 2 && !T.boss && !u.boss), size = Math.min(1.2, Math.max(.75, T.scale || 1)), bare = !/-windup$/.test(window.MonsterArt?.resolveClip(T.artAs || u.evoShow || u.kind, u.dir, 'windup')?.id || ''), coil = bare ? .11 : .05, back = (far ? .03 : bare ? .2 : .14) * UNIT * size, reach = .26 * UNIT * size;   /* reach: the muzzle touches the target; more and the head goes behind a target standing in front */
     let d, lean, hop = 0;   /* d = pixels toward the target */
-    if (name === 'windup') { const k = ease(e / 320); d = -back * k; lean = (far ? -.02 : -.05) * k }
+    if (name === 'windup') { const k = ease(e / 320); d = -back * k; lean = (far ? -.02 : -coil) * k }   /* v98.1698 · bare: no wind-up picture of its own → the standing one coils deeper, so the charge can be read */
     else if (far) { const k = ease(e / 60), out = 1 - ease((e - 90) / 260); d = -back - 3 * k; d *= out; lean = -.03 * out }
     else {
       const hit = u._hitAt || 160, run = Math.min(130, hit), k = Math.min(1, Math.max(0, (e - (hit - run)) / run)), q = k * k * (3 - 2 * k), o = Math.min(1, Math.max(0, (e - hit - 110) / 300)), out = 1 - o * o * (3 - 2 * o);
-      d = (-back + (back + reach) * q) * out; lean = (-.05 + .15 * q) * out; hop = -5 * Math.sin(Math.PI * k);
+      d = (-back + (back + reach) * q) * out; lean = (-coil + (.1 + coil) * q) * out; hop = -5 * Math.sin(Math.PI * k);
     }
     return Object.assign(m, { dx: fs * d, dy: up * d * .4 + hop, rot: fs * lean });
   }
@@ -2228,7 +2228,7 @@
      · guard: held up in front with a shimmer arc · hit: hangs loose. Allies carry their class weapon the same way. */
   const FLOATPOSE = ['windup', 'strike', 'guard', 'hit'], ALLYW = { bram: 'hammer', kier: 'sword', mil: 'knife', luna: 'staff', olwen: 'staff' };
   const wkind = k => ['hammer', 'axe', 'log'].includes(k) ? 'blunt' : ['spear', 'rapier'].includes(k) ? 'pierce' : ['staff', 'tome', 'bow'].includes(k) ? 'magic' : 'blade';
-  const actState = (u, t) => ({ act: u.hp <= 0 ? 'down' : u.walking ? 'walk' : (u.pose || 'idle'), e: Math.max(0, t - (u._pt || t)), fs: ['SE', 'NE'].includes(u.dir) ? 1 : -1 });
+  const actState = (u, t) => { const act = u.hp <= 0 ? 'down' : u.walking ? 'walk' : (u.pose || 'idle'); return { act, e: u._lp === act ? Math.max(0, t - (u._pt || t)) : 0, fs: ['SE', 'NE'].includes(u.dir) ? 1 : -1 } };   /* v98.1698 · a pose that has just begun (poseTarget has not stamped it yet) is at 0: it still counted from the pose before, so a companion's blow opened with one frame of its LAST picture */
   const aEase = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), aLerp = (a, b, k) => a + (b - a) * k;
   function floatPos(S, t) {   /* x: forward of the body centre (sprite widths) · y: down from the sprite top · a: degrees, tip up = 0, forward = + */
     const { act, e } = S; let x = .2, y = .4, a = 20, glow = 0;
@@ -2399,7 +2399,7 @@
     }
     if (stance) f = { src: stance.src, flipImage: stance.flip }; u._stance = !!stance;
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
-    let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) atk.ft = atk.n === 3 ? S0.e : atk.n === 4 ? S0.e - (PRa.strikeMs + PRa.hold * .5) : atk.n === 2 ? S0.e - PRa.windMs * .45 : S0.e; if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
+    let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
     u._drawn = u.weapon === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp')) && u.hp > 0 && !u.walking && (!!(stance && !act && !shift) || !!(atk && u.pose === 'windup'));   /* the string hand is at the chin in these pictures: the string goes with it, an arrow on it (tools/build-bow-drawn.py) */
     const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
     const sizeId = heroLookOf(u) === 'female' ? 'hero-female' : 'hero';   /* v98.1577 · the sibling in the team takes the size of THEIR OWN look, not the lead's */
@@ -2419,7 +2419,7 @@
     const onBack = () => stowWeapon(g, u, A, u.weapon, left, top, size, i, u.dir, !!f.flipImage);
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
-    const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, prev: (atk.keyBase || atk.name) + ':' + (atk.n === 1 ? 1 : atk.n - 1), ft: atk.ft }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
+    const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, hold: atk.hold }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
     notePalm(g, u, { p, T0, size, left: heldLeft, top: heldTop, at: stance && !stW ? window.HeroStances.palmOf?.(stance) : null, aw: stW ? { an: stance.anchor, Wd: W } : anchoredW, stance: !!stW, live: !!live, wk: u.weapon, img: i, flip: !!f.flipImage });
     jobAura(g, u, p, size, t, false); if (PROBE) u._src = f.src;
     /* v98.1673 · the left hand: js/offhand.js says where it is in this picture; under the body seen from behind, over it seen from the front */
@@ -2473,13 +2473,16 @@
   /* v98.1194 · the weapon IN THE HAND for a real attack picture (windup / strike / guard): anchor + profile solve (js/weapon-anchors.js · js/attack-profiles.js) → { an, Wd, wi, ghosts, PR, pose } | null */
   /* v98.1546 · the weapon TURNS IN THE FIST between two attack pictures instead of snapping to each one: the angle runs from the last picture's to this one's
      (a blow accelerates into the hit, a wind-up eases), keeps drifting back while it is held, and settles after the follow-through. ghosts = the same turn a moment earlier. */
-  function swingTurn(u, t, key, an, PR, pose) {
+  function swingTurn(u, t, key, an, PR, pose, hold) {
     const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, '');
-    if (S.key !== key) { S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? S.a : null; S.key = key; S.set = set; S.at = t }
-    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, line = PR.path === 'line', T = n === 3 ? Math.max(45, PR.strikeMs * .8) : n === 4 ? 150 : 150;
+    if (S.key !== key) { const fs0 = ['SE', 'NE'].includes(u.dir) ? 1 : -1; S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? (n === 3 && hold === 1 ? S.to : S.a) : n === 1 && hold === 1 && pose === 'windup' && PR.path !== 'line' ? an.a + fs0 * 45 : null;   /* v98.1698 · a wind-up held on its first picture: the weapon is drawn back into it */
+      S.key = key; S.set = set; S.at = t; S.to = an.a }   /* to: picture 2 of the strike is on screen for 2-3 frames only; the blow goes on from the angle it was drawn for, also when a slow machine showed one frame of it */
+    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, line = PR.path === 'line', lead = window.HeroAttacks?.LEAD_IN || 0, T = n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
+    /* v98.1698 · a hand raised over the shoulder holds the weapon BEHIND the head (about 40° back): upright or leaning forward it read as half a wind-up */
+    const fwd = ((fs * an.a + 180) % 360 + 360) % 360 - 180, raised = !line && n === hold && an.y < .34 && Math.abs(fwd) < 80, draw = line ? 2 : raised ? Math.min(75, Math.max(9, fwd + 40)) : 9;
     const ang = tt => { const e = Math.max(0, tt - S.at); let a = an.a;
-      if (S.from != null) { let d = an.a - S.from; if (Math.abs(d) > 200) d -= Math.sign(d) * 360; const k = Math.min(1, e / T), q = n === 3 ? k * k * (2.2 - 1.2 * k) : 1 - Math.pow(1 - k, 3); a = S.from + d * q; if (n === 3 && k >= 1) a += Math.sign(d) * (line ? 1 : 7) * (1 - Math.exp(-(e - T) / 70)) }
-      if (pose === 'windup') a -= fs * (line ? 2 : 9) * (1 - Math.exp(-e / 320)) - Math.sin(tt * .021) * .5;
+      if (S.from != null) { let d = an.a - S.from; if (Math.abs(d) > 200) d -= Math.sign(d) * 360; const k = Math.min(1, e / T), q = n === 3 ? k * k * (2.2 - 1.2 * k) : n === 2 && pose === 'strike' ? .5 + .5 * k : 1 - Math.pow(1 - k, 3); a = S.from + d * q; if (n === 3 && k >= 1) a += Math.sign(d) * (line ? 1 : 7) * (1 - Math.exp(-(e - T) / 70)) }
+      if (pose === 'windup') a -= fs * draw * (1 - Math.exp(-e / (draw > 9 ? 150 : 320))) - Math.sin(tt * .021) * .5;
       return a };
     S.a = ang(t); const G = []; if (n === 3 && t - S.at < T + 45 && !line) for (let j = 1; j <= 5; j++) { const tt = t - j * 11; if (tt < S.at) break; G.push({ ...an, a: ang(tt) }) }
     return { an: { ...an, a: S.a }, ghosts: G.length ? G : null };
@@ -2496,7 +2499,7 @@
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
        made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
-      const own = x => ({ ...x, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose) : { an: own(an), ghosts: null };
+      const own = x => ({ ...x, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
       cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped(x, Wd)) || null }
     if (an.s && !(o && o.direct)) { const near = x => WA.gripped({ ...x, s: an.s }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
     return { an: cur, Wd, wi, ghosts, PR, pose };
@@ -2517,7 +2520,7 @@
     if (selected) {
       u._drawn = pose === 'windup' && canDraw(u, weapon);
       const picture = im(selected.src), A = sprites(), artK = u._artK = window.CharScaleAdjust?.frameFactor?.(selected.src) || 1;   /* v98.1577 · like the lead: the set is drawn at the standing figure's size, the weapon keeps its length */
-      const aw = anchoredAttack(u, t, A, weapon, u.key, u.dir, pose, { cur: selected.anchorKey, direct: true });
+      const aw = anchoredAttack(u, t, A, weapon, u.key, u.dir, pose, { cur: selected.anchorKey, direct: true, hold: selected.hold });
       if (!picture || !aw) return false;
       const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
       const left = -size / 2, top = -size * .9375, pm = poseMotion(u, t);
@@ -2621,11 +2624,11 @@
     const mirSrc = `assets/tactics/${u.key}_${back ? 'ne' : 'se'}_${pose}.webp`;
     let i = pose === 'idle' && VILLAGE_STAND.has(u.key) ? null : im(`assets/tactics/${u.key}_${dirPic.toLowerCase()}_${pose}.webp`), useFlip = false;
     if (!i && team && pose === 'idle') i = standPic(u);
-    if (u.walking && u.hp > 0) { const wf = allyWalkPic(u, t); if (wf) i = wf }
+    const walkPic = u.walking && u.hp > 0 ? allyWalkPic(u, t) : null; if (walkPic) i = walkPic;
     if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_idle.webp`); useFlip = flip }   /* v98.1541 · while a picture loads, fall back to the REAR idle when facing away (the front idle flashed for a frame: the ally turned their back on the foe) */
     if (!i) return shadow(g, p, UNIT * .24); const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(i.src) || 1, size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
     shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, lift: u.lift });
-    const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
+    const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking && !walkPic ? Math.sin(t * .0075) ** 2 * 1.5 : 0) - (u.lift || 0));   /* v98.1698 · the drawn walk carries its own steps: the 3 px hop six times a second over it shook the companions up and down */ g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
     anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : dirPic, pose);
     notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });

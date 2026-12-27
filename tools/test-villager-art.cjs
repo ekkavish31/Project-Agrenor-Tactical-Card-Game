@@ -19,7 +19,7 @@ for (const key of names) {
   const person = context.VillageLife.P[key]; assert.equal(person.look.sprite, key);
   for (const direction of ['SW', 'SE', 'NE', 'NW']) for (const walking of [false, true]) {
     const draws = [], g = new Proxy({}, { get: (_, method) => method === 'drawImage' ? (...args) => draws.push(args) : () => {} });
-    context.VillagerDraw(g, person.look, 100, 100, 1000, { face: direction, walking, scale: 1 });
+    context.VillagerDraw(g, person.look, 100, 100, 840, { face: direction, walking, scale: 1 });
     assert.equal(draws.length, 1, key + ' must draw a picture, not code geometry');
     const poseFile = walking && walkers.has(key) ? 'walk1' : 'stand';
     assert(new RegExp('[/_-]' + key + '[/_-]').test(draws[0][0].srcValue) && (walking ? !/-stand\./.test(draws[0][0].srcValue) : !/walk/.test(draws[0][0].srcValue)), key + ' ' + direction + ' ' + walking + ' → ' + draws[0][0].srcValue);   /* v98.1334: the villager's own picture (village stand/step, or the walk cycle Asset Studio saved for them) */
@@ -39,7 +39,7 @@ assert(loaded.length >= names.length * 4 + walkers.size * 4, 'stand + step files
 let alternating = 0;
 for (const key of walkers) for (const face of ['SW', 'SE', 'NE', 'NW']) {
   const sequence = [], sizes = [];
-  for (const time of [0, 130, 260, 390]) {
+  for (const time of [0, 210, 420, 630]) {
     const draws = [], g = new Proxy({}, { get: (_, method) => method === 'drawImage' ? (...args) => draws.push(args) : () => {} });
     context.VillagerDraw(g, context.VillageLife.P[key].look, 100, 100, time, { face, walking: true });
     assert.equal(draws.length, 1); sequence.push(draws[0][0].srcValue.split('?')[0].split('/').pop()); sizes.push(draws[0].slice(3));
