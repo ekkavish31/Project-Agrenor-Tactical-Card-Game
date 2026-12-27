@@ -188,7 +188,7 @@ void main(){float hide=1.-texture2D(u_mask,scr).a*u_hasMask*mix(.25,1.,back),o,h
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         for (const S of o.spray || []) if (S) spray(S, [sizeX, sizeY], [offX, offY], F.x / s, F.y / s, hasMask);
         if (glow) shine(glow, w, h, mood, [minX * s * m.a + m.e < x0 ? 0 : 1, maxX * s * m.a + m.e > x1 ? 0 : 1, maxY * s * m.d + m.f > y1 ? 0 : 1, minY * s * m.d + m.f < y0 ? 0 : 1], hasMask, o.add);
-        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = glow && o.add ? 'lighter' : 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true;   /* o.add: only the light is laid over, so the scene keeps its full sharpness under a small, cheap picture */
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = glow && o.add ? 'lighter' : 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.shadowColor = 'transparent';   /* v98.1702 · no shadow: the window is a full rectangle, so the white edge of a pointed-at monster was drawn round the whole window of its aura · o.add: only the light is laid over, so the scene keeps its full sharpness under a small, cheap picture */
         g.drawImage(glc, 0, GH - h, w, h, x0, y0, cwid, chei); g.restore();
         return true;
       } catch (err) { P.broken = true; try { console.warn('VfxGL', err.message || err) } catch (_) { } return false }
