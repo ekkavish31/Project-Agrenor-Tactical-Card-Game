@@ -73,16 +73,19 @@
   function contactShadow(g, x, y, s) { g.save(); g.fillStyle = 'rgba(20,16,10,.17)'; g.beginPath(); g.ellipse(x, y, 19 * s, 7.6 * s, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(20,16,10,.34)'; g.beginPath(); g.ellipse(x, y, 11 * s, 4.2 * s, 0, 0, 7); g.fill(); g.restore() }
   function spriteDraw(g, L, x, y, t, o) {
     const S = sprites(L.sprite), info = S.info || SPR_INFO[L.sprite], d = (o.face || 'SE').toLowerCase(), ph = o.phase || 0, act = o.act || '', walking = !!o.walking;
-    let P = pic(S, d, 'stand'), full = false; if (!P) return false;
+    let P = pic(S, d, 'stand'); if (!P) return false;
     // Pim/Pip are smaller in the image itself, matching the lineup. L.small
     // remains for the code fallback, but must not shrink these pictures again.
     const s = (o.scale || 1) * (L.small && !info.ageScaleBaked ? .72 : 1) * (L.spriteScale || 1), k = s * 84 / 330 * (LINEUP_ALLY.has(L.sprite) ? allyK() : 1) * (o.poseAdj && root.CharScaleAdjust ? root.CharScaleAdjust.poseFactor(L.sprite, walking && act === '' ? 'walk' : 'idle', null, o.face || 'SE') : 1);   /* v98.1004 · the size set for this pose in 📐 เรียงท่า (walk@SW …) — only for callers that ask (poseAdj): village, sub-maps, rooms */
     let wn = dn(info, d), wsrc = d, wflip = false; if (dn(info, MIR[d]) > wn) { wn = dn(info, MIR[d]); wsrc = MIR[d]; wflip = true }
-    let procKey = null; if (walking && act === '' && wn) { const p = t * .012 + ph, N = wn >= 4 ? wn : 4, f = o.gait != null && wn >= 4 ? Math.floor((o.gait + ph) * wn) % wn : S.ms && S.ms[wsrc] && wn >= 4 ? Math.floor((t + ph * 1000) / S.ms[wsrc]) % wn : ((Math.round(p / (Math.PI * 2 / N)) % N) + N) % N; procKey = 'allywalk:' + L.sprite + ':' + wsrc.toUpperCase(); const _u = 0, key = wn >= 4 ? 'walk' + (f + 1) : wn === 1 ? (f % 2 === 0 ? 'walk1' : 'stand') : f === 0 ? 'walk1' : f === 2 ? 'walk2' : 'stand', W = pic(S, wsrc, key); if (W) { P = wflip ? { im: W.im, flip: !W.flip } : W; full = wn >= 8 } }
+    /* v98.1700 · one step cycle: by the ground walked (gait) or 0.84 s — the 0.52 s of before changed the picture 8 times a second */
+    const stepP = o.gait != null ? o.gait * Math.PI * 2 + ph : t * .0075 + ph;
+    let procKey = null; if (walking && act === '' && wn) { const p = stepP, N = wn >= 4 ? wn : 4, f = o.gait != null && wn >= 4 ? Math.floor((o.gait + ph) * wn) % wn : S.ms && S.ms[wsrc] && wn >= 4 ? Math.floor((t + ph * 1000) / S.ms[wsrc]) % wn : ((Math.round(p / (Math.PI * 2 / N)) % N) + N) % N; procKey = 'allywalk:' + L.sprite + ':' + wsrc.toUpperCase(); const key = wn >= 4 ? 'walk' + (f + 1) : wn === 1 ? (f % 2 === 0 ? 'walk1' : 'stand') : f === 0 ? 'walk1' : f === 2 ? 'walk2' : 'stand', W = pic(S, wsrc, key); if (W) { P = wflip ? { im: W.im, flip: !W.flip } : W } }
     const proc = procKey && root.ProcMotion && (root.ProcMotion.config ? root.ProcMotion.config(procKey, { frames: wn, pose: 'walk', npc: true }) : root.ProcMotion.raw && root.ProcMotion.raw(procKey));   /* v98.646 · no saved setting → the default (single-frame walk = bob 0.3× / 0.6×) */   /* the studio's ขยับในเกม setting of that walk set (e.g. bob 0.3 / 0.6) replaces the built-in bob */
-    const bob = proc ? 0 : walking ? Math.abs(Math.sin(t * .012 + ph)) * (full ? .6 : 4) * s : act === 'play' ? Math.abs(Math.sin(t * .008 + ph)) * 2 * s : Math.sin(t * .002 + ph) * .8;
+    /* v98.1700 · the body rises once per step, as the legs pass each other, softly (sin²) and in time with the pictures; a walk of 4 pictures or more has its own rise */
+    const hop = proc?.type === 'bob', bob = proc && !hop ? 0 : walking ? (wn >= 4 ? 0 : Math.sin(stepP) ** 2 * (hop ? 384 * k * .027 * (proc.amp ?? 1) : 1.2 * s)) : act === 'play' ? Math.abs(Math.sin(t * .008 + ph)) * 2 * s : Math.sin(t * .002 + ph) * .8;
     if (!root.UnitGround?.feet(g, { img: P.im, x, y: y + (act === 'sit' ? 8 * s : 0), left: -192 * k, top: -CharSize.FEET_Y * k, w: 384 * k, h: 384 * k, flip: P.flip })) contactShadow(g, x, y, s * (info.ageScaleBaked ? .72 : 1));   /* v98.1550 · a contact spot under each foot (js/unit-ground.js) */
-    g.save(); g.translate(x, y - bob + (act === 'sit' ? 8 * s : 0)); if (proc) { try { root.ProcMotion.apply(g, procKey, { frames: wn, pose: 'walk' }, t, 384 * k * .9, L.sprite) } catch (e) { } } if (P.flip) g.scale(-1, 1);
+    g.save(); g.translate(x, y - bob + (act === 'sit' ? 8 * s : 0)); if (proc && !hop) { try { root.ProcMotion.apply(g, procKey, { frames: wn, pose: 'walk' }, t, 384 * k * .9, L.sprite) } catch (e) { } } if (P.flip) g.scale(-1, 1);
     /* v98.605 · the villager picture goes through the SAME sharpening / quality pipeline as the hero and the followers (TownArt.draw) — drawn raw it looked soft and aliased next to them */
     if (root.TownArt?.draw) root.TownArt.draw(g, P.im, null, [-192 * k, -CharSize.FEET_Y * k, 384 * k, 384 * k], false); else g.drawImage(P.im, -192 * k, -CharSize.FEET_Y * k, 384 * k, 384 * k);
     g.restore();
@@ -93,7 +96,7 @@
     if (L && L.sprite && spriteDraw(g, L, x, y, t, o)) return;
     const face = o.face || 'SE', back = face === 'NE' || face === 'NW', flip = face === 'SW' || face === 'NW', ph = o.phase || 0, walking = !!o.walking;
     const s = (o.scale || 1) * (L.small ? .72 : L.tall ? 1.1 : 1), act = o.act || '';
-    const bob = walking ? Math.abs(Math.sin(t * .012 + ph)) * 4 * s : act === 'play' ? Math.abs(Math.sin(t * .008 + ph)) * 2 * s : Math.sin(t * .002 + ph) * .8;
+    const bob = walking ? Math.sin(t * .012 + ph) ** 2 * 1.5 * s : act === 'play' ? Math.abs(Math.sin(t * .008 + ph)) * 2 * s : Math.sin(t * .002 + ph) * .8;
     contactShadow(g, x, y, s);
     g.save(); g.translate(x, y - bob); if (flip) g.scale(-1, 1);
     const skin = L.skin || '#ecc6a0';

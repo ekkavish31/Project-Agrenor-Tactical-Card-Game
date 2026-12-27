@@ -134,16 +134,17 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   }
   const put = (g, comp) => { g.globalCompositeOperation = comp; g.drawImage(RR.domElement, 0, 0, g.canvas.width, g.canvas.height) }, MANY = 4;
   /* one spell: drawn, then the pixels where the ground stops it get back what was there before */
+  let drawn = 0;   /* v98.1700 · how often a cut used the shared canvas (RR.domElement): the pieces kept there by fronts() (js/field-live-gl.js) are gone after it */
   function cutOne(g, c, draw) {
     const cv = g.canvas; if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height }
     sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0); window.FieldImpact.dim = 0; draw(); aim(c);
     const dim = u.col.value.y = window.FieldImpact.dim; if (dim) { sg.globalCompositeOperation = 'source-atop'; sg.globalAlpha = dim; sg.fillStyle = '#0b0610'; sg.fillRect(0, 0, cv.width, cv.height); sg.globalAlpha = 1 }   // the darkness of a great spell lies on the rocks too
-    show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0);
+    drawn++; show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0);
     if (c.a > 0 && pose(c.e, c.a)) { RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, ...size()); RR.clear(); RR.render(scene, cam); put(g, 'source-over') }
     g.restore();
   }
   return {
-    surf, get on() { return !!cur && cur.a >= 0 && cur.a < cur.F.end + 1.4 },
+    surf, get drawn() { return drawn }, get on() { return !!cur && cur.a >= 0 && cur.a < cur.F.end + 1.4 },
     tick() { const on = this.on, was = dirty; dirty = on; if (on) aim(cur); return on || was },
     /* a spell on many targets: the first MANY are cut one by one, the light on the place comes from the one that hit last */
     wrap(g, effects, t, draw, rest) {

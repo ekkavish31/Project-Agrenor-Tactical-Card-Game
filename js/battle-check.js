@@ -4,6 +4,8 @@
      ท่าถืออาวุธ = a table: one row per direction, one column per moment of the pictures
      จัดฉากต่อสู้ = a fighter, one of his moves and an opponent, chosen by hand or thrown together by สุ่มฉาก · the place and the opponent can be chosen in every tab
      เหตุการณ์ = ready-made events with many fighters (js/battle-presets.js): one click sets the place, the people and what they do
+     ดูรวม = everybody of one group moving at once, drawn live from the pictures the game uses now; who has no picture of the pose is marked (js/check-live.js)
+     ดูทุกท่า = one fighter, lead or job through all the poses, one after the other
      the other tabs = one move, taken from its first moment until its last effect has gone, then played back from the pictures at any speed
    judge() is the automatic check. It can tell where the weapon is, not whether the move is beautiful: that is what the marks are for.
    ?tab= &item= &move= &foe= &place= &weapon= &dir= &lead= open one view · BattleCheck.sweep() runs a tab (tools/test-battle-check.cjs). */
@@ -39,7 +41,10 @@
   const WEAPONS = { sword: 'ดาบ', axe: 'ขวาน', hammer: 'ค้อน', log: 'ท่อนไม้', staff: 'ไม้เท้า', spear: 'หอก', knife: 'มีด', rapier: 'เรเปียร์', bow: 'ธนู', tome: 'คัมภีร์' };
   const DIRS = { SW: 'ซ้ายล่าง', SE: 'ขวาล่าง', NW: 'ซ้ายบน', NE: 'ขวาบน' }, STEP = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] };
   const MOMENTS = [['idle', 60, 'ยืน'], ['walk', 200, 'เดิน'], ['windup', 80, 'เริ่มง้าง'], ['windup', 400, 'ง้างสุด'], ['strike', 80, 'เริ่มฟาด'], ['strike', 400, 'ฟาดสุด'], ['guard', 300, 'กัน'], ['hit', 200, 'โดนตี'], ['down', 900, 'ล้ม']];
-  const TABS = { duel: 'จัดฉากต่อสู้', scene: 'เหตุการณ์', pose: 'ท่าถืออาวุธ', skill: 'โจมตีและสกิล', monster: 'มอนสเตอร์', card: 'การ์ด', vfx: 'VFX' };
+  const TABS = { live: 'ดูรวม', loop: 'ดูทุกท่า', job: 'อาชีพ', duel: 'จัดฉากต่อสู้', scene: 'เหตุการณ์', pose: 'ท่าถืออาวุธ', skill: 'โจมตีและสกิล', monster: 'มอนสเตอร์', card: 'การ์ด', vfx: 'VFX' };
+  /* v98.1700 · ดูทุกท่า: the poses in the order of a fight, and how long each is watched */
+  const CYCLE = [['idle', 1600, 'ยืน'], ['walk', 1920, 'เดิน'], ['windup', 600, 'ง้าง'], ['strike', 720, 'ฟาด'], ['guard', 720, 'กัน'], ['hit', 560, 'โดนตี'], ['down', 1400, 'ล้ม']];
+  const JOB_ARMS = { warrior: 'axe', ranger: 'bow', mage: 'staff', cleric: 'tome', rogue: 'knife', guardian: 'sword' };
   const FXN = { sword: 'ดาบ', knife: 'มีด', blunt: 'ทุบ', spear: 'หอก', rapier: 'เรเปียร์', arrow: 'ธนู', shield: 'โล่', parry: 'ปัดป้อง', fire: 'ไฟ', ice: 'น้ำแข็ง', lightning: 'สายฟ้า', wind: 'ลม', water: 'น้ำ', earth: 'ดิน', holy: 'แสงศักดิ์สิทธิ์', dark: 'ความมืด', arcane: 'อาร์เคน', nature: 'ธรรมชาติ', chaos: 'เคออส', heal: 'รักษา', impact: 'แรงปะทะ', death: 'ล้ม' };
   const STS = { burn: 'ไหม้', poison: 'พิษ', freeze: 'แช่แข็ง', shock: 'ช็อต', weak: 'อ่อนแรง', silence: 'ใบ้', sleep: 'หลับ', bind: 'เถาวัลย์รัด' };
   const BOSS = { frostQueen: ['พายุน้ำแข็ง'], byrexael: ['ลมหายใจไฟดำ', 'เสียงคร่ำครวญ', 'หางฟาด'], hunger: ['กลืนกิน', 'หนวดกวาด'] }, BIG = ['golem', 'yeti', 'pumpkinBoss', 'treant', 'gladeStag', 'bogMother', 'stoneScorpion'];
@@ -49,7 +54,7 @@
   const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), PLAIN = navigator.webdriver && Q.get('plain') === '1' /* a sweep by a test machine without a graphics chip; people always see the 3D field */, KEY = 'battle-check-v1';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })(); const MARK = saved.mark || {}, AUTO = saved.auto || {}, NAMES = saved.names || {};
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ mark: MARK, auto: AUTO, names: NAMES })) } catch (e) { say('พื้นที่เก็บของเบราว์เซอร์เต็ม ผลที่จดจะหายเมื่อปิดหน้านี้') } };
-  const S = { tab: TABS[Q.get('tab')] ? Q.get('tab') : 'duel', item: null, show: 'all', frames: [], at: 0, playing: false, cell: null }; let W = null, items = {}, job = 0, line = Promise.resolve();
+  const S = { tab: TABS[Q.get('tab')] ? Q.get('tab') : Q.get('item') || Q.get('move') ? 'duel' : 'live', item: null, show: 'all', frames: [], at: 0, playing: false, cell: null }; let W = null, items = {}, job = 0, line = Promise.resolve();
   let sayT = 0; function say(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { $('toast').hidden = true }, 3200) }
   const busy = (t, s = '') => { $('busy').classList.toggle('on', !!t); if (t) { $('busy').firstElementChild.textContent = t; $('busy').lastElementChild.textContent = s } };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -71,7 +76,9 @@
   }
   function put(u, a, b) { u.vu += a - u.u; u.vv += b - u.v; u.u = a; u.v = b }
   async function pictures() { const C = W.CheckClock; for (let i = 0; i < 80; i++) { C.draw(); await sleep(i ? 60 : 20); if (!C.loading()) { C.draw(); if (!C.loading()) return } } }
-  async function calm() { const C = W.CheckClock, B = W.__SANDBOX; for (const u of units()) if (u.hp <= 0 || u.walking) { u.hp = u.shown = u.maxHp; u.deadAt = 0; u.walking = false } for (let i = 0; i < 80 && B.running(); i++) await C.step(100); B.clear(); B.rewind(); B.clear(); B.heal(); const h = units()[0]; put(h, mid.u, mid.v); B.state().mp = 0; h.sts = {}; h.pose = 'idle'; h.guard = 0; h._keep = null; return h }
+  async function calm() { const C = W.CheckClock, B = W.__SANDBOX; for (const u of units()) if (u.hp <= 0 || u.walking) { u.hp = u.shown = u.maxHp; u.deadAt = 0; u.walking = false } for (let i = 0; i < 80 && B.running(); i++) await C.step(100); B.clear(); B.rewind(); B.clear(); B.heal(); const h = units()[0]; put(h, mid.u, mid.v); B.state().mp = 0; h.sts = {}; h.pose = 'idle'; h.guard = 0; h._keep = null; wear(h); return h }
+  /* the lead puts on the pieces of these job lines (tier 0-2); no lines = takes them off */
+  function wear(h, lines, tier = 0) { const J = root.Progression?.JOBS?.[lines?.[0]]; h.lines = J ? lines : null; h.tier = J ? tier : 0; h.look = J ? { ...J.look, lines, tier } : null; if (J) W.JobLook?.preload(h.look, $('lead').value) }
   const armedOf = u => u.side === 'hero' && !!u.weapon;
 
   /* ---------- ready-made events (js/battle-presets.js) ---------- */
@@ -95,9 +102,15 @@
     const B = W.__SANDBOX, h = await calm(); if (it.id.startsWith('scene:')) return sceneOf(it, o, h, live); const F = W.FlatBattle, [du, dv] = STEP[o.dir], at = k => [mid.u + du * k, mid.v + dv * k], park = () => put(h, mid.u - dv * 4, mid.v - du * 4);
     const foe = (n, kind = 'dummy') => { const m = B.spawnMon(o.foe || kind, ...at(n), 60); m.passive = false; return m.id }, ally = key => { park(); const u = unit(B.spawnAlly(key, ...at(0)).id); if (o.weapon) u.weapon = o.weapon; B.god(true); return u }, hurtAll = () => { for (const u of units()) if (u.side === 'hero') u.hp = u.shown = Math.ceil(u.maxHp * .5) };
     const face = u => { u.dir = u.face = u.frontDir = o.dir }, [type, id, sub] = it.id.split(':'); let actor = h, target = null, run;
+    if (type === 'loop') {
+      const lead = id === 'lead' || id === 'job', K = sub?.split('+'); if (!lead) put(h, mid.u + 4, mid.v - 3);
+      if (id === 'job') wear(h, K, +it.id.split(':')[3]); if (lead) arm(B, o.weapon || it.weapon || 'sword', o); else actor = unit((id === 'ally' ? B.spawnAlly(sub, mid.u, mid.v) : B.spawnMon(sub, mid.u, mid.v, 1)).id); if (id === 'ally' && o.weapon) actor.weapon = o.weapon;
+      B.aim([actor.id], ['byrexael', 'hunger', 'shadowWolf', 'treant'].includes(sub) ? .9 : 1.45);
+      return { actor, run: async () => { for (const [p, ms] of CYCLE) { if (!live()) return 'หยุดแล้ว'; B.pose(actor.id, p, o.dir); await new Promise(r => W.setTimeout(r, ms)) } B.pose(actor.id, 'idle', o.dir) }, watch: false };
+    }
     if (type === 'strike') { actor = ally(id); target = foe(FAR.includes(id) || ['bow', 'tome', 'staff'].includes(actor.weapon) ? 3 : 1); run = () => B.strike(actor.id, target) }
     else if (type === 'skill') { W.FlatBattle.setSignature(2, o.lead === 'female'); actor = ally(id); target = foe(FAR.includes(id) ? 3 : 1, 'wolf'); hurtAll(); run = () => B.skill(actor.id, target) }
-    else if (type === 'card') { const R = F.cardRule(id); arm(B, o.weapon || it.weapon, o); const up = R.high && highPlace(R.range); if (up) { put(h, up.a.u, up.a.v); target = B.spawnMon(o.foe || 'wolf', up.b.u, up.b.v, 60).id } else target = foe(Math.max(1, Math.min(R.range || 1, R.range > 1 ? 3 : 1)), 'wolf'); hurtAll(); run = () => B.play(id, target) }
+    else if (type === 'card') { const R = F.cardRule(id), TD = W.TacticsDecks, JL = TD.mixLines(id) || (TD.JOB_LINE[id]?.[1] ? [TD.JOB_LINE[id][0]] : null); if (JL) wear(h, JL, JL.length > 1 ? 1 : 2);   /* a card of a job line only works for one who wears it */ arm(B, o.weapon || it.weapon, o); const up = R.high && highPlace(R.range); if (up) { put(h, up.a.u, up.a.v); target = B.spawnMon(o.foe || 'wolf', up.b.u, up.b.v, 60).id } else target = foe(Math.max(1, Math.min(R.range || 1, R.range > 1 ? 3 : 1)), 'wolf'); hurtAll(); run = () => B.play(id, target) }
     else if (type === 'mon' || type === 'boss' || type === 'evolve') {
       const u = B.spawnMon(id, ...at(0), 1), rival = o.foe ? unit(B.spawnAlly(o.foe, mid.u + 4, mid.v - 3).id) : h; if (rival !== h) { park(); B.god(true) } { const far = type === 'boss' ? 2 : u.range > 1 ? 3 : 1; for (let n = 1; n < 7; n++) { const was = [rival.u, rival.v]; put(rival, u.u + du * n, u.v + dv * n); if (n > 1 && F.dist(rival, u) > far) { put(rival, ...was); break } } } /* a big one covers more than its own cell */ actor = u; target = rival.id; u.hp = u.maxHp *= 60;
       run = type === 'mon' ? () => B.strike(u.id, target) : type === 'evolve' ? () => B.evolve(u.id) : async () => { await B.charge(u.id, 900); return B.boss(u.id, +sub || 0) };
@@ -116,7 +129,7 @@
   async function take(it, o, mine, picture) {
     const C = W.CheckClock, B = W.__SANDBOX, cv = W.document.getElementById('world'), id = it.key + JSON.stringify(o);
     for (const real of primed.has(id) ? [true] : [false, true]) {   /* the first time it is played once unseen, so every picture it needs is there */
-      const my = ++takes, T = await stageOf(it, o, () => my === takes && mine === job), long = it.tab === 'scene' ? SCENE_LONG : LONGEST; await C.step(300); await pictures(); let done = false, res = 'ok'; T.run().then(v => { res = v ?? 'ok'; done = true }, e => { res = 'ผิดพลาด: ' + e.message; done = true });
+      const my = ++takes, T = await stageOf(it, o, () => my === takes && mine === job), long = it.tab === 'scene' ? SCENE_LONG : LONGEST; await C.step(300); await pictures(); let done = false, res = 'ok'; B.state().onceUsed = {};   /* the unseen first time used up the cards that work once in a battle */ T.run().then(v => { res = v ?? 'ok'; done = true }, e => { res = 'ผิดพลาด: ' + e.message; done = true });
       const frames = [], tick = !real ? 120 : picture ? TICK : TICK * 2, scale = cv.width / cv.clientWidth; let quiet = 0;
       for (let i = 0; i < (real ? long * TICK / tick : long * TICK / 110); i++) {
         if (mine !== job) return null; await C.step(i ? tick : 1); const L = B.look(T.actor.id), f = { t: i * tick, look: L ? { ...L, wp: L.wp && { ...L.wp, fist: norm(L.wp.fist, cv), tip: norm(L.wp.tip, cv) } } : null }; frames.push(f); if (real && picture) await picture(cv, f, i);
@@ -147,7 +160,10 @@
   function build() {
     const B = W.__SANDBOX, allies = B.allyKeys(), kinds = B.kinds().filter(k => k.key !== 'dummy'), R = W.FlatBattle, mk = (tab, id, name, head, more) => ({ tab, id, key: tab + '/' + id, name, head, ...more });
     const boss = k => (BOSS[k] || ['ทุบพื้น']).map((n, i) => [k, i, n]), nm = k => kinds.find(x => x.key === k)?.name || k;
+    const P = root.Progression, line = k => P.JOBS[k].name, loops = [mk('loop', 'loop:lead:hero', 'ตัวเอก', 'ฝ่ายเรา', { arms: true }), ...allies.map(a => mk('loop', 'loop:ally:' + a.key, a.name, 'ฝ่ายเรา', { arms: true })), ...kinds.map(k => mk('loop', 'loop:foe:' + k.key, k.name, 'มอนสเตอร์'))];
+    const jobs = Object.keys(JOB_ARMS).filter(k => P.JOBS[k]).flatMap(k => P.TIER_TH.map((T, n) => mk('job', `loop:job:${k}:${n}`, line(k) + ' · ' + T, line(k), { arms: true, weapon: JOB_ARMS[k] }))).concat(Object.values(P.MIX).map(M => mk('job', `loop:job:${M.lines.join('+')}:${M.lines.length > 2 ? 0 : 1}`, M.name, 'ผสม ' + M.lines.length + ' สาย', { arms: true, weapon: JOB_ARMS[M.lines[0]], about: M.lines.map(line).join(' + ') })));
     items = {
+      live: root.CheckLive.groups().map(([id, name, head]) => mk('live', id, name, head)), loop: loops, job: jobs,
       scene: Object.entries(EVENTS).map(([k, E]) => mk('scene', 'scene:' + k, E.name, 'เหตุการณ์สำเร็จรูป', { place: E.place, about: E.about })),
       pose: [mk('pose', 'lead:hero', 'ตัวเอก', 'ฝ่ายเรา', { arms: true }), ...allies.map(a => mk('pose', 'ally:' + a.key, a.name, 'ฝ่ายเรา', { arms: true })), ...kinds.map(k => mk('pose', 'foe:' + k.key, k.name, 'มอนสเตอร์'))],
       duel: [mk('duel', 'who:hero', 'ตัวเอก', 'ฝ่ายเรา'), ...allies.map(a => mk('duel', 'who:' + a.key, a.name, 'ฝ่ายเรา')), mk('duel', 'who:sib', 'พี่น้อง', 'ฝ่ายเรา'), ...kinds.filter(k => !PROPS.includes(k.key)).map(k => mk('duel', 'who:' + k.key, k.name, 'มอนสเตอร์'))],
@@ -161,10 +177,10 @@
   const movesOf = it => { const k = it.id.slice(4); return k === 'hero' ? items.card : [...items.skill, ...items.monster].filter(x => x.id.split(':')[1] === k) };
   const real = it => it.tab === 'duel' ? movesOf(it).find(x => x.id === $('move').value) || movesOf(it)[0] : it;
   const mine = it => /^(mon|boss|evolve)/.test(it.id);
-  const opt = it => ({ place: $('place').value, foe: it.tab === 'pose' || it.tab === 'vfx' || $('foeL').hidden ? '' : $('foe').value, lead: $('lead').value, dir: it.tab === 'scene' ? 'SE' : $('dir').value, weapon: it.arms ? $('weapon').value : '', off: $('offL').hidden ? '' : $('off').value, level: it.levels ? +$('level').value : 0 });
+  const opt = it => ({ place: $('place').value, foe: ['pose', 'live', 'loop', 'job'].includes(it.tab) || it.tab === 'vfx' || $('foeL').hidden ? '' : $('foe').value, lead: $('lead').value, dir: it.tab === 'scene' ? 'SE' : $('dir').value, weapon: it.arms ? $('weapon').value : '', off: $('offL').hidden ? '' : $('off').value, level: it.levels ? +$('level').value : 0 });
   /* v98.1673 · the lead's weapon and what the left hand holds: only beside a one-handed weapon, as in the game */
   const arm = (B, w, o) => { B.setWeapon(w); if (o.off && ['sword', 'knife', 'rapier'].includes(w)) { const [hold, wk] = o.off.split(':'); B.setOffhand({ hold, wk: wk || hold, art: null }) } };
-  const viewKey = (it, o) => [it.key, o.lead === 'female' && (/^(lead|card|fx|scene)/.test(it.id) || it.id === 'skill:sib') ? 'female' : '', o.weapon, it.levels ? 'lv' + o.level : '', it.tab === 'pose' ? '' : o.dir].join('|') + (o.off ? '|off:' + o.off : '') + (o.foe || o.place !== 'grass' ? '|' + o.place + '|' + o.foe : '');   /* place and opponent: only when they are not the usual ones */
+  const viewKey = (it, o) => [it.key, o.lead === 'female' && (/^(lead|card|fx|scene|loop:(lead|job))/.test(it.id) || it.id === 'skill:sib') ? 'female' : '', o.weapon, it.levels ? 'lv' + o.level : '', it.tab === 'pose' ? '' : o.dir].join('|') + (o.off ? '|off:' + o.off : '') + (o.foe || o.place !== 'grass' ? '|' + o.place + '|' + o.foe : '');   /* place and opponent: only when they are not the usual ones */
   const of = (T, it) => Object.keys(T).filter(k => k.startsWith(it.key + '|')).map(k => T[k]);
   const badge = it => { if (it.tab === 'duel') { const all = movesOf(it).map(badge).filter(Boolean); return all.find(b => b[0] === 'fix') || all.find(b => b[0] === 'warn') || all[0] || null } const m = of(MARK, it), fix = m.filter(x => x.m === 'fix').length, n = of(AUTO, it).reduce((s, x) => s + x.length, 0); return fix ? ['fix', 'ต้องแก้ ' + fix] : n ? ['warn', 'ธง ' + n] : m.some(x => x.m === 'ok') ? ['ok', 'ผ่าน'] : null };
   const seen = () => { const q = $('find').value.trim().toLowerCase(); return items[S.tab].filter(it => { const b = badge(it)?.[0]; return (!q || (it.name + ' ' + it.id).toLowerCase().includes(q)) && (S.show === 'all' || (S.show === 'left' ? !b : b === 'fix' || b === 'warn')) }) };
@@ -175,7 +191,7 @@
       if (it.head !== head) { head = it.head; const h = document.createElement('li'); h.className = 'h'; h.textContent = head; rows.push(h) }
       const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span'), g = badge(it); s.textContent = it.name; b.append(s); if (g) { const i = document.createElement('i'); i.className = g[0]; i.textContent = g[1]; b.append(i) } b.ariaCurrent = String(it === S.item); b.title = it.id; b.onclick = () => pick(it); li.append(b); rows.push(li) }
     if (!rows.length) { const li = document.createElement('li'); li.className = 'h'; li.textContent = 'ไม่มีรายการ'; rows.push(li) }
-    $('list').replaceChildren(...rows); const all = items[S.tab], n = all.filter(i => i.tab === 'duel' ? movesOf(i).some(x => of(MARK, x).length) : of(MARK, i).length).length; $('runAll').hidden = S.tab === 'duel'; $('count').textContent = `ดูแล้ว ${n} จาก ${all.length}`;
+    $('list').replaceChildren(...rows); const all = items[S.tab], n = all.filter(i => i.tab === 'duel' ? movesOf(i).some(x => of(MARK, x).length) : of(MARK, i).length).length; $('runAll').hidden = S.tab === 'duel' || S.tab === 'live'; $('count').textContent = `ดูแล้ว ${n} จาก ${all.length}`;
   }
 
   /* ---------- one view ---------- */
@@ -185,16 +201,16 @@
   function pick(who, move) {
     if (!who) return; S.item = who; S.cell = null; const duel = who.tab === 'duel'; $('moveL').hidden = !duel;
     if (duel) { const by = new Map(); for (const m of movesOf(who)) { if (!by.has(m.head)) by.set(m.head, []); by.get(m.head).push([m.id, m.name.replace(who.name + ' · ', '')]) } fill($('move'), [...by]); if (move) $('move').value = move; if (!$('move').value) $('move').selectedIndex = 0 }
-    const it = real(who), arms = $('weapon'), was = arms.value, B = W.__SANDBOX; $('foeL').hidden = it.tab === 'pose' || it.tab === 'vfx' || it.tab === 'scene' || /^evolve/.test(it.id);
+    const it = real(who), arms = $('weapon'), was = arms.value, B = W.__SANDBOX; $('foeL').hidden = ['pose', 'live', 'loop', 'job'].includes(it.tab) || it.tab === 'vfx' || it.tab === 'scene' || /^evolve/.test(it.id);
     fill($('foe'), mine(it) ? [['', [['', 'ตัวเอก']]], ['สหาย', B.allyKeys().map(a => [a.key, a.name])]] : [['', [['', 'ตามปกติ']]], ['มอนสเตอร์', B.kinds().filter(k => !PROPS.includes(k.key) || k.key === 'dummy').map(k => [k.key, k.name])]]);
-    const own = it.tab === 'card' ? 'ตามการ์ด (' + (WEAPONS[it.weapon] || it.weapon) + ')' : it.id === 'lead:hero' ? 'ดาบ' : 'ประจำตัว', list = it.only || Object.keys(WEAPONS);
+    const own = it.tab === 'card' ? 'ตามการ์ด (' + (WEAPONS[it.weapon] || it.weapon) + ')' : it.tab === 'job' ? 'ตามสาย (' + WEAPONS[it.weapon] + ')' : /lead:hero$/.test(it.id) ? 'ดาบ' : 'ประจำตัว', list = it.only || Object.keys(WEAPONS);
     arms.replaceChildren(new Option(own, ''), ...list.map(k => new Option(WEAPONS[k] || k, k)), ...(it.tab === 'pose' && it.arms ? [new Option('ทุกอาวุธ', '*')] : [])); arms.value = [...arms.options].some(x => x.value === was) ? was : '';
-    arms.parentElement.hidden = !it.arms; $('offL').hidden = !/^(lead|card):/.test(it.id) || (it.tab !== 'pose' && it.tab !== 'card'); $('dirL').hidden = it.tab === 'pose' || it.tab === 'scene'; $('levelL').hidden = !it.levels; if (S.hush) { shownScene = undefined; return } drawList(); document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); if (it.place && it !== shownScene && it.place !== $('place').value && !(shownScene === null && Q.get('place'))) { shownScene = it; $('place').value = it.place; another('กำลังไปสถานที่ของเหตุการณ์') } else { shownScene = it.place ? it : undefined; show() }
+    arms.parentElement.hidden = !it.arms; $('offL').hidden = !/^(lead|card|loop:lead|loop:job):/.test(it.id) || !['pose', 'card', 'loop', 'job'].includes(it.tab); $('dirL').hidden = it.tab === 'pose' || it.tab === 'scene'; $('levelL').hidden = !it.levels; if (S.hush) { shownScene = undefined; return } drawList(); document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); if (it.place && it !== shownScene && it.place !== $('place').value && !(shownScene === null && Q.get('place'))) { shownScene = it; $('place').value = it.place; another('กำลังไปสถานที่ของเหตุการณ์') } else { shownScene = it.place ? it : undefined; show() }
   }
   /* one take at a time: a new choice ends the running one (job) and waits for it to let go of the battle */
-  function show() { const mine = ++job, it = real(S.item), o = opt(it); stop(); return line = line.then(() => mine === job && (it.tab === 'pose' ? table(it, o, mine) : film(it, o, mine))).catch(e => { console.error(e); busy('ถ่ายท่านี้ไม่สำเร็จ', e.message) }) }
+  function show() { const mine = ++job, it = real(S.item), o = opt(it); stop(); root.CheckLive.stop(); $('live').hidden = it.tab !== 'live'; document.body.classList.toggle('alive', it.tab === 'live'); return line = line.then(() => mine === job && (it.tab === 'live' ? crowd(it, o, mine) : it.tab === 'pose' ? table(it, o, mine) : film(it, o, mine))).catch(e => { console.error(e); busy('ถ่ายท่านี้ไม่สำเร็จ', e.message) }) }
   const setAuto = (k, list, name) => { if (list.length) { AUTO[k] = list; NAMES[k] = name } else delete AUTO[k] };
-  const label = (it, o, more) => [it.name, o.weapon && WEAPONS[o.weapon], it.levels && 'ระดับ ' + o.level, /^(lead|card|fx)/.test(it.id) && (o.lead === 'female' ? 'ตัวเอกหญิง' : 'ตัวเอกชาย'), o.foe && 'สู้กับ' + [...$('foe').options].find(x => x.value === o.foe)?.text, o.place !== 'grass' && $('place').selectedOptions[0].text, more].filter(Boolean).join(' · ');
+  const label = (it, o, more) => [it.name, o.weapon && WEAPONS[o.weapon], it.levels && 'ระดับ ' + o.level, /^(lead|card|fx|loop:(lead|job))/.test(it.id) && (o.lead === 'female' ? 'ตัวเอกหญิง' : 'ตัวเอกชาย'), o.foe && 'สู้กับ' + [...$('foe').options].find(x => x.value === o.foe)?.text, o.place !== 'grass' && $('place').selectedOptions[0].text, more].filter(Boolean).join(' · ');
 
   async function table(it, o, mine) {
     $('play').hidden = true; $('grid').hidden = false; $('grid').replaceChildren(); busy('กำลังถ่ายท่า', it.name); const cells = []; S.cells = cells;
@@ -223,18 +239,23 @@
   }
   function mark(m) { const t = target(); if (!t?.key) return; const M = MARK[t.key]; if (M?.m === m) delete MARK[t.key]; else MARK[t.key] = { m, note: M?.note || '' }; NAMES[t.key] = t.name; keep(); if (S.cell) paint(S.cell); side(); drawList() }
 
+  /* ---------- everybody at once ---------- */
+  function crowd(it, o) { $('play').hidden = $('grid').hidden = true; S.key = null; S.frames.forEach(f => URL.revokeObjectURL(f.pic.src)); S.frames = []; busy(''); $('name').textContent = it.name; $('what').textContent = 'วาดสดจากภาพที่เกมใช้อยู่ตอนนี้' + (it.head === 'คนในเมือง' ? '' : ' กดที่ตัวเพื่อดูทุกท่าในสนามจริง');
+    const w = $('warn'); w.className = 'good'; w.textContent = ''; root.CheckLive.start({ W, id: it.id, dir: o.dir, kinds: W.__SANDBOX.kinds().filter(k => k.key !== 'dummy'), speed: () => +$('liveSpeed').value, box: $('live').querySelector('div'),
+      open: k => { const t = items.loop.find(x => x.id === k); if (t) { S.tab = 'loop'; pick(t) } }, lacks: n => { w.className = n.length ? 'bad' : 'good'; w.textContent = n.length ? 'ไม่มีภาพของท่านี้ เกมใช้ภาพอื่นแทน ' + n.length + ' ตัว: ' + n.join(', ') : 'ทุกตัวมีภาพของท่านี้' } }) }
+
   /* ---------- a move: take it, then play the pictures ---------- */
   async function film(it, o, mine) {
-    $('grid').hidden = true; $('play').hidden = false; S.key = null; busy('กำลังถ่ายท่า', label(it, o)); const pics = [];
-    const r = await take(it, o, mine, async (cv, f, i) => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; c.getContext('2d').drawImage(cv, 0, 0, 960, 720); const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)), img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); pics.push(img); if (i % 5 === 0) busy('กำลังถ่ายท่า', label(it, o) + ' ' + (f.t / 1000).toFixed(1) + ' วินาที') });
+    $('grid').hidden = true; $('play').hidden = false; S.key = null; busy('กำลังถ่ายท่า', label(it, o)); const pics = [], near = /^loop/.test(it.id) ? .56 : 1, closer = p => p && { x: (p.x - (1 - near) / 2) / near, y: p.y / near };   /* one fighter alone: the part of the field he stands in */
+    const r = await take(it, o, mine, async (cv, f, i) => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; c.getContext('2d').drawImage(cv, cv.width * (1 - near) / 2, 0, cv.width * near, cv.height * near, 0, 0, 960, 720); const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)), img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); pics.push(img); if (i % 5 === 0) busy('กำลังถ่ายท่า', label(it, o) + ' ' + (f.t / 1000).toFixed(1) + ' วินาที') });
     if (!r || mine !== job) { pics.forEach(p => URL.revokeObjectURL(p.src)); return }
-    S.frames.forEach(f => URL.revokeObjectURL(f.pic.src)); S.frames = r.frames.map((f, i) => ({ ...f, pic: pics[i] })); S.bad = judge(r.frames, r.armed); S.armed = r.armed; S.key = viewKey(it, o); S.name = label(it, o, it.tab === 'scene' ? '' : DIRS[o.dir]);
+    S.frames.forEach(f => URL.revokeObjectURL(f.pic.src)); if (near < 1) for (const f of r.frames) if (f.look?.wp) Object.assign(f.look.wp, { fist: closer(f.look.wp.fist), tip: closer(f.look.wp.tip) }); S.frames = r.frames.map((f, i) => ({ ...f, pic: pics[i] })); S.bad = judge(r.frames, r.armed); S.armed = r.armed; S.key = viewKey(it, o); S.name = label(it, o, it.tab === 'scene' ? '' : DIRS[o.dir]);
     const okd = !/^(no|busy|ผิดพลาด|ต้อง|ไม่)/.test(r.res), secs = (r.frames.length * TICK / 1000).toFixed(1); S.res = okd ? `${it.about || 'หัน' + DIRS[o.dir]} · ยาว ${secs} วินาที` : 'เล่นท่านี้ไม่ได้: ' + r.res; if (!okd) S.bad = [{ text: 'เล่นท่านี้ไม่ได้ (' + r.res + ')', at: [] }];
     setAuto(S.key, S.bad.map(b => b.text), S.name); keep(); busy('');
     const bad = new Set(S.bad.flatMap(b => b.at)), n = Math.max(1, Math.round(S.frames.length / 16)); $('strip').replaceChildren(...S.frames.flatMap((f, i) => { if (i % n) return []; const c = document.createElement('canvas'); c.width = 256; c.height = 192; c.getContext('2d').drawImage(f.pic, 0, 0, 256, 192); c.dataset.i = i; c.title = f.t + ' ms'; for (let k = i; k < i + n; k++) if (bad.has(k)) c.className = 'bad'; c.onclick = () => { stop(); see(i) }; return [c] }));
     $('at').max = S.frames.length - 1; see(S.bad[0]?.at[0] || 0); side(); drawList(); if (!S.bad.length) start();
   }
-  function see(i) { const f = S.frames[S.at = Math.max(0, Math.min(S.frames.length - 1, i))]; if (!f) return; const g = $('screen').getContext('2d'); g.drawImage(f.pic, 0, 0); if (f.look?.wp?.how === 'hand') dots(g, f.look.wp, 960, 720); $('at').value = S.at; $('time').textContent = (f.t / 1000).toFixed(2) + ' วินาที'; let on = null; for (const c of $('strip').children) { c.classList.remove('on'); if (+c.dataset.i <= S.at) on = c } on?.classList.add('on') }
+  function see(i) { const f = S.frames[S.at = Math.max(0, Math.min(S.frames.length - 1, i))]; if (!f) return; const g = $('screen').getContext('2d'); g.drawImage(f.pic, 0, 0); if (f.look?.wp?.how === 'hand') dots(g, f.look.wp, 960, 720); $('at').value = S.at; { let e = f.t, p = ''; if (/^loop/.test(S.item?.id)) for (const [, ms, n] of CYCLE) { p = n + ' · '; if (e < ms) break; e -= ms } $('time').textContent = p + (f.t / 1000).toFixed(2) + ' วินาที' } let on = null; for (const c of $('strip').children) { c.classList.remove('on'); if (+c.dataset.i <= S.at) on = c } on?.classList.add('on') }
   function stop() { S.playing = false; root.CheckCapture.stop(); $('go').textContent = 'เล่น' }
   function start() { if (!S.frames.length || S.playing) return; S.playing = true; $('go').textContent = 'หยุด'; let last = performance.now(), acc = 0; const go = t => { if (!S.playing) return; acc += (t - last) * +$('speed').value; last = t; const n = Math.floor(acc / TICK); if (n) { acc -= n * TICK; see(S.at + n >= S.frames.length ? 0 : S.at + n) } requestAnimationFrame(go) }; requestAnimationFrame(go) }
 
@@ -264,7 +285,7 @@
   }
 
   /* ---------- a picture or a video of what is shown (js/check-capture.js) ---------- */
-  const shown = () => { if (!$('busy').classList.contains('on') && (S.item?.tab === 'pose' ? S.cells?.length : S.frames.length)) return true; say('รอถ่ายท่านี้ให้เสร็จก่อน แล้วกดอีกครั้ง'); return false };
+  const shown = () => { if (S.item?.tab === 'live') { say('หมวดดูรวมเป็นภาพสด เลือกตัวก่อนแล้วค่อยถ่าย'); return false } if (!$('busy').classList.contains('on') && (S.item?.tab === 'pose' ? S.cells?.length : S.frames.length)) return true; say('รอถ่ายท่านี้ให้เสร็จก่อน แล้วกดอีกครั้ง'); return false };
   /* the whole table as one picture */
   function sheet() {
     const w = 256, side = 96, top = 34, cap = 44, by = [...$('grid').querySelectorAll('table')].map(T => ({ name: T.caption.textContent, rows: [...T.rows].slice(1) })), c = document.createElement('canvas'), g = c.getContext('2d');

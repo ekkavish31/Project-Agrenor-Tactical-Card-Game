@@ -34,6 +34,14 @@
   for (const name of ['bowdraw', 'read']) Object.assign(SETS.male[name], { backSrcs: [BASE + name + '-ne.webp'], backKey: name + '-ne', checkBack: true });
   /* v98.1689 · the two archers of the team draw the bow like the leads: one picture, front and rear */
   for (const who of ['ren', 'berg']) { const at = `assets/tactics/companion-attacks/${who}/bowdraw`; SETS[who] = { bowdraw: { srcs: [at + '.webp'], backSrcs: [at + '-ne.webp'], backKey: 'bowdraw-ne' } } }
+  /* v98.1700 · the picture the wind-up is HELD on = the one with the weapon farthest back. In the sets below that is picture 1 (picture 2 is the blow already on its way down or out,
+     so the fighter stood charging with the weapon in front); picture 2 then opens the strike. In every other set picture 1 leads into picture 2, as drawn. front = SW / SE, back = NE / NW. */
+  const HOLD1 = {
+    male: { slash2: 'both', thrust2: 'both' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
+    kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' }
+  };
+  const holdOf = (char, name, dir) => { const h = HOLD1[owner(char)]?.[name]; return h === 'both' || h === (dir === 'NE' || dir === 'NW' ? 'back' : 'front') ? 1 : 2 };
+  const LEAD_IN = .35;   /* share of the strike time picture 2 is shown when the wind-up was held on picture 1 */
   const gripOf = src => src.replace(/\.webp$/, '-grip.webp');
   const backState = new Map();   // src → true (loaded) / false (missing or loading)
   function probe(src) {
@@ -84,9 +92,11 @@
     if (!set || !profile) return null;
     const frames = framesOf(set, char, dirTable, dir);
     if (!frames) return null;
-    const n = frames.length === 1 ? 1 : pose === 'windup' ? (elapsed < profile.windMs * .45 ? 1 : 2) : (elapsed < profile.strikeMs + profile.hold * .5 ? 3 : 4);
+    const hold = holdOf(char, set.name, dir);
+    const n = frames.length === 1 ? 1 : pose === 'windup' ? (hold === 1 || elapsed < profile.windMs * .45 ? 1 : 2)
+      : hold === 1 && elapsed < profile.strikeMs * LEAD_IN ? 2 : (elapsed < profile.strikeMs + profile.hold * .5 ? 3 : 4);
     const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
-    return { ...frames[n - 1], n, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
+    return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  root.HeroAttacks = { SETS, setFor, pick, frameInfo, backFiles, hasBack };
+  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, frameInfo, backFiles, hasBack };
 })(globalThis);

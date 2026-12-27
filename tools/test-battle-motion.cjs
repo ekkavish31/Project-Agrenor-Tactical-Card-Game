@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const src = fs.readFileSync(path.join(__dirname, '../js/town-battle.js'), 'utf8');
 const take = name => { const m = src.match(new RegExp('\\n  function ' + name + '\\([\\s\\S]*?\\n  }\\n')); assert.ok(m, name + ' not found'); return m[0] };
-const C = vm.createContext({ OLDPOSE: false, UNIT: 84, MT: {}, MON: { wolf: { scale: .9 }, ape: { scale: .95, range: 4 }, boss: { scale: 1.7, range: 3 } } });
+const C = vm.createContext({ window: {}, OLDPOSE: false, UNIT: 84, MT: {}, MON: { wolf: { scale: .9 }, ape: { scale: .95, range: 4 }, boss: { scale: 1.7, range: 3 } } });
 vm.runInContext(take('monsterMotion') + take('pace') + ';this.monsterMotion = monsterMotion; this.pace = pace', C);
 const play = (u, pose, ms) => { u.pose = pose; const out = []; const t0 = u.t || 1000; for (let t = t0; t <= t0 + ms; t += 10) out.push(C.monsterMotion(u, t)); u.t = t0 + ms; return out };
 for (const hit of [60, 160, 400]) for (const dir of ['SE', 'SW', 'NE', 'NW']) {
@@ -20,4 +20,8 @@ for (const n of [1, 2, 4]) {
   assert.ok(w.v[0] < Math.max(...w.v) * .6 && w.v.at(-2) < Math.max(...w.v) * .7, 'a walk starts and ends slower'); assert.ok(w.ms < n / 4.2 * 1000 + 110, 'and costs under 0.11 s more: ' + w.ms);
   assert.ok(p.v[0] > p.v.at(-2) * 2, 'a push runs out'); assert.ok(Math.abs(p.ms - n / 5 * 1000) < 40 * n, 'in the same time: ' + p.ms); assert.ok(Math.abs(f.v[0] - f.v.at(-2)) < 1e-9);
 }
+/* v98.1700 · a walk with drawn steps gets no code hop on top, also when a setting asks for it; a one-picture walk keeps its soft one */
+{ const P = vm.createContext({ localStorage: { getItem: () => JSON.stringify({ 'tactics.walk.se': { type: 'bob', amp: .3, speed: .6 } }) } }); vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/proc-motion.js'), 'utf8'), P);
+  const c = P.ProcMotion.config; assert.equal(c('tactics.walk.se', { pose: 'walk', frames: 12 }), null); assert.equal(c('x', { pose: 'walk', frames: 8, npc: true }), null); assert.equal(c('tactics.walk.se', { pose: 'walk', frames: 1 }).type, 'bob');
+  const hop = /p\.y \+ pm\.dy - \(([^;]*?)\) - \(u\.lift/.exec(take('drawAlly'))[1]; assert.match(hop, /!walkPic/, 'no hop over a drawn walk') }
 console.log('PASS battle motion');
