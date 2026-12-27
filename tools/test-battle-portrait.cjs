@@ -22,4 +22,11 @@ t('recruit fallback without canvas', BP.face({ key: 'zed', side: 'hero' }, 'idle
 t('specFor deterministic', JSON.stringify(BP.specFor({ key: 'zed' })) === JSON.stringify(BP.specFor({ key: 'zed' })));
 t('every mood has a label slot', BP.MOODS.every(m => m in BP.LABEL));
 t('7 job colours', Object.keys(BP.JOB_COL).length === 7 && Object.keys(BP.JOB_ICON).length === 7);
+/* v98.1693 · small frames: every fighter has a head picture (js/battle-faces.js) and the file exists */
+const BF = require('../js/battle-faces.js'), SRC = fs.readFileSync(path.join(__dirname, '../js/town-battle.js'), 'utf8'), a = SRC.indexOf('const MON = {') + 12; let e = a, depth = 0; do { if (SRC[e] === '{') depth++; if (SRC[e] === '}') depth--; e++ } while (depth);
+const MON = Function('return ' + SRC.slice(a, e))();
+for (const [k, m] of Object.entries(MON)) t('head of monster ' + k, BF.face('en-' + (m.spritePortrait ? m.img : m.artAs || k)));
+for (const f of fs.readdirSync(path.join(__dirname, '../assets/portraits'))) if (/-angry\.webp$/.test(f)) t('head of ' + f, BF.face(f.replace('-angry.webp', '')));
+for (const n of BF.HAS) t('head file ' + n, exists(BF.face(n).src));
+t('no head → null', BF.face('zed') === null);
 console.log(ok + ' ok' + (bad ? ', ' + bad + ' FAILED' : '')); process.exit(bad ? 1 : 0);
