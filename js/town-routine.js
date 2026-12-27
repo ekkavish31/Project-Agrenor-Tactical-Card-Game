@@ -1,4 +1,4 @@
-/* v98.1708 · TOWN ROUTINE (user, 27 Dec 2026: "ชาวเมืองเดินกันมั่ว ควรมีกิจวัตร และเดินแบบมีเป้าหมายแต่ละช่วงเวลา").
+/* v98.1711 · TOWN ROUTINE (user, 27 Dec 2026: "ชาวเมืองเดินกันมั่ว ควรมีกิจวัตร และเดินแบบมีเป้าหมายแต่ละช่วงเวลา").
    What an unnamed townsperson does at each hour, and where he walks to do it. Nobody walks to a random patch of ground: every walk ends at a thing or a door, and he faces it and stays a while.
      who     his trade comes from the picture he has (BODY: a broom sweeps, a lamp pole lights lamps) or, in the other realms, from his role (ROLE)
      when    day(p) → his blocks [from, to, act]; everybody has his own small shift, so the town does not move as one man

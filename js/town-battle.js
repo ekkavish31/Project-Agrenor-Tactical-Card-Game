@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1706';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1710';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -828,9 +828,9 @@
     if (!st || st.turn !== 'hero' || busy) return; const why = FB.itemBlock(st, i); if (why) { flash(why); return }
     const k = st.itemHand[i], r = FB.useItem(st, i); if (!r.ok) { flash(r.reason); return }
     hidePreview(); const pop = document.createElement('div'); pop.className = 'fb-show play'; pop.style.setProperty('--tone', r.self ? TONE.self : TONE.attack);
-    pop.innerHTML = `<div class="face">${window.CardStudio?.renderCard('c-' + k, { mini: false, fallbackArt: 'assets/cards/item/' + k + '.webp' }) || ''}</div><div class="say"><b>${esc(r.name)}</b><br>${esc(itemLine(k))}</div>`; document.body.append(pop); { const s = sideSpot(210, 340); pop.style.left = s.x + 'px'; pop.style.top = s.y + 'px' }
+    pop.innerHTML = `<div class="face">${window.CardStudio?.renderCard('c-' + k, { mini: false, fallbackArt: 'assets/cards/item/' + k + '.webp' }) || ''}</div><div class="say"><b>${esc(r.name)}</b><br>${esc(itemLine(k))}</div>`; document.body.append(pop); { const s = sideSpot(210, 340); pop.style.left = s.x + 'px'; pop.style.top = s.y + 'px' } pop._shownAt = performance.now();
     busy = true; hudSync(); if (!r.self) walks = []; pend = null; markAuto();
-    try { await heroAction(r) } finally { pop.remove(); busy = false }   /* v98.1426 · Master Audit ข้อ 16 R2: an error inside the action must not leave the battle "busy" for good */
+    try { await heroAction(r); if (window.BattleLeather?.on) await BattleLeather.read(pop, SPD()) } finally { pop.remove(); busy = false }   /* v98.1426 · Master Audit ข้อ 16 R2: an error inside the action must not leave the battle "busy" for good */
     refresh(); if (st.outcome) finish();
   }
   /* v98.494 · persistent portrait panel (left): the acting fighter and the one on the receiving end for the whole turn; the face follows the beat — attack · hurt · guard · heal · down.
@@ -888,7 +888,7 @@
     /* v94.02 touch: the first tap shows the card (range, element tip), a second tap on the same card plays it */
     let armed = null; const touchy = () => window.Touch?.lastPointer?.() === 'touch';
     d.addEventListener('click', e => { const b = e.target.closest('.fb-card'); if (!b) return; if (touchy() && armed !== b.dataset.uid) { armed = b.dataset.uid; preview(b); return } armed = null; cardClick(b) });
-    d.addEventListener('pointerover', e => { if (touchy()) return; const b = e.target.closest('.fb-card'); if (b && !busy) preview(b) });
+    d.addEventListener('pointerover', e => { if (touchy()) return; const b = e.target.closest('.fb-card'); if (b && !busy && b !== pvOf) preview(b) });   /* the card that is open stays as it is: opening it changes what lies under a still pointer, which reports "over" again, and building it anew each time made it flicker and lose the click */
     d.addEventListener('pointerout', e => { if (touchy()) return; const b = e.target.closest('.fb-card'); if (b && !b.contains(e.relatedTarget)) hidePreview() });
     addEventListener('pointerdown', e => { if (touchy() && armed && !e.target.closest?.('.fb-card')) { armed = null; hidePreview() } }, true);
   }
@@ -931,9 +931,9 @@
     }
     return best || { x: vw - w - 12, y: 70 };
   }
-  let pv = null;
+  let pv = null, pvOf = null;   /* pvOf = the hand card the full card stands for */
   function preview(b) {
-    hidePreview(); const group = b.dataset.group, id = b.dataset.id, why = cardBlock(group, +b.dataset.i);
+    hidePreview(); pvOf = b; const group = b.dataset.group, id = b.dataset.id, why = cardBlock(group, +b.dataset.i);
     dmgShow = null; if (group === 'combat' && !why) { const d = FB.preview(st, +b.dataset.i); if (d && !d.self) dmgShow = d }
     if (group === 'combat') { const rr = FB.cardRule(id); rangeShow = rr && !rr.self ? FB.reachOf(FB.hero(st), rr) : 0; pushShow = null;
       /* v94.02 · push / pull forecast: where the target lands and how far it falls */
@@ -942,7 +942,7 @@
     pv.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${group === 'combat' && FB.cardTags ? FB.cardTags(id).map(x => `<span class="fb-tag">${esc(x)}</span>`).join('') : ''}<br>${esc(cardLine(group, id))}${dmgShow ? `<br><b style="color:${dmgShow.kill ? '#ffe14d' : '#ffd0a0'}">≈ −${dmgShow.total}${dmgShow.kill ? ' · ล้ม!' : ''}</b> <small>${esc(dmgShow.target.name)}${dmgShow.notes.length ? ' · ' + esc(dmgShow.notes.join(', ')) : ''}</small>` : ''}${(() => { const e = elTip(group, id); return e?.text ? `<br><span style="color:${e.cls === 'adv' ? '#7fe08a' : e.cls === 'dis' ? '#ff9a8a' : '#cdbb92'}">${esc(e.text)}</span>` : '' })()}${why && st.turn === 'hero' ? '<br><span style="color:#ff9a8a">' + esc(why) + '</span>' : ''}</div>`;
     document.body.append(pv); window.CardStudio?.fit(pv); if (window.BattleLeather?.on) { BattleLeather.above(pv, b, { hit: dmgShow, why: why && st.turn === 'hero' ? why : '' }); BattleLeather.cost(why ? null : group === 'movement' ? TD.MOVE[id]?.stamina : FB.cardRule(id)?.st || 0); return } const s = sideSpot(210, 340); pv.style.left = s.x + 'px'; pv.style.top = s.y + 'px';
   }
-  function hidePreview() { if (pv) { window.BattleLeather?.cost(null); window.BattleLeather?.low() } pv?.remove(); pv = null; rangeShow = 0; pushShow = null; dmgShow = null }
+  function hidePreview() { if (pv) { window.BattleLeather?.cost(null); window.BattleLeather?.low() } pv?.remove(); pv = pvOf = null; rangeShow = 0; pushShow = null; dmgShow = null }
   let rangeShow = 0, pushShow = null, dmgShow = null;
   const TONE = { movement: '#6fc3ff', attack: '#ff7a5c', self: '#7fe08a', magic: '#c39bff' };
   /* the played card pops up full size beside the fight, stays while the action plays, then flies into the discard pile */
@@ -961,7 +961,7 @@
       if (fc && a.width && !reduced) { el.style.visibility = 'hidden'; el.classList.remove('play'); void el.offsetWidth; const tgt = el.querySelector('.face').getBoundingClientRect(), f = document.createElement('div'); f.className = 'fb-fly fb-fly-up'; f.innerHTML = fc.outerHTML; f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; f.style.width = a.width + 'px'; f.querySelector('.face').style.width = '100%'; f.style.transformOrigin = '0 0'; f.style.transition = 'transform .34s cubic-bezier(.2,.8,.3,1)'; document.body.append(f);
         requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${tgt.left - a.left}px,${tgt.top - a.top}px) scale(${tgt.width / a.width}) rotate(0deg)` }));
         setTimeout(() => { f.remove(); el.style.visibility = ''; el.classList.add('play') }, 350) } }
-    return { el, done: async () => { if (BL) return BL.throwAway(el, hand.querySelector('#fbDiscard')); const pile = hand.querySelector('#fbDiscard').getBoundingClientRect(), me = el.getBoundingClientRect(); el.style.setProperty('--tx', (pile.left + pile.width / 2 - me.left - me.width / 2) + 'px'); el.style.setProperty('--ty', (pile.top + pile.height / 2 - me.top - me.height / 2) + 'px'); el.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg'); el.classList.remove('play'); el.classList.add('out'); await wait(460); el.remove() } };
+    return { el, done: async () => { if (BL) return BL.throwAway(el, hand.querySelector('#fbDiscard'), SPD()); const pile = hand.querySelector('#fbDiscard').getBoundingClientRect(), me = el.getBoundingClientRect(); el.style.setProperty('--tx', (pile.left + pile.width / 2 - me.left - me.width / 2) + 'px'); el.style.setProperty('--ty', (pile.top + pile.height / 2 - me.top - me.height / 2) + 'px'); el.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg'); el.classList.remove('play'); el.classList.add('out'); await wait(460); el.remove() } };
   }
   /* small copies of hand cards flying somewhere (discard pile) */
   async function flyTo(els, target) {

@@ -1,4 +1,4 @@
-// v98.1708 · The places of a 3D town where people do something, for the townspeople's day (js/town-routine.js).
+// v98.1711 · The places of a 3D town where people do something, for the townspeople's day (js/town-routine.js).
 // Read from the town's own plan, so a town that gets a new well, stall or garden bed is used by its people at once.
 //   { kind, u, v (where he stands, free ground that can be walked to), fu, fv (what he looks at) }
 //   { kind: 'door', of (kind of building), id, u, v, cu, cv (its middle), free (a home nobody of the story lives in) }
