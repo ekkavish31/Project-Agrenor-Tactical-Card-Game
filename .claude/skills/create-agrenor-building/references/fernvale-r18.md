@@ -78,7 +78,7 @@ R20 is R19 plus a low camera, blur by true distance, readable leaves, and models
 Camera and blur (`village-3d.html`, `makeLens` in `js/town3d/clay.js`):
 
 - The camera looks down 24° with a 30° perspective lens (`TILT`, `MACRO`). The R19 camera was about 39° and flat. 18° shows more depth, but trees hide the hero.
-- Blur follows the distance from the hero, not the height on the screen. Behind: sharp for 3 m, then slowly softer, at most 0.30 m. In front: only what stands nearer than the ground at the bottom edge of the screen (a roof or crown that gets in the way). All ground one can walk on stays sharp, or the game is hard to play.
+- Blur follows the distance from the hero, not the height on the screen. Behind: sharp for 6 m, then slowly softer, at most 0.16 m (`LENS.u.back`, v98.1707; it was 3 m and 0.30 m, and the user found the view too near while walking. Rooms keep the old values). In front: only what stands nearer than the ground at the bottom edge of the screen (a roof or crown that gets in the way). All ground one can walk on stays sharp, or the game is hard to play.
 - Characters stay 2D and sharp. Leaves in front of the hero open a hole (`seeThrough`). Lamp glow is drawn inside the photograph.
 
 Leaves (`clayLeaves`): never blur the leaf cards into each other. The leaf's shape is what tells the trees apart. The picture's own light and dark becomes relief, with a dark seam between leaves. Do not sculpt crowns: melted lumps and leaf-by-leaf models were both tried, looked worse than the cards and cost far more.
@@ -99,4 +99,4 @@ Sculpted models (`tools/buildings/clay/claypieces.py`, loaded by `js/town3d/clay
 - The website ships every other town model packed (`tools/glb-pack.cjs`), so a new R18 or plain `.glb` costs the site about half its size on disk.
 - The 131 files take 96 MB (houses 1.3 to 3.2 MB, temple 7.9, hotel 7.1) and a view of the town draws about 20% more triangles than with R18 houses. Check `node tools/build-site.cjs --check` before adding more: the site must stay under 1 GB (Pages counts 1,000,000,000 bytes, about 953 MiB).
 
-Switches for comparing: `?dof=0` old camera and blur, `?blur=.6` lighter blur, `?leaves=0` R19 leaves, `?sculpt=0` R18 models, `?el=` camera angle. The low setting (`?q=low`) keeps the R18 models.
+Switches for comparing: `?dof=0` old camera and blur, `?blur=.6` lighter blur, `?back=.30,3,.075` the blur behind the hero as it was before v98.1707, `?leaves=0` R19 leaves, `?sculpt=0` R18 models, `?el=` camera angle. The low setting (`?q=low`) keeps the R18 models.

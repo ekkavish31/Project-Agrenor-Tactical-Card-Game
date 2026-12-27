@@ -3,11 +3,11 @@
 // of dots drawn, then the number of blur samples and how near the far models start (far: metres behind the hero · least: the lightest list everywhere, js/town3d/far-models.js); one step at a time.
 //   localStorage 'projectA.quality3d' = auto (default) | high | mid | low      Settings → คุณภาพภาพ 3D
 export const STEPS = [
-  { px: 3.7e6, samples: 4, taps: 80, far: 14 },
-  { px: 2.3e6, samples: 4, taps: 80, far: 13 },
-  { px: 1.5e6, samples: 4, taps: 56, far: 11 },
-  { px: 1.0e6, samples: 2, taps: 40, far: 9 },
-  { px: .7e6, samples: 2, taps: 28, far: 7, least: 1 },
+  { px: 3.7e6, samples: 4, taps: 80, far: 18 },
+  { px: 2.3e6, samples: 4, taps: 80, far: 17 },
+  { px: 1.5e6, samples: 4, taps: 56, far: 14 },
+  { px: 1.0e6, samples: 2, taps: 40, far: 11 },
+  { px: .7e6, samples: 2, taps: 28, far: 8, least: 1 },
 ];
 const FIXED = { high: 0, mid: 2, low: 3 }, KEY = 'projectA.quality3d', LAST = 'projectA.quality3dStep';
 const read = k => { try { return localStorage.getItem(k) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, v) } catch { } };

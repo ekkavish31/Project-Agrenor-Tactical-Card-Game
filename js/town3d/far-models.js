@@ -4,11 +4,12 @@
 // that vanish by it are left out. Leaf cards: fewer of them, grown. Four such lists,
 // the lighter the farther.
 // 27 Dec 2026 (user: 10 frames a second in Fernvale on a small Radeon): the lists start much nearer. Behind the hero the lens softens everything by true distance (js/town3d/clay.js coc:
-// a circle of 6 cm at 6 m, 12 cm at 10 m, 21 cm at 20 m, 28 cm at 40 m), so a list is used from where its cell is smaller than that circle, and nobody can see the difference.
+// a circle of 8 cm at 20 m, 11 cm at 30 m, 13 cm at 40 m since v98.1707, half of what it was), and a dot of the screen covers 3 to 5 cm there. Compared with the full models at 1912 x 914: no difference seen.
+// Left in full (skip): shop signs, whose painted face lies so close to the board that a coarse list mixes the two.
 // The plants never got a lighter list: their corners are stored as shares of the model's size, and the cells were not. What stands between the camera and the hero is in full
 // where it is sharp; a roof or a crown so near the camera that the lens blurs it (more than `front` metres before the hero) is drawn lighter too.
 //   const FAR = farModels(THREE, S, { skip: name => … });   FAR.update(camera, metres from the camera to the hero, from, { front, least })   FAR.near() = everything in full (pictures of the town map)
-const LEVELS = [{ cell: .06, keep: .7, plus: -4 }, { cell: .10, keep: .5, plus: 0 }, { cell: .17, keep: .32, plus: 9 }, { cell: .28, keep: .2, plus: 28 }], MIN = 260, PLANT = .5;   // plus: metres from the line given to update()
+const LEVELS = [{ cell: .06, keep: .7, plus: -4 }, { cell: .10, keep: .5, plus: 3 }, { cell: .17, keep: .32, plus: 14 }, { cell: .28, keep: .2, plus: 34 }], MIN = 260, PLANT = .5;   // plus: metres from the line given to update()
 const unit = a => a.normalized ? { Int16Array: 32767, Uint16Array: 65535, Int8Array: 127, Uint8Array: 255 }[(a.isInterleavedBufferAttribute ? a.data.array : a.array).constructor.name] || 1 : 1;   // what the stored number 1.0 is
 const reader = a => a.isInterleavedBufferAttribute ? [a.data.array, a.data.stride, a.offset] : [a.array, a.itemSize, 0];
 

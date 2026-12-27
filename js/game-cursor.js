@@ -1,11 +1,13 @@
-/* v98.694 · GAME CURSORS — drawn by the page itself (a small fixed element that follows the pointer), because a real OS cursor cannot animate and Chrome does not even refresh it on a click.
-   What the player sees (Editor › Visual › HUD › เคอร์เซอร์ saves the choice in localStorage 'projectA.visual' = {cursorArrow:'gold'|'fantasy'|'system', hands:true|false}):
-     • the ARROW (anything without its own cursor): gold = the artist's 3D gold arrow that keeps TURNING (96 frames · 4 s a turn · white aura · vivid gold) · fantasy = the earlier cursor-fantasy.png · system = the OS arrow
+/* v98.694 · GAME CURSORS.  v98.1705 · EVERY cursor is drawn by the OS, moving ones included: nothing on the page follows the pointer any more, so all of them keep up with the mouse exactly like the plain arrow.
+   What the player sees (localStorage 'projectA.visual' = {cursorArrow:'gold'|'fantasy'|'system', hands:true|false}):
+     • the ARROW (anything without its own cursor): gold = the artist's gold arrow · fantasy = the earlier cursor-fantasy.png · system = the OS arrow
      • anything clickable (cursor:pointer)  → the pointing hand; every click plays "finger taps down + star sparkle"
      • anything draggable (cursor:grab) → open hand; held / dragging (cursor:grabbing) → the fist
-     • anything that opens a detail view (card thumbnails, [data-inspect], cursor:zoom-in / help) → the magnifier, which glitters once when the pointer arrives
+     • anything that opens a detail view (card thumbnails, [data-inspect], cursor:zoom-in / help) → the magnifier
+     • data-agc on a map canvas → talk (speech bubble, animated) · walk (footprints) · door (opens and closes)
      • text fields, crosshairs, resize handles … keep the OS cursor of the page.
-   The page's own authored cursor is READ (never guessed) and mapped to a kind; for the kinds drawn here the OS cursor is hidden (html.agc-hide).  Not used for touch and not in the editor tools (?editor= / ?edit=).
+   HOW IT MOVES: one CSS rule per frame, [data-agcf="talk3"]{cursor:url(frame)}; the animation only changes that attribute on the ONE element under the pointer (a new class on <html> would restyle the whole page each frame).
+   The page's own authored cursor is READ (never guessed) and mapped to a kind.  Not used for touch and not in the editor tools (?editor= / ?edit=).
    Off:  localStorage 'projectA.cursor' = '0'  or  ?cursor=0.   API: GameCursor.enable(on) · GameCursor.kind() */
 (function (root) {
   'use strict';
@@ -19,47 +21,70 @@
   const D = 'assets/cursor/', H = document.documentElement;
   const vs = () => { try { return JSON.parse(localStorage.getItem('projectA.visual')) || {} } catch (e) { return {} } };
   const O = { arrow: ['gold', 'fantasy', 'system'].includes(vs().cursorArrow) ? vs().cursorArrow : 'gold', hands: vs().hands !== false };
-  /* hands atlas (assets/cursor/cursor-atlas.webp, 8 × 3 cells of 48 px as shown) · gold atlas (cursor-gold-atlas.webp, 12 × 8 cells of 128 px → 48 px) */
-  const HAND = { pointer: { r: 2, c: 0, hs: [9, 4] }, grab: { r: 0, c: 0, hs: [24, 24] }, grabbing: { r: 0, c: 4, hs: [24, 28] }, zoom: { r: 1, c: 0, hs: [22, 22] }, talk: { r: 0, c: 0, hs: [3, 42], img: 'talk-atlas', loop: 130 }, walk: { r: 0, c: 0, hs: [24, 24], img: 'walk-atlas', loop: 140 }, door: { r: 0, c: 0, hs: [24, 6], img: 'door-atlas', loop: 100 } }, GOLD_HS = [9, 9], GOLD_N = 96, GOLD_LOOP = 4000;
+  /* a still picture of each kind: assets/cursor/os-<kind>.png (48 px) + @2x (96 px) · hot-spot in 48 px units */
+  const OSK = { arrow: [9, 9], pointer: [9, 4], grab: [24, 24], grabbing: [24, 28], zoom: [22, 22], talk: [3, 42], walk: [24, 24], door: [24, 6] };
+  /* moving kinds: atlas, row, frame order, ms per frame (cells of 96 px) */
+  const ANIM = {
+    talk: { img: 'talk-atlas', r: 0, ms: 130, loop: true, frames: [0, 1, 2, 3, 4, 5, 6, 7] },
+    door: { img: 'door-atlas', r: 0, ms: 100, loop: true, calm: true, frames: [0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 6, 5, 4, 3, 2, 1] },   /* calm: stays still with prefers-reduced-motion */
+    pointer: { img: 'cursor-atlas', r: 2, ms: 50, loop: false, frames: [1, 2, 3, 4, 5, 6, 7] }
+  };
+  /* shown size: 48 px; the speech bubble 32 px (drawn at 70 % since v98.1012) */
+  const SIZE = { talk: 32 }, sizeOf = k => SIZE[k] || 48, hotOf = k => OSK[k].map(v => Math.round(v * sizeOf(k) / 48));
+  const img = (url, k, l = 0, t = 0) => { const [hx, hy] = hotOf(k); return `-webkit-image-set(url(${url}) ${96 / sizeOf(k)}x) ${hx - l} ${hy - t}` };
+  const osCss = Object.entries(OSK).map(([k, [hx, hy]]) => { const u = `${D}os-${k}`, h = `html.agc-os-${k}`;
+    return sizeOf(k) === 48 ? `${h},${h} *{cursor:url(${u}.png) ${hx} ${hy},auto!important;cursor:-webkit-image-set(url(${u}.png) 1x,url(${u}@2x.png) 2x) ${hx} ${hy},auto!important}` : `${h},${h} *{cursor:${img(u + '@2x.png', k)},auto!important}` }).join('\n');
   const st = document.createElement('style'); st.id = 'agcCss';
-  /* v98.832 · the cursor is drawn by the OS from a still picture of each kind (assets/cursor/os-<kind>.png, 1× + 2×): it moves with no delay and never doubles while the page is busy loading / stuttering.
-     The page-drawn cursor (#agcCur) now only shows for the short animations: the finger tap on a click and the magnifier's glitter. */
-  const OSK = { arrow: [9, 9], pointer: [9, 4], grab: [24, 24], grabbing: [24, 28], zoom: [22, 22], talk: [3, 42], walk: [24, 24], door: [24, 6] }   /* v98.1012 · the speech-bubble pictures are flipped top-to-bottom: the pointed tail now points DOWN, the hot-spot is at its tip */;
-  const osCss = Object.entries(OSK).map(([k, [hx, hy]]) => `html.agc-os-${k},html.agc-os-${k} *{cursor:url(${D}os-${k}.png) ${hx} ${hy},auto!important;cursor:-webkit-image-set(url(${D}os-${k}.png) 1x,url(${D}os-${k}@2x.png) 2x) ${hx} ${hy},auto!important}`).join('\n');
   st.textContent = `${osCss}
-html.agc-hide,html.agc-hide *{cursor:none!important}
 html.agc-fantasy,html.agc-fantasy *{cursor:url(assets/cursor-fantasy.png) 4 3,default!important}
-html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=button],html.agc-sys .station{cursor:pointer!important}
-#agcEdge{position:fixed;left:0;top:0;width:48px;height:48px;pointer-events:none;z-index:2147483647;display:none;background-repeat:no-repeat;background-size:48px 48px}
-#agcCur{position:fixed;left:0;top:0;width:48px;height:48px;transform-origin:0 0;pointer-events:none;z-index:2147483647;display:none;will-change:transform;background-repeat:no-repeat}
-#agcCur.agc-hand{background-image:url(${D}cursor-atlas.webp);background-size:384px 144px;filter:drop-shadow(0 1px 2px #0007)}
-#agcCur.agc-talk{background-image:url(${D}talk-atlas.webp);background-size:384px 48px;filter:drop-shadow(0 1px 2px #0007)}
-#agcCur.agc-door{background-image:url(${D}door-atlas.webp);background-size:384px 48px;filter:drop-shadow(0 1px 2px #0009)}
-#agcCur.agc-walk{background-image:url(${D}walk-atlas.webp);background-size:384px 48px;filter:drop-shadow(0 1px 2px #0007)}
-#agcCur.agc-gold{background-image:url(${D}cursor-gold-atlas.webp);background-size:576px 384px;filter:saturate(1.7) brightness(1.14) contrast(1.06) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px #fffffff0) drop-shadow(0 0 9px #ffffff99)}`;
+html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=button],html.agc-sys .station{cursor:pointer!important}`;
   document.head.appendChild(st);
   if (O.arrow === 'system') H.classList.add('agc-sys');
-  const el = document.createElement('div'); el.id = 'agcCur'; el.setAttribute('aria-hidden', 'true');
-  let on = true, kind = '', held = false, x = -99, y = -99, target = null, pend = false, seq = null, raf = 0, seen = false, lastKind = '';
-  new Image().src = D + 'cursor-atlas.webp'; new Image().src = D + 'cursor-gold-atlas.webp'; new Image().src = D + 'talk-atlas.webp'; new Image().src = D + 'walk-atlas.webp';
-  const doorFrames = [0,0,1,2,3,4,5,6,7,7,7,6,5,4,3,2,1];
-  let doorReady = false; const doorImage = new Image();
-  const doorPlay = () => { if (doorReady && !matchMedia('(prefers-reduced-motion: reduce)').matches) play(0, doorFrames, HAND.door.loop, true) };
-  doorImage.onload = () => { doorReady = true; if (on && seen && kind === 'door') doorPlay() }; doorImage.src = D + 'door-atlas.webp';
-  const host = () => { const d = document.querySelectorAll('dialog[open]'); return d.length ? d[d.length - 1] : document.body };   /* a modal <dialog> lives in the browser's top layer: draw inside it */
-  const mount = () => { const h = host(); if (el.parentNode !== h) h.appendChild(el) };
-  /* v98.1012 · the talk cursor is drawn 30 % smaller (SC.talk = .7): scale about the top-left corner, the hot-spot shrinks with it */
-  const SC = { talk: .7 };
-  /* v98.1068 · NEAR THE WINDOW EDGE the browser refuses a custom OS cursor bigger than 32 px whose picture would stick out of the page and shows the Windows arrow instead.
-     There (and only there) the same picture is drawn by the page (#agcEdge) and the OS cursor is hidden. */
-  const edgeEl = document.createElement('div'); edgeEl.id = 'agcEdge'; edgeEl.setAttribute('aria-hidden', 'true'); let edgeOn = false;
-  const edgeUpdate = () => {
-    let out = false, hs = null, k = '';
-    if (on && seen && !seq) { for (const c of H.classList) if (c.startsWith('agc-os-')) k = c.slice(7); hs = OSK[k]; if (hs) out = x - hs[0] < 1 || y - hs[1] < 1 || x - hs[0] + 48 > innerWidth - 1 || y - hs[1] + 48 > innerHeight - 1 }
-    if (out) { const h = host(); if (edgeEl.parentNode !== h) h.appendChild(edgeEl); edgeEl.style.backgroundImage = `url(${D}os-${k}.png)`; edgeEl.style.transform = `translate(${Math.round(x - hs[0])}px,${Math.round(y - hs[1])}px)`; edgeEl.style.display = 'block'; H.classList.add('agc-hide'); edgeOn = true }
-    else if (edgeOn) { edgeEl.style.display = 'none'; edgeOn = false; if (!seq) H.classList.remove('agc-hide') }
+  let on = true, kind = '', held = false, x = -99, y = -99, target = null, pend = false, seq = null, raf = 0, seen = false, marked = null;
+  /* PICTURES: every frame / still as a 96 px source, and one CSS rule per picture that the element under the pointer can carry (data-agcf="<name>").
+     The frames are cut out of the atlases once; until they are in (or if they cannot be read) the still picture stays. */
+  const FR = 'data-agcf', ready = {}, src = {}, rules = new Map(), chain = {}, keep = [];
+  const fs = document.createElement('style'); fs.id = 'agcFrames'; document.head.appendChild(fs);
+  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
+  /* a canvas → a short blob: address whose picture is already decoded */
+  const blob = c => new Promise((ok, no) => c.toBlob(b => { if (!b) return no(); const u = URL.createObjectURL(b), p = new Image(); p.src = u; keep.push(p); p.decode().then(() => ok(u), no) }));
+  const rule = (name, c, k, l, t) => { rules.set(name, false); return blob(c).then(u => { fs.sheet.insertRule(`[${FR}="${name}"][${FR}][${FR}]{cursor:${img(u, k, l, t)},${chain[k] ? chain[k] + ',' : ''}auto!important}`, fs.sheet.cssRules.length); rules.set(name, true) }) };
+  /* NEAR THE WINDOW EDGE the browser refuses a custom cursor whose picture would stick out of the page, and tries the next one of the CSS list. So each kind lists its picture trimmed more and more on every side:
+     the browser itself takes the first that fits, with no script in the way, and it looks like a cursor running off the edge. Built once per kind, when that kind is first shown. */
+  const trim = (im, k, l, t, r, b) => { const px = sizeOf(k), s = 96 / px, w = (px - l - r) * s, h = (px - t - b) * s, c = canvas(w, h); c.getContext('2d').drawImage(im, l * s, t * s, w, h, 0, 0, w, h); return c };
+  const room = k => { const px = sizeOf(k), [hx, hy] = hotOf(k); return [hx, hy, px - hx - 1, px - hy - 1] };   /* the most that can go: left, top, right, bottom (the hot-spot stays) */
+  const steps = (max, by) => { const o = []; for (let v = by; v < max; v += by) o.push(v); if (max > 0) o.push(max); return o };
+  const buildChain = k => {
+    if (k in chain || !src[k]) return; chain[k] = '';
+    const [L, T, R, B] = room(k), list = [], corner = [];
+    for (const v of steps(L, 2)) list.push([v, 0, 0, 0]); for (const v of steps(T, 2)) list.push([0, v, 0, 0]); for (const v of steps(R, 3)) list.push([0, 0, v, 0]); for (const v of steps(B, 3)) list.push([0, 0, 0, v]);
+    for (const [a, i] of [[L, 0], [R, 2]]) for (const [c, j] of [[T, 1], [B, 3]]) for (const v of steps(a, 8)) for (const w of steps(c, 8)) { const q = [0, 0, 0, 0]; q[i] = v; q[j] = w; corner.push(q) }
+    corner.sort((p, q) => p[0] + p[1] + p[2] + p[3] - q[0] - q[1] - q[2] - q[3]);
+    Promise.all([...list, ...corner].map(q => blob(trim(src[k], k, ...q)).then(u => img(u, k, q[0], q[1])))).then(a => {
+      chain[k] = a.join(','); const [hx, hy] = OSK[k], u = `${D}os-${k}`;
+      /* only the element under the pointer carries this long list: on every element of the page it made each change of cursor five times slower */
+      fs.sheet.insertRule(`[${FR}="${k}"][${FR}][${FR}]{cursor:${sizeOf(k) === 48 ? `-webkit-image-set(url(${u}.png) 1x,url(${u}@2x.png) 2x) ${hx} ${hy}` : img(u + '@2x.png', k)},${chain[k]},auto!important}`, 0);
+      if (ANIM[k]) for (const r of [...fs.sheet.cssRules].slice(1)) if (r.selectorText.startsWith(`[${FR}="${k}`)) r.style.setProperty('cursor', r.style.cursor.replace(/, *auto$/, '') + ',' + chain[k] + ',auto', 'important');
+      show();
+    }).catch(() => { });
   };
-  const place = () => { const hs = kind === 'arrow' ? GOLD_HS : (HAND[kind]?.hs || [0, 0]), k = SC[kind] || 1; el.style.transform = `translate(${Math.round(x - hs[0] * k)}px,${Math.round(y - hs[1] * k)}px)` + (k !== 1 ? ` scale(${k})` : '') };
+  const load = (file, f) => { const im = new Image(); im.onload = () => { try { f(im) } catch (e) { } }; im.src = D + file };
+  for (const k in OSK) load(`os-${k}@2x.png`, im => { src[k] = im; if (k === kind) buildChain(k) });
+  for (const k in ANIM) load(ANIM[k].img + '.webp', im => {
+    const A = ANIM[k], wait = [];
+    for (const f of new Set(A.frames)) { const c = canvas(96, 96), g = c.getContext('2d'); g.filter = 'drop-shadow(0 1px 2px #0007)'; g.drawImage(im, f * 96, A.r * 96, 96, 96, 0, 0, 96, 96); src[k + f] = c; wait.push(rule(k + f, c, k, 0, 0)) }
+    Promise.all(wait).then(() => { ready[k] = true; idle() }, () => { });
+  });
+  /* the frame to show now; near an edge the same frame trimmed to what is inside the window (2 px steps, each made once), so the animation goes on there too */
+  const pic = (name, k) => {
+    const px = sizeOf(k), [hx, hy] = hotOf(k), [L, T, R, B] = room(k), up = (v, m) => v > 0 ? Math.min(m, Math.ceil(v / 2) * 2) : 0;
+    const l = up(hx - x, L), t = up(hy - y, T), r = up(x - hx + px + 1 - innerWidth, R), b = up(y - hy + px + 1 - innerHeight, B);
+    if (!(l || t || r || b)) return name;
+    const n = [name, l, t, r, b].join('_'); if (!rules.has(n)) rule(n, trim(src[name], k, l, t, r, b), k, l, t).catch(() => { });
+    return rules.get(n) ? n : name;
+  };
+  const mark = (e, v) => { if (marked && (marked !== e || !v)) { marked.removeAttribute(FR); marked = null } if (e && v && e.nodeType === 1) { if (e.getAttribute(FR) !== v) e.setAttribute(FR, v); marked = e } };
+  const show = () => mark(target, !on || !seen ? '' : seq ? pic(seq.k + seq.f, kind) : chain[kind] && OSK[kind] && !(kind === 'arrow' && O.arrow !== 'gold') ? kind : '');
   /* ---- what is under the pointer? read its authored cursor with our own class lifted ---- */
   /* v98.1233 · the "thick jelly" feel when sweeping over things: every pointerover used to lift the html cursor classes, read getComputedStyle and put them back = TWO whole-document style recalcs per element entered (the html.agc-os-* rule matches every element). The authored kind of an element is now cached per element (key: class + style + disabled) so re-entering costs nothing */
   const kindCache = new WeakMap(), kindKey = e => (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className) + '|' + (e.getAttribute && e.getAttribute('style')) + '|' + (e.disabled ? 1 : 0) + '|' + (e.parentNode && e.parentNode.className);
@@ -69,7 +94,8 @@ html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=b
     const v = classify0(e); if (ck !== null) kindCache.set(e, { k: ck, t: performance.now(), v }); return v;
   };
   const classify0 = e => {
-    const hid = H.classList.contains('agc-hide'), fan = H.classList.contains('agc-fantasy'), osk = [...H.classList].filter(c => c.startsWith('agc-os-')); if (hid) H.classList.remove('agc-hide'); if (fan) H.classList.remove('agc-fantasy'); for (const c of osk) H.classList.remove(c);
+    const mk = marked, mv = mk && mk.getAttribute(FR); mark(null, '');   /* our own frame rule must not be read back */
+    const fan = H.classList.contains('agc-fantasy'), osk = [...H.classList].filter(c => c.startsWith('agc-os-')); if (fan) H.classList.remove('agc-fantasy'); for (const c of osk) H.classList.remove(c);
     let k = '';
     try {
       if (e && e.nodeType === 1) {
@@ -82,48 +108,43 @@ html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=b
         }
       }
     } catch (er) { }
-    if (hid) H.classList.add('agc-hide'); if (fan) H.classList.add('agc-fantasy'); for (const c of osk) H.classList.add(c);
-    if (!O.hands && HAND[k]) k = 'arrow';   /* hands off: the arrow everywhere */
+    if (mk) mark(mk, mv);
+    if (fan) H.classList.add('agc-fantasy'); for (const c of osk) H.classList.add(c);
+    if (!O.hands && k !== 'arrow' && OSK[k]) k = 'arrow';   /* hands off: the arrow everywhere */
     if (k === 'arrow' && O.arrow === 'system') k = '';
     return k;
   };
-  /* ---- apply a kind: which cursor is drawn, whether the OS cursor is hidden ---- */
-  /* ---- apply a kind: the OS draws its still picture (no lag); the page cursor only runs a short animation (tap / glitter) ---- */
-  const ZOOM_GLITTER = false;   /* v98.1233 · the magnifier's glitter hid the OS cursor and drew a page sprite that trails the real pointer by a frame — that was the drag/lag feeling; the OS magnifier now stays put */
+  /* ---- apply a kind ---- */
   const osSet = k => { for (const c of [...H.classList]) if (c.startsWith('agc-os-')) H.classList.remove(c); if (k) H.classList.add('agc-os-' + k) };
-  const animEnd = () => { seq = null; el.style.display = 'none'; H.classList.remove('agc-hide') };
+  const animEnd = () => { seq = null; mark(null, ''); cancelAnimationFrame(raf); raf = 0 };
   const apply = k => {
-    if (k === kind) return; const was = kind; kind = k;
-    const drawn = !!HAND[k] || (k === 'arrow' && O.arrow === 'gold');
-    H.classList.toggle('agc-fantasy', k === 'arrow' && O.arrow === 'fantasy'); osSet(drawn ? k : '');
-    if (seq) animEnd(); cancelAnimationFrame(raf); raf = 0;
-    if (ZOOM_GLITTER && k === 'zoom' && was !== 'zoom') play(1, [1, 2, 3, 4, 5, 6, 7], 55);
-    /* v98.1012 · over a villager you can talk to: the speech-bubble cursor animates again (8 frames of assets/cursor/talk-atlas.webp, looping) — it was a still picture since v98.852 (the lag / double-cursor fix); only this kind is page-drawn, with the OS cursor hidden meanwhile, so it cannot double */
-    if (k === 'door') doorPlay();
-    if (k === 'talk') play(0, [0, 1, 2, 3, 4, 5, 6, 7], HAND.talk.loop, true);
+    if (k === kind) return; kind = k;
+    H.classList.toggle('agc-fantasy', k === 'arrow' && O.arrow === 'fantasy'); osSet(OSK[k] && !(k === 'arrow' && O.arrow !== 'gold') ? k : '');
+    buildChain(k); animEnd(); idle();
   };
   const loop = t => {
-    raf = 0; if (!on || !seq || !HAND[kind]) { if (seq) animEnd(); return }
-    let i = Math.max(0, Math.floor((Math.max(t, seq.t0) - seq.t0) / seq.ms)); if (seq.loop) i %= seq.frames.length; else if (i >= seq.frames.length) { animEnd(); return }
-    el.style.backgroundPosition = `${-seq.frames[i] * 48}px ${-seq.r * 48}px`; raf = requestAnimationFrame(loop);
+    raf = 0; if (!on || !seq) { animEnd(); return }
+    const A = ANIM[seq.k]; let i = Math.floor(Math.max(0, t - seq.t0) / A.ms); if (A.loop) i %= A.frames.length; else if (i >= A.frames.length) { animEnd(); show(); return }
+    seq.f = A.frames[i]; show(); raf = requestAnimationFrame(loop);
   };
-  /* a short animation: the page cursor shows it (OS cursor hidden meanwhile) and goes away again at its end */
-  function play(r, frames, ms, looping) { if (!HAND[kind] || !seen) return; seq = { r, frames, ms, loop: !!looping, t0: performance.now() }; mount(); el.style.backgroundPosition = `${-frames[0] * 48}px ${-r * 48}px`; el.className = HAND[kind].img ? 'agc-' + kind : 'agc-hand'; place(); el.style.display = 'block'; H.classList.add('agc-hide'); if (!raf) raf = requestAnimationFrame(loop) }
+  function play(k) { if (!on || !seen || !ready[k] || k !== kind) return; animEnd(); seq = { k, frames: ANIM[k].frames, loop: ANIM[k].loop, f: ANIM[k].frames[0], t0: performance.now() }; show(); raf = requestAnimationFrame(loop) }
+  /* kinds that move for as long as the pointer rests there */
+  function idle() { const A = ANIM[kind]; if (A && A.loop && !seq && !(A.calm && matchMedia('(prefers-reduced-motion: reduce)').matches)) play(kind) }
   /* ---- events ---- */
-  const check = () => { pend = false; if (!on) return; let k = classify(target); if (held && k === 'grab') k = 'grabbing'; apply(k); edgeUpdate() };
+  const check = () => { pend = false; if (!on) return; let k = classify(target); if (held && k === 'grab') k = 'grabbing'; apply(k); show() };
   const sched = () => { if (!pend) { pend = true; requestAnimationFrame(check) } };
   const isMouse = e => !e.pointerType || e.pointerType === 'mouse' || e.pointerType === 'pen';
-  addEventListener('pointermove', e => { if (!isMouse(e)) return; x = e.clientX; y = e.clientY; target = e.target; const was = seen; seen = true; if (!was && kind === 'door' && !seq) doorPlay(); if (!was && kind === 'talk' && !seq) play(0, [0, 1, 2, 3, 4, 5, 6, 7], HAND.talk.loop, true); if (seq) place(); edgeUpdate(); if (target && (target.tagName === 'IFRAME' || target.tagName === 'FRAME') && kind !== 'frame') { pend = false; check() } else sched() }, true);
+  addEventListener('pointermove', e => { if (!isMouse(e)) return; x = e.clientX; y = e.clientY; target = e.target; if (!seen) { seen = true; idle() } show(); if (target && (target.tagName === 'IFRAME' || target.tagName === 'FRAME') && kind !== 'frame') { pend = false; check() } else sched() }, true);
   /* v98.804 · when the pointer enters another element / a frame the kind is decided RIGHT NOW (it used to wait for the next animation frame): while the game was loading or stuttering that frame came late, so the old hand stayed painted next to the OS arrow of the frame / overlay now under the pointer (two cursors at once) */
   addEventListener('pointerover', e => { if (!isMouse(e)) return; target = e.target; x = e.clientX; y = e.clientY; if (on) { pend = false; check() } else sched() }, true);
   addEventListener('pointerdown', e => {
-    if (!on || e.button !== 0 || !isMouse(e)) return; x = e.clientX; y = e.clientY; target = e.target; mount(); const k = classify(target);
-    if (k === 'grab') { held = true; apply('grabbing') } else if (k === 'pointer') { apply('pointer'); play(2, [1, 2, 3, 4, 5, 6, 7], 50) }
+    if (!on || e.button !== 0 || !isMouse(e)) return; x = e.clientX; y = e.clientY; target = e.target; const k = classify(target);
+    if (k === 'grab') { held = true; apply('grabbing') } else if (k === 'pointer') { apply('pointer'); play('pointer') }
   }, true);
   const up = () => { held = false; sched() };
   addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
-  const gone = () => { seen = false; if (seq) animEnd(); edgeUpdate() };
+  const gone = () => { seen = false; animEnd(); show() };
   document.addEventListener('mouseleave', gone); addEventListener('blur', gone);
   document.addEventListener('mouseenter', () => { seen = true });
-  root.GameCursor = { refresh: () => { try { sched() } catch (e) { } }, enable(v) { on = !!v; try { localStorage.setItem('projectA.cursor', on ? '1' : '0') } catch (e) { } if (!on) { apply(''); kind = '' } }, kind: () => kind, debug: () => ({ kind, seq, raf, on, held }) };
+  root.GameCursor = { refresh: () => { try { sched() } catch (e) { } }, enable(v) { on = !!v; try { localStorage.setItem('projectA.cursor', on ? '1' : '0') } catch (e) { } if (!on) { apply(''); show() } }, kind: () => kind, debug: () => ({ kind, seq, raf, on, held }) };
 })(globalThis);
