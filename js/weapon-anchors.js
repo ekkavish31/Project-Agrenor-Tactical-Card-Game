@@ -198,22 +198,39 @@
     return { x: cx + a.x * lm.H, y: lm.top + a.y * lm.H, a: a.a, h: a.h, k: cat(wk) === 'knife' ? .8 : .9, layer: a.layer || (away ? 'over' : 'under') };   /* k: carried a little smaller than in the hand (drawn at the weapon's own length × k) */
   }
   /* ---------- the HERO (and the sibling that follows) in the village · sub-maps · rooms: the same stowed weapon, drawn from the frame the page draws ----------
-     heroStow({ im, f, d, size, a, follower, look }) → { layer, draw(g) } | null · call: if (st && st.layer !== 'over') st.draw(g); …draw the body…; if (st && st.layer === 'over') st.draw(g)
+     heroStow({ im, f, d, size, a, follower, look }) → { layer, draw(g, over) } | null · call: st?.draw(g, false); …draw the body…; st?.draw(g, true)
      (inside the page's own transform: translate(p) [+ scale(-1,1) when f.flipImage]; the body is drawn at (−size·a[0], −size·a[1], size, size)) */
   const WIMG = {}, wimg = src => WIMG[src] || (WIMG[src] = Object.assign(new Image(), { src }));
   function heroWeapon(follower) {
     try { const w = (root.parent && root.parent.WorldState) || root.WorldState, g = w?.game?.(); if (!g) return null;
       if (follower) { const k = g.village?.sibGear?.kind || 'log'; return { wk: k, art: null } }
-      const it = (g.inventory || []).find(x => x.id === g.equipped); return it && it.kind ? { wk: it.kind, art: it.recipe === 'oldKnife' ? 'oldKnife' : null } : null } catch (e) { return null }
+      const P = root.Progression, it = (g.inventory || []).find(x => x.id === g.equipped); return it && it.kind ? { wk: it.kind, art: P?.artOf ? P.artOf(it) : it.recipe === 'oldKnife' ? 'oldKnife' : null, off: P?.offhandLook?.(g) || null } : null } catch (e) { return null }
   }
+  /* v98.1680 · the off hand outside a battle, both hands free: a shield is slung on the back over the weapon (its edge shows past the shoulder from the front), a second blade crosses the first one,
+     a tome or an orb hangs at the belt on the side away from the weapon. x from the body's centre line (× the side the weapon is on), y from the top of the head, h: all in body heights. */
+  const OFF = { shield: { h: .36, src: 'shield', front: [-.14, .43, 0], away: [.02, .45, 1] }, tome: { h: .15, src: 'tome', front: [-.13, .55, 1], away: [-.14, .56, 1] }, orb: { h: .085, src: 'orb', front: [-.13, .55, 1], away: [-.145, .56, 1] } };
+  const ready = src => { const i = wimg(src); return i.complete && i.naturalWidth ? i : null };
+  /* the stowed picture of a weapon kind: its own one when the piece has it */
+  function stowDef(wk, art, A) {
+    const key = wk === 'knife' && art === 'oldKnife' ? 'oldKnife-sheathed' : wk, def = defFor(key, A) || defFor(wk, A); if (!def) return null;
+    const own = art && art !== 'oldKnife' ? ready(`assets/tactics/${art}.webp`) : null; if (own) return { def: ownDef(def, art, own), wi: own }; const wi = ready(def.src); return wi && { def, wi };
+  }
+  /* → { layer (of the main weapon), draw(g, over) }: over = false before the body, true after it, left out = everything */
   function heroStow(o) {
     try {
       const dd = o.f?.flipImage ? MIR[o.d] : o.d; if (!['SE', 'SW', 'NE', 'NW'].includes(dd) || !o.im) return null;
       const k = heroWeapon(!!o.follower); if (!k) return null; const A = typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES : null;
-      const key = k.wk === 'knife' && k.art === 'oldKnife' ? 'oldKnife-sheathed' : k.wk, def = defFor(key, A) || defFor(k.wk, A); if (!def) return null;
-      const wi = wimg(def.src); if (!wi.complete || !wi.naturalWidth) return null;
-      const look = o.look || (root.HeroVariant?.get?.() || 'male'), an = stow('hero-' + look, k.wk, dd, def, o.im, false);
-      return { layer: an.layer, draw: g => draw(g, wi, def, an, o.size, -o.size * o.a[0], -o.size * o.a[1]) };
+      const M = stowDef(k.wk, k.art, A); if (!M) return null;
+      const look = o.look || (root.HeroVariant?.get?.() || 'male'), an = stow('hero-' + look, k.wk, dd, M.def, o.im, false), x0 = -o.size * o.a[0], y0 = -o.size * o.a[1], items = [{ over: an.layer === 'over', go: g => draw(g, M.wi, M.def, an, o.size, x0, y0) }];
+      const away = dd === 'NE' || dd === 'NW', side = dd === 'SE' || dd === 'NE' ? -1 : 1, lm = landmarks(o.im);
+      if (k.off?.hold === 'dual') {
+        const B = stowDef(k.off.wk, k.off.art, A), b = B && stow('hero-' + look, k.off.wk, dd, B.def, o.im, false);
+        if (b) { const c = { ...b, x: 2 * lm.cx - b.x, a: -b.a }; items.unshift({ over: b.layer === 'over', go: g => draw(g, B.wi, B.def, c, o.size, x0, y0) }) }
+      } else if (k.off && OFF[k.off.hold]) {
+        const T = OFF[k.off.hold], i = (k.off.art && ready(`assets/tactics/${k.off.art}.webp`)) || ready(`assets/tactics/${T.src}.webp`), [x, y, over] = away ? T.away : T.front;
+        if (i) items.push({ over: !!over, go: g => { const h = T.h * lm.H * o.size, w = h * i.naturalWidth / i.naturalHeight; g.save(); g.translate(x0 + (lm.cx + side * x) * o.size, y0 + (lm.top + y * lm.H) * o.size); if (o.f?.flipImage) g.scale(-1, 1); g.drawImage(i, -w / 2, -h / 2, w, h); g.restore() } });
+      }
+      return { layer: an.layer, draw: (g, over) => items.forEach(q => { if (over == null || q.over === over) q.go(g) }) };
     } catch (e) { return null }
   }
   /* ---------- COVER MASKS (Editor › 🗡 › ระบายจุดที่ตัวละครบังอาวุธ) ----------

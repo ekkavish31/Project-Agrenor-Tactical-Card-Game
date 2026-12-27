@@ -97,7 +97,7 @@
     const face = u => { u.dir = u.face = u.frontDir = o.dir }, [type, id, sub] = it.id.split(':'); let actor = h, target = null, run;
     if (type === 'strike') { actor = ally(id); target = foe(FAR.includes(id) || ['bow', 'tome', 'staff'].includes(actor.weapon) ? 3 : 1); run = () => B.strike(actor.id, target) }
     else if (type === 'skill') { W.FlatBattle.setSignature(2, o.lead === 'female'); actor = ally(id); target = foe(FAR.includes(id) ? 3 : 1, 'wolf'); hurtAll(); run = () => B.skill(actor.id, target) }
-    else if (type === 'card') { const R = F.cardRule(id); B.setWeapon(o.weapon || it.weapon); const up = R.high && highPlace(R.range); if (up) { put(h, up.a.u, up.a.v); target = B.spawnMon(o.foe || 'wolf', up.b.u, up.b.v, 60).id } else target = foe(Math.max(1, Math.min(R.range || 1, R.range > 1 ? 3 : 1)), 'wolf'); hurtAll(); run = () => B.play(id, target) }
+    else if (type === 'card') { const R = F.cardRule(id); arm(B, o.weapon || it.weapon, o); const up = R.high && highPlace(R.range); if (up) { put(h, up.a.u, up.a.v); target = B.spawnMon(o.foe || 'wolf', up.b.u, up.b.v, 60).id } else target = foe(Math.max(1, Math.min(R.range || 1, R.range > 1 ? 3 : 1)), 'wolf'); hurtAll(); run = () => B.play(id, target) }
     else if (type === 'mon' || type === 'boss' || type === 'evolve') {
       const u = B.spawnMon(id, ...at(0), 1), rival = o.foe ? unit(B.spawnAlly(o.foe, mid.u + 4, mid.v - 3).id) : h; if (rival !== h) { park(); B.god(true) } { const far = type === 'boss' ? 2 : u.range > 1 ? 3 : 1; for (let n = 1; n < 7; n++) { const was = [rival.u, rival.v]; put(rival, u.u + du * n, u.v + dv * n); if (n > 1 && F.dist(rival, u) > far) { put(rival, ...was); break } } } /* a big one covers more than its own cell */ actor = u; target = rival.id; u.hp = u.maxHp *= 60;
       run = type === 'mon' ? () => B.strike(u.id, target) : type === 'evolve' ? () => B.evolve(u.id) : async () => { await B.charge(u.id, 900); return B.boss(u.id, +sub || 0) };
@@ -130,7 +130,7 @@
   /* ---------- the table of poses ---------- */
   async function takePoses(it, o, mine, cell) {
     const C = W.CheckClock, B = W.__SANDBOX, cv = W.document.getElementById('world'), h = await calm(), [type, id] = it.id.split(':'); let u = h;
-    if (type === 'ally') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnAlly(id, mid.u, mid.v).id); if (o.weapon) u.weapon = o.weapon } else if (type === 'foe') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnMon(id, mid.u, mid.v, 1).id) } else B.setWeapon(o.weapon || 'sword');
+    if (type === 'ally') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnAlly(id, mid.u, mid.v).id); if (o.weapon) u.weapon = o.weapon } else if (type === 'foe') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnMon(id, mid.u, mid.v, 1).id) } else arm(B, o.weapon || 'sword', o);
     const armed = armedOf(u); B.aim([u.id], type === 'foe' ? 1.1 : 1.9);
     const set = (p, d) => { B.pose(u.id, p, d) };
     try {
@@ -161,8 +161,10 @@
   const movesOf = it => { const k = it.id.slice(4); return k === 'hero' ? items.card : [...items.skill, ...items.monster].filter(x => x.id.split(':')[1] === k) };
   const real = it => it.tab === 'duel' ? movesOf(it).find(x => x.id === $('move').value) || movesOf(it)[0] : it;
   const mine = it => /^(mon|boss|evolve)/.test(it.id);
-  const opt = it => ({ place: $('place').value, foe: it.tab === 'pose' || it.tab === 'vfx' || $('foeL').hidden ? '' : $('foe').value, lead: $('lead').value, dir: it.tab === 'scene' ? 'SE' : $('dir').value, weapon: it.arms ? $('weapon').value : '', level: it.levels ? +$('level').value : 0 });
-  const viewKey = (it, o) => [it.key, o.lead === 'female' && (/^(lead|card|fx|scene)/.test(it.id) || it.id === 'skill:sib') ? 'female' : '', o.weapon, it.levels ? 'lv' + o.level : '', it.tab === 'pose' ? '' : o.dir].join('|') + (o.foe || o.place !== 'grass' ? '|' + o.place + '|' + o.foe : '');   /* place and opponent: only when they are not the usual ones */
+  const opt = it => ({ place: $('place').value, foe: it.tab === 'pose' || it.tab === 'vfx' || $('foeL').hidden ? '' : $('foe').value, lead: $('lead').value, dir: it.tab === 'scene' ? 'SE' : $('dir').value, weapon: it.arms ? $('weapon').value : '', off: $('offL').hidden ? '' : $('off').value, level: it.levels ? +$('level').value : 0 });
+  /* v98.1673 · the lead's weapon and what the left hand holds: only beside a one-handed weapon, as in the game */
+  const arm = (B, w, o) => { B.setWeapon(w); if (o.off && ['sword', 'knife', 'rapier'].includes(w)) { const [hold, wk] = o.off.split(':'); B.setOffhand({ hold, wk: wk || hold, art: null }) } };
+  const viewKey = (it, o) => [it.key, o.lead === 'female' && (/^(lead|card|fx|scene)/.test(it.id) || it.id === 'skill:sib') ? 'female' : '', o.weapon, it.levels ? 'lv' + o.level : '', it.tab === 'pose' ? '' : o.dir].join('|') + (o.off ? '|off:' + o.off : '') + (o.foe || o.place !== 'grass' ? '|' + o.place + '|' + o.foe : '');   /* place and opponent: only when they are not the usual ones */
   const of = (T, it) => Object.keys(T).filter(k => k.startsWith(it.key + '|')).map(k => T[k]);
   const badge = it => { if (it.tab === 'duel') { const all = movesOf(it).map(badge).filter(Boolean); return all.find(b => b[0] === 'fix') || all.find(b => b[0] === 'warn') || all[0] || null } const m = of(MARK, it), fix = m.filter(x => x.m === 'fix').length, n = of(AUTO, it).reduce((s, x) => s + x.length, 0); return fix ? ['fix', 'ต้องแก้ ' + fix] : n ? ['warn', 'ธง ' + n] : m.some(x => x.m === 'ok') ? ['ok', 'ผ่าน'] : null };
   const seen = () => { const q = $('find').value.trim().toLowerCase(); return items[S.tab].filter(it => { const b = badge(it)?.[0]; return (!q || (it.name + ' ' + it.id).toLowerCase().includes(q)) && (S.show === 'all' || (S.show === 'left' ? !b : b === 'fix' || b === 'warn')) }) };
@@ -187,7 +189,7 @@
     fill($('foe'), mine(it) ? [['', [['', 'ตัวเอก']]], ['สหาย', B.allyKeys().map(a => [a.key, a.name])]] : [['', [['', 'ตามปกติ']]], ['มอนสเตอร์', B.kinds().filter(k => !PROPS.includes(k.key) || k.key === 'dummy').map(k => [k.key, k.name])]]);
     const own = it.tab === 'card' ? 'ตามการ์ด (' + (WEAPONS[it.weapon] || it.weapon) + ')' : it.id === 'lead:hero' ? 'ดาบ' : 'ประจำตัว', list = it.only || Object.keys(WEAPONS);
     arms.replaceChildren(new Option(own, ''), ...list.map(k => new Option(WEAPONS[k] || k, k)), ...(it.tab === 'pose' && it.arms ? [new Option('ทุกอาวุธ', '*')] : [])); arms.value = [...arms.options].some(x => x.value === was) ? was : '';
-    arms.parentElement.hidden = !it.arms; $('dirL').hidden = it.tab === 'pose' || it.tab === 'scene'; $('levelL').hidden = !it.levels; if (S.hush) { shownScene = undefined; return } drawList(); document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); if (it.place && it !== shownScene && it.place !== $('place').value && !(shownScene === null && Q.get('place'))) { shownScene = it; $('place').value = it.place; another('กำลังไปสถานที่ของเหตุการณ์') } else { shownScene = it.place ? it : undefined; show() }
+    arms.parentElement.hidden = !it.arms; $('offL').hidden = !/^(lead|card):/.test(it.id) || (it.tab !== 'pose' && it.tab !== 'card'); $('dirL').hidden = it.tab === 'pose' || it.tab === 'scene'; $('levelL').hidden = !it.levels; if (S.hush) { shownScene = undefined; return } drawList(); document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); if (it.place && it !== shownScene && it.place !== $('place').value && !(shownScene === null && Q.get('place'))) { shownScene = it; $('place').value = it.place; another('กำลังไปสถานที่ของเหตุการณ์') } else { shownScene = it.place ? it : undefined; show() }
   }
   /* one take at a time: a new choice ends the running one (job) and waits for it to let go of the battle */
   function show() { const mine = ++job, it = real(S.item), o = opt(it); stop(); return line = line.then(() => mine === job && (it.tab === 'pose' ? table(it, o, mine) : film(it, o, mine))).catch(e => { console.error(e); busy('ถ่ายท่านี้ไม่สำเร็จ', e.message) }) }
@@ -280,7 +282,7 @@
   /* ---------- controls ---------- */
   $('runAll').onclick = () => sweep(); $('find').oninput = drawList; $('again').onclick = () => { for (const k of primed) if (k.startsWith(real(S.item).key)) primed.delete(k); show() };
   $('copy').onclick = async () => { const t = report(); if (!t) return say('ยังไม่มีรายการที่ต้องแก้'); try { await navigator.clipboard.writeText(t); say('คัดลอกแล้ว วางส่งในแชตได้เลย') } catch (e) { say('เบราว์เซอร์ไม่ให้คัดลอก ลองคลิกที่หน้านี้แล้วกดอีกครั้ง') } };
-  for (const id of ['weapon', 'dir', 'level', 'foe']) $(id).onchange = show;
+  for (const id of ['weapon', 'off', 'dir', 'level', 'foe']) $(id).onchange = show;
   $('move').onchange = () => pick(S.item);
   const another = text => { job++; stop(); busy(text, $('place').selectedOptions[0].text); line = line.then(open).then(() => { show() }, e => busy('เปิดสนามรบไม่สำเร็จ', e.message)) };
   $('lead').onchange = () => another('กำลังเปลี่ยนตัวเอก'); $('place').onchange = () => another('กำลังเปลี่ยนสถานที่');
@@ -298,5 +300,5 @@
   root.BattleCheck = { sweep, dice, report, pick: id => pick(items[S.tab].find(i => i.id === id)), tab: t => { S.tab = t; drawList() }, items: () => items, idle: () => line, state: S, errors: () => root.__AG_BENCH.errors };
   (async () => { busy('กำลังเปิดสนามรบ', 'ครั้งแรกใช้เวลาสักครู่'); if (Q.get('lead') === 'female') $('lead').value = 'female'; if (DIRS[Q.get('dir')]) $('dir').value = Q.get('dir'); try { fill($('place'), [['สนามรบ', Object.entries(LANDS)]]); if (LANDS[Q.get('place')]) $('place').value = Q.get('place'); await open();
     { const seen = new Set(), fixed = Object.entries(W.SetPieces?.SCENES || {}).filter(([, s]) => !seen.has(s.name) && seen.add(s.name)).map(([k, s]) => [k, s.name]); fill($('place'), [['สนามรบ', Object.entries(LANDS)], ['ฉากในเนื้อเรื่อง', fixed]]); if (fixed.some(f => f[0] === Q.get('place'))) { $('place').value = Q.get('place'); await open() } }
-    build(); drawList(); const it = items[S.tab].find(i => i.id === Q.get('item')) || items[S.tab][0]; if (Q.get('foe')) { S.hush = true; pick(it, Q.get('move')); S.hush = false; $('foe').value = Q.get('foe') } pick(it, Q.get('move')); if (Q.get('weapon') && it.arms) { $('weapon').value = Q.get('weapon'); show() } root.BattleCheck.ready = true } catch (e) { console.error(e); busy('เปิดสนามรบไม่สำเร็จ', e.message) } })();
+    build(); drawList(); const it = items[S.tab].find(i => i.id === Q.get('item')) || items[S.tab][0]; if (Q.get('foe')) { S.hush = true; pick(it, Q.get('move')); S.hush = false; $('foe').value = Q.get('foe') } pick(it, Q.get('move')); if (Q.get('weapon') && it.arms) { $('weapon').value = Q.get('weapon'); show() } if (Q.get('off')) { $('off').value = Q.get('off'); show() } root.BattleCheck.ready = true } catch (e) { console.error(e); busy('เปิดสนามรบไม่สำเร็จ', e.message) } })();
 })(typeof window === 'object' ? window : globalThis);
