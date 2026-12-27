@@ -60,7 +60,7 @@
   const wake = () => { root.__fieldTouchAt = performance.now() };
   /* ---------- by hand ---------- */
   let drag = null;
-  const user = () => root.TownBattle?.userCam?.();
+  const user = zoomed => root.TownBattle?.userCam?.(zoomed);
   addEventListener('pointerdown', e => { if (e.target !== cv || !L.on || busy()) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, turn: e.button === 0 && !e.shiftKey, go: false } }, true);
   addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return; if (e.pointerType !== 'touch' && !e.buttons) { drag = null; cv.style.cursor = ''; return }
@@ -73,7 +73,7 @@
   addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true); addEventListener('blur', () => { drag = null });
   L.moved = () => !!drag?.go || performance.now() - (L.dragged || -1e4) < 60;   // the press that is ending turned the view: it is not a click on a cell
   addEventListener('contextmenu', e => { if (e.target === cv && L.on) e.preventDefault() });
-  addEventListener('wheel', e => { if (e.target !== cv || !L.on) return; e.preventDefault(); user(); zoom = Math.max(.45, Math.min(2.4, zoom * Math.exp(-e.deltaY * .0011))); wake() }, { passive: false, capture: true });
+  addEventListener('wheel', e => { if (e.target !== cv || !L.on) return; e.preventDefault(); user(true); zoom = Math.max(.45, Math.min(2.4, zoom * Math.exp(-e.deltaY * .0011))); wake() }, { passive: false, capture: true });
   addEventListener('keydown', e => { if (!L.on || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'v' || e.target.closest?.('input,textarea,select')) return; L.view(ORDER[(ORDER.indexOf(mode) + 1) % 3]) });
   /* ---------- buttons ---------- */
   const box = document.createElement('div'); box.id = 'fieldViews'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'มุมกล้อง');
