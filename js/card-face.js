@@ -73,7 +73,7 @@
     if (r.mirror) out.push('สะท้อนการยิงครั้งถัดไป'); if (r.focus) out.push('เวทใบถัดไป ×' + r.focus); if (r.perch) out.push('โบนัสความสูง ×' + r.perch); if (r.climb) out.push('ข้ามต่างระดับได้ 2');
     if (r.aura) out.push(['ทีมในระยะ ' + r.aura.r, r.aura.guard && '{def} ' + r.aura.guard, r.aura.heal && '{heal} ' + r.aura.heal, r.aura.amp && 'ตีถัดไป ×' + r.aura.amp].filter(Boolean).join(' '));
     if (r.cure) out.push('ล้างสถานะผิดปกติ'); if (r.thorns) out.push('ผู้ตีประชิดโดน {atk} ' + r.thorns); if (r.coat) out.push('ตีครั้งถัดไป' + (F.STATUS[r.coat[0]]?.name || '') + ' ' + pct(r.coat[1]));
-    if (r.weapon) { const W = root.TacticsCore?.WEAPONS || {}; out.push('ต้องถือ' + r.weapon.map(w => W[w]?.name || w).join(' หรือ ')) }
+    if (r.weapon) out.push('ต้องถือ' + (r.weapon.includes('sword') && r.weapon.includes('hammer') ? 'อาวุธประชิด' : r.weapon.map(w => F.WEAPON_TH?.[w] || w).join(' หรือ ')));   // any blade, spear or hammer
     return out;
   }
 
