@@ -749,6 +749,8 @@
 
   /* v97 · FFT turn queue (top centre): who acts next, the acting unit highlighted, with its HP */
   /* v98.253 · the face picture of a fighter (queue chips + inspect card) */
+  /* v98.1693 · card pictures that show the whole creature in action: where its face is */
+  const CARD_FACE = { mipDark: { pos: '0% 57%', size: '190%' }, murk: { pos: '23% 35%', size: '190%' }, snowOwl: { pos: '20% 58%', size: '190%' } };
   function faceFor(u) {
     if (window.BattlePortrait?.bossPortrait(u)) return BattlePortrait.face(u, 'idle');
     if (u.side === 'monster') {
@@ -759,7 +761,7 @@
       const face = BattlePortrait.face(u, 'idle'); if (face.kind === 'real') return face;
     }
     const lookNow = (() => { try { return window.HeroVariant?.get?.() === 'female' ? 'female' : 'male' } catch (e) { return 'male' } })(), otherLook = lookNow === 'female' ? 'male' : 'female';
-    return u.side === 'monster' ? (MON[u.evoShow || u.kind]?.code && window.CodeMonsters ? { src: CodeMonsters.icon(u.evoShow || u.kind), pos: '50% 50%', size: '100%' } : { src: `assets/cards/portraits/en-${u.artKind || MON[u.evoShow || u.kind]?.artAs || u.evoShow || u.kind}.webp`, pos: '50% 28%', size: '150%' })
+    return u.side === 'monster' ? (MON[u.evoShow || u.kind]?.code && window.CodeMonsters ? { src: CodeMonsters.icon(u.evoShow || u.kind), pos: '50% 50%', size: '100%' } : { src: `assets/cards/portraits/en-${u.artKind || MON[u.evoShow || u.kind]?.artAs || u.evoShow || u.kind}.webp`, pos: '50% 28%', size: '150%', ...CARD_FACE[u.artKind || u.evoShow || u.kind] })
       : u === FB.hero(st) ? { src: `assets/portraits/hero-${lookNow}-neutral.webp`, pos: '50% 4%', size: '230%' }
       : u.key === 'sib' ? { src: `assets/portraits/hero-${otherLook}-neutral.webp`, pos: '50% 4%', size: '230%' }
       : ['kier', 'mil'].includes(u.key) ? { src: `assets/cards/portraits/u-${u.key}.webp`, pos: '50% 22%', size: '165%' }
