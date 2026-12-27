@@ -162,7 +162,7 @@
   /* ---------- v97.18 · jobs (docs/TODO.md "อาชีพและอาวุธ"): any weapon in any job · a job changes stats, gives one passive and teaches
      its cards (kept when you change job; v98.1675: Lv.2, 4, 5, 7). The look comes from the same hero picture: outfit colour (hue/sat/light of the
      green cloak), an aura and an emblem. Base jobs open when the prologue is over; rogue and guardian need Lv.3 in ranger / warrior. ---------- */
-  /* v98.1711 · job names are English (user, 27 Dec 2026: the Thai ones were long and looked dated); descriptions stay Thai, and a Thai sentence puts a space round the name */
+  /* v98.1713 · job names are English (user, 27 Dec 2026: the Thai ones were long and looked dated); descriptions stay Thai, and a Thai sentence puts a space round the name */
   const JOBS = {
     adventurer: { name: 'Adventurer', icon: '✦', col: '#8a9a6a', desc: 'ยังไม่เลือกทาง · ทุกอย่างสมดุล', passive: 'ไม่มี', mods: {}, look: null, cards: [] },
     warrior: { name: 'Warrior', titles: ['Warrior', 'Warlord', 'Blademaster'], icon: '⚔', col: '#c8402e', desc: 'ประชิดตัว ทนทาน', passive: 'การ์ดโจมตีประชิด +3', mods: { power: 2, armor: 1, hp: 8 }, tiers: [{ meleePlus: 3 }, { meleePlus: 5 }, { meleePlus: 8 }], tierText: ['การ์ดประชิด +3', 'การ์ดประชิด +5', 'การ์ดประชิด +8'], look: { hue: 4, sat: .5, light: 0, aura: 'ember' }, cards: ['skill', 'whirl', 'riposteCut', 'stormBlade'] },
