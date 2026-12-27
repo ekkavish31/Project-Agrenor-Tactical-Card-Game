@@ -57,7 +57,12 @@ const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.sp
     }
     W.evaluate(() => { WorldMap.state().lmk = {}; WMLandmark('hamlet') }); await p.waitForTimeout(600);
     const ham = await W.evaluate(() => ({ text: document.querySelector('.wm-modal')?.innerText || '', btns: [...document.querySelectorAll('.wm-modal button')].map(b => b.innerText.trim()) }));
-    ok(/ข่าวจากชาวบ้าน/.test(ham.text) && !ham.btns.some(b => /ฟังข่าว/.test(b)) && ham.btns.some(b => /พักค้างคืน/.test(b)), 'hamlet: the news is in the card, buttons left = sleep · buy · move on: ' + ham.btns.join(' | '));
+    ok(/ข่าวจากกองคาราวาน/.test(ham.text) && !ham.btns.some(b => /ฟังข่าว/.test(b)) && ham.btns.some(b => /พักค้างคืน/.test(b)), 'hamlet: the news is in the card, buttons left = sleep · buy · move on: ' + ham.btns.join(' | '));
+    /* v98.1714 · the stop is a caravan camp now: buying and sleeping still work */
+    const use = async (re, set) => { await W.evaluate(set => Object.assign(WorldMap.state(), set), set); await W.evaluate(re => [...document.querySelectorAll('.wm-modal button')].find(b => new RegExp(re).test(b.innerText))?.click(), re); await p.waitForTimeout(600); return W.evaluate(() => { const S = WorldMap.state(); return { gold: S.gold, food: S.food, hp: S.hp, maxHp: S.maxHp } }) };
+    await W.evaluate(() => [...document.querySelectorAll('.wm-modal button')].pop()?.click()); await p.waitForTimeout(300); await W.evaluate(() => { WorldMap.state().gold = 100; WMLandmark('hamlet') }); await p.waitForTimeout(600);
+    const bought = await use('ซื้อเสบียง', { gold: 100, food: 3 }), slept = await use('พักค้างคืน', { gold: 100, hp: 1 });
+    ok(bought.gold === 86 && bought.food === 5, 'caravan camp: 2 food for 14 gold · ' + JSON.stringify(bought)); ok(slept.gold === 92 && slept.hp === slept.maxHp, 'caravan camp: a night for 8 gold, health full · ' + JSON.stringify(slept));
     await W.evaluate(() => [...document.querySelectorAll('.wm-modal button')].pop()?.click());
     ok(!er.length, 'no page errors' + (er.length ? ': ' + er[0] : ''));
   } catch (e) { ok(false, 'crashed: ' + e.message) } finally { await b.close(); server.close() }

@@ -81,7 +81,12 @@ root.addEventListener('message',e=>{if(e.data?.source==='project-a-town'&&e.data
 const whenTown=()=>townReady?Promise.resolve():new Promise(r=>townWaiters.push(r));
 /* v98.352 · 'ready' is sent before the ground is painted; the frame's own "preparing the village" cover (village-town.html #townLoading) goes away ~1.2 s after the first full draw.
    The loading screen waits for the same moment, so that second cover never shows after it. */
-const whenTownDrawn=()=>whenTown().then(()=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{let ok=false;try{const w=root.VillageTown.frame.contentWindow;ok=!!w.__townDrawnAt&&w.performance.now()-w.__townDrawnAt>1250}catch{}if(ok||Date.now()-t0>14000){clearInterval(iv);r()}},120)}));
+/* v98.1713 · only time the player can SEE counts: a hidden tab draws nothing and its timers are slowed down, so a limit that ran on there opened the game on a town that was not made yet.
+   seen(ms, done) → resolves when done() is true, or after ms of visible time (one long hitch counts as half a second) */
+const seen=(ms,done)=>new Promise(r=>{let left=ms,at=performance.now();const iv=setInterval(()=>{const n=performance.now();if(!document.hidden)left-=Math.min(n-at,500);at=n;let ok=false;try{ok=!!done?.()}catch{}if(ok||left<=0){clearInterval(iv);r(ok)}},120)});
+const within=(p,ms)=>{let over=false;const end=()=>{over=true};Promise.resolve(p).then(end,end);return seen(ms,()=>over)};
+/* the 3D town reports 'ready' once its first pictures are really drawn (village-3d.html), however long its files take; what cannot be loaded is told by the town itself (js/only-3d.js). Another page in the frame (the world map of a save) keeps the old 14 s */
+const whenTownDrawn=()=>{const t0=performance.now();return seen(180000,()=>{const w=root.VillageTown.frame.contentWindow;if(w.Only3D?.failed)return true;if(townReady&&w.__townDrawnAt&&w.performance.now()-w.__townDrawnAt>1250)return true;return /world-map/.test(w.location.pathname)&&!document.hidden&&performance.now()-t0>14000})};
 
 /* ---------- loader: images, audio, fonts, custom promises ---------- */
 const loaded=new Map();// url → Promise
@@ -328,7 +333,7 @@ const settle=()=>new Promise(r=>{let n=0;const f=()=>++n>=12?r():requestAnimatio
 /* v98.1359 · BACKGROUND LOAD behind the prologue cutscene */
 const prologueArt=()=>uniq([...PROLOGUE.map(p=>p.bg),'assets/ui/va-frame.webp','assets/ui/va-ribbon.webp','assets/ui/battle-btn.webp','assets/ui/battle-btn-hot.webp','assets/ui/mip-sheet.webp','assets/ui/mip-rest-sheet.webp','assets/ui/mip-sit-sheet.webp'].filter(Boolean));
 let bgl=null;   // {frac, label, done, promise}
-function startBgLoad(){if(bgl)return bgl;const S={frac:0,label:'',done:false},G=[{label:'หมู่บ้าน',w:.4,items:villageSet()},{label:'ตัวละครและบทสนทนา',w:.2,items:portraitSet(true)},{label:'สร้างฉากหมู่บ้าน',w:.15,items:[Promise.race([whenTownDrawn(),wait(16000)])]},{label:'เตรียมเกม',w:.05,items:[()=>pageLoaded().then(settle)]}];
+function startBgLoad(){if(bgl)return bgl;const S={frac:0,label:'',done:false},G=[{label:'หมู่บ้าน',w:.4,items:villageSet()},{label:'ตัวละครและบทสนทนา',w:.2,items:portraitSet(true)},{label:'สร้างฉากหมู่บ้าน',w:.15,items:[whenTownDrawn()]},{label:'เตรียมเกม',w:.05,items:[()=>pageLoaded().then(settle)]}];
  for(const g of G){g.n=g.items.length;g.d=0}let hudDone=false;const queue=G.flatMap(g=>g.items.map(it=>({it,g})));
  const calc=()=>{let f=0;for(const g of G)f+=g.w*(g.n?g.d/g.n:1);f+=.2*(hudDone?1:Math.min(.97,root.UIPreload?.progress?.()||0));S.frac=Math.min(1,f)};
  const tm=S.times={},t0=performance.now(),mark=k=>{tm[k]=Math.round(performance.now()-t0);try{if(!root.__loadTimes)root.__loadTimes=tm}catch{}};   /* v98.1392 · timing per stage (ms since the background load began) → window.__loadTimes · console.info('[load] …') with ?perf=1 */
@@ -371,14 +376,14 @@ async function enter0(isNew){try{localStorage.setItem(STARTED,'1')}catch{}
  if(!isNew&&title)title.style.visibility='hidden';   /* v98.352 · the menu must not show again while the loading screen fades out */
  if(isNew&&bgl&&!bgl.done){if(bgW)endBgWidgetNow();await run('กำลังเตรียมเกม',[{label:'โหลดส่วนที่เหลือ',items:[bgl.promise]}],{bg:'assets/home.webp',minMs:0,lore0:true,progress:()=>bgl.frac,label:()=>bgl.label||'เตรียมเกม',noSkip:true})}   /* v98.1359 · the cutscene is over (or skipped) before the background load finished: the loading screen covers the wait, then the mother scene */
  else if(!(isNew&&storyReady))   /* v98.1060 · New Game: everything was already loaded by the prologue loading screen, so no second loading screen after the name form */
- await run(isNew?'เริ่มต้นการผจญภัย':'กำลังโหลดเซฟ',[{label:'ฟอนต์',items:fonts()},{label:'หมู่บ้าน',items:villageSet()},{label:'ตัวละครและบทสนทนา',items:portraitSet()},{label:'สร้างฉากหมู่บ้าน',share:.3,items:[Promise.race([whenTownDrawn(),wait(16000)])]},...(isNew?[]:[{label:'กลับไปที่เดิม',items:[Promise.race([Promise.resolve(root.Resume?.prepare?.()).catch(()=>{}),wait(16000)])]}])],{bg:'assets/home.webp',minMs:storyReady?0:isNew?900:500,quiet:storyReady,lore0:isNew,must:hudReady(),mustCrit:hudReady(true)});
+ await run(isNew?'เริ่มต้นการผจญภัย':'กำลังโหลดเซฟ',[{label:'ฟอนต์',items:fonts()},{label:'หมู่บ้าน',items:villageSet()},{label:'ตัวละครและบทสนทนา',items:portraitSet()},{label:'สร้างฉากหมู่บ้าน',share:.3,items:[whenTownDrawn()]},...(isNew?[]:[{label:'กลับไปที่เดิม',items:[within(root.Resume?.prepare?.(),16000)]}])],{bg:'assets/home.webp',minMs:storyReady?0:isNew?900:500,quiet:storyReady,lore0:isNew,must:hudReady(),mustCrit:hudReady(true)});
  /* v97.04 · New Game: the opening cutscene (mother wakes the hero) fades in over the last prologue page and the title goes away underneath it,
     so the village map never shows in between (the story loop only starts a cutscene once T.active is false) */
  /* v98.1480 · prologue audit A1: once the loading screen is gone, the opening slideshow (its last/first slide picture — the globe) must not show while the mother scene decodes: cover the title with plain black, the scene fades in over it */
  if(isNew&&title){title.style.background='#000';for(const n of title.children)if(!n.matches?.('.gl-std'))n.style.visibility='hidden'}
- if(isNew&&root.Story&&root.Cutscene){T.active=false;const t0=Date.now();/* v98.1157 · wait until the cutscene is really ON SCREEN (body.cs-open + .cs-live), not just 'playing': play() first decodes its portraits / backdrop (can take > 600 ms the first time) and only then fades in — the title used to leave in that gap and the village flashed between the loading screen and the mum scene */
+ if(isNew&&root.Story&&root.Cutscene){T.active=false;/* v98.1157 · wait until the cutscene is really ON SCREEN (body.cs-open + .cs-live), not just 'playing': play() first decodes its portraits / backdrop (can take > 600 ms the first time) and only then fades in — the title used to leave in that gap and the village flashed between the loading screen and the mum scene */
   const csLive=()=>document.body.classList.contains('cs-open')&&!!document.querySelector('.cs.cs-live');
-  while(!csLive()&&Date.now()-t0<6000)await wait(60);if(csLive())await wait(reduced?0:700)}
+  await seen(6000,csLive);if(csLive())await wait(reduced?0:700)}
  title.classList.add('ts-out');document.documentElement.classList.remove('title-boot');T.active=false;await wait(reduced?0:450);art?.stop();art=null;title.remove();
  try{if(typeof render==='function')render()}catch{}root.VillageTown?.sync?.();root.GameBGM?.refresh?.();startPrefetch();
  if(!isNew&&game()?.village&&!game().village.heroName)root.HeroIdentity?.askHeroName?.(true)}

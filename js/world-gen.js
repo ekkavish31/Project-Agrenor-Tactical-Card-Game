@@ -212,9 +212,9 @@
       for (const f of [.3, .5, .7, .85]) { const base = T(p[Math.round((L - 1) * f)].c, p[Math.round((L - 1) * f)].r), t = [base, ...neighbors(base.c, base.r).map(([c, r]) => T(c, r))].find(x => BIOME[x.biome].pass && !occupied(x)); if (t) t.enc = { type: 'battle', foe: pick(R, FOES[t.biome] || FOES.grass) } }
       const mid = T(p[Math.round(L * .55)].c, p[Math.round(L * .55)].r), nm = [mid, ...neighbors(mid.c, mid.r).map(([c, r]) => T(c, r))].find(x => BIOME[x.biome].pass && !occupied(x)); if (nm) nm.enc = { type: 'camp' };
     }
-    /* v95.26 · landmarks every 5–10 hexes so the long roads have places in them: hamlets, outposts, lookout towers, ruins, wayside shrines.
+    /* v95.26 · landmarks every 5–10 hexes so the long roads have places in them: caravan camps (type id 'hamlet', kept for old saves; the map shows only villages one can enter), outposts, lookout towers, ruins, wayside shrines.
        They stay on the map (enc.landmark) — visit them as often as you like; ruins are explored once (an area map). */
-    const NAMES = { hamlet: ['บ้านหนองเกวียน', 'บ้านโคกหญ้า', 'บ้านท่าไม้', 'บ้านริมห้วย', 'บ้านเนินลม', 'บ้านไร่ปลาย', 'บ้านกอไผ่', 'บ้านทุ่งแดง', 'บ้านหินลาด', 'บ้านต้นโพธิ์', 'บ้านสามแยก', 'บ้านน้ำใส'],
+    const NAMES = { hamlet: ['ค่ายหนองเกวียน', 'ค่ายโคกหญ้า', 'ค่ายท่าไม้', 'ค่ายริมห้วย', 'ค่ายเนินลม', 'ค่ายไร่ปลาย', 'ค่ายกอไผ่', 'ค่ายทุ่งแดง', 'ค่ายหินลาด', 'ค่ายต้นโพธิ์', 'ค่ายสามแยก', 'ค่ายน้ำใส'],
       outpost: ['ด่านสะพานหิน', 'ด่านทางแยก', 'ด่านริมน้ำ', 'ด่านเชิงเขา', 'ด่านลมเหนือ', 'ด่านประตูทุ่ง'], tower: ['หอสังเกตการณ์เก่า', 'หอไฟบนเนิน', 'ยอดชมทิวเขา', 'หอหินร้าง', 'หอระฆังร้าง'],
       ruins: ['ซากป้อมโบราณ', 'ซากศาลาหิน', 'ซากหมู่บ้านร้าง', 'ซากวิหารเล็ก', 'ซากหอคอยล้ม', 'ซากสะพานเก่า', 'ซากคฤหาสน์'] };
     const used = {}, nameOf = k => { const L = NAMES[k], n = used[k] = (used[k] || 0) + 1; return L[(n - 1) % L.length] + (n > L.length ? ' ' + ['', '', 'ใต้', 'เหนือ', 'ตะวันออก', 'ตะวันตก'][Math.min(5, Math.ceil(n / L.length))] : '') };

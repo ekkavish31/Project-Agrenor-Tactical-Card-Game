@@ -27,6 +27,7 @@
   "ruins":      [["decor-outdoor-stairs-ruin"], [], ["farm-boulder", "farm-rocks"]],
   "shrine":     [["temple-prayer-cairn"], [], []],
   "camp":       [["decor-trail-tent"], [], ["scape-bonfire", "decor-trail-bedroll-pack"]],
+  "caravan":    [["trade-caravan-wagon"], ["war-army-tent"], ["scape-bonfire", "street-hay-bales"]],
   "merchant":   [["trade-caravan-wagon"], [], []],
   "chest":      [["trade-trade-chest"], [], []]
  },
