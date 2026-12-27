@@ -1,11 +1,14 @@
 /* v97.23 · J4: the job's look on the hero picture, shared by the battle (js/town-battle.js), the world map and the rooms (js/interior.js).
    pic(img, src, look) → the same picture with the outfit in the job's colour (cached per picture and job)
    aura(g, look, p, size, t, front) → code-drawn aura around the feet point p (draw once behind with front=false, once in front)
-   mine() → the current job's look from the save (null for the adventurer) · see docs/TODO.md "อาชีพและอาวุธ" */
+   mine() → the current job's look from the save (null for the adventurer) · see docs/TODO.md "อาชีพและอาวุธ"
+   v98.1696 · a look with `lines` (Progression.battleHero: battle and job page) is WORN instead: the cape in the main line's colour and each line's own pieces, laid on the picture by js/job-wear-data.js.
+   pic() then gives a 384 canvas; what rises above it (a hat, the Expert symbol) is drawn by over(). While the files are on their way pic() gives the plain picture and busy() says so. */
 (function (root) {
   /* outfit: the cloth pixels (the old green cloak, or the dull dark brown between shoulders and boots of the current outfit) take the job's hue / saturation / lightness — skin and hair stay */
   const jobPics = new Map();
   function pic(img, src, L) {
+    if (L?.lines) return worn(img, src, L);
     if (!L || L.hue == null || !img || !img.complete || !img.naturalWidth) return img;
     const k = src + '|' + L.hue + ',' + L.sat + ',' + L.light; let c = jobPics.get(k); if (c) return c;
     c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
@@ -20,8 +23,94 @@
       q[n] = hue2rgb(p2, q2, H2 + 1 / 3) * 255; q[n + 1] = hue2rgb(p2, q2, H2) * 255; q[n + 2] = hue2rgb(p2, q2, H2 - 1 / 3) * 255 }
     x.putImageData(d, 0, 0); jobPics.set(k, c); return c;
   }
+  /* ---------- worn pieces (v98.1696) ---------- */
+  const DIR = 'assets/ui/jobs/wear/', S = 384, HEAD = 60, ORDER = ['ranger', 'guardian', 'warrior', 'cleric', 'rogue', 'mage'];   /* pieces are laid in this order: the hat is last */
+  /* cape colour: r, g, b, gamma, gain on the cloth's own light */
+  const CAPE = { warrior: [168, 44, 30, 1, 1.05], ranger: [62, 112, 50, 1, 1.05], mage: [106, 66, 176, 1, 1.05], cleric: [226, 214, 188, .62, 1.1], rogue: [58, 62, 104, 1.05, .85], guardian: [58, 108, 168, 1, 1.05] };
+  const GLOW = { warrior: ['#ff5a2a', '#ffd9a0'], ranger: ['#58c04a', '#eaffb8'], mage: ['#9a62ff', '#f0dcff'], cleric: ['#ffc846', '#fffbe0'], rogue: ['#5f6fd8', '#d8e2ff'], guardian: ['#4aa4f0', '#e4f6ff'] };
+  const files = new Map(), wornPics = new Map(), TOP = new WeakMap(); let dataTag = null;
+  const file = src => { let i = files.get(src); if (!i) { i = new Image(); i.src = src; files.set(src, i) } return i };
+  const loaded = i => i.complete && i.naturalWidth > 0, failed = i => i.complete && !i.naturalWidth;
+  const norm = src => String(src).split('?')[0];
+  function data() { if (root.JOB_WEAR) return root.JOB_WEAR;
+    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1696'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
+  const linesOf = L => ORDER.filter(k => L.lines.includes(k)), expert = L => L.lines.length === 1 && L.tier >= 2;
+  /* one line: the main piece, the second one from Advance · two lines: both pieces of each · three lines: the main piece of each */
+  const rowsOf = L => L.lines.length === 2 || (L.lines.length === 1 && L.tier >= 1) ? [0, 1] : [0];
+  const sheets = (L, lead) => ['cape', ...linesOf(L)].map(k => file(DIR + (lead ? 'female-' : 'male-') + k + '.webp'));
+  function preload(L, look) { if (!L?.lines?.length) return; data(); sheets(L, look === 'female' ? 1 : 0); if (expert(L)) file(DIR + 'symbol-' + L.lines[0] + '.webp') }
+  /* is a worn look still waiting for its files? (a file that cannot be loaded ends the wait) */
+  function busy(src, L) { if (!L?.lines?.length) return false; const D = data(); if (!D) return true; const e = D[norm(src)]; if (!e) return false; if (e.a) return !file(e.a).complete || busy(e.a, L);
+    return sheets(L, e.l).some(i => !i.complete) || (expert(L) && !file(DIR + 'symbol-' + L.lines[0] + '.webp').complete) }
+  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
+  function worn(img, src, L) {
+    if (!img || !img.complete || !img.naturalWidth || !L.lines.length) return img;
+    const key = norm(src), k = key + '|' + L.lines.join() + '|' + L.tier; let c = wornPics.get(k); if (c) return c;
+    const e = data()?.[key]; if (!e) return img; if (e.a) { const o = file(e.a); return loaded(o) ? worn(o, e.a, L) : img }
+    if (busy(src, L)) return img; if (sheets(L, e.l).some(failed)) return img;
+    const full = canvas(S, S + HEAD), x = full.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, HEAD, S, S);
+    try { if (e.c) dyeCape(x, e, file(DIR + (e.l ? 'female-' : 'male-') + 'cape.webp'), CAPE[L.lines[0]]) } catch (er) { wornPics.set(k, img); return img }
+    const hat = L.lines.includes('mage') && e.e; if (hat && e.q) press(full, x, e.q); if (hat) cutHair(x, e.e);
+    const lay = under => { for (const id of linesOf(L)) { const at = file(DIR + (e.l ? 'female-' : 'male-') + id + '.webp'), W = e.w?.[id]; if (!W) continue; for (const r of id === 'mage' ? [1, 0] : [0, 1]) if (rowsOf(L).includes(r)) for (const [un, sx, sy, w, h, dx, dy] of W[r]) if (!!un === under) x.drawImage(at, sx, sy, w, h, dx, dy + HEAD, w, h) } };
+    lay(false); x.globalCompositeOperation = 'destination-over'; lay(true);
+    c = canvas(S, S); c.getContext('2d').drawImage(full, 0, -HEAD); const T = { sym: expert(L) && e.s ? { id: L.lines[0], x: e.s[0], y: e.s[1] - (hat ? e.l ? 8 : 17 : 0) } : null };
+    if (hat) { T.head = canvas(S, HEAD); T.head.getContext('2d').drawImage(full, 0, 0) } TOP.set(c, T); wornPics.set(k, c); return c;
+  }
+  /* the cape keeps its folds and gold edge (the mask leaves the edge out); only the cloth takes the colour */
+  function dyeCape(x, e, sheet, C) {
+    const [sx, sy, w, h, dx, dy] = e.c, m = canvas(w, h), mx = m.getContext('2d', { willReadFrequently: true }); mx.drawImage(sheet, sx, sy, w, h, 0, 0, w, h);
+    const M = mx.getImageData(0, 0, w, h).data, d = x.getImageData(dx, dy + HEAD, w, h), q = d.data;
+    for (let n = 0; n < q.length; n += 4) { const a = M[n] / 255; if (a < .03 || q[n + 3] < 10) continue; const l = Math.min(1, Math.pow((q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11) / 255, C[3]) * C[4]);
+      for (let k = 0; k < 3; k++) { const v = l < .5 ? C[k] * l * 2 : C[k] + (255 - C[k]) * (l - .5) * 2; q[n + k] = q[n + k] * (1 - a) + v * a } }
+    x.putImageData(d, dx, dy + HEAD);
+  }
+  /* a hat presses the ponytail down: from x0 to x1 the hair above y is squeezed more and more, beyond x1 to k of its height */
+  function press(full, x, [x0, x1, y, k]) {
+    const o = canvas(full.width, full.height); o.getContext('2d').drawImage(full, 0, 0); const dir = Math.sign(x1 - x0), Y = Math.round(y) + HEAD, a = Math.round(x0), b = Math.round(x1);
+    const col = (X, w, kk) => { x.clearRect(X, 0, w, Y); x.drawImage(o, X, 0, w, Y, X, Y - Y * kk, w, Y * kk) };
+    for (let X = a; X !== b; X += dir) col(X, 1, 1 - (1 - k) * Math.abs(X - x0) / Math.abs(x1 - x0)); if (dir > 0) col(b, S - b, k); else col(0, b + 1, k);
+  }
+  function cutHair(x, [line, ...keep]) {
+    const path = q => { const p = new Path2D(); for (let i = 0; i < q.length; i += 2) p.lineTo(q[i], q[i + 1] + HEAD); p.closePath(); return p };
+    x.save(); for (const q of keep) { const p = new Path2D(); p.rect(0, 0, S, S + HEAD); p.addPath(path(q)); x.clip(p, 'evenodd') } x.globalCompositeOperation = 'destination-out'; x.fill(path(line)); x.restore();
+  }
+  /* what rises above the picture: call it in the same transform as the picture, after it (pic = what pic() gave, x y size = where it was drawn) */
+  function over(g, pic, x, y, size, t = 0) {
+    const T = pic && TOP.get(pic); if (!T) return; const k = size / S;
+    if (T.head) g.drawImage(T.head, x, y - HEAD * k, size, HEAD * k + .5);
+    const i = T.sym && file(DIR + 'symbol-' + T.sym.id + '.webp'); if (i && loaded(i)) { const w = (T.sym.id === 'mage' ? 73 : 69) * k, h = w * i.naturalHeight / i.naturalWidth;
+      g.save(); g.shadowColor = GLOW[T.sym.id][0]; g.shadowBlur = 7 * k; g.drawImage(i, x + T.sym.x * k - w / 2, y + (T.sym.y + Math.sin(t / 1000 * 1.8) * 2.3) * k - h, w, h); g.restore() }
+  }
+  /* how far the name bars move up for it, as a share of the drawn height */
+  const rise = pic => { const T = pic && TOP.get(pic); return T?.head ? .27 : T?.sym ? .21 : 0 };
+  /* ---------- the light of a job card: a thin ring with the line's small marks behind the shoulders and a seal on the ground ---------- */
+  const TAU = Math.PI * 2, lights = {};
+  const poly = (x, p) => { x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath() };
+  const MARK = {   /* [how many, over what angle, one mark standing on 0,0] */
+    warrior: [5, 1.9, x => poly(x, [0, -25, 3, -19, 2.4, 0, 6, 0, 6, 2.4, -6, 2.4, -6, 0, -2.4, 0, -3, -19])],
+    ranger: [9, 2.9, x => { x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-6, -6, -5, -15, 0, -22); x.bezierCurveTo(5, -15, 6, -6, 0, 0); x.closePath() }],
+    mage: [7, 2.7, x => poly(x, [...Array(8)].flatMap((_, i) => { const a = i / 8 * TAU - Math.PI / 2, q = i % 2 ? 2.2 : 7.5; return [Math.cos(a) * q, -9 + Math.sin(a) * q * 1.25] }))],
+    cleric: [17, 3.6, (x, i) => poly(x, [-2, -1, 0, i % 2 ? -11 : -21, 2, -1])],
+    guardian: [5, 2.1, x => { x.beginPath(); x.moveTo(0, -19); x.quadraticCurveTo(4, -16, 8, -16.5); x.quadraticCurveTo(8.5, -5, 0, 0); x.quadraticCurveTo(-8.5, -5, -8, -16.5); x.quadraticCurveTo(-4, -16, 0, -19); x.closePath() }] };
+  const moon = (x, R, r, c) => { const X = (c * c + R * R - r * r) / (2 * c), Y = Math.sqrt(R * R - X * X); x.beginPath(); x.arc(0, 0, R, Math.atan2(Y, X), TAU - Math.atan2(Y, X)); x.arc(c, 0, r, Math.atan2(-Y, X - c), Math.atan2(Y, X - c), true); x.closePath() };
+  const circle = (x, r, w) => { x.beginPath(); x.arc(0, 0, r, 0, TAU); x.lineWidth = w; x.stroke() };
+  const light = (key, N, unit, id, f) => lights[key + id] ||= (() => { const c = canvas(N, N), x = c.getContext('2d'); x.translate(N / 2, N / 2); x.scale(N / unit, N / unit); x.lineJoin = 'round'; [x.shadowColor, x.strokeStyle] = GLOW[id]; x.fillStyle = x.strokeStyle; x.shadowBlur = 9; f(x, N); return c })();
+  const crest = id => light('c', 512, 140, id, (x, N) => {
+    const paint = (a, w) => { x.globalAlpha = a; x.fill(); x.globalAlpha = 1; x.lineWidth = w; x.stroke() };
+    if (id === 'rogue') { x.save(); x.rotate(.62); moon(x, 44, 40.5, 7.5); paint(.6, .8); x.restore() }
+    else { const [n, sp, f] = MARK[id]; circle(x, 40, 1.1); if (id === 'mage' || id === 'guardian') circle(x, 37.5, .45);
+      for (let i = 0; i < n; i++) if (i !== (n - 1) / 2) { x.save(); x.rotate((i / (n - 1) - .5) * sp); x.translate(0, -42.5); x.scale(.62, .62); f(x, i); paint(.55, .9); x.restore() } }   /* the middle one is left out: the Expert symbol floats there */
+    x.setTransform(1, 0, 0, 1, 0, 0); x.shadowBlur = 0; x.globalCompositeOperation = 'destination-out'; const g = x.createLinearGradient(0, N * .5, 0, N * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, N, N) });
+  const seal = id => light('s', 512, 220, id, x => { circle(x, 92, 2.4); circle(x, 72, 1.2);
+    for (let i = 0; i < 6; i++) { x.save(); x.rotate(i / 6 * TAU); x.translate(0, id === 'rogue' ? -82 : -76); if (id === 'rogue') moon(x, 6.6, 5.4, 3); else { x.scale(.6, .6); MARK[id][2](x, 1) } x.fill(); x.restore() } });
+  /* p = feet, size = drawn height of the 384 picture, a = 0..1 */
+  function cast(g, id, p, size, t, a) {
+    if (!GLOW[id] || a <= 0) return; const T = t / 1000, h = size * .78, R = size * .396, s = h * 1.14; g.save();
+    g.globalAlpha *= a; const A = g.globalAlpha; g.save(); g.globalAlpha = A * .75; g.translate(p.x, p.y); g.scale(1, .5); g.rotate(T * .25); g.drawImage(seal(id), -R, -R, R * 2, R * 2); g.restore();
+    g.globalAlpha = A * .8; g.drawImage(crest(id), p.x - s / 2, p.y - h * .66 - s / 2 + Math.sin(T * 1.6) * size * .006, s, s); g.restore();
+  }
   function aura(g, L, p, size, t, front) {
-    if (!L?.aura) return; const T = t / 1000, cx = p.x, cy = p.y - size * .32;
+    if (!L?.aura || L.lines) return; const T = t / 1000, cx = p.x, cy = p.y - size * .32;
     g.save(); g.globalCompositeOperation = L.aura === 'shadow' ? 'source-over' : 'lighter';
     const dot = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() };
     for (let k = 0; k < 6; k++) { const ph = (T * .5 + k / 6) % 1, ang = k / 6 * 6.283 + T * (L.aura === 'spark' ? 1.4 : .6), inFront = Math.sin(ang) > 0; if (inFront !== front) continue;
@@ -52,5 +141,5 @@
     x.putImageData(d, 0, 0); per.set(k, c); return c;
   }
   const VARIANT = { fierce: { hue: 220, light: .78, sat: 1.15, name: 'ดุร้าย' }, elite: { hue: -25, light: 1.05, sat: 1.35, name: 'ยอดฝีมือ' } };
-  root.JobLook = { pic, aura, mine, tint, VARIANT };
+  root.JobLook = { pic, over, rise, busy, preload, cast, aura, mine, tint, VARIANT };
 })(typeof window !== 'undefined' ? window : globalThis);
