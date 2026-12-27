@@ -15,6 +15,8 @@
   const P = { RIVER: 6, BAND: 5 };   /* tuning (tools/test-world-borders.cjs measures how often a border sits on a river or a ridge) */
   const key = (c, r) => c + ',' + r;
   const realmAtCell = (c, r, k = 1, o = [0, 0]) => root.StoryMapWorld?.realmAtCell(c, r, k, o) ?? null;
+  /* the borders go by the ground they were drawn on (js/world-gen.js relay) */
+  const ground = t => t.was || t.biome, wet = t => t.wet ?? !!t.river;
   let memo = null;
   function realms(world, geo) {
     const g = geo || root.WorldScale?.geo || { k: 1, o: [0, 0] }, tag = world.seed + '|' + g.k + '|' + g.o + '|' + JSON.stringify(P) + JSON.stringify(COST);
@@ -37,11 +39,11 @@
     for (const [t, z] of poly) { const fixed = pins.has(t) || !dB.has(t) || dB.get(t) >= band; if (fixed) { const zz = pins.has(t) ? pins.get(t) : z; out.set(t, zz); best.set(t, 0); push(0, t, zz) } }
     while (heap.length) {
       const [d, t, z] = pop(); if (d > best.get(t) || out.get(t) !== z) continue;
-      for (const n of nb(t)) { if (pins.has(n) || !dB.has(n) || dB.get(n) >= band) continue; const nd = d + (COST[n.biome] || 2) + (!!t.river !== !!n.river ? P.RIVER : 0); if (nd < (best.get(n) ?? Infinity)) { best.set(n, nd); out.set(n, z); push(nd, n, z) } }
+      for (const n of nb(t)) { if (pins.has(n) || !dB.has(n) || dB.get(n) >= band) continue; const nd = d + (COST[ground(n)] || 2) + (wet(t) !== wet(n) ? P.RIVER : 0); if (nd < (best.get(n) ?? Infinity)) { best.set(n, nd); out.set(n, z); push(nd, n, z) } }
     }
     /* snap to the land: rivers and ridges cut the band into pockets; a pocket that reaches the interior of only ONE realm (without crossing a river
        or a ridge) belongs to that realm, so the border runs along the river / the ridge. Pockets open to two realms keep the grown line above. */
-    const barrier = t => !!t.river || /mountain|highland|volcano/.test(t.biome), inBand = t => dB.has(t) && dB.get(t) < band && !pins.has(t);
+    const barrier = t => wet(t) || /mountain|highland|volcano/.test(ground(t)), inBand = t => dB.has(t) && dB.get(t) < band && !pins.has(t);
     const seen = new Set();
     for (const t0 of out.keys()) {
       if (seen.has(t0) || !inBand(t0) || barrier(t0)) continue;

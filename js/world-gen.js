@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const NC = root.NORCHORTAL || null;   // v95.22: the real map of Nor'Chorthal (js/world-norchorthal.js); without it the old random map
-  const TK = NC?.time || 1;   /* v98.1488 · lore-scale preview (?world=lore · js/world-lore.js): a hex is 17.4 km instead of 12, so every step takes ×1.45 the hours (creator's choice 15 Dec 2026: walking speed stays the same). 1 on the normal map */
+  const TK = NC?.time || 1;   /* v98.1488 · the lore scale (the game map js/world-norchorthal-k2.js since 27 Dec 2026, and ?world=lore): a hex is 17.4 km instead of 12, so every step takes ×1.45 the hours (creator's choice 15 Dec 2026: walking speed stays the same). 1 on the old maps ?world=1 and ?world=2x */
   const COLS = NC ? NC.cols : 30, ROWS = NC ? NC.rows : 22, SC = NC?.scale || 1;   /* v98.612 · SC = 2 when the half-size-hex world is on (js/world-scale.js): every distance below that means "hexes" is multiplied by it */
   const BIOME = {
     grass: { name: 'ทุ่งหญ้า', cost: 2, pass: true },
@@ -88,7 +88,21 @@
 
   /* ---------- generation ---------- */
   /* v98.1525 · the whole map is BUILT with the old road cost (laying), so roads, towns and encounters stay exactly where saves have them; only travel uses the new speeds */
-  function generate(seed = (Math.random() * 1e9) | 0) { laying = true; try { return gen(seed) } finally { laying = false } }
+  /* lands: false = the ground as it was before 27 Dec 2026 (tools, the comparison page) */
+  function generate(seed = (Math.random() * 1e9) | 0, { lands = true } = {}) { laying = true; try { const w = gen(seed); return lands ? relay(w) : w } finally { laying = false } }
+  /* 27 Dec 2026 · the ground of the main world map v6.9 (NC.lands, baked by tools/world-map-3d/bake-lands.mjs), laid last: towns, roads, places and what waits on a hex
+     stay where they are. t.was / t.wet = the ground and river before: danger() and the borders (js/realm-map.js) still go by them */
+  function relay(w) {
+    const L = NC?.lands; if (!L || !w.real) return w;
+    for (const t of Object.values(w.tiles)) {
+      const b = LETTER[L.land[t.r][t.c]], river = L.river[t.r][t.c] === '1' && !t.poi;
+      if (river !== !!t.river) { t.wet = !!t.river; t.river = river }
+      if (!b || b === t.biome || t.poi && !t.poi.town && t.poi.id !== 'home') continue;
+      t.was = t.biome; t.biome = b; const foes = FOES[b];
+      if (foes && t.enc?.foe && !foes.includes(t.enc.foe)) t.enc.foe = foes[(t.c * 31 + t.r * 17) % foes.length];   /* one that lives on the new ground, the same every time */
+    }
+    return w;
+  }
   function gen(seed) {
     if (NC) return fromMap(seed);
     for (let attempt = 0; attempt < 12; attempt++) { const w = tryGenerate(seed + attempt * 7919); if (w) return w }
@@ -236,11 +250,11 @@
        mark = where they sit on the real map (the lake south-west of Fernvale, the stony north, the foot of the eastern pass, the red southern plain) */
     { id: 'lakenhold', name: 'นครหลวงชอราซา', min: 8, max: 16, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [65, 71], icon: 'city' },
     { id: 'willowshore', name: 'หมู่บ้านวิลโลว์ชอร์', min: 5, max: 14, side: 'lake', biomes: ['grass', 'swamp', 'sand'], mark: [54, 71] },
-    { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', min: 4, max: 12, side: 'north', biomes: ['stone', 'hills'], mark: [79, 35] },
+    { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', min: 4, max: 12, side: 'north', biomes: ['stone', 'hills'], mark: [76, 32] },
     { id: 'thornwatch', name: 'ธอร์นวอตช์', min: 5, max: 14, side: 'east', biomes: ['hills', 'forest', 'stone'], mark: [81, 44] },
     { id: 'vinehollow', name: 'หมู่บ้านไวน์ฮอลโลว์', min: 4, max: 12, side: 'south', biomes: ['grass', 'hills'], mark: [74, 88] },
     /* v98.1318 · the neighbours' capitals (Canon M14/N2 · marks = js/realm-proposals.js cap_* base cells) — after the old towns so their spots stay */
-    { id: 'nirasa', name: 'นครเนียราซา', min: 10, max: 40, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [49, 76], icon: 'city' },
+    { id: 'nirasa', name: 'นครเนียราซา', min: 10, max: 40, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [51, 80], icon: 'city' },
     { id: 'nolasa', name: 'นครโนลาซา', min: 10, max: 40, side: 'west', biomes: ['grass', 'forest'], mark: [24, 54], icon: 'city' },
     { id: 'palasa', name: 'นครฟาลาซา', min: 10, max: 40, side: 'south', biomes: ['grass', 'forest'], mark: [75, 81], icon: 'city' },
     { id: 'nulasa', name: 'นครนูลาซา', min: 10, max: 40, side: 'north', biomes: ['grass', 'snow', 'hills'], mark: [17, 28], icon: 'city' },
@@ -261,12 +275,13 @@
   }
   const pick = (R, a) => a[Math.floor(R() * a.length)];
   /* how deep into the fog a tile is: 0 at the village … 1 at the far rim (monsters get tougher) */
+  /* (by the ground a hex had before relay(): a town in the new snow is no more dangerous than it was, creator 27 Dec 2026) */
   /* the heights are dangerous however close they are: high slopes +0.2, snow +0.4 on the real map */
   /* v98.1593 · Fernvale moved next to the capital (lore v15): the northern towns are farther from it now, but no more dangerous than before —
      a town counts as the distance it used to have */
   const CALM = { thornwatch: 18, deepcairn: 44, northgate: 90 };
   const deep = (w, t) => { let d = dist(t, w.home); if (w.real) for (const x of w.towns) if (CALM[x.id]) d = Math.min(d, dist(t, x) + CALM[x.id] * SC / 2); return d };
-  function danger(w, t) { return Math.min(1, deep(w, t) / (w.real ? 70 * SC : 14) + (w.real ? ({ highland: .2, snow: .4, stone: .05 }[t.biome] || 0) : 0)) }
+  function danger(w, t) { return Math.min(1, deep(w, t) / (w.real ? 70 * SC : 14) + (w.real ? ({ highland: .2, snow: .4, stone: .05 }[t.was && BIOME[t.was].pass ? t.was : t.biome] || 0) : 0)) }
 
   generate.real = NC ? 'norchorthal' : null;
   /* v98.1584 · every hex you can walk to from Fernvale (Nor'Qrad shuts some land off): a Set of keys, kept per world */
@@ -276,6 +291,6 @@
     while (q.length) { const [c, r] = q.pop(); for (const [a, b] of neighbors(c, r)) { const k = key(a, b); if (!s.has(k) && BIOME[w.tiles[k].biome].pass) { s.add(k); q.push([a, b]) } } }
     REACH.set(w, s); return s;
   }
-  const api = { reach, ROAD_SPEED, PACE, SCALE: SC, KM: NC?.km || 1, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
+  const api = { reach, ROAD_SPEED, PACE, SCALE: SC, KM: NC?.km || 1, TIME: TK, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
   root.WorldGen = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

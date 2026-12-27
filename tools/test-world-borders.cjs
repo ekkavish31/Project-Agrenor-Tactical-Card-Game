@@ -32,7 +32,7 @@ for (const k of [1, 2]) {
   ok(near > far * 2, 'denser near the towns than in the unclaimed land');
   /* grids: base ↔ cropped k2 round trip · travel time per hex halves */
   const [a, b] = WSc.convertCell(76, 53, 1, WSc.geo), [c1, r1] = WSc.convertCell(a, b, WSc.geo, 1); ok(c1 === 76 && r1 === 53, 'base → k2 → base round trip');
-  ok(Math.abs(G.stepCost({ biome: 'grass' }) - 1) < 1e-9, 'grass takes 1 h a half-size hex (2 h per 12 km as before)') }
+  ok(G.KM === 8.7 && Math.abs(G.stepCost({ biome: 'grass' }) - 1.45) < 1e-9, 'a hex is 8.7 km and grass takes 1.45 h (the lore scale, the walking speed stays 6 km an hour)') }
 const WM = require('fs').readFileSync(J('world-map.js'), 'utf8'), HT = require('fs').readFileSync(path.join(__dirname, '..', 'world-map.html'), 'utf8');
 ok(/function drawBorders\(\)/.test(WM) && /drawTiles\(\); drawBorders\(\)/.test(WM) && /story-map-world\.js/.test(HT), 'world map draws the borders over the tiles and loads the zones');
 console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
