@@ -145,7 +145,7 @@
   } };
   const REALM_AT = {};   /* realm → its first look: added after Tal'Chor's, whose numbers stay as they are */
   for (const [id, r] of Object.entries(REALMS)) { REALM_AT[id] = LOOKS.length; PAIRS.forEach((P, i) => { const { role, ...dress } = (P.tone ? r.men : r.women)[(P.tone ? MEN : WOMEN).indexOf(P)]; LOOKS.push({ id: `kit-${id}-${i + 1}`, size: 'folkkit', recipe: { ...P, ...dress }, role }) }) }
-  const COUNT = { fernvale: 40, village: 26, town: 30, city: 34 };   /* v98.1702 · more people: they are spread over the town at their work now, no longer all round the hero */   /* people per map · never more than PAIRS · js/town3d/actors3d.js draws at most 48 characters on the screen at once */
+  const COUNT = { fernvale: 40, village: 26, town: 30, city: 34 };   /* v98.1707 · more people: they are spread over the town at their work now, no longer all round the hero */   /* people per map · never more than PAIRS · js/town3d/actors3d.js draws at most 48 characters on the screen at once */
   const LINES = {
     morning: ['สวัสดีตอนเช้า', 'สายแล้ว ๆ', 'ขนมปังร้อน ๆ หอมจัง'],
     day: ['ขอทางหน่อยจ้า!', 'วันนี้อากาศดีจัง', 'ลืมซื้อเกลืออีกแล้ว', 'เดี๋ยวแวะน้ำพุก่อน', 'ใครเห็นแมวข้าบ้าง?', 'วันนี้คนเยอะจริง ๆ'],
