@@ -30,7 +30,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
   for (const id of ['goats', 'pumpkin']) {
     const r = await run(id, null); if (!r) continue;
     ok(r.id === id, id + ': the save stays on the step (' + r.id + ')');
-    /* the pumpkin step opens its fight by itself (v98.1703): the lock is cleared and a real fight stands there again */
+    /* the pumpkin step opens its fight by itself (v98.1707): the lock is cleared and a real fight stands there again */
     ok(id === 'pumpkin' ? r.frame : !r.fighting && !r.frame, id + ': stale "fighting" lock cleared after reload (fighting=' + r.fighting + ' frame=' + r.frame + ')');
     ok(!r.er.length, id + ': no page errors' + (r.er.length ? ' — ' + r.er.slice(0, 2).join(' | ') : ''));
   }

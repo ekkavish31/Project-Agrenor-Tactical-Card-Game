@@ -1,4 +1,4 @@
-/* node tools/e2e-hilda-fight.cjs [picture.jpg] — v98.1703 · Hilda's job goes straight from her talk into the pumpkin-patch fight: no pumpkins to find in the village, no quest window in between.
+/* node tools/e2e-hilda-fight.cjs [picture.jpg] — v98.1707 · Hilda's job goes straight from her talk into the pumpkin-patch fight: no pumpkins to find in the village, no quest window in between.
    A · talk → scene → the fight opens by itself → win → the step is done, today's care of the contest pumpkin is counted, the next step is "go home"
    B · a fight that ends without a win does not re-open by itself; the quest card's button opens it again
    C · an old save that had won the fight but not tended the contest pumpkin is not stuck. Serves the repo itself; needs Playwright. */
