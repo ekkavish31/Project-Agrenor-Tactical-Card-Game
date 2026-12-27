@@ -662,15 +662,18 @@
 
   const hexAt = (x, y) => { if (V3) return V3.under(x, y); const w = toWorld(x, y); return pixelToHex(w.x, w.y) };
 
+  /* v98.1718 · a town is drawn over several hexes: from outside, pointing at the hexes round its middle means the town. Standing in or beside it every hex is itself, so one can walk on. */
+  const aim = h => { if (!h) return h; const t = tile(h.c, h.r); if (!t || t.poi || t.enc) return h; const m = [world.home, ...world.towns].find(x => G.dist(x, h) <= 2); return m && isKnown(K(m.c, m.r)) && G.dist(m, S.pos) > 3 && !sqSpots().some(q => q.c === h.c && q.r === h.r) ? { c: m.c, r: m.r } : h };
+
   /* ---------- input ---------- */
   let drag = null;
   cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; try { cv.setPointerCapture(e.pointerId) } catch (_) { }   /* v98.1012 · a stale pointer id threw here and left `drag` set */ });
   cv.addEventListener('pointermove', e => {
-    if (IN3D && !V3) return; hover = drag?.moved ? null : hexAt(e.clientX, e.clientY); tip(e, hover);
+    if (IN3D && !V3) return; hover = drag?.moved ? null : aim(hexAt(e.clientX, e.clientY)); tip(e, hover);
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 5) drag.moved = true;
     if (drag.moved) { cv.classList.add('drag'); cam.tx = null; cam.tz = null; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z / (V3 ? Math.sin(V3.V.el * Math.PI / 180) * 1.155 : 1); if (V3) { cam.x = Math.max(0, Math.min(WW, cam.x)); cam.y = Math.max(0, Math.min(WH, cam.y)) } }
   });
-  cv.addEventListener('pointerup', e => { const d = drag; drag = null; cv.classList.remove('drag'); if (d && !d.moved && !(IN3D && !V3)) { const h = hexAt(e.clientX, e.clientY); if (h) clickHex(h) } });
+  cv.addEventListener('pointerup', e => { const d = drag; drag = null; cv.classList.remove('drag'); if (d && !d.moved && !(IN3D && !V3)) { const h = aim(hexAt(e.clientX, e.clientY)); if (h) clickHex(h) } });
   cv.addEventListener('wheel', e => { e.preventDefault(); cam.tz = null; cam.z = Math.max(minZoom(), Math.min(IN3D ? 2.6 : 2, cam.z * (e.deltaY < 0 ? 1.12 : .89))) }, { passive: false });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeModal() });
 
@@ -757,6 +760,7 @@
     const sc = G.stepCost(t); if ((known || adj) && sc < Infinity) txt += ' · ' + sc + ' ชม.'; else if (known && sc === Infinity) txt += ' · ผ่านไม่ได้';
     if (known && t.enc && !S.cleared[k] && t.enc.type !== 'trap' && t.enc.type !== 'battle' && !(t.enc.hidden && !visible.has(k))) txt += ' · ' + ({ battle: '⚔ ศัตรู', chest: '🎁 หีบ', camp: '⛺ จุดพัก', shrine: '✦ ศาลเจ้า', merchant: '💰 พ่อค้า', oldmap: '📜 แผนที่เก่า' }[t.enc.type] || '');
     if (known && t.enc?.landmark && !S.cleared[k]) txt = t.enc.name + ' · ' + txt;
+    if (known && (t.poi?.id === 'home' || t.poi?.town)) txt = '🏘 ' + t.poi.name + ' · คลิกเพื่อเข้าเมือง · ' + txt;   /* v98.1718 */
     const d = destOf(); if (d && d.c === h.c && d.r === h.r) txt = '★ ' + d.name + ' — ' + txt;
     tipEl.textContent = txt; tipEl.style.display = 'block'; tipEl.style.left = (e.clientX + 14) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px';
   }
@@ -1160,7 +1164,10 @@
     if (busy || modalOpen) return;
     const t = tile(h.c, h.r), k = K(h.c, h.r);
     if (h.c === S.pos.c && h.r === S.pos.r) { const q = sqSpots().find(x => x.c === h.c && x.r === h.r); if (q) { busy = true; playSide(q.step).catch(e => console.warn('[world] side quest', e)).finally(() => { busy = false; hudSync(); save() }); return }
-      const m = storyMine(); if (m && m.c === h.c && m.r === h.r) { busy = true; mineFight().catch(e => console.warn('[world] mine', e)).finally(() => { busy = false; hudSync(); save() }) } return }   /* fled the fight at the mine: a click on it starts it again */
+      const m = storyMine(); if (m && m.c === h.c && m.r === h.r) { busy = true; mineFight().catch(e => console.warn('[world] mine', e)).finally(() => { busy = false; hudSync(); save() }); return }   /* fled the fight at the mine: a click on it starts it again */
+      /* v98.1718 · standing on a town, a caravan camp or an outpost (left its menu, or stopped there on the way): a click on it opens it again */
+      const open = t.poi?.id === 'home' ? arriveHome : t.poi?.town ? () => townVisit(t.poi) : STOPS.has(t.enc?.type) && t.enc.landmark ? () => landmark(t, k) : null;
+      if (open) { busy = true; walkGoal = { c: h.c, r: h.r }; open().catch(e => console.warn('[world] town', e)).finally(() => { busy = false; hudSync(); save() }) } return }
     if (G.stepCost(t) === Infinity) { toast(isKnown(k) ? G.BIOME[t.biome].name + ' — ผ่านไม่ได้' : 'ผ่านไม่ได้'); return }
     if (G.dist(S.pos, h) === 1) { walk([S.pos, h]); return }
     if (!isKnown(k)) {   /* v97.94 · into the fog: walk as close as the known land allows, then one step into the unknown */
@@ -1173,6 +1180,7 @@
     walk(p);
   }
   let walkGoal = null;   /* v98.1390 · the hex the player clicked (the last of the walk) */
+  const meantHere = h => !!walkGoal && walkGoal.c === h.c && walkGoal.r === h.r;
   async function walk(p) {
     busy = true; hudSync(); walkGoal = p[p.length - 1] || null;
     /* v98.1426 · Master Audit ข้อ 16 R2: a step runs fights / windows / crossroads — one error inside used to leave the whole world map "busy" (no click answered) */
@@ -1212,8 +1220,8 @@
     reveal(); hudSync(); save();
     const d = destOf();
     if (d && !S.done[d.id] && d.c === to.c && d.r === to.r) { await bossFight(d); return true }
-    if (t.poi?.id === 'home') { await arriveHome(); return true }
-    if (t.poi?.town) { await townVisit(t.poi); return true }
+    /* v98.1718 · a town (and home) opens only when it is where the walk was going; a road that runs through it is just walked, told in a caption */
+    if (t.poi?.id === 'home' || t.poi?.town) { if (!meantHere(to)) { log('ผ่าน ' + t.poi.name); say('🏘 ' + t.poi.name, 'เดินผ่านไป · คลิกที่เมืองถ้าอยากแวะ', 2600); return false } if (t.poi.town) await townVisit(t.poi); else await arriveHome(); return true }
     const mine = storyMine(); if (mine && mine.c === to.c && mine.r === to.r) { await mineFight(); return true }
     { const q = sqSpots().find(x => x.c === to.c && x.r === to.r); if (q && (!q.quiet || q.secret || walkGoal && walkGoal.c === to.c && walkGoal.r === to.r)) { await playSide(q.step); return true } }   /* v98.1587 */
     if (await plotRaid()) return true;   /* v97.49 · T5 */
@@ -1293,8 +1301,10 @@
     hudSync(); save(); return !quiet;
   }
   /* ---------- v95.26 · landmarks on the way ---------- */
+  const STOPS = new Set(['hamlet', 'outpost']);   /* caravan camps and outposts: places with a menu, on the roads */
   async function landmark(t, k) {
     const e = t.enc, dang = G.danger(world, t); S.lmk = S.lmk || {};
+    if (STOPS.has(e.type) && !meantHere(t)) { say((e.type === 'hamlet' ? '🐎 ' : '🚩 ') + e.name, 'เดินผ่านไป · คลิกที่นี่ถ้าอยากแวะพักหรือฟังข่าว', 2600); return false }   /* v98.1718 · only passing through: no window, the walk goes on */
     /* v98.1391 · TODO 48.16 c: roadside places are walked, not clicked. The NEWS is heard on arrival (printed in the same card · no "ฟังข่าว" button) · the tower is climbed and the candle lit the moment you step there (told in the caption) · ruins: walking TO them on purpose goes straight in (passing through still asks) · only real choices keep a window: sleeping / buying / moving on */
     if (e.type === 'hamlet') {
       let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; revealArea(t.c, t.r, 5); const lead = newLead('กองคาราวานที่ ' + e.name); log('ฟังข่าวที่ ' + e.name); news = `<p>🗨 <b>ข่าวจากกองคาราวาน</b> — ${lead ? 'พ่อค้าเล่าถึง <b>' + esc(lead.name) + '</b> “' + esc(lead.rumor) + '”' : 'พ่อค้าชี้ทางรอบ ๆ ให้ ทางแถบนี้ไม่มีอะไรน่ากลัวเป็นพิเศษ'}</p>` }
