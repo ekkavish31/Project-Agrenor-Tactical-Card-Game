@@ -1,5 +1,5 @@
 /* node tools/test-place-entry.cjs [house-hilda …]
-   v98.1705 · "เข้าบ้านฮิลดาแล้วติดโต๊ะ": in every 3D inside (js/town3d/insides/*.json) the hero must come in on free floor and be able to walk on.
+   v98.1707 · "เข้าบ้านฮิลดาแล้วติดโต๊ะ": in every 3D inside (js/town3d/insides/*.json) the hero must come in on free floor and be able to walk on.
    The real page and js/place-3d.js run; only the drawing (js/town3d/inside.js) is a stand-in, so no WebGL and no models are needed. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
