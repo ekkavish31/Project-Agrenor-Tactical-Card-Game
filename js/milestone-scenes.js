@@ -57,7 +57,9 @@
       const M = root.MainStory, CS = root.Cutscene || (() => { try { return root.top !== root ? root.top.Cutscene : null } catch (e) { return null } })(); if (!M || !CS || !g?.village) return false; if (g.village.story?.mode === 'active') return false;
       const now = M.stage(g).id; if (!prev || now === prev || !SCENES[now]) return false;
       const flag = 'ms_' + now; if (M.flag(g, flag)) return false; M.set(g, flag, true);
-      CS.play(now === 'release' && M.flag(g, 'finaleRelease') ? RELEASED : SCENES[now]); return true;
+      const rel = M.flag(g, 'finaleRelease'); let sc = now === 'release' && rel ? RELEASED : SCENES[now];
+      if (sc === RELEASED && rel === 'trade') sc = { ...sc, lines: sc.lines.map((l, i) => i === 2 ? { ...l, text: 'ตราผู้วางรากในกระเป๋าอุ่นขึ้นเมื่อคุณหันไปทางเดียวกับที่ Mip วิ่งหายไป — ทางดีปแคร์น' } : l) };   /* v98.1669 · he went into the seal: no blue light beside you */
+      CS.play(sc); return true;
     } catch (e) { return false }
   }
   /* old saves already at a later stage: mark the passed stages so nothing replays */
