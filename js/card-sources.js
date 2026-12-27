@@ -46,7 +46,9 @@
     return sh;
   }
   const CHIP_PRICE = 90;
-  function renderShop() {
+  let seller = '';   /* v98.1697 · the seller's face and greeting (js/guild-desk.js); redrawing after a purchase keeps it */
+  function renderShop(greet) {
+    if (typeof greet === 'string') seller = greet;
     if (typeof villageDialog !== 'function') return;
     const sh = offers(), v = V(), CF = root.CardForge;
     if (legacy() && !CF) { villageDialog('ร้านการ์ด', '<p>เซฟนี้ใช้การ์ดได้ทุกใบอยู่แล้ว (เซฟจากก่อนมีระบบคอลเลกชัน) จึงไม่มีอะไรต้องซื้อ</p>'); return }
@@ -57,7 +59,7 @@
     const extra = CF ? `<h3>เสริมการ์ด <small class="muted">เปลี่ยนทุกวัน</small></h3><div class="cs-offers">
       ${dupT ? `<article class="cs-offer ${sh.dupSold ? 'sold' : ''}"><div class="cs-card">${root.CardStudio?.renderCard?.('a-' + parse(sh.dup).id, { mini: true }) || `<div class="ck-plain">${esc(nameOf(sh.dup))}</div>`}</div><h3>${esc(nameOf(sh.dup))} <small>ใบซ้ำ</small></h3><p class="muted small">ใช้รวมเป็นดาว ★</p><button type="button" data-dup="1" ${sh.dupSold || (v.coins || 0) < dupT.price ? 'disabled' : ''}>${sh.dupSold ? 'ซื้อแล้ว' : '◉ ' + dupT.price}</button></article>` : ''}
       ${chipK ? `<article class="cs-offer ${sh.chipSold ? 'sold' : ''}"><div class="cs-card"><div class="ck-plain" style="font-size:42px">${chipK.icon}</div></div><h3>ชิป ${esc(chipK.name)}</h3><p class="muted small">${esc(chipK.desc)}</p><button type="button" data-chip="1" ${sh.chipSold || (v.coins || 0) < CHIP_PRICE ? 'disabled' : ''}>${sh.chipSold ? 'ซื้อแล้ว' : '◉ ' + CHIP_PRICE}</button></article>` : ''}</div>` : '';
-    villageDialog('ร้านการ์ด · วันที่ ' + (G().day || 1), `<p>◉ ${v.coins || 0} เหรียญ · การ์ดเปลี่ยนทุกวัน ${legacy() ? '' : 'มีแต่ใบที่ยังไม่มีในคอลเลกชัน'}</p>${legacy() ? '' : `<div class="cs-offers">${rows || '<p>มีการ์ดครบทุกใบในร้านแล้ว</p>'}</div>`}${extra}
+    villageDialog('ร้านการ์ด · วันที่ ' + (G().day || 1), `${seller}<p>◉ ${v.coins || 0} เหรียญ · การ์ดเปลี่ยนทุกวัน ${legacy() ? '' : 'มีแต่ใบที่ยังไม่มีในคอลเลกชัน'}</p>${legacy() ? '' : `<div class="cs-offers">${rows || '<p>มีการ์ดครบทุกใบในร้านแล้ว</p>'}</div>`}${extra}
       <p class="muted small">ได้การ์ดเพิ่มอีกทาง: ล้มบอสบนแผนที่โลก · เรียนท่ากับซิกริด ซิสเตอร์ออร์ลา หรือโอลเวน</p>`);
     document.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => { const c = parse(sh.dup), t = TIER[tierOf(sh.dup)]; if ((v.coins || 0) < t.price) return toast('เงินไม่พอ · ต้องใช้ ' + t.price + ' 💰'); v.coins -= t.price; CF.giveCopy(c.id, 1); sh.dupSold = true; toast('ได้ใบซ้ำ ' + esc(nameOf(sh.dup)) + ' · รวมเป็นดาวได้ที่ จัดสำรับ → ★ เสริม', 'good'); doSave(); doRender(); renderShop() });
     document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { if ((v.coins || 0) < CHIP_PRICE) return toast('เงินไม่พอ · ต้องใช้ ' + CHIP_PRICE + ' 💰'); v.coins -= CHIP_PRICE; const u = (v.cardUp ||= {}); u.chips ||= {}; u.cards ||= {}; u.dust ||= 0; u.chips[sh.chip] = (u.chips[sh.chip] || 0) + 1; sh.chipSold = true; toast('ได้ชิป ' + esc(CF.MODS[sh.chip].name), 'good'); doSave(); doRender(); renderShop() });
@@ -97,7 +99,7 @@
       placeActions = function () { const a = base.apply(this, arguments); try { if (V()?.location === 'market') a.push({ id: 'cards', name: 'ร้านการ์ด', image: 'action-orders', kind: 'panel', value: 'cardshop', cost: 'วันละ 4 ใบ', effect: 'การ์ดที่ยังไม่มี', with: ['buy', 'sell', 'shop'] }) } catch (e) { } return a };
       placeActions.cardShop = true; for (const k in base) if (!(k in placeActions)) placeActions[k] = base[k];
     }
-    if (typeof openPanel === 'function' && !openPanel.cardShop) { const base = openPanel; openPanel = function (w) { if (w === 'cardshop') { renderShop(); return } return base.apply(this, arguments) }; openPanel.cardShop = true }
+    if (typeof openPanel === 'function' && !openPanel.cardShop) { const base = openPanel; openPanel = function (w) { if (w === 'cardshop') { renderShop(''); return } return base.apply(this, arguments) }; openPanel.cardShop = true }
   }
   if (document.readyState !== 'loading') setTimeout(hook, 0); else document.addEventListener('DOMContentLoaded', () => setTimeout(hook, 0));
   root.CardSources = { BOSS_CARD, TIER, TRAINERS, offers, renderShop, bossDrop, teaches, teach, hook };

@@ -62,7 +62,7 @@
     return out;
   }
   /* the board overlay — resolves when closed */
-  function panel(S, board, onChange) {
+  function panel(S, board, onChange, greet = '') {
     return new Promise(res => {
       document.getElementById('bnUI')?.remove(); const d = document.createElement('div'); d.id = 'bnUI';
       d.style.cssText = 'position:fixed;inset:0;z-index:2120;display:grid;place-items:center;background:#05080dcc;font-family:VillageThai,"Noto Sans Thai",system-ui,sans-serif';
@@ -72,7 +72,7 @@
         const mine = active(S), off = offers(S, board), slainN = mine.filter(b => b.state === 'slain').length;
         d.innerHTML = `<div style="width:min(660px,96vw);max-height:92vh;overflow:auto;padding:16px 18px;border-radius:16px;background:linear-gradient(#f3e6c6,#e2cfa2);color:#3a2a14;box-shadow:0 24px 60px #000c">
           <button data-x style="float:right;background:none;border:0;font-size:20px;cursor:pointer">✕</button><h2 style="margin:0 0 4px;font:800 22px AgThai,Georgia,'Noto Sans Thai',serif;display:flex;align-items:center;gap:8px"><img src="assets/icons/menu/v2-bounty.webp" alt="" style="width:34px;height:34px">${BOARD[board]?.name || 'กระดานประกาศ'}</h2>
-          <p style="margin:0 0 6px;font-size:13px;color:#6a5030">ประกาศใหม่ทุกสัปดาห์ · รับได้ทีละ 2 ใบ ใบละ 10 วัน · เป้าหมายปรากฏบนแผนที่โลก (☠) · ปราบแล้วกลับมารับรางวัลที่กระดานไหนก็ได้ · ปราบไปแล้ว ${S.bountiesDone || 0} ราย</p>
+          ${greet}<p style="margin:0 0 6px;font-size:13px;color:#6a5030">ประกาศใหม่ทุกสัปดาห์ · รับได้ทีละ 2 ใบ ใบละ 10 วัน · เป้าหมายปรากฏบนแผนที่โลก (☠) · ปราบแล้วกลับมารับรางวัลที่กระดานไหนก็ได้ · ปราบไปแล้ว ${S.bountiesDone || 0} ราย</p>
           ${note ? `<p style="margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff9;font-size:13px">${note}</p>` : ''}
           ${mine.length ? `<h3 style="margin:8px 0 4px;font-size:15px">ที่รับไว้</h3>${mine.map(b => `<div style="padding:8px 10px;border-radius:10px;background:${b.state === 'slain' ? '#eef6e0cc' : '#fff8'};border:2px solid ${b.state === 'slain' ? '#5a9a4a' : '#b08a4a44'};margin:4px 0;font-size:13px"><b>${stars(b.tier)} ${b.name}</b> · ${b.reward} 💰 · ${b.state === 'slain' ? '✔ ปราบแล้ว รอรับรางวัล' : 'เหลือ ' + Math.max(0, b.until - day()) + ' วัน' + (b.c == null ? ' · ตำแหน่งจะขึ้นบนแผนที่โลก' : '')}</div>`).join('')}${slainN ? btn('claim', '💰 รับรางวัล ' + slainN + ' ใบ') : ''}` : ''}
           <h3 style="margin:10px 0 4px;font-size:15px">ประกาศสัปดาห์นี้</h3>

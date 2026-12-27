@@ -28,6 +28,8 @@
   PAINTED.mage = PAINTED.serrien;
   /* v98.1015 · four authored expressions for the three remaining speakers. */
   for (const id of ['clerk', 'vera', 'boss']) PAINTED[id] = ['story/' + id, STORY_FACES];
+  /* v98.1697 · town people, side-quest people and guild staff (js/local-faces.js) */
+  if (root.LocalFaces) Object.assign(PAINTED, root.LocalFaces.SETS);
   const portraitFile = (set, mood) => 'assets/portraits/' + set + '-' + mood + '.webp';
   /* v98.204 · the hero's painted set follows the chosen look (HeroVariant): hero-<look>-<pose>.webp. Only looks that have a sheet are listed; the other keeps the code-drawn bust */
   const HERO_SETS = { male: ['hero-male', { neutral: 'talk', think: 'calm', happy: 'happy', angry: 'angry', surprised: 'worry', sad: 'sad' }], female: ['hero-female', { neutral: 'talk', think: 'calm', happy: 'happy', angry: 'angry', surprised: 'worry', sad: 'sad' }] };
