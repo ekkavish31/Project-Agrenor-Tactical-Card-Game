@@ -83,6 +83,7 @@
     nadia: [[[.69, .517], [.76, .454], [.63, .358], [.69, .417]], [[.6875, .406], [.77, .29], [.673, .25], [.74, .379]]],
     orla: [[[.552, .565], [.72, .42], [.64, .365], [.594, .535]], [[.7125, .358], [.76, .233], [.677, .254], [.74, .3646]]],
     berg: [[[.608, .4625], [.75, .40], [.635, .3375], [.635, .469]], [[.6875, .483], [.844, .329], [.646, .308], [.708, .427]]],
+    olwen: [[[.721, .372], [.654, .594], [.578, .594], [.8125, .495]], [[.727, .333], [.672, .409], [.682, .539], [.753, .424]]],   /* v98.1690 · the staff painted into his pictures is gone: he holds the one he has equipped */
     /* v98.1643 · the two leads: their blows have their own places (above), only the block and the hit had none (found by battle-check.html: the weapon hung in the air beside them) */
     'hero-male': [[null, null, [.65, .33], [.67, .41]], [null, null, [.63, .27], [.735, .43]]],
     'hero-female': [[null, null, [.65, .334], [.65, .43]], [null, null, [.65, .335], [.72, .43]]]
@@ -94,7 +95,7 @@
     point: [[80, 98, 25, 50], [62, 68, 25, 50]], bow: [[0, 0, 0, 8], [6, 6, 4, 8]], tome: [[0, 0, 0, 0], [0, 0, 0, 0]]
   };
   const TURN_OF = { sword: 'blade', axe: 'heavy', hammer: 'heavy', log: 'heavy', staff: 'shaft', spear: 'shaft', knife: 'point', oldKnife: 'point', rapier: 'point', bow: 'bow', tome: 'tome' };
-  const CLASS_WEAPON = { bram: 'hammer', kier: 'sword', mil: 'knife', luna: 'staff', sigrid: 'axe', ren: 'bow', nadia: 'knife', orla: 'staff', berg: 'bow' };
+  const CLASS_WEAPON = { bram: 'hammer', kier: 'sword', mil: 'knife', luna: 'staff', sigrid: 'axe', ren: 'bow', nadia: 'knife', orla: 'staff', berg: 'bow', olwen: 'staff' };
   /* the hold of weapon wk in the companion's own picture · null = not one of those pictures */
   function hold(char, pose, dir, wk) {
     const n = HAND_POSES.indexOf(pose), H = HOLD[char]; if (n < 0 || !H || !MIR[dir]) return null;

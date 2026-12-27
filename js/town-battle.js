@@ -2218,7 +2218,7 @@
   /* ---------- v97.48 · attack poses without hand anchors: the weapon floats in front of the fighter, the swing is a code-drawn trail ----------
      windup: weapon lifts behind the head and glows · strike: it swings over the top to the front with a light trail, a flash and (hammer/axe) a ground ring
      · guard: held up in front with a shimmer arc · hit: hangs loose. Allies carry their class weapon the same way. */
-  const FLOATPOSE = ['windup', 'strike', 'guard', 'hit'], ALLYW = { bram: 'hammer', kier: 'sword', mil: 'knife', luna: 'staff' };
+  const FLOATPOSE = ['windup', 'strike', 'guard', 'hit'], ALLYW = { bram: 'hammer', kier: 'sword', mil: 'knife', luna: 'staff', olwen: 'staff' };
   const wkind = k => ['hammer', 'axe', 'log'].includes(k) ? 'blunt' : ['spear', 'rapier'].includes(k) ? 'pierce' : ['staff', 'tome', 'bow'].includes(k) ? 'magic' : 'blade';
   const actState = (u, t) => ({ act: u.hp <= 0 ? 'down' : u.walking ? 'walk' : (u.pose || 'idle'), e: Math.max(0, t - (u._pt || t)), fs: ['SE', 'NE'].includes(u.dir) ? 1 : -1 });
   const aEase = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), aLerp = (a, b, k) => a + (b - a) * k;
@@ -2353,7 +2353,7 @@
   }
   /* v98.1643 · battle-check.html: how the weapon was really drawn this frame (u._wp), read by __SANDBOX.look. Off (null) in play. */
   function probeHold(g, u, o) {
-    if (!o.aw) { if (PAINTED[u.key]) u._wp = { how: 'painted', pose: u.pose, dir: u.dir }; return }
+    if (!o.aw) return;
     const A = o.aw.an, W = o.aw.Wd, r = A.a * Math.PI / 180, L = (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94, T = g.getTransform(), px = (x, y) => { const q = T.transformPoint(new DOMPoint(o.left + x * o.size, o.top + y * o.size)); return { x: q.x, y: q.y } };
     const fist = [A.hx ?? A.x, A.hy ?? A.y], long = o.stance || o.wk === 'staff' || o.wk === 'spear', along = k => [fist[0] + Math.sin(r) * L * k, fist[1] - Math.cos(r) * L * k], reach = long ? [-.4, -.2, 0, .2, .4, .6] : [0];   /* a shaft is held somewhere along its length */
     u._wp = { how: 'hand', pose: u.pose, dir: u.dir, wk: o.wk, fist: px(...fist), tip: px(A.x + Math.sin(r) * L, A.y - Math.cos(r) * L), on: o.img && !o.live /* the living stance draws the arm that holds the weapon by itself */ ? reach.some(k => PROBE.body(o.img, o.flip ? 1 - along(k)[0] : along(k)[0], along(k)[1])) : null };
@@ -2571,7 +2571,7 @@
     const src = `assets/tactics/${u.key}_${u.dir.toLowerCase()}_${own}.webp`, pic = im(src), at = WA.get(u.key, own, u.dir, wk); return pic && at ? { pic, flip: false, at: { ...at, a }, k: (CS?.frameFactor?.(src) || 1) * (CS?.poseFactor(u.key, own, null, u.dir) || 1) } : null;
   }
   function drawReadyHold(g, u, t, p) {
-    const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(); if (!wk || !WA || !A || PAINTED[u.key]) return false;
+    const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(); if (!wk || !WA || !A) return false;
     const R = readyPicture(u, wk); if (!R) return false; u._drawn = READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
     const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * .9375, pm = poseMotion(u, t), an = WA.gripped(R.at, W);
     const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: pic, left, top, w: size, h: size, flip, x: p.x + pm.dx, lift: u.lift });
@@ -2583,8 +2583,6 @@
     if (an.layer === 'over') { WA.draw(g, wi, W, an, size, left, top); if (wk !== 'tome') WA.fistDraw(g, pic, flip, an, size, left, top) }
     g.restore(); bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0'); return true;
   }
-  /* v98.1643 · Olwen's own pictures have his staff PAINTED in the hand: no second weapon beside it · [SE, NE] = its head, where his spells gather (SW / NW mirrored) */
-  const PAINTED = { olwen: { windup: [[.66, .21], [.68, .19]], strike: [[.82, .60], [.80, .295]], guard: [[.70, .44], [.75, .38]] } };
   const VILLAGE_STAND = new Set(['ren', 'nadia', 'sigrid', 'orla', 'olwen']);   /* their standing picture is the village one */
   const standPic = u => im(VILLAGE_STAND.has(u.key) ? `assets/village-town/npc/${u.key}/${u.dir.toLowerCase()}-stand.webp` : `assets/tactics/${u.key}_${u.dir.toLowerCase()}_idle.webp`);
   function drawAlly(g, u, t) {
@@ -2614,9 +2612,8 @@
     shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, lift: u.lift });
     const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
-    const painted = PAINTED[u.key], head = painted?.[pose]?.[back ? 1 : 0];
-    anchoredW = painted ? null : anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : dirPic, pose);
-    notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, at: head && { x: flip && !useFlip ? 1 - head[0] : head[0], y: head[1] }, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
+    anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : dirPic, pose);
+    notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
     const stowK = !OLDPOSE && u.hp > 0 && sprites() && (u.weapon || ALLYW[u.key]) && (u.walking || u._rdy || !FLOATPOSE.includes(actState(u, t).act)) ? (u.weapon || ALLYW[u.key]) : null, aAway = ['NE', 'NW'].includes(u.dir);   /* v98.1131 · the class weapon is stowed on the back unless the ally is really attacking */
     if (stowK && !aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
     if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, -size / 2, -size * .94) }); g.restore() }   /* v98.1192 · smear: faint copies of the weapon a few ms behind */
@@ -2628,7 +2625,7 @@
     if (anchoredW) window.WeaponAnchors.coverDraw(g, i, false, u.key, pose, useFlip ? (back ? 'NE' : 'SE') : u.dir, size, -size / 2, -size * .94);
     if (stowK && aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
     g.restore();
-    { const A = sprites(), wk = painted ? null : u.weapon || ALLYW[u.key];   /* v97.48: class weapon floating in front + swing trail */
+    { const A = sprites(), wk = u.weapon || ALLYW[u.key];   /* v97.48: class weapon floating in front + swing trail */
       if (!OLDPOSE && A && wk && u.hp > 0 && !u._rdy && FLOATPOSE.includes(actState(u, t).act)) { g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); if (!anchoredW) actionWeapon(g, u, t, wk, A, 0, -size * .94, size); if (!anchoredW || pose === 'guard') actionTrail(g, u, t, wk, 0, -size * .94, size, 0, .56); g.restore(); if (anchoredW?.PR && anchoredW.pose === 'strike') tipTrail(g, u, anchoredW.PR, t, size) } }
     if (u.hp > 0) bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0');
   }
