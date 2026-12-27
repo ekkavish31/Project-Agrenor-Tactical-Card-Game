@@ -154,9 +154,27 @@ window.FieldHeight = (function () {
   const sub = (u, v) => T.levelAt(map, Math.floor(u), Math.floor(v)) ?? 0;
   const level = (u, v) => sub(u, v) / ST;               // rule levels for flat-battle (0, 0.5, 1 … 4)
   const ramp = (u, v) => { const i = (Math.floor(v) + R) * n + Math.floor(u) + R; return map.ramp && i >= 0 && i < n * n ? map.ramp[i] : 0 };
+  /* 27 Dec 2026 (user: bridges must not be flat, but people still walk over them): the deck of a bridge is raised and bowed. Only the look: level() and the rules keep the cell's own height.
+     deck(u, v) = the bridge that cell belongs to: { alongV: people walk along v, lo, hi: its first and last line of cells, open: +1 / −1 when that end stops over water (a landing), h, base: height in cells of the middle and of the ends }
+     archIn(cu, cv, u, v) = how much higher (sub-levels) the deck of cell (cu, cv) is at (u, v) · arch(u, v) = the same anywhere, with the short ramp on the bank */
+  const DECKS = new Map(), CELLH = 28 * FK * Math.SQRT2 * Math.cos(Math.PI / 6) / (2 * PX) * ST, FLATB = FQ.get('soft') === '0';
+  const idx = (u, v) => Math.abs(u) <= R && Math.abs(v) <= R ? (v + R) * n + u + R : -1, chAt = (u, v) => SCENE.map?.[v + R]?.[u + R], river = () => !!(SCENE && window.FieldR19?.river);
+  const isDeck = (u, v) => { const i = idx(u, v); return i >= 0 && (map.mat?.[i] === 2 || river() && chAt(u, v) === '=') }, isWater = (u, v) => { u = Math.max(-R, Math.min(R, u)); v = Math.max(-R, Math.min(R, v)); return !!map.water?.[idx(u, v)] || river() && chAt(u, v) === 'W' };
+  function deck(u, v) {
+    if (FLATB || !isDeck(u, v)) return null; const k = u + ',' + v; if (DECKS.has(k)) return DECKS.get(k);
+    const run = [[u, v]], seen = new Set([k]); let side = 0; for (const [a, b] of run) for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = a + du, q = b + dv, j = p + ',' + q; if (isDeck(p, q)) { if (!seen.has(j)) { seen.add(j); run.push([p, q]) } } else if (isWater(p, q)) side += du ? 1 : -1 }
+    const alongV = side >= 0, at = run.map(c => c[alongV ? 1 : 0]), lo = Math.min(...at), hi = Math.max(...at), len = hi - lo + 1, land = t => run.some(c => c[alongV ? 1 : 0] === (t > 0 ? hi : lo) && !isWater(...(alongV ? [c[0], c[1] + t] : [c[0] + t, c[1]]))), a = land(-1), b = land(1), open = a && !b ? 1 : b && !a ? -1 : 0;
+    const h = open ? .30 : Math.min(.80, .20 + .10 * len), D = { alongV, lo, hi, len, open, h, base: open ? .06 : h * (len === 1 ? .62 : len === 2 ? .4 : .18) }; for (const c of run) DECKS.set(c.join(), D); return D;
+  }
+  function archIn(cu, cv, u, v) { const D = deck(cu, cv); if (!D) return 0; let s = Math.max(0, Math.min(1, ((D.alongV ? v : u) - D.lo) / D.len)); if (D.open) { if (D.open < 0) s = 1 - s; return (D.base + (D.h - D.base) * Math.sin(s * Math.PI / 2)) * CELLH } return (D.base + (D.h - D.base) * 4 * s * (1 - s)) * CELLH }
+  const RAMPB = .36;   /* cells: how far the ramp of a bridge reaches onto the bank */
+  function arch(u, v) { const cu = Math.floor(u), cv = Math.floor(v); if (deck(cu, cv)) return archIn(cu, cv, u, v); if (FLATB) return 0; let y = 0;
+    for (const [du, dv, e] of [[1, 0, cu + 1 - u], [-1, 0, u - cu], [0, 1, cv + 1 - v], [0, -1, v - cv]]) { if (e >= RAMPB) continue; const D = deck(cu + du, cv + dv); if (D && D.alongV === !!dv && !isWater(cu, cv)) y = Math.max(y, archIn(cu + du, cv + dv, du ? cu + (du > 0 ? 1 : 0) : u, dv ? cv + (dv > 0 ? 1 : 0) : v) * (1 - e / RAMPB)) } return y }
+  /* a cell's four corners on the ground, bridges included */
+  function cornersAt(u, v) { const i = idx(u, v), c = i >= 0 ? T.corners(map, i) : [0, 0, 0, 0], D = deck(u, v); return !D ? c : [[u, v], [u + 1, v], [u + 1, v + 1], [u, v + 1]].map((p, k) => c[k] + (D.len === 1 ? archIn(u, v, u + .5, v + .5) * .9 : archIn(u, v, ...p))) }
   function liftAt(u, v) {
     const cu = Math.floor(u), cv = Math.floor(v), L = sub(cu, cv), fu = u - cu - .5, fv = v - cv - .5;
-    let y = T.surfaceAt(map, u, v) * PX;
+    let y = (T.surfaceAt(map, u, v) + arch(u, v)) * PX;
     if (ramp(cu, cv)) return y;
     for (const [f, du, dv] of [[fu, Math.sign(fu), 0], [fv, 0, Math.sign(fv)]]) {
       const e = Math.abs(f); if (e < .3 || !(du || dv) || ramp(cu + du, cv + dv)) continue;
@@ -194,7 +212,7 @@ window.FieldHeight = (function () {
       const c = { u: a - R, v: b - R }; if (!prefer) return c; if (!first) first = c; const e = prefer.get?.(c.u + ',' + c.v); if (e && e.cost > 0) return c }
     return first;
   }
-  return { map, get view() { return view }, get meta() { return meta }, setView, hit, sub, level, liftAt, lift: (u, v) => sub(u, v) * PX, R, n, STEP: ST };
+  return { map, get view() { return view }, get meta() { return meta }, setView, hit, sub, level, deck, archIn, arch, cornersAt, liftAt, lift: (u, v) => sub(u, v) * PX, R, n, STEP: ST };
 })();
 
 function blockedBase(u, v) { const c = FIELD.cells.get(FIELD.key(Math.floor(u), Math.floor(v))); return !c || c.k === 'blocked' }
@@ -207,9 +225,9 @@ window.FieldCellTint = (u, v, k, col) => { const F = window.FieldHeight; if (!F 
 
 /* a logical cell's outline on its (possibly sloped) top, for town-battle's highlights */
 /* v98.1401 · the 4 screen corners of a cell on its real (sloped) surface + whether it is sloped — the white corner marks follow the slope with this */
-window.FieldCellQuad = window.FieldHeight ? (u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0], P = projectZ;
+window.FieldCellQuad = window.FieldHeight ? (u, v) => { const F = FieldHeight, c = F.cornersAt(u, v), P = projectZ;
   return { q: [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])], sloped: !(c[0] === c[1] && c[1] === c[2] && c[2] === c[3]) } } : null;
-window.FieldCellPoly = window.FieldHeight ? (g, u, v) => { const F = FieldHeight, i = (v + F.R) * F.n + u + F.R, c = i >= 0 && i < F.n * F.n && u >= -F.R && u <= F.R ? TerrainHeight.corners(F.map, i) : [0, 0, 0, 0];
+window.FieldCellPoly = window.FieldHeight ? (g, u, v) => { const F = FieldHeight, c = F.cornersAt(u, v);
   const P = projectZ, q = [P(u, v, c[0]), P(u + 1, v, c[1]), P(u + 1, v + 1, c[2]), P(u, v + 1, c[3])];
   g.beginPath(); g.moveTo(q[0].x, q[0].y); for (let k = 1; k < 4; k++) g.lineTo(q[k].x, q[k].y); g.closePath() } : null;
 /* v98.325 · FieldOcc — ONE exact occlusion rule for everything drawn ON the ground (grid lines, cell tints, reach / range highlights, selection frames, editor rings), shared by the battle and the BG editor:
