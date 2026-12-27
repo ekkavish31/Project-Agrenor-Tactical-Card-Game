@@ -2167,15 +2167,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a careful single step on a forest path, boot close-up",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: a careful single step on a forest path, boot close-up.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ก้าวระวัง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-walk",
@@ -2183,15 +2181,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "boots walking forward on a dirt road",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: boots walking forward on a dirt road.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "เดินหน้า",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-run",
@@ -2199,15 +2195,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "an adventurer running, motion lines, dust",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: an adventurer running, motion lines, dust.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "วิ่ง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-sprint",
@@ -2215,15 +2209,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a dash with wind streaks and flying leaves",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: a dash with wind streaks and flying leaves.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "เร่งวิ่ง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-attack",
@@ -2231,15 +2223,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a weapon swing hitting a straw training dummy",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: a weapon swing hitting a straw training dummy.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "โจมตีด้วยอาวุธ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-skill",
@@ -2247,15 +2237,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a powerful heavy blow with an orange shockwave",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: a powerful heavy blow with an orange shockwave.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ท่าโจมตีหนัก",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-guard",
@@ -2263,15 +2251,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a raised wooden shield blocking sparks",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: a raised wooden shield blocking sparks.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ตั้งรับ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-rest",
@@ -2279,15 +2265,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "deep breath, calm green leaves drifting",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: deep breath, calm green leaves drifting.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ตั้งลมหายใจ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-spell",
@@ -2295,15 +2279,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a violet magic arrow of light flying",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: a violet magic arrow of light flying.",
-   "usedIn": "ไพ่สนามตาราง (กรอบเล็ก 5:4)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ลูกศรเวท",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "enemy-straw-soldier",
@@ -4535,15 +4517,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "พุ่งตัว — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: พุ่งตัว — tactics card action.",
-   "usedIn": "การ์ดเคลื่อนที่สนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "พุ่งตัว",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-creep",
@@ -4551,15 +4531,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "ย่องเงียบ — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: ย่องเงียบ — tactics card action.",
-   "usedIn": "การ์ดเคลื่อนที่สนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ย่องเงียบ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-push",
@@ -4567,15 +4545,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a fighter shoving an enemy backwards with a shield, dust burst",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: ผลักกระแทก — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ผลักกระแทก",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-pull",
@@ -4583,15 +4559,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a chain hook pulling an enemy forward",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: ตะขอดึง — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ตะขอดึง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-line",
@@ -4599,15 +4573,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "a spear thrust piercing through two targets in a line",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: แทงทะลวง — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "แทงทะลวง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-frost",
@@ -4631,15 +4603,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "กำแพงโล่ — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: กำแพงโล่ — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง (เฉพาะ bram)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "กำแพงโล่",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-whirl",
@@ -4663,15 +4633,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "สองคมต่อเนื่อง — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: สองคมต่อเนื่อง — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง (เฉพาะ mil)",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "สองคมต่อเนื่อง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-flame",
@@ -4695,15 +4663,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "ลมกรรโชก — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: ลมกรรโชก — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ลมกรรโชก",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-mend",
@@ -4711,15 +4677,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "สมานแผล — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: สมานแผล — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "สมานแผล",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-quake",
@@ -4727,15 +4691,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "ทุบธรณี — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: ทุบธรณี — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "ทุบธรณี",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-aimed",
@@ -4743,15 +4705,13 @@
    "category": "tactic-cards",
    "status": "final",
    "size": [
-    1120,
-    800
+    700,
+    500
    ],
    "transparent": false,
-   "subject": "เล็งจุดตาย — tactics card action",
-   "prompt": "Landscape 7:5 fantasy RPG card illustration (the card window crops nothing important: keep the subject centred with margin), warm amber lighting, detailed painterly realistic fantasy game art, dark forest green/brown backdrop, one large readable central subject, no people unless stated, no text, no border, no symbols. Subject: เล็งจุดตาย — tactics card action.",
-   "usedIn": "การ์ดแอ็กชันสนามตาราง",
-   "note": "ตอนนี้วาดด้วยโค้ด",
-   "artRevision": "universal-v2"
+   "subject": "เล็งจุดตาย",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "scene-area-forest",
@@ -69627,12 +69587,13 @@
    "status": "final",
    "category": "tactic-cards",
    "subject": "คำอวยพร",
-   "generated": true,
    "size": [
     700,
     500
    ],
-   "transparent": false
+   "transparent": false,
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-shadowStep",
@@ -69666,12 +69627,13 @@
    "status": "final",
    "category": "tactic-cards",
    "subject": "เสียงร้องศึก",
-   "generated": true,
    "size": [
     700,
     500
    ],
-   "transparent": false
+   "transparent": false,
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "enemy-anim-murk-se-idle",
@@ -110544,12 +110506,13 @@
    "status": "final",
    "category": "tactic-cards",
    "subject": "เหวี่ยงข้ามไหล่",
-   "generated": true,
    "size": [
     700,
     500
    ],
-   "transparent": false
+   "transparent": false,
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-teamStrike",
@@ -110921,12 +110884,13 @@
    "status": "final",
    "category": "tactic-cards",
    "subject": "หมึกพิษ",
-   "generated": true,
    "size": [
     700,
     500
    ],
-   "transparent": false
+   "transparent": false,
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
   },
   {
    "id": "tactic-card-tomeSlam",
@@ -121482,6 +121446,1700 @@
    "subject": "เขาเยติ",
    "usedIn": "ไอเทม",
    "artRevision": "v98.1689"
+  },
+  {
+   "id": "tactic-card-riposteCut",
+   "file": "assets/cards/skills/riposteCut.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ฟันรอสวน",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-stormBlade",
+   "file": "assets/cards/skills/stormBlade.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "พายุดาบทลายแนว",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-arrowRain",
+   "file": "assets/cards/skills/arrowRain.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ห่าศรถ่วงเท้า",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-sunfall",
+   "file": "assets/cards/skills/sunfall.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ศรดับตะวัน",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-chainCast",
+   "file": "assets/cards/skills/chainCast.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "เวทต่อสาย",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-spellCollapse",
+   "file": "assets/cards/skills/spellCollapse.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "วงเวทถล่ม",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-cleanseLight",
+   "file": "assets/cards/skills/cleanseLight.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "แสงชำระ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-dawnWard",
+   "file": "assets/cards/skills/dawnWard.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "อรุณคุ้มครอง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-shadowFlip",
+   "file": "assets/cards/skills/shadowFlip.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "เงาพลิกหลัง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-moonless",
+   "file": "assets/cards/skills/moonless.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "คืนไร้เงา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-coverShield",
+   "file": "assets/cards/skills/coverShield.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "โล่กำบังเพื่อน",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-lastRampart",
+   "file": "assets/cards/skills/lastRampart.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ปราการสุดท้าย",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWR",
+   "file": "assets/cards/skills/mixWR.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "คมไล่ศร",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWM",
+   "file": "assets/cards/skills/mixWM.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ดาบอาคมเพลิง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWC",
+   "file": "assets/cards/skills/mixWC.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ดาบชุบแสง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWS",
+   "file": "assets/cards/skills/mixWS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "คมเงาคู่",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWG",
+   "file": "assets/cards/skills/mixWG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ฝ่าแนวรบ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRM",
+   "file": "assets/cards/skills/mixRM.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ศรดารา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRC",
+   "file": "assets/cards/skills/mixRC.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "เมล็ดแห่งพนา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRS",
+   "file": "assets/cards/skills/mixRS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ศรกลางหมอก",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRG",
+   "file": "assets/cards/skills/mixRG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ศรตรึงแนว",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixMC",
+   "file": "assets/cards/skills/mixMC.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ดาวอวยพร",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixMS",
+   "file": "assets/cards/skills/mixMS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "สลับเงาลวง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixMG",
+   "file": "assets/cards/skills/mixMG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "เสาผลึกศิลา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixCS",
+   "file": "assets/cards/skills/mixCS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "เข็มยาเข็มพิษ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixCG",
+   "file": "assets/cards/skills/mixCG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "โล่ประภา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixSG",
+   "file": "assets/cards/skills/mixSG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "รับแล้วสวน",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWRM",
+   "file": "assets/cards/skills/mixWRM.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "สามศาสตรา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWRC",
+   "file": "assets/cards/skills/mixWRC.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ธงนำทาง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWRS",
+   "file": "assets/cards/skills/mixWRS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "เขี้ยวฝูงหมาป่า",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWRG",
+   "file": "assets/cards/skills/mixWRG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "สั่งระดมยิง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWMC",
+   "file": "assets/cards/skills/mixWMC.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "คมแสงสามชั้น",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWMS",
+   "file": "assets/cards/skills/mixWMS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ดาบลวงตา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWMG",
+   "file": "assets/cards/skills/mixWMG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "เกราะอสนี",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWCS",
+   "file": "assets/cards/skills/mixWCS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "คมแลกชีวิต",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWCG",
+   "file": "assets/cards/skills/mixWCG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ปักธงแสง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixWSG",
+   "file": "assets/cards/skills/mixWSG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "แหวกค่าย",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRMC",
+   "file": "assets/cards/skills/mixRMC.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ฝนดาราโปรย",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRMS",
+   "file": "assets/cards/skills/mixRMS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ศรลวงดูด",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRMG",
+   "file": "assets/cards/skills/mixRMG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "หอศิลาดารา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRCS",
+   "file": "assets/cards/skills/mixRCS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ลูกดอกยาสลบ",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRCG",
+   "file": "assets/cards/skills/mixRCG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "รากโอบอุ้ม",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixRSG",
+   "file": "assets/cards/skills/mixRSG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ลวดหนามพราง",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixMCS",
+   "file": "assets/cards/skills/mixMCS.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "จันทร์กลืนเงา",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixMCG",
+   "file": "assets/cards/skills/mixMCG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ผลึกแสงคุ้มภัย",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixMSG",
+   "file": "assets/cards/skills/mixMSG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "กระจกเงามืด",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "tactic-card-mixCSG",
+   "file": "assets/cards/skills/mixCSG.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    700,
+    500
+   ],
+   "transparent": false,
+   "subject": "ม่านราตรี",
+   "usedIn": "ไพ่สนามตาราง",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-antiShock",
+   "file": "assets/cards/item/antiShock.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ยาแก้ชา",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-antiSilence",
+   "file": "assets/cards/item/antiSilence.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ลูกอมแก้ใบ้",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-wakeSalt",
+   "file": "assets/cards/item/wakeSalt.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "เกลือปลุกสติ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-echoBell",
+   "file": "assets/cards/item/echoBell.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "กระดิ่งเรียกสติ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-guardBalm",
+   "file": "assets/cards/item/guardBalm.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ยาทาเกราะแข็ง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mendKit",
+   "file": "assets/cards/item/mendKit.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ชุดเย็บแผลเดินทาง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-bigStew",
+   "file": "assets/cards/item/bigStew.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ซุปเนื้อเต็มชาม",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-sleepDart",
+   "file": "assets/cards/item/sleepDart.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ลูกดอกกล่อมหลับ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-glueFlask",
+   "file": "assets/cards/item/glueFlask.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ขวดกาวเหนียว",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-hasteDust",
+   "file": "assets/cards/item/hasteDust.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ผงเร่งฝีเท้า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-hookRope",
+   "file": "assets/cards/item/hookRope.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "เชือกเกี่ยวเหล็ก",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-bangPetard",
+   "file": "assets/cards/item/bangPetard.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ประทัดไล่สัตว์",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-thornCloak",
+   "file": "assets/cards/item/thornCloak.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "เสื้อคลุมหนาม",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-emberOil",
+   "file": "assets/cards/item/emberOil.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "น้ำมันลุกไหม้",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-frostSalve",
+   "file": "assets/cards/item/frostSalve.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ขี้ผึ้งเยือกเย็น",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-venomOil",
+   "file": "assets/cards/item/venomOil.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "น้ำมันพิษ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-focusTea",
+   "file": "assets/cards/item/focusTea.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ชาตั้งสมาธิ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-wardTag",
+   "file": "assets/cards/item/wardTag.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ป้ายเครื่องรางม่านกัน",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-trapSpike",
+   "file": "assets/cards/item/trapSpike.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "กับดักหนามพื้น",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-flareStone",
+   "file": "assets/cards/item/flareStone.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "หินส่องแสงวาบ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mirrorShard",
+   "file": "assets/cards/item/mirrorShard.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ผลึกสะท้อน",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-spiderSilk",
+   "file": "assets/cards/item/spiderSilk.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ใยแมงมุม",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-bearPelt",
+   "file": "assets/cards/item/bearPelt.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "หนังหมี",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-boarTusk",
+   "file": "assets/cards/item/boarTusk.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "งาหมูป่า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-antlerIce",
+   "file": "assets/cards/item/antlerIce.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "เขาเยือกแข็ง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-crocHide",
+   "file": "assets/cards/item/crocHide.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "หนังจระเข้",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-quill",
+   "file": "assets/cards/item/quill.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "หนามเม่น",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-leechSkin",
+   "file": "assets/cards/item/leechSkin.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "หนังปลิงเหนียว",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-crabClaw",
+   "file": "assets/cards/item/crabClaw.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ก้ามปู",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-gladeCore",
+   "file": "assets/cards/item/gladeCore.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "แก่นป่า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-bogCore",
+   "file": "assets/cards/item/bogCore.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "แก่นหนอง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-centipedeShell",
+   "file": "assets/cards/item/centipedeShell.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ปล้องตะขาบ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-rockBit",
+   "file": "assets/cards/item/rockBit.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "เศษหิน",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-scorpionTail",
+   "file": "assets/cards/item/scorpionTail.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "หางแมงป่อง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-wispAsh",
+   "file": "assets/cards/item/wispAsh.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ขี้เถ้าพราย",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-owlFeather",
+   "file": "assets/cards/item/owlFeather.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "ขนนกเค้า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-oldHeart",
+   "file": "assets/cards/item/oldHeart.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "แก่นไม้เฒ่า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaWolf",
+   "file": "assets/cards/item/mayaWolf.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เขี้ยวเรืองรอง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaShadowWolf",
+   "file": "assets/cards/item/mayaShadowWolf.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ขนเงาไม่สะท้อนแสง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaFrostWolf",
+   "file": "assets/cards/item/mayaFrostWolf.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เกล็ดน้ำแข็งฝูงนำ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaYeti",
+   "file": "assets/cards/item/mayaYeti.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ กรงเล็บหิมะลึก",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaBat",
+   "file": "assets/cards/item/mayaBat.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เยื่อปีกใส",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaGull",
+   "file": "assets/cards/item/mayaGull.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ขนนกคลื่นลม",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaBandit",
+   "file": "assets/cards/item/mayaBandit.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ตราเหรียญร้อยมือ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaSlime",
+   "file": "assets/cards/item/mayaSlime.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ก้อนเมือกนิ่ง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaKobold",
+   "file": "assets/cards/item/mayaKobold.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เสี้ยวผลึกคนขุด",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaSnowKobold",
+   "file": "assets/cards/item/mayaSnowKobold.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ตะขอน้ำแข็งเหมือง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaHunger",
+   "file": "assets/cards/item/mayaHunger.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ผลึกหิวจาง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaMurk",
+   "file": "assets/cards/item/mayaMurk.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เสี้ยวทมิฬ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaSporeCap",
+   "file": "assets/cards/item/mayaSporeCap.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เกสรสปอร์เรืองแสง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaWebSpinner",
+   "file": "assets/cards/item/mayaWebSpinner.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ใยเหนียวสะท้อนแสง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaBear",
+   "file": "assets/cards/item/mayaBear.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ กรงเล็บหนาหนัก",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaBoar",
+   "file": "assets/cards/item/mayaBoar.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ งาแตกลาย",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaIceStag",
+   "file": "assets/cards/item/mayaIceStag.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ปลายเขาใส",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaCroc",
+   "file": "assets/cards/item/mayaCroc.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ฟันใหญ่ขาดครึ่ง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaGlade",
+   "file": "assets/cards/item/mayaGlade.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เขาประดับใบ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaBog",
+   "file": "assets/cards/item/mayaBog.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ถุงดูดชั้นใน",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaQuill",
+   "file": "assets/cards/item/mayaQuill.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ หนามเรืองสีเข้ม",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaLeech",
+   "file": "assets/cards/item/mayaLeech.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ปมดูดเลือดแข็ง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaCrab",
+   "file": "assets/cards/item/mayaCrab.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เปลือกแข็งลาย",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaCentipede",
+   "file": "assets/cards/item/mayaCentipede.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ปล้องเรืองใต้แสงจันทร์",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaRockApe",
+   "file": "assets/cards/item/mayaRockApe.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ก้อนหินกลมเกลี้ยง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaScorpion",
+   "file": "assets/cards/item/mayaScorpion.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ เหล็กไนใส",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaWisp",
+   "file": "assets/cards/item/mayaWisp.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ประกายกลมลอย",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaOwl",
+   "file": "assets/cards/item/mayaOwl.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ ขนปลายนุ่มเงียบ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "item-mayaGolem",
+   "file": "assets/cards/item/mayaGolem.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "transparent": false,
+   "subject": "❖ หัวใจหินร้าว",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-tempered",
+   "file": "assets/weapons/tempered.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "ดาบเหล็กชุบพิเศษ",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-fangBlade",
+   "file": "assets/weapons/fangBlade.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "ดาบเขี้ยวหมาป่า",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-frostBlade",
+   "file": "assets/weapons/frostBlade.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "ดาบน้ำค้างแข็ง",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-xyrielBlade",
+   "file": "assets/weapons/xyrielBlade.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "ดาบผสมแร่ Xyriel",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-chaosFang",
+   "file": "assets/weapons/chaosFang.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "เขี้ยวโกลาหล",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-rimeChaosBlade",
+   "file": "assets/weapons/rimeChaosBlade.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "ดาบน้ำค้างโกลาหล",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-crystalHammer",
+   "file": "assets/weapons/crystalHammer.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "ค้อนผลึกแร่",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
+  },
+  {
+   "id": "weapon-chaosMaul",
+   "file": "assets/weapons/chaosMaul.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    600,
+    600
+   ],
+   "transparent": false,
+   "subject": "ค้อนแก่นโกลาหล",
+   "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
+   "artRevision": "v98.1691"
   }
  ],
  "studioReviews": {
