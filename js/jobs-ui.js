@@ -1,12 +1,14 @@
 /* v98.1416 · หน้าอาชีพแบบ VA (TODO §60 U2) — ภาพตัวอย่าง docs/mockups/ui-character-job-codex.html
-   JobsUI.open() · การ์ดอาชีพปัจจุบัน + รายการอาชีพ + รายละเอียด · "เลือกก่อนแล้วกดปุ่ม" เปลี่ยนอาชีพ · กฎ: js/progression.js (JOBS · setJob · jobWhy · jobLevel)
+   JobsUI.open() · การ์ดอาชีพปัจจุบัน + รายการอาชีพ + รายละเอียด · "เลือกก่อนแล้วกดปุ่ม" เปลี่ยนอาชีพ · กฎ: js/progression.js (JOBS · setJob · addMix · jobTier)
+   v98.1675 · สายหลัก + ผสมได้อีก 2 สาย · บอกว่าอยู่ทางไหน (Expert สายเดียว · ผสม 2 · ผสม 3) และขั้น Basic / Advance / Expert ของแต่ละสาย
+   v98.1681 · แผนผังเส้นทาง: เลือกสายจากแท่น แล้วเห็นทางไปต่อทั้งสามแบบ (เก่งสายเดียว · ผสม 2 · ผสม 3) · ทางที่ยังไม่เคยเดินขึ้น ??? พร้อมเงื่อนไข · ปุ่มเดียวใส่ทั้งเส้นทาง (Progression.wearPath)
    อาชีพเก็บเฉพาะตัวเอก (Progression.jobsOf) เพื่อนร่วมทีมยังไม่มีอาชีพ · คลาส CSS ขึ้นต้น ju- กันชนกับ CSS ของเกม · DOM/CSS ล้วน */
 (function () {
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MODN = { power: 'การ์ดอาวุธ', spell: 'การ์ดธาตุ', armor: 'เกราะ', hp: 'HP', crit: 'คริติคอล' };
   const ORDER = ['warrior', 'ranger', 'mage', 'cleric', 'rogue', 'guardian', 'adventurer'];
-  let sel = null;
+  let sel = null, node = '', pair = '', fresh = '';   /* sel = the line whose tree is shown · node = what the panel under it explains ('0' '1' '2' a tier, or a mix id) · pair = the 2-line mix whose 3-line branches are open · fresh = a mix just found */
   const G = () => { try { return typeof s !== 'undefined' ? s : window.WorldState?.game?.() } catch (e) { return window.WorldState?.game?.() } };
   function modChips(m) {
     const e = Object.entries(m || {}); if (!e.length) return '<span class="ju-muted">ไม่มี</span>';
@@ -19,64 +21,161 @@
 #jobsUI .ju-rib{display:flex;justify-content:center;margin:-6px 0 8px}#jobsUI .ju-rib b{min-width:240px;text-align:center;padding:9px 46px 12px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:21px;text-shadow:0 2px 2px #4a1208}
 #jobsUI .ju-x:hover{transform:scale(1.12)}
 #jobsUI .ju-x{position:absolute;right:0;top:-6px;width:40px;height:40px;min-height:0;padding:0;margin:0;border:0;border-radius:0;font-size:0;color:transparent;background:url(assets/ui/close-x.webp) center/contain no-repeat;box-shadow:none;cursor:pointer;filter:drop-shadow(0 1px 2px #0008);transition:transform .12s}
-#jobsUI .ju-who{display:flex;gap:8px;margin:0 0 10px;align-items:center;flex-wrap:wrap}
-#jobsUI .ju-mem{display:flex;gap:8px;align-items:center;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid #ad874d;background:linear-gradient(#fff6dc,#ffe6a2);box-shadow:0 0 0 2px #d4a34e;font-weight:700;color:#3e2913}
-#jobsUI .ju-mem img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #8b6a3a;background:#2a2218}#jobsUI .ju-mem small{display:block;font-weight:400;font-size:11.5px;color:#765a36;line-height:1.1}
-#jobsUI .ju-note{font-size:13px;color:#765a36}
-#jobsUI .ju-top{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:10px}
-#jobsUI .ju-card{border:1px solid #a5804b88;border-radius:8px;background:#fff5d588;padding:10px 12px}#jobsUI .ju-card h4{margin:0 0 6px;font-size:14px;color:#6a4620}
-#jobsUI .ju-cur{border:2px solid var(--c);box-shadow:inset 0 0 0 1px #fff8,0 0 14px #ffe29a55}
+#jobsUI .ju-pn{width:min(1260px,calc(100vw - 16px))}
+#jobsUI .ju-body{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:16px}
+#jobsUI .ju-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+#jobsUI .ju-stage{position:relative;aspect-ratio:1240/1060;border-radius:12px;overflow:hidden;border:3px solid #7a5526;box-shadow:inset 0 0 0 2px #e3bd6a,inset 0 0 60px #120a18cc,0 3px 10px #0005;background:radial-gradient(75% 60% at 50% 46%,#7f8fb0 0,#4c5a80 45%,#241f3c 100%)}
+#jobsUI .ju-stage>img.bg{position:absolute;inset:0;width:100%;height:100%}
+#jobsUI .ju-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#jobsUI .ju-stage svg path{fill:none;stroke-linecap:round}#jobsUI .ju-stage svg .g{stroke:#ffcf5a;stroke-width:16;opacity:.45;filter:blur(7px);animation:juGlow 2.4s ease-in-out infinite alternate}#jobsUI .ju-stage svg .l{stroke:#fff3c0;stroke-width:4.5}
+@keyframes juGlow{from{opacity:.3}to{opacity:.65}}@keyframes juBob{from{transform:none}to{transform:translateY(-2.5%)}}
+#jobsUI .ju-line{position:absolute;padding:0;margin:0;min-height:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;cursor:pointer;transform:none}#jobsUI .ju-line img{display:block;width:100%;transition:filter .15s}
+#jobsUI .ju-line:hover img{filter:brightness(1.18) drop-shadow(0 0 6px #ffe9a0)}#jobsUI .ju-line.off img{filter:brightness(.72) saturate(.75)}#jobsUI .ju-line.lock img{filter:grayscale(1) brightness(.5)}
+#jobsUI .ju-line.worn img{filter:drop-shadow(0 0 7px #ffdf7a) drop-shadow(0 0 16px #ffb93a99);animation:juBob 1.6s ease-in-out infinite alternate}#jobsUI .ju-line.sel img{filter:brightness(1.1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fff)}
+#jobsUI .ju-line:focus-visible{outline:2px solid #ffe9a0;outline-offset:2px}
+#jobsUI .ju-tag{position:absolute;transform:translate(-50%,0);padding:1px 9px 2px;border-radius:999px;background:#2a1c10e6;border:1px solid #d9a441;color:#fff3d6;font-size:12.5px;line-height:1.35;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px #000}#jobsUI .ju-tag.worn{background:linear-gradient(#a8331f,#7a1f12);border-color:#ffe29a}#jobsUI .ju-tag.lock{opacity:.7}#jobsUI .ju-tag b{color:#ffe29a}
+#jobsUI .ju-hero{position:absolute;height:55%;transform:translate(-50%,-81.7%);pointer-events:none;filter:drop-shadow(0 5px 3px #0007)}
+#jobsUI .ju-name{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2;pointer-events:none}#jobsUI .ju-name b{display:block;min-width:270px;padding:8px 52px 13px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:24px;line-height:1.35;text-shadow:0 2px 2px #4a1208}
 #jobsUI .ju-row{display:flex;gap:10px;align-items:center}#jobsUI .ju-grow{flex:1;min-width:0}
-#jobsUI .ju-big{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--c);color:#fff8e8;font-size:32px;border:3px solid #1a140c;box-shadow:0 3px 6px #0006}#jobsUI .ju-big.s{width:48px;height:48px;font-size:24px}
-#jobsUI .ju-seal{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff8e8;border:2px solid #1a140c;font-size:14px}
+#jobsUI .ju-medal{flex:none;width:66px;height:66px;filter:drop-shadow(0 2px 3px #0006)}
 #jobsUI .ju-bar{height:9px;border-radius:5px;background:#5a3c1a33;border:1px solid #8b6a3a77;overflow:hidden}#jobsUI .ju-bar i{display:block;height:100%;background:var(--c,#d49a30)}
-#jobsUI .ju-muted{color:#765a36;font-size:13px}
-#jobsUI .ju-chip{display:inline-flex;gap:6px;align-items:baseline;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;border:1px solid #ad874d;background:linear-gradient(#fff3d6,#ead5aa);font-size:13px}#jobsUI .ju-chip b{color:#3e2913;font-size:15px}#jobsUI .ju-chip.up b{color:#2f6a22}#jobsUI .ju-chip.dn b{color:#9b3a1c}
-#jobsUI .ju-body{display:grid;grid-template-columns:260px 1fr;gap:12px}
-#jobsUI .ju-list{display:flex;flex-direction:column;gap:5px;max-height:340px;overflow:auto;padding-right:4px}
-#jobsUI .ju-item{display:flex;gap:9px;align-items:center;padding:6px 10px;border:1px solid #ad874d;border-radius:7px;background:linear-gradient(#fff3d6dd,#ead5aaa6);cursor:pointer;text-align:left;font:inherit;color:inherit}
-#jobsUI .ju-item.on{background:linear-gradient(#ffe9aa,#e7c47c);box-shadow:inset 4px 0 #8a5222,0 0 0 2px #b783314d}#jobsUI .ju-item.lock{opacity:.62}#jobsUI .ju-item small{display:block;color:#765a36;font-size:12px}
-#jobsUI .ju-cc{display:flex;gap:10px;padding:6px;border:1px solid #ad874d;border-radius:8px;background:#fff5d5aa;margin-bottom:6px}#jobsUI .ju-cc.off{opacity:.55}#jobsUI .ju-cc.off img{filter:grayscale(1)}
-#jobsUI .ju-cc img{flex:none;width:64px;height:64px;object-fit:cover;border-radius:6px;border:2px solid #6b4a1e}#jobsUI .ju-cc h5{margin:0;font-size:14.5px}#jobsUI .ju-cc p{margin:2px 0 0;font-size:12.5px;color:#765a36}
-#jobsUI .ju-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-#jobsUI .ju-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;align-items:center}
+#jobsUI .ju-muted{color:#765a36;font-size:13px;line-height:1.4}
+#jobsUI .ju-chip{display:inline-flex;gap:6px;align-items:baseline;margin:2px 4px 2px 0;padding:2px 9px;border-radius:999px;border:1px solid #ad874d;background:linear-gradient(#fff3d6,#ead5aa);font-size:13px}#jobsUI .ju-chip b{color:#3e2913;font-size:14.5px}#jobsUI .ju-chip.up b{color:#2f6a22}#jobsUI .ju-chip.dn b{color:#9b3a1c}
+#jobsUI .ju-cc{display:flex;gap:10px;padding:6px;border:1px solid #ad874d;border-radius:8px;background:#fff5d5aa}#jobsUI .ju-cc.off{opacity:.55}#jobsUI .ju-cc.off img{filter:grayscale(1)}
+#jobsUI .ju-cc img{flex:none;width:50px;height:50px;object-fit:cover;border-radius:6px;border:2px solid #6b4a1e}#jobsUI .ju-cc h5{margin:0;font-size:14.5px}#jobsUI .ju-cc p{margin:1px 0 0;font-size:12.5px;line-height:1.35;color:#765a36}
+#jobsUI .ju-count{position:absolute;right:62px;top:4px;display:flex;align-items:center;gap:10px;font-size:14px}#jobsUI .ju-count b{font-size:18px}#jobsUI .ju-count .ju-bar{width:130px}
+#jobsUI .ju-hint{margin:0;font-size:13.5px;line-height:1.45;color:#6b4c2b}
+#jobsUI .ju-now{display:grid;gap:6px;padding:10px 12px;border-radius:10px;background:#fff5d588;box-shadow:inset 0 0 0 1px #a5804b88}#jobsUI .ju-now h4,#jobsUI .ju-det h4{margin:0;font-size:14px;color:#6a4620}
+/* the tree: x in %, y in px; edges are an svg stretched under the nodes */
+#jobsUI .ju-tree{--n:50px;position:relative;height:424px;border-radius:12px;background:#fff8e288;box-shadow:inset 0 0 0 1px #a5804b88}
+#jobsUI .ju-tree>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#jobsUI .ju-tree path{fill:none;stroke:#b79a68;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;vector-effect:non-scaling-stroke}#jobsUI .ju-tree path.ok{stroke:#a8702a;stroke-dasharray:none}#jobsUI .ju-tree path.on{stroke:#d9962a;stroke-width:6;stroke-dasharray:none}
+#jobsUI .ju-cap{position:absolute;transform:translateY(-50%);font-size:14px;font-weight:700;color:#6a4620;white-space:nowrap}#jobsUI .ju-cap small{font-weight:400;font-size:12.5px;color:#765a36}
+#jobsUI .ju-via{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}#jobsUI .ju-via img{display:block;width:36px;height:36px;filter:drop-shadow(0 1px 2px #0006)}#jobsUI .ju-via.no img{filter:grayscale(.85) brightness(.85)}#jobsUI .ju-via span{padding:0 9px;border-radius:99px;background:#f6e6bf;box-shadow:inset 0 0 0 1.5px #b98a3c;font-size:12.5px;font-weight:700;line-height:20px}
+#jobsUI .ju-node{position:absolute;transform:translateY(-50%);margin:0 0 0 calc(var(--n)/-2);min-height:0;display:flex;align-items:center;gap:9px;padding:3px 12px 3px 3px;border:0;border-radius:99px;background:none;box-shadow:none;color:#3a2412;font:inherit;text-align:left;cursor:pointer}
+#jobsUI .ju-node.open{background:#f8eac6;box-shadow:inset 0 0 0 1.5px #b98a3c}#jobsUI .ju-node:hover{background:#fff3cf}#jobsUI .ju-node.sel{background:#fff0c0;box-shadow:0 0 0 2px #b9761c}#jobsUI .ju-node:focus-visible{outline:2px solid #7a3b1d;outline-offset:2px}
+#jobsUI .ju-orb{position:relative;flex:none;display:grid;place-items:center;width:var(--n);height:var(--n);border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff6d8,#e2bf75);box-shadow:inset 0 0 0 2px #7a4a12,inset 0 0 0 4px #ffe9a8}
+#jobsUI .ju-orb img{position:absolute;width:58%;left:21%;top:21%;filter:drop-shadow(0 1px 1px #0007)}#jobsUI .ju-orb.k1 img{width:112%;left:-6%;top:-6%}#jobsUI .ju-orb.k2 img:nth-child(1){left:3%;top:10%}#jobsUI .ju-orb.k2 img:nth-child(2){left:39%;top:32%}#jobsUI .ju-orb.k3 img{width:52%}#jobsUI .ju-orb.k3 img:nth-child(1){left:24%;top:2%}#jobsUI .ju-orb.k3 img:nth-child(2){left:1%;top:42%}#jobsUI .ju-orb.k3 img:nth-child(3){left:47%;top:42%}
+#jobsUI .ju-orb.q{background:radial-gradient(circle at 40% 32%,#6d6a86,#2b2740);box-shadow:inset 0 0 0 2px #1d1930,inset 0 0 0 4px #8d86a8;color:#e9e2ff;font-size:24px;font-weight:700}#jobsUI .ju-node.ready .ju-orb.q{box-shadow:inset 0 0 0 2px #7a4a12,inset 0 0 0 4px #ffd766,0 0 0 3px #ffc94777;animation:juReady 1.3s ease-in-out infinite alternate}@keyframes juReady{to{box-shadow:inset 0 0 0 2px #7a4a12,inset 0 0 0 4px #ffe9a8,0 0 0 7px #ffc94755}}
+#jobsUI .ju-node.on .ju-orb{box-shadow:inset 0 0 0 2px #7a4a12,0 0 0 3px #ffc947,0 0 0 5px #7a4a12}
+#jobsUI .ju-nt{display:block;line-height:1.3;white-space:nowrap}#jobsUI .ju-nt b{display:block;font-size:15px}#jobsUI .ju-nt small{display:block;font-size:12.5px;color:#765a36}#jobsUI .ju-node.lock .ju-nt b{color:#7b6a55}#jobsUI .ju-node.ready .ju-nt small{color:#94500a;font-weight:700}#jobsUI .ju-node.on .ju-nt small{color:#8f2417;font-weight:700}
+#jobsUI .ju-det{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start;min-height:172px;margin-top:10px;padding:12px 14px;border-radius:10px;background:#fff5d588;box-shadow:inset 0 0 0 1px #a5804b88}#jobsUI .ju-det .tt{display:flex;align-items:center;gap:12px}#jobsUI .ju-det .ju-orb{--n:58px}#jobsUI .ju-det .tt b{font-size:21px;line-height:1.3}#jobsUI .ju-det .go{display:grid;gap:6px;justify-items:stretch}#jobsUI .ju-det .full{grid-column:1/-1}
+#jobsUI .ju-gain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#jobsUI .ju-gain.two{grid-template-columns:1fr 1fr}#jobsUI .ju-qq{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:6px;background:#3a3550;box-shadow:inset 0 0 0 2px #8d86a8;color:#e9e2ff;font-size:22px;font-weight:700}#jobsUI .ju-gain .ju-cc{align-items:center;gap:8px}
+#jobsUI .ju-trait{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;box-shadow:inset 0 0 0 2px #6b4a1e;background:radial-gradient(#fff3c0,#d49a30);font-size:24px;color:#5a2c0c}
+#jobsUI .ju-ln{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}#jobsUI .ju-ln .ju-medal{width:44px;height:44px}#jobsUI .ju-ln .ju-bar{margin:3px 0}#jobsUI .ju-ln em{font-style:normal;padding:0 8px;border-radius:99px;background:#8f2417;color:#fff3d6;font-size:12px}
+#jobsUI .ju-key{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 4px;font-size:13px;color:#6b4c2b}#jobsUI .ju-key span{display:flex;align-items:center;gap:6px}#jobsUI .ju-key .ju-orb{--n:24px;font-size:13px}#jobsUI .ju-key .rd{box-shadow:inset 0 0 0 2px #ffd766,0 0 0 3px #ffc94777}
+#jobsUI .ju-need{display:flex;flex-wrap:wrap;gap:6px}#jobsUI .ju-need span{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 4px;border-radius:99px;background:#f0dcb0;box-shadow:inset 0 0 0 1.5px #b79a68;font-size:13.5px}#jobsUI .ju-need span.ok{background:#dcebc0;box-shadow:inset 0 0 0 1.5px #5f8f3a}#jobsUI .ju-need img{width:28px;height:28px}
+#jobsUI .ju-node.new .ju-orb{animation:juNew .9s cubic-bezier(.2,.9,.3,1.3) both}@keyframes juNew{0%{transform:rotateY(180deg) scale(.6);filter:brightness(3)}60%{transform:rotateY(0) scale(1.25);filter:brightness(1.8)}100%{transform:none;filter:none}}
 #jobsUI .ju-btn{border:8px solid transparent;border-image:url(assets/ui/battle-btn.webp) 14 fill/8px stretch;background:none;color:#fff3d6;font:700 15px/1.3 inherit;padding:6px 16px;cursor:pointer;text-shadow:0 1px 2px #000a}
 #jobsUI .ju-btn.hot{border-image-source:url(assets/ui/battle-btn-hot.webp);color:#3a2408;text-shadow:0 1px #fff7}#jobsUI .ju-btn:disabled{opacity:.5;cursor:default}
-@media(max-width:820px){#jobsUI .ju-top,#jobsUI .ju-body,#jobsUI .ju-two{grid-template-columns:1fr}#jobsUI .ju-pn{border-width:24px;border-image-width:24px}}`;
+@media(prefers-reduced-motion:reduce){#jobsUI *{animation:none!important}}
+@media(max-width:1000px){#jobsUI .ju-body{grid-template-columns:1fr}#jobsUI .ju-pn{border-width:24px;border-image-width:24px}}`;
     document.head.append(e);
   }
-  function draw(pick) {
-    const P = window.Progression, g = G(); if (!P || !g) return; css(); document.getElementById('jobsUI')?.remove();
-    const D = window.TacticsDecks?.COMBAT || {}, c = P.jobsOf(g), cur = c.job, lv = id => P.jobLevel(g, id), jpOf = id => c.jobs[id]?.jp || 0;
-    if (!sel || !P.JOBS[sel] || pick === true) sel = cur; if (typeof pick === 'string' && P.JOBS[pick]) sel = pick;
-    const d = document.createElement('div'); d.id = 'jobsUI';
-    const hero = 'assets/portraits/hero-' + ((window.HeroVariant?.get?.() === 'female') ? 'female' : 'male') + '-neutral.webp';
-    const heroName = g.village?.heroName || (window.HeroVariant?.get?.() === 'female' ? 'น้องสาว' : 'พี่ชาย');
-    const cardsOf = id => (P.JOBS[id].cards || []).map((k, n) => { const need = n ? 4 : 2, ok = id === cur && lv(id) >= need || (lv(id) >= need);
-      return `<div class="ju-cc ${ok ? '' : 'off'}"><img src="assets/cards/tactic-${esc(k)}.webp" alt="" onerror="this.style.visibility='hidden'"><div><h5>${esc(D[k]?.name || k)}</h5><p>${ok ? '✓ ปลดแล้ว' : '🔒'} · อาชีพ Lv.${need}</p></div></div>` }).join('') || '<div class="ju-muted">อาชีพนี้ไม่สอนการ์ด</div>';
-    const J0 = P.JOBS[cur], max0 = lv(cur) >= P.JOB_MAX, need0 = P.jobNeed(lv(cur));
-    const top = `<div class="ju-top"><div class="ju-card ju-cur" style="--c:${J0.col}"><div class="ju-row"><span class="ju-big" style="--c:${J0.col}">${J0.icon}</span><div class="ju-grow"><div class="ju-muted">อาชีพปัจจุบัน</div><b style="font-size:21px">${esc(J0.name)}</b>${cur === 'adventurer' ? '' : ` <span class="ju-chip"><b>Lv.${lv(cur)}</b>/${P.JOB_MAX}</span>`}<div class="ju-muted">${esc(J0.desc)}</div>
-      ${cur === 'adventurer' ? '' : `<div class="ju-bar" style="margin-top:5px;--c:${J0.col}"><i style="width:${max0 ? 100 : Math.min(100, jpOf(cur) / need0 * 100)}%"></i></div><div class="ju-muted" style="font-size:12px">${max0 ? 'เลเวลสูงสุด' : 'แต้มอาชีพ ' + jpOf(cur) + ' / ' + need0 + ' · ชนะการต่อสู้เพื่อได้แต้ม'}</div>`}</div></div></div>
-      <div class="ju-card"><h4>สิ่งที่อาชีพนี้สอน</h4>${cardsOf(cur)}</div></div>`;
-    const listHtml = ORDER.filter(id => P.JOBS[id]).map(id => { const J = P.JOBS[id], why = P.jobWhy(g, id);
-      return `<button class="ju-item ${id === sel ? 'on' : ''} ${why ? 'lock' : ''}" data-sel="${id}" style="--c:${J.col}"><span class="ju-seal" style="--c:${J.col}">${J.icon}</span><span><b>${esc(J.name)}${id === cur ? ' ✓' : ''}</b><small>${why ? '🔒 ' + esc(why) : esc(J.desc)}</small></span></button>` }).join('');
-    const J = P.JOBS[sel], why = P.jobWhy(g, sel), isCur = sel === cur;
-    const detail = `<div class="ju-card"><div class="ju-row"><span class="ju-big s" style="--c:${J.col}">${J.icon}</span><div><b style="font-size:19px">${esc(J.name)}</b>${sel === 'adventurer' ? '' : ` <span class="ju-chip"><b>Lv.${lv(sel)}</b>/${P.JOB_MAX}</span>`}<div class="ju-muted">${esc(J.desc)}</div></div></div>
-      <div class="ju-two"><div><h4>ค่าสเตตัส</h4>${modChips(J.mods)}</div><div><h4>ท่าติดตัว</h4>${esc(J.passive)}</div></div>
-      <h4 style="margin:10px 0 4px">การ์ดที่สอน</h4>${cardsOf(sel)}
-      ${J.need ? `<div class="ju-muted" style="margin-top:4px">เงื่อนไขเปิด: ${esc(P.JOBS[J.need[0]]?.name || J.need[0])} Lv.${J.need[1]}</div>` : ''}
-      <div class="ju-foot"><button class="ju-btn hot" data-go="${sel}" ${isCur || why ? 'disabled' : ''}>${isCur ? '✓ อาชีพปัจจุบัน' : why ? '🔒 ' + esc(why) : 'เปลี่ยนเป็น' + esc(J.name)}</button></div></div>`;
-    d.innerHTML = `<div class="ju-pn" role="dialog" aria-label="อาชีพ"><button class="ju-x" data-x="1" title="ปิด (Esc)">✕</button><div class="ju-rib"><b>อาชีพ</b></div>
-      <div class="ju-who"><div class="ju-mem"><img src="${hero}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(heroName)}<small>${esc(J0.name)}</small></span></div><span class="ju-note">อาวุธใช้ได้ทุกอาชีพ · เพื่อนร่วมทีมยังไม่มีอาชีพของตัวเอง</span></div>
-      ${top}<div class="ju-body"><div class="ju-list">${listHtml}</div>${detail}</div></div>`;
-    document.body.append(d);
-    const close = () => { removeEventListener('keydown', key, true); d.remove() }, key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } };
-    addEventListener('keydown', key, true);
-    d.onclick = e => { const t = e.target; if (t === d || t.closest('[data-x]')) return close();
-      const it = t.closest('[data-sel]'); if (it) { sel = it.dataset.sel; removeEventListener('keydown', key, true); return draw() }
-      const b = t.closest('[data-go]'); if (!b || b.disabled) return;
-      if (P.setJob(g, b.dataset.go)) { try { save() } catch (er) { window.WorldState?.commit?.() } window.StoryToast?.('เปลี่ยนอาชีพเป็น ' + P.JOBS[b.dataset.go].icon + ' ' + P.JOBS[b.dataset.go].name, 'quest'); removeEventListener('keydown', key, true); draw(true) } };
-    d.querySelector('.ju-btn:not(:disabled)')?.focus();
+  /* the card's picture, or the code-drawn stand-in while it has none (js/code-card-art.js) */
+  const art = k => { const A = window.ASSET_MANIFEST?.assets?.find(a => a.id === 'tactic-card-' + k); return `<img src="${esc(A?.file || 'assets/cards/tactic-' + k + '.webp')}" alt="" onerror="this.style.visibility='hidden'">` };
+  /* v98.1676 · the stage: an R20 clay diorama (tools/jobs/stage.html → assets/ui/jobs). One prop per line: [left, top, width, plinth x, plinth y] in % of the stage picture; the back ones are drawn first, the hero stands between */
+  const PROP = { warrior: [27.58, 17.64, 15.56, 35.63, 39.01], ranger: [58.79, 16.23, 16.61, 64.37, 39.01], guardian: [9.84, 29.72, 15, 18.41, 53.62], rogue: [74.92, 30.57, 13.95, 81.59, 53.62], mage: [22.1, 45.47, 19.68, 32.46, 71.44], cleric: [59.35, 45.19, 17.58, 67.54, 71.44] };
+  const FRONT = ['mage', 'cleric'], medal = (id, c = '') => `<img class="ju-medal ${c}" src="assets/ui/jobs/medal-${id}.webp" alt="">`;
+  /* v98.1677 · the lead in the battle-ready stance with the weapon in hand now: the battle's own pictures and grips (js/hero-stances.js · js/weapon-anchors.js, loaded when the page opens).
+     The canvas is wider and taller than the 384 frame so a spear or a raised sword is not cut; the feet are at (320, 523) of 640 × 640. */
+  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1685', PIC = {};
+  const need = src => { const i = PIC[src] ||= Object.assign(new Image(), { src }); return i.complete ? i : null };
+  const kit = () => ['js/weapon-anchors.js', 'js/hero-stances.js', 'js/offhand.js'].forEach((src, n) => { if (window[['WeaponAnchors', 'HeroStances', 'OffHand'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
+  function paintHero(cv, P, g, tries = 0) {
+    if (!cv?.isConnected) return; const again = () => { if (tries < 80) setTimeout(() => paintHero(cv, P, g, tries + 1), 100) }, HS = window.HeroStances, WA = window.WeaponAnchors; if (!HS || !WA) return again();
+    const b = P.battleHero(g, P.recipes), look = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male', wk = b.weapon || 'knife', OH = b.offhand && window.OffHand, O = OH?.valid(b.offhand) ? b.offhand : null; if (b.offhand && !OH) return again();
+    const st = O && OH.stance(look, O, 'SW') || (O && tries < 40 ? null : HS.pick(look, wk, 'SW')); if (!st) return again();
+    /* what the left hand holds (js/offhand.js), as in the battle */
+    const off = O && st.off, od = off && O.hold === 'dual' ? (d => d && O.art ? { ...d, src: 'assets/tactics/' + O.art + '.webp' } : d)(WA.defFor(O.wk, typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES : null)) : null, oi = off && (od ? need(od.src) : O.art ? need('assets/tactics/' + O.art + '.webp') : false); if (oi === null) return again();
+    let def = null, wi = null;
+    if (st.anchor) { const A = typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES : null; def = b.weaponArt === 'oldKnife' && WA.defFor('oldKnife', A) || WA.defFor(wk, A); if (!def) return;
+      const own = b.weaponArt && b.weaponArt !== 'oldKnife' ? need('assets/tactics/' + b.weaponArt + '.webp') : false; if (own === null) return again(); if (own && own.naturalWidth) def = { ...def, src: 'assets/tactics/' + b.weaponArt + '.webp' };
+      wi = need(def.src); if (!wi) return again(); if (!wi.naturalWidth) wi = null }
+    const c = cv.getContext('2d'), k = cv.width / HERO_W, S = FRAME * k, x = HX * k, y = HY * k, flat = (i, dx = 0, dy = 0) => { c.save(); if (st.flip) { c.translate(2 * x + S, 0); c.scale(-1, 1) } c.drawImage(i, x + dx * S, y + dy * S, S, S); c.restore() };
+    c.clearRect(0, 0, cv.width, cv.height); if (wi && !st.over) HS.drawUnder(c, st, wi, def, S, x, y); flat(st.body); if (wi) HS.drawOver(c, st, wi, def, S, x, y); if (st.held) flat(st.held, ...(st.heldOffset || [0, 0])); if (off) OH.draw(c, O, off, { size: S, left: x, top: y, img: st.body, flip: false, mirror: false, k: 1, own: !od && oi && oi.naturalWidth ? oi : null, blade: od && oi.naturalWidth ? { def: od, img: oi } : null });
+    cv.dataset.ready = wk;
   }
-  window.JobsUI = { open: pick => { sel = null; draw(pick) } };
+  function stageHtml(P, g, L) {
+    const lv = id => P.jobLevel(g, id);
+    const prop = id => { const [x, y, w] = PROP[id], why = P.jobWhy(g, id); return `<button class="ju-line ${why ? 'lock' : L.includes(id) ? 'worn' : 'off'} ${id === sel ? 'sel' : ''}" data-sel="${id}" style="left:${x}%;top:${y}%;width:${w}%" aria-label="${esc(P.JOBS[id].name)}" title="${esc(P.JOBS[id].name + (why ? ' · ' + why : ' · Lv.' + lv(id)) + ' · ดูเส้นทาง')}"><img src="assets/ui/jobs/line-${id}.webp" alt=""></button>` };
+    const tag = id => { const [, , , x, y] = PROP[id], why = P.jobWhy(g, id); return `<span class="ju-tag ${why ? 'lock' : L.includes(id) ? 'worn' : ''}" style="left:${x}%;top:${y + 1.8}%">${why ? '🔒 ' : ''}${esc(P.JOBS[id].name)}${why ? '' : ' <b>Lv.' + lv(id) + '</b>'}</span>` };
+    const px = id => [PROP[id][3] * 12.4, PROP[id][4] * 10.6], all = Object.keys(PROP);
+    const to = L.length === 1 ? [[px(L[0]), [620, 566]]] : L.length === 2 ? [[px(L[0]), px(L[1])]] : L.length === 3 ? [[px(L[0]), px(L[1])], [px(L[1]), px(L[2])], [px(L[2]), px(L[0])]] : [];
+    const d = to.map(([a, b]) => `M${a.map(Math.round)}L${b.map(Math.round)}`).join('');
+    return `<div class="ju-stage"><img class="bg" src="assets/ui/jobs/stage.webp" alt="">${d ? `<svg viewBox="0 0 1240 1060"><path class="g" d="${d}"/><path class="l" d="${d}"/></svg>` : ''}${all.filter(k => !FRONT.includes(k)).map(k => prop(k)).join('')}${['warrior', 'ranger'].map(tag).join('')}
+      <canvas class="ju-hero" width="${HERO_W * 2}" height="${HERO_H * 2}" style="left:50%;top:53.4%"></canvas>${FRONT.map(prop).join('')}${['guardian', 'rogue', ...FRONT].map(tag).join('')}
+      <div class="ju-name"><b>${esc(P.className(g))}</b></div></div>`;
+  }
+  const cardText = id => (window.CardLore?.get?.('a-' + id)?.use || '');
+  const gain = (pic, name, text, off) => `<div class="ju-cc ${off ? 'off' : ''}" title="${esc(text)}">${pic}<div><h5>${esc(name)}</h5><p>${esc(text)}</p></div></div>`, QQ = '<span class="ju-qq">?</span>', TRAIT = '<span class="ju-trait">✦</span>';
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const mixId = L => window.Progression.mixOf(L)?.id;
+  /* the lines of a node, the shown line first (it becomes the main line) */
+  const linesOf = (P, id) => P.MIX[id] ? [sel, ...P.MIX[id].lines.filter(k => k !== sel)] : [sel];
+  const orb = (lines, known) => known ? `<span class="ju-orb k${lines.length}">${lines.map(k => `<img src="assets/ui/jobs/medal-${k}.webp" alt="">`).join('')}</span>` : '<span class="ju-orb q">?</span>';
+  /* one node's state: worn now · found · ready (never worn, but it can be now) · locked */
+  function info(P, g, id) {
+    const m = P.MIX[id], lines = linesOf(P, id), L = P.jobLines(g);
+    if (m) { const on = same(L, lines), known = P.mixFound(g, id), open = P.pathOpen(g, lines), miss = P.pathNeeds(g, lines).filter(n => !n.ok);
+      return { m, lines, known, open, on, st: on ? 'on' : known ? 'known' : open ? 'ready' : 'lock', name: known ? m.name : '???', sub: on ? 'อาชีพตอนนี้' : known ? 'ค้นพบแล้ว' : open ? 'พร้อมค้นพบ' : miss.length ? 'ต้องมี ' + P.JOBS[miss[miss.length - 1].line].name + ' Lv.' + miss[miss.length - 1].lv : P.jobWhy(g, sel) || 'ยังเดินไม่ได้' } }
+    const n = +id, J = P.JOBS[sel], lv = P.jobLevel(g, sel), known = n === 0 || P.tierFound(g, sel, n), on = L.length === 1 && L[0] === sel && P.tierOf(lv) === n, why = P.jobWhy(g, sel);
+    return { n, lines, known, open: P.pathOpen(g, lines), on, st: on ? 'on' : known && !why ? 'known' : 'lock', name: known ? J.titles[n] : '???', sub: on ? 'อาชีพตอนนี้' : why && !n ? '🔒 ' + why : known ? P.TIER_TH[n] : 'ต้องถึง Lv.' + [1, P.JOB_ADV, P.JOB_EXPERT][n] };
+  }
+  /* the tree of the chosen line: its own three tiers along the top, the five 2-line mixes below, and the four 3-line mixes that grow out of the open one */
+  function treeHtml(P, g) {
+    const others = ORDER.filter(k => k !== sel && k !== 'adventurer'), lv = k => P.jobLevel(g, k), H = 424, top = 40, row = n => 134 + n * 60, row3 = n => 164 + n * 60;
+    const E = [], nd = (id, x, y) => { const i = info(P, g, id); return `<button class="ju-node ${i.st} ${id === node ? 'sel' : ''} ${id === pair ? 'open' : ''} ${id === fresh ? 'new' : ''}" data-node="${id}" style="left:${x}%;top:${y}px" aria-label="${esc(i.name + ' · ' + i.sub)}">${orb(i.lines, i.known)}<span class="ju-nt"><b>${esc(i.name)}</b><small>${esc(i.sub)}</small></span></button>` };
+    const edge = (d, i) => E.push([i.on ? 2 : i.known || i.open ? 1 : 0, d]);
+    const via = (k, x, y) => `<span class="ju-via ${lv(k) >= P.JOB_ADV ? '' : 'no'}" style="left:${x}%;top:${y}px"><img src="assets/ui/jobs/medal-${k}.webp" alt=""></span>`;
+    let h = nd('0', 6, top); [[1, 40, P.JOB_ADV], [2, 73, P.JOB_EXPERT]].forEach(([n, x, need]) => { E.push([P.tierFound(g, sel, n) ? 1 : 0, `M${x - 13} ${top}H${x}`]); h += `<span class="ju-via" style="left:${x - 7.5}%;top:${top}px"><span>Lv.${need}</span></span>` + nd(String(n), x, top) });
+    others.forEach((k, n) => { const id = mixId([sel, k]), y = row(n), i = info(P, g, id); edge(`M6 ${top + 25}V${y}H25`, i); h += via(k, 14, y) + nd(id, 25, y) });
+    const two = P.MIX[pair]?.lines || [], y0 = row(others.findIndex(k => two.includes(k) && k !== sel));
+    others.filter(k => !two.includes(k)).forEach((k, n) => { const id = mixId([...two, k]), y = row3(n), i = info(P, g, id); edge(`M25 ${y0}H56V${y}H74`, i); h += via(k, 63.5, y) + nd(id, 74, y) });
+    const open2 = info(P, g, pair);
+    return `<div class="ju-tree"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${E.sort((a, b) => a[0] - b[0]).map(([c, d]) => `<path class="${['', 'ok', 'on'][c]}" d="${d}"/>`).join('')}</svg>
+      <span class="ju-cap" style="left:10%;top:92px">ผสม 2 สาย <small>เพิ่มอีกหนึ่งสาย</small></span><span class="ju-cap" style="left:60%;top:122px">ผสม 3 สาย <small>ต่อจาก ${esc(open2.known ? open2.name : open2.lines.map(k => P.JOBS[k].name).join(' + '))}</small></span>${h}</div>`;
+  }
+  /* what the chosen node is, what it takes and what it gives; a path never walked keeps its name, card and passive to itself */
+  function detailHtml(P, g, D) {
+    const i = info(P, g, node), J = P.JOBS[sel], L = P.jobLines(g), lv = P.jobLevel(g, sel), why = P.jobWhy(g, sel), jp = P.jobsOf(g).jobs[sel]?.jp || 0, max = lv >= P.JOB_MAX, need = P.jobNeed(lv);
+    const worn = same(L, i.lines), main = worn && L[0] === sel, needs = P.pathNeeds(g, i.lines);
+    const label = main ? '✓ ใช้อยู่' : worn ? 'ตั้ง' + J.name + 'เป็นสายหลัก' : !i.open ? '🔒 ยังเดินไม่ได้' : i.m ? i.known ? 'เป็น' + i.name : 'ค้นพบเส้นทางนี้' : 'เดินสาย' + J.name;
+    const go = `<div class="go"><button class="ju-btn hot" data-wear="1" ${main || !i.open ? 'disabled' : ''}>${esc(label)}</button>${L.length ? '<button class="ju-btn" data-off="1">วางสายทั้งหมด</button>' : ''}</div>`;
+    const need1 = needs.length ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
+    const head = (name, desc) => `<div class="tt">${orb(i.lines, i.known)}<div class="ju-grow"><b>${esc(name)}</b><div class="ju-muted">${desc}</div></div></div>${go}`;
+    if (i.m) return `<div class="ju-det">${head(i.name, i.known ? esc(i.m.desc) : esc(i.lines.map(k => P.JOBS[k].name).join(' + ')) + ' · ' + (i.open ? 'พร้อมแล้ว ลองเดินดูถึงจะรู้ว่าเป็นอะไร' : 'ทำเงื่อนไขให้ครบก่อน'))}${need1}
+      <div class="ju-gain two full">${i.known ? gain(art(node), D[node]?.name || node, 'การ์ดประจำอาชีพ · ' + cardText(node)) + gain(TRAIT, 'พาสซีฟ', P.traitText(i.m)) : gain(QQ, '???', 'การ์ดประจำอาชีพ', true) + gain(QQ, '???', 'พาสซีฟประจำอาชีพ', true)}</div></div>`;
+    const cards = J.cards.map((k, n) => lv >= P.CARD_LV[n] ? gain(art(k), D[k]?.name || k, 'ได้แล้ว · Lv.' + P.CARD_LV[n]) : gain(QQ, '???', 'การ์ด Lv.' + P.CARD_LV[n], true)).join('');
+    return `<div class="ju-det">${head(i.name, i.known ? esc(J.desc) + ' · พาสซีฟ ' + esc(J.tierText[i.n]) : 'ไปให้ถึง Lv.' + [1, P.JOB_ADV, P.JOB_EXPERT][i.n] + ' ถึงจะรู้')}
+      <div class="ju-row full"><b>Lv.${lv}</b><div class="ju-bar ju-grow" style="--c:${J.col}"><i style="width:${max ? 100 : Math.min(100, jp / need * 100)}%"></i></div><span class="ju-muted">${why ? '🔒 ' + esc(why) : max ? 'เลเวลสูงสุด' : 'แต้มอาชีพ ' + jp + ' / ' + need}</span>${modChips(J.mods)}</div><div class="ju-gain full">${cards}</div></div>`;
+  }
+  /* the lines worn now, how far each has come, and what the marks of the tree mean */
+  function nowHtml(P, g, L) {
+    const line = (k, n) => { const lv = P.jobLevel(g, k), jp = P.jobsOf(g).jobs[k]?.jp || 0, max = lv >= P.JOB_MAX, next = [P.JOB_ADV, P.JOB_EXPERT][P.tierOf(lv)];
+      return `<div class="ju-ln">${medal(k)}<div class="ju-grow"><b>${esc(P.JOBS[k].name)} Lv.${lv}</b> ${n || L.length < 2 ? '' : '<em>สายหลัก</em>'}<div class="ju-bar" style="--c:${P.JOBS[k].col}"><i style="width:${max ? 100 : Math.min(100, jp / P.jobNeed(lv) * 100)}%"></i></div><span class="ju-muted">${next ? 'อีก ' + (next - lv) + ' เลเวลถึง ' + P.TIER_TH[P.tierOf(next)] : 'ถึง Expert แล้ว'}</span></div></div>` };
+    return `<div class="ju-now"><h4>${L.length ? 'สายที่เดินอยู่' : 'ยังไม่เลือกสาย'}</h4>${L.map(line).join('')}<p class="ju-hint">${L.length ? 'ชนะแล้วแต้มอาชีพเข้า' + esc(P.JOBS[L[0]].name) + (L.length > 1 ? ' ซึ่งเป็นสายหลัก' : '') + ' · เปลี่ยนอาชีพได้ฟรีนอกการต่อสู้' : 'กดอาวุธบนแท่นเพื่อดูว่าสายนั้นไปต่อทางไหนได้ แล้วกดปุ่มเดินสายทางขวา'}</p></div>
+      <div class="ju-key"><span><i class="ju-orb"></i>ค้นพบแล้ว</span><span><i class="ju-orb q rd">?</i>พร้อมค้นพบ</span><span><i class="ju-orb q">?</i>เงื่อนไขยังไม่ครบ</span></div>`;
+  }
+  /* the tree opens on what is worn when that line is in it, else on the line itself */
+  function pick(P, g, id) { sel = P.JOBS[id]?.titles ? id : 'warrior'; const L = P.jobLines(g), mine = L.includes(sel), m = mine && P.mixOf(L), other = ORDER.find(k => k !== sel);
+    pair = mixId([sel, mine && L.length > 1 ? L.find(k => k !== sel) : other]); node = m ? m.id : String(P.tierOf(P.jobLevel(g, sel))) }
+  let key = null;
+  function close() { removeEventListener('keydown', key, true); key = null; document.getElementById('jobsUI')?.remove() }
+  function draw() {
+    const P = window.Progression, g = G(); if (!P || !g) return; css(); const old = document.getElementById('jobsUI'), was = old?.querySelector('.ju-pn')?.scrollTop || 0, foc = old?.contains(document.activeElement) ? document.activeElement : null, back = foc?.dataset.node ? `[data-node="${foc.dataset.node}"]` : foc?.dataset.sel ? `[data-sel="${foc.dataset.sel}"]` : '.ju-node.sel';
+    if (!sel) pick(P, g, P.jobsOf(g).job);
+    const D = window.TacticsDecks?.COMBAT || {}, L = P.jobLines(g), n = P.foundCount(g), d = document.createElement('div'); d.id = 'jobsUI';
+    d.innerHTML = `<div class="ju-pn" role="dialog" aria-label="อาชีพ"><button class="ju-x" data-x="1" title="ปิด (Esc)" aria-label="ปิด">✕</button><div class="ju-rib"><b>เส้นทางอาชีพ</b></div><div class="ju-count">ค้นพบ <b>${n.n} / ${n.all}</b><div class="ju-bar"><i style="width:${n.n / n.all * 100}%"></i></div></div>
+      <div class="ju-body"><div class="ju-left">${stageHtml(P, g, L)}${nowHtml(P, g, L)}</div><div>${treeHtml(P, g)}${detailHtml(P, g, D)}</div></div></div>`;
+    old?.remove(); document.body.append(d); fresh = ''; kit(); paintHero(d.querySelector('.ju-hero'), P, g); d.querySelector('.ju-pn').scrollTop = was; d.querySelector(back)?.focus({ preventScroll: true });
+    if (!key) addEventListener('keydown', key = e => { if (!document.getElementById('jobsUI')) return close(); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }, true);
+    const keep = () => { try { save() } catch (er) { window.WorldState?.commit?.() } };
+    d.onclick = e => { const t = e.target; if (t === d || t.closest('[data-x]')) return close();
+      const it = t.closest('[data-sel]'); if (it) { pick(P, g, it.dataset.sel); return draw() }
+      const nd = t.closest('[data-node]'); if (nd) { node = nd.dataset.node; if (P.MIX[node]?.lines.length === 2) pair = node; return draw() }
+      if (t.closest('[data-off]')) { P.setJob(g, 'adventurer'); keep(); window.StoryToast?.('วางสายทั้งหมดแล้ว', 'quest'); return draw() }
+      const b = t.closest('[data-wear]'); if (!b || b.disabled) return; const r = P.wearPath(g, linesOf(P, node)); if (!r) return;
+      if (r.fresh) fresh = node; if (!r.mix) node = String(P.tierOf(P.jobLevel(g, sel))); keep(); window.StoryToast?.((r.fresh ? 'ค้นพบอาชีพใหม่: ' : 'เปลี่ยนอาชีพเป็น ') + P.className(g), 'quest'); draw() };
+  }
+  window.JobsUI = { open: id => { sel = null; const P = window.Progression, g = G(); if (P && g && typeof id === 'string' && P.JOBS[id]) pick(P, g, id); draw() } };
 })();
