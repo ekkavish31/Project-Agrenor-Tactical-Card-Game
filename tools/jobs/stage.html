@@ -31,11 +31,10 @@ add(stage,new T.CylinderGeometry(4.05,4.2,.42,96),[M('#fff',{map:wal}),M('#d8c8a
 add(stage,new T.CylinderGeometry(3.72,3.8,.34,96),[M('#fff',{map:wal}),M('#fff0d8',{map:flo}),M('#fff')],0,-.27);
 add(stage,new T.TorusGeometry(3.7,.07,12,120),gold,0,-.1,0,Math.PI/2);
 add(stage,new T.TorusGeometry(1.05,.045,12,90),gold,0,-.09,0,Math.PI/2);add(stage,new T.CylinderGeometry(1.0,1.04,.12,64),M('#efe0c0',{map:flo}),0,-.06);
-const groove=M('#8a6a3a',{metalness:.35,roughness:.5}),pos=ANG.map(a=>[Math.cos(a)*RAD,Math.sin(a)*(Math.sin(a)>.1?RAD*1.2:RAD*.98)]);/* the two front plinths stand further out, so their props do not hide the light of the side ones */
-for(let i=0;i<6;i++){const[a,b]=[pos[i],[0,0]],dx=b[0]-a[0],dz=b[1]-a[1];add(stage,new T.BoxGeometry(Math.hypot(dx,dz),.02,.045),groove,(a[0]+b[0])/2,-.092,(a[1]+b[1])/2,0,-Math.atan2(dz,dx))}
+const pos=ANG.map(a=>[Math.cos(a)*RAD,Math.sin(a)*(Math.sin(a)>.1?RAD*1.2:RAD*.98)]);/* the two front plinths stand further out, so their props do not hide the light of the side ones */
 const props={},holders={};
 ORD.forEach((id,i)=>{const[x,z]=pos[i];add(stage,new T.CylinderGeometry(.62,.72,.34,40),[M('#fff',{map:wl2}),M('#e8d8b8',{map:flo}),M('#fff')],x,.06,z);add(stage,new T.TorusGeometry(.6,.05,10,50),gold,x,.24,z,Math.PI/2);add(stage,new T.CylinderGeometry(.54,.54,.05,40),M(COL[id],{roughness:.45}),x,.25,z);
- const h=new T.Group(),e=E[id]();e.scale.setScalar(.92);e.position.y=1.08;e.rotation.x=-.28;h.add(e);add(h,new T.CylinderGeometry(.05,.09,.3,14),gold,0,.38);h.position.set(x,0,z);sc.add(h);holders[id]=h});
+ const h=new T.Group(),e=E[id]();e.scale.setScalar(.92);e.position.y=1.08;e.rotation.x=-.28;h.add(e);add(h,new T.CylinderGeometry(.05,.09,.3,14),gold,0,.38);h.position.set(x,0,z);if(id==='mage'||id==='cleric')h.scale.setScalar(id==='mage'?.8:.74);sc.add(h);holders[id]=h});
 const setMat=(o,f)=>o.traverse(m=>{if(m.isMesh)for(const k of[].concat(m.material))f(k)});
 const ghost=(o,g)=>setMat(o,m=>{m.colorWrite=!g;m.depthWrite=!g});
 window.snap=what=>{ // 'stage' | line id
