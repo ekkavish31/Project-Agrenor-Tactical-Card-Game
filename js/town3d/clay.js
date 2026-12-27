@@ -93,7 +93,7 @@ export function seeThrough(m, at) {
 
 /** deep: blur by true distance from the hero, as a real macro lens does (trial, 23 Dec 2026, user's model: Elden Ring as a miniature); without it the blur follows the height on the screen */
 export function makeLens(THREE, R, { low = false, deep = false } = {}) {
-  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 }, front: { value: 9 }, tiles: { value: null }, taps: { value: low ? 28 : 80 } };
+  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 }, front: { value: 9 }, back: { value: new THREE.Vector3(.30, 3, .075) /* behind the focus: widest circle in metres (at most .30), metres that stay sharp, how fast it grows */ }, tiles: { value: null }, taps: { value: low ? 28 : 80 } };
   const N = low ? 7 : 14, B = low ? 14 : 36;
   // each neighbour spreads over its own circle: what lies in front spills over sharp things, what lies behind never does
   // 25 Dec 2026 · the same blur for a fraction of the work: `tiles` knows the widest circle in reach of each 16-dot square. Where everything is sharp nothing is looked up;
@@ -104,9 +104,9 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
        c=sum/n;}}`;
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, depthFunc: THREE.AlwaysDepth, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `varying vec2 v;uniform sampler2D src,depth,tiles;uniform vec2 px;uniform float range,ppm,night,focus,shade,near,focusAt,front,taps;
+    fragmentShader: `varying vec2 v;uniform sampler2D src,depth,tiles;uniform vec2 px;uniform vec3 back;uniform float range,ppm,night,focus,shade,near,focusAt,front,taps;
      float d(vec2 q){float z=textureLod(depth,q,0.).r;return near>0.?near*z/(near+range*(1.-z)):z;}   // 0 to 1 in metres, also for a perspective camera
-     float coc(float z){float m=(z-focusAt)*range;return .30*(m<0.?smoothstep(front,front+5.,-m):1.-exp(-max(m-3.,0.)*.075))*ppm*focus;}   // behind the hero: sharp for 3 m, then slowly softer; in front: only what stands nearer than the ground at the bottom of the screen (a roof, a crown that gets in the way), so all ground one can walk on stays sharp (user, 23 Dec 2026: "else it is too blurred to play"); never more than about 1 % of the picture's width (user, 23 Dec 2026: the first trial was too heavy next to the model)
+     float coc(float z){float m=(z-focusAt)*range;return (m<0.?.30*smoothstep(front,front+5.,-m):back.x*(1.-exp(-max(m-back.y,0.)*back.z)))*ppm*focus;}   // behind the hero (back): sharp for some metres, then slowly softer; in front: only what stands nearer than the ground at the bottom of the screen (a roof, a crown that gets in the way), so all ground one can walk on stays sharp (user, 23 Dec 2026: "else it is too blurred to play"); never more than about 1 % of the picture's width (user, 23 Dec 2026: the first trial was too heavy next to the model)
      float blurOf(float y){float e=smoothstep(.22,.56,abs(y-.47));return e*e*ppm*.20*focus;}
      vec3 pick(vec2 q){vec3 s=textureLod(src,q,0.).rgb;return vec3(s.r>=0.?min(s.r,4.):0.,s.g>=0.?min(s.g,4.):0.,s.b>=0.?min(s.b,4.):0.);}
      void main(){float raw=texture2D(depth,v).r,z=d(v),r=${deep ? '0.' : 'blurOf(v.y)'};vec3 c=pick(v);
@@ -131,9 +131,9 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
   const TILE = 16, tileQuad = (reach) => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { ...u, from: { value: null }, grid: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false,
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: reach
       ? `varying vec2 v;uniform sampler2D from;uniform vec2 grid;uniform float ppm,focus;void main(){float m=0.,n=ceil(.30*ppm*focus/${TILE}.);for(int y=-4;y<=4;y++)for(int x=-4;x<=4;x++){vec2 o=vec2(float(x),float(y));if(max(abs(o.x),abs(o.y))>n)continue;m=max(m,textureLod(from,v+o*grid,0.).r);}gl_FragColor=vec4(m,0.,0.,1.);}`
-      : `varying vec2 v;uniform sampler2D depth;uniform vec2 px,grid;uniform float range,ppm,focus,near,focusAt,front;
+      : `varying vec2 v;uniform sampler2D depth;uniform vec2 px,grid;uniform vec3 back;uniform float range,ppm,focus,near,focusAt,front;
        float d(vec2 q){float z=textureLod(depth,q,0.).r;return near>0.?near*z/(near+range*(1.-z)):z;}
-       float coc(float z){float m=(z-focusAt)*range;return .30*(m<0.?smoothstep(front,front+5.,-m):1.-exp(-max(m-3.,0.)*.075))*ppm*focus;}
+       float coc(float z){float m=(z-focusAt)*range;return (m<0.?.30*smoothstep(front,front+5.,-m):back.x*(1.-exp(-max(m-back.y,0.)*back.z)))*ppm*focus;}
        void main(){float m=0.;for(int y=0;y<8;y++)for(int x=0;x<8;x++)m=max(m,coc(d(v+((vec2(float(x),float(y))+.5)/8.-.5)*grid)));gl_FragColor=vec4(m,0.,0.,1.);}` }));
   const TA = deep && new THREE.Scene().add(tileQuad(false)), TB = deep && new THREE.Scene().add(tileQuad(true)); let ta = null, tb = null; if (deep) for (const s of [TA, TB]) s.children[0].frustumCulled = false;
   let rt = null, W = 0, H = 0, samples = 4;

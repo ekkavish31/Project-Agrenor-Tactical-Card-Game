@@ -159,11 +159,16 @@ export function makeBlobs(THREE, Z = ZONE) {
     in: (x, z) => Math.hypot(x - Z.x, z - Z.z) < Z.r,
     add(x, y, z, r, lean, turn, col) { list.push([x, y, z, r, lean, turn, col]) },
     mesh(S) {
-      const g = new THREE.IcosahedronGeometry(1, 2); g.computeVertexNormals(); g.setAttribute('normal', g.attributes.position.clone());
-      const n = g.attributes.position.count; g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-      const m = new THREE.InstancedMesh(g, clayMaterial(THREE), list.length); m.name = 'r18-clay-bits'; d.rotation.order = 'YXZ';
+      // 27 Dec 2026 · a bit is 3 to 13 cm, a few dots of the screen: 20 triangles with a ball's own light do for a small one, 80 for a big one (was 180 for each), and
+      // one mesh per 24 m of ground, so that what the camera does not see costs nothing
+      const ball = k => { const g = new THREE.IcosahedronGeometry(1, k); g.setAttribute('normal', g.attributes.position.clone()); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g };
+      const balls = [ball(0), ball(1)], mat = clayMaterial(THREE), cells = new Map(); d.rotation.order = 'YXZ';
+      for (const b of list) { const k = (Math.max(...b[3]) > .07 ? 1 : 0) + '|' + Math.floor(b[0] / 24) + ',' + Math.floor(b[2] / 24); (cells.get(k) || cells.set(k, []).get(k)).push(b) }
+      for (const [k, list] of cells) {
+      const m = new THREE.InstancedMesh(balls[+k[0]], mat, list.length); m.name = 'r18-clay-bits';
       list.forEach(([x, y, z, r, lean, turn, col], i) => { d.position.set(x, y, z); d.scale.set(...r); d.rotation.set(lean, turn, 0); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.setRGB(...col)) });
-      m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); S.add(m); return list.length;
+      m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); S.add(m) }
+      return list.length;
     },
   };
 }

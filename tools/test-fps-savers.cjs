@@ -31,8 +31,34 @@ const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, se
     assert.equal(frame(16, who(), who('d'), who('b'), who('c')), 2, 'who comes back is painted; a thing without a key always is'); assert.deepEqual(shown(), ['b', 'c', 'd', 'thing']);
     let n = 0; for (let i = 0; i < 60; i++) n += frame(1000 / 60, who('b')); assert(n >= 8 && n <= 11, 'standing: about 10 a second, was 60: ' + n); n = 0; for (let i = 0; i < 60; i++) n += frame(1000 / 60, who('b', { moving: true })); assert(n >= 29 && n <= 31, 'walking: 30 a second: ' + n) }
 
+  /* v98.1703 · a picture that comes back (d.still) is painted once for everybody who shows it, and the bob only moves the quad */
+  { const V = () => ({ set() { }, copy() { }, setX() { }, setY() { }, getX: () => 0, getY: () => 0, y: 0 });
+    class Obj { constructor(g, m) { this.geometry = g; this.material = m || g; this.position = V(); this.scale = V(); this.center = V(); this.rotation = {}; this.matrix = V(); this.layers = V() } }
+    class Mat { constructor(o) { Object.assign(this, o); this.userData = {} } } let gone = 0;
+    const THREE = { PlaneGeometry: class { attributes = { uv: V(), position: V() } }, Mesh: Obj, Sprite: Obj, MeshBasicMaterial: Mat, SpriteMaterial: Mat, Color: Mat, Vector2: class { set() { } }, CanvasTexture: class { constructor(c) { this.image = c } dispose() { gone++ } } };
+    const { makeActors } = await load('js/town3d/actors3d.js'), S = { userData: {}, all: [], add(o) { this.all.push(o) } }, A = makeActors(THREE, S, { keep: 2e6 }), opt = { k: 1, ppu: 40, sharp: 1.5, feet: () => [0, 0, 0], toward: { x: 0, y: 1, z: 0 } };
+    const folk = (key, pic, bob = 0) => ({ key, x: 1, y: 1, look: '', moving: true, still: () => pic && { key: pic, bob }, draw: (g, still) => g.put(still ? pic : key + ' himself') }), shown = () => S.all.filter(o => o.visible && !o.name).map(o => o.material.map.image.pic).sort();
+    const frame = (...list) => { now += 40; const n = A.draw.painted; A.draw(list, opt); return A.draw.painted - n };
+    assert.equal(frame(folk('a', 'step1'), folk('b', 'step1')), 1, 'two people, one picture'); assert.deepEqual(shown(), ['step1', 'step1']);
+    assert.equal(frame(folk('a', 'step2'), folk('b', 'step1')), 1); assert.equal(frame(folk('a', 'step1', 1), folk('b', 'step2')), 0, 'the walk comes round: nothing is painted'); assert.deepEqual(shown(), ['step1', 'step2']);
+    const y = S.all.filter(o => o.visible && !o.name).map(o => o.center.y); assert(y[0] < y[1], 'the bob lifts the quad'); assert(S.userData.sunCards.every(c => !c.visible || /^step/.test(c.material.map.image.pic)), 'his shadow has the same picture');
+    assert.equal(frame(folk('a', null), folk('b', 'step2')), 1, 'who shines or fades is painted by himself'); assert.deepEqual(shown(), ['a himself', 'step2']);
+    for (let i = 0; i < 40; i++) frame(folk('a', 'p' + i)); assert(A.kept().bytes <= 2.5e6 && gone > 10, 'old pictures leave the graphics card'); A.forget(); assert.equal(A.kept().n, 0) }
+
+  /* v98.1714 · plants store their corners as shares of the model's size (Int16, normalized): the cells of the far lists have to know */
+  /* v98.1714 · a pane 1 cm behind its frame: both share cells, yet no triangle of the pane may borrow a corner of the frame */
+  { const { merged } = await load('js/town3d/far-models.js'), P = [], I = []; for (const z of [0, .01]) { const f = P.length / 3; for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) P.push(i * .05, j * .05, z); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const a = f + j * 9 + i; I.push(a, a + 1, a + 9, a + 1, a + 10, a + 9) } }
+    const r = merged({}, { attributes: { position: { array: new Float32Array(P), itemSize: 3, count: P.length / 3 } }, index: { array: new Uint16Array(I) } }, [.1, .1, .1]); assert(r.length && r.length < I.length / 2);
+    for (let k = 0; k < r.length; k += 3) assert(new Set([r[k], r[k + 1], r[k + 2]].map(v => v >= 81)).size === 1, 'pieces do not mix'); assert(r.some(v => v < 81) && r.some(v => v >= 81), 'both pieces stay') }
+  { const { merged, lighter } = await load('js/town3d/far-models.js'), attr = (array, normalized) => ({ array, itemSize: 3, count: array.length / 3, normalized });
+    class G { attributes = {}; setAttribute(k, v) { this.attributes[k] = v } setIndex(i) { this.index = i } } const THREE = { BufferGeometry: G, BufferAttribute: class { constructor(a) { this.array = a; this.count = a.length } } };
+    const N = 20, P = [], I = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) P.push(i / N, 0, j / N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; I.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1) }
+    const make = whole => { const g = new G(); g.setAttribute('position', whole ? attr(new Int16Array(P.map(v => Math.round(v * 32767))), true) : attr(new Float32Array(P))); g.setIndex({ array: new Uint16Array(I), count: I.length }); return g };
+    const L = { cell: .17, keep: .5 }, a = lighter(THREE, make(false), [1, 1, 1], L), b = lighter(THREE, make(true), [1, 1, 1], L); assert(a && b && a.index.count < I.length / 4, 'fewer triangles'); assert.equal(a.index.count, b.index.count, 'the same for both ways of storing');
+    assert(merged && /, QT\.step\.far, \{ front:/.test(fs.readFileSync(path.join(ROOT, 'village-3d.html'), 'utf8'))) }
+
   const live = fs.readFileSync(path.join(ROOT, 'js/field-live-gl.js'), 'utf8'); assert(/kept\?\.same === same\) return kept/.test(live) && /QT\.mode !== 'high' && !IM\.on/.test(live), 'the fight: pieces kept, light only while the camera moves');
   /* v98.1696 · a spell cut by the ground draws on the canvas that keeps the pieces: without this the fighters stood behind white blocks until the camera moved */
   const hit = fs.readFileSync(path.join(ROOT, 'js/field-live-hit.js'), 'utf8'); assert(/drawn\+\+; show\(mask\)/.test(hit) && /get drawn\(\)/.test(hit) && /const same = laid \+ '\|' \+ IM\.drawn/.test(live), 'the fight: pieces are drawn again after a spell used their canvas');
-  console.log('✓ pace · first quality step · people painted when they change');
+  console.log('✓ pace · first quality step · people painted when they change · shared pictures · far lists');
 })().catch(e => { console.error(e); process.exit(1) });
