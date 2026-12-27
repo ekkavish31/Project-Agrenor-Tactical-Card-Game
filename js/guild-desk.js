@@ -27,6 +27,12 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = m => { try { root.toast ? root.toast(m) : (document.getElementById('message') && (document.getElementById('message').textContent = m)) } catch (e) { } };
 
+  /* v98.1697 · the person at the counter, with a face: the registrar has the painted set of the story scenes (clerk), the others js/local-faces.js */
+  function greet(post, line) {
+    const st = STAFF[post], src = st.vendor === 'g1' ? 'assets/portraits/story/clerk-neutral.webp' : root.LocalFaces?.face(st.vendor)?.src;
+    return `<div class="gd-greet" style="display:flex;gap:12px;align-items:center;margin:0 0 10px">${src ? `<span style="flex:none;width:92px;height:104px;border-radius:10px;border:2px solid #b08a4a;background:#e9d9b2 url('${src}') 50% 0%/170% no-repeat"></span>` : ''}<div style="font-size:14px;line-height:1.55"><b>${esc(st.name)}</b> · ${esc(st.title)}<br>“${esc(line || st.lines[0])}”</div></div>`;
+  }
+
   /* ---------- contracts (same rules as js/interior.js) ---------- */
   function contract(S) {
     S.guild ||= {}; const d = day(), G = S.guild;
@@ -58,7 +64,7 @@
       d.innerHTML = `<div style="width:min(520px,94vw);max-height:90vh;overflow:auto;padding:16px 18px;border-radius:16px;background:linear-gradient(#f3e6c6,#e2cfa2);color:#3a2a14;box-shadow:0 24px 60px #000c;border:3px solid #7a5a2a">
         <button data-x style="float:right;background:none;border:0;font-size:20px;cursor:pointer">✕</button>
         <h2 style="margin:0 0 2px;font:800 21px AgThai,Georgia,serif">📜 งานกิลด์</h2>
-        <p style="margin:0 0 10px;font-size:13px;color:#6a5030">${esc(st.name)} · ${esc(st.title)}: “${esc(st.lines[a ? 1 : 0])}”</p>
+        ${greet('officer', st.lines[a ? 1 : 0])}
         ${a ? btn('turnin', done ? `✔ ส่งงาน ${esc(a.label)} · +${a.reward}💰` : `⏳ ${esc(a.label)} · ${k}/${a.n} · ◆ ฟ้าบนแผนที่โลกชี้ที่ล่า`, done ? '' : 'ล้มศัตรูบนแผนที่โลกให้ครบก่อน แล้วเดินกลับมาที่โต๊ะนี้') + (done ? '' : btn('drop', '✕ ยกเลิกงานนี้'))
           : G.offers.map((o, i) => btn('take:' + i, `📜 ${esc(o.label)} → ${o.reward}💰`, G.taken ? 'วันนี้รับงานไปแล้ว พรุ่งนี้มีงานใหม่' : '')).join('')}
         <p style="font-size:12px;color:#6a5030;margin:10px 0 0">งานใหม่ทุกวัน · รับได้ทีละงาน · นับจากศัตรูที่ล้มบนแผนที่โลก${G.done ? ' · ส่งงานสำเร็จแล้ว ' + G.done + ' ครั้ง' : ''}</p>${note ? `<p style="margin:8px 0 0;font-weight:700">${esc(note)}</p>` : ''}</div>`;
@@ -75,13 +81,13 @@
   function loadOnce(src, name) { return root[name] ? Promise.resolve(true) : new Promise(r => { const s = document.createElement('script'); s.src = src + '?v=' + (root.GAME_VERSION?.v || ''); s.onload = () => r(!!root[name]); s.onerror = () => r(false); document.head.append(s) }) }
   async function openBounty() {
     const ok = await loadOnce('js/bounties.js', 'Bounties'), lib = L(); if (!ok || !lib?.save) { toast('กระดานประกาศจับยังเปิดไม่ได้'); return }
-    const S0 = lib.save(); root.Bounties.panel(S0, 'fernvale', () => { lib.writeSave(S0); try { root.render?.() } catch (e) { } });
+    const S0 = lib.save(); root.Bounties.panel(S0, 'fernvale', () => { lib.writeSave(S0); try { root.render?.() } catch (e) { } }, greet('keeper'));
   }
   /* ---------- the registrar ---------- */
   async function register() {
     try { if (await root.Story?.guildFirst?.()) return } catch (e) { }
-    const st = STAFF.registrar, rank = 'F';
-    const html = `<p><b>${esc(st.name)}</b> · ${esc(st.title)}: “${esc(st.lines[0])}”</p><p>แรงก์ของคุณ: <b>${rank}</b> · สมุดผนึกใช้งานได้ปกติ</p><p class="muted small">สมุดผนึกแปลงของที่ใส่ลงไปเป็นการ์ด · เปิดดูได้ที่ปุ่ม 📖 สมุดผนึก</p>
+    const rank = 'F';
+    const html = `${greet('registrar')}<p>แรงก์ของคุณ: <b>${rank}</b> · สมุดผนึกใช้งานได้ปกติ</p><p class="muted small">สมุดผนึกแปลงของที่ใส่ลงไปเป็นการ์ด · เปิดดูได้ที่ปุ่ม 📖 สมุดผนึก</p>
       <p><button onclick="window.Story?.play?.('guildFirst')">🔁 ฟังคำอธิบายเรื่องสมุดผนึกอีกครั้ง</button></p>`;
     if (typeof villageDialog === 'function') villageDialog('เคาน์เตอร์ทะเบียน', html);
   }
@@ -89,7 +95,7 @@
     if (id === 'register') return register();
     if (id === 'contracts') return openContracts();
     if (id === 'bounty') return openBounty();
-    if (id === 'cards') { if (root.CardSources?.renderShop) return root.CardSources.renderShop(); toast('ตู้การ์ดยังไม่เปิด') }
+    if (id === 'cards') { if (root.CardSources?.renderShop) return root.CardSources.renderShop(greet('appraiser', STAFF.appraiser.lines[1])); toast('ตู้การ์ดยังไม่เปิด') }
   }
   /* the station list the main page shows for location 'guild' (js/station-actions.js) */
   const actions = () => [
@@ -98,6 +104,6 @@
     { id: 'bounty', name: ACTIONS.bounty, image: 'action-orders', kind: 'guild', cost: 'ทุกสัปดาห์', effect: 'ค่าหัวมอนสเตอร์' },
     { id: 'cards', name: ACTIONS.cards, image: 'action-buy', kind: 'guild', cost: '◉', effect: 'ซื้อการ์ดใหม่' }
   ];
-  root.GuildDesk = { STAFF, ACTIONS, contract, take, turnin, drop, progress, run, actions, openContracts, openBounty, register };
+  root.GuildDesk = { STAFF, greet, ACTIONS, contract, take, turnin, drop, progress, run, actions, openContracts, openBounty, register };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.GuildDesk;
 })(typeof window !== 'undefined' ? window : globalThis);

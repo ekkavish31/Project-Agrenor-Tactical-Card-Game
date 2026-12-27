@@ -42,7 +42,7 @@
   const DIRS = { SW: 'ซ้ายล่าง', SE: 'ขวาล่าง', NW: 'ซ้ายบน', NE: 'ขวาบน' }, STEP = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] };
   const MOMENTS = [['idle', 60, 'ยืน'], ['walk', 200, 'เดิน'], ['windup', 80, 'เริ่มง้าง'], ['windup', 400, 'ง้างสุด'], ['strike', 80, 'เริ่มฟาด'], ['strike', 400, 'ฟาดสุด'], ['guard', 300, 'กัน'], ['hit', 200, 'โดนตี'], ['down', 900, 'ล้ม']];
   const TABS = { live: 'ดูรวม', loop: 'ดูทุกท่า', job: 'อาชีพ', duel: 'จัดฉากต่อสู้', scene: 'เหตุการณ์', pose: 'ท่าถืออาวุธ', skill: 'โจมตีและสกิล', monster: 'มอนสเตอร์', card: 'การ์ด', vfx: 'VFX' };
-  /* v98.1698 · ดูทุกท่า: the poses in the order of a fight, and how long each is watched */
+  /* v98.1700 · ดูทุกท่า: the poses in the order of a fight, and how long each is watched */
   const CYCLE = [['idle', 1600, 'ยืน'], ['walk', 1920, 'เดิน'], ['windup', 600, 'ง้าง'], ['strike', 720, 'ฟาด'], ['guard', 720, 'กัน'], ['hit', 560, 'โดนตี'], ['down', 1400, 'ล้ม']];
   const JOB_ARMS = { warrior: 'axe', ranger: 'bow', mage: 'staff', cleric: 'tome', rogue: 'knife', guardian: 'sword' };
   const FXN = { sword: 'ดาบ', knife: 'มีด', blunt: 'ทุบ', spear: 'หอก', rapier: 'เรเปียร์', arrow: 'ธนู', shield: 'โล่', parry: 'ปัดป้อง', fire: 'ไฟ', ice: 'น้ำแข็ง', lightning: 'สายฟ้า', wind: 'ลม', water: 'น้ำ', earth: 'ดิน', holy: 'แสงศักดิ์สิทธิ์', dark: 'ความมืด', arcane: 'อาร์เคน', nature: 'ธรรมชาติ', chaos: 'เคออส', heal: 'รักษา', impact: 'แรงปะทะ', death: 'ล้ม' };

@@ -21,13 +21,15 @@
   /* v98.1025 · b:<kind> shares the authored battle boss portrait set. */
   for (const id of ["treant", "crystalKing", "bogHydra", "coralGolem", "frostQueen", "pumpkinBoss", "voidKing", "hunger", "byrexael", "wolf", "golem", "slime", "bandit", "kobold"]) PAINTED['b:' + id] = ['boss-' + id, STORY_FACES];
   for (const id of ['bryn', 'ella', 'joe', 'ken', 'finn', 'berg', 'shep', 'pim', 'tess', 'ash', 'pell', 'hugo']) PAINTED[id] = [id, STORY_FACES];
-  for (const id of ['ingrid', 'torben']) PAINTED[id] = ['story/' + id, ['neutral']];
+  for (const id of ['ingrid', 'torben']) PAINTED[id] = ['story/' + id, STORY_FACES];
   PAINTED.graven = PAINTED.grev;
   PAINTED.elder = PAINTED.oren;
   PAINTED.third = PAINTED.corvin;
   PAINTED.mage = PAINTED.serrien;
   /* v98.1015 · four authored expressions for the three remaining speakers. */
   for (const id of ['clerk', 'vera', 'boss']) PAINTED[id] = ['story/' + id, STORY_FACES];
+  /* v98.1697 · town people, side-quest people and guild staff (js/local-faces.js) */
+  if (root.LocalFaces) Object.assign(PAINTED, root.LocalFaces.SETS);
   const portraitFile = (set, mood) => 'assets/portraits/' + set + '-' + mood + '.webp';
   /* v98.204 · the hero's painted set follows the chosen look (HeroVariant): hero-<look>-<pose>.webp. Only looks that have a sheet are listed; the other keeps the code-drawn bust */
   const HERO_SETS = { male: ['hero-male', { neutral: 'talk', think: 'calm', happy: 'happy', angry: 'angry', surprised: 'worry', sad: 'sad' }], female: ['hero-female', { neutral: 'talk', think: 'calm', happy: 'happy', angry: 'angry', surprised: 'worry', sad: 'sad' }] };

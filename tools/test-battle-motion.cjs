@@ -20,7 +20,7 @@ for (const n of [1, 2, 4]) {
   assert.ok(w.v[0] < Math.max(...w.v) * .6 && w.v.at(-2) < Math.max(...w.v) * .7, 'a walk starts and ends slower'); assert.ok(w.ms < n / 4.2 * 1000 + 110, 'and costs under 0.11 s more: ' + w.ms);
   assert.ok(p.v[0] > p.v.at(-2) * 2, 'a push runs out'); assert.ok(Math.abs(p.ms - n / 5 * 1000) < 40 * n, 'in the same time: ' + p.ms); assert.ok(Math.abs(f.v[0] - f.v.at(-2)) < 1e-9);
 }
-/* v98.1698 · a walk with drawn steps gets no code hop on top, also when a setting asks for it; a one-picture walk keeps its soft one */
+/* v98.1700 · a walk with drawn steps gets no code hop on top, also when a setting asks for it; a one-picture walk keeps its soft one */
 { const P = vm.createContext({ localStorage: { getItem: () => JSON.stringify({ 'tactics.walk.se': { type: 'bob', amp: .3, speed: .6 } }) } }); vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/proc-motion.js'), 'utf8'), P);
   const c = P.ProcMotion.config; assert.equal(c('tactics.walk.se', { pose: 'walk', frames: 12 }), null); assert.equal(c('x', { pose: 'walk', frames: 8, npc: true }), null); assert.equal(c('tactics.walk.se', { pose: 'walk', frames: 1 }).type, 'bob');
   const hop = /p\.y \+ pm\.dy - \(([^;]*?)\) - \(u\.lift/.exec(take('drawAlly'))[1]; assert.match(hop, /!walkPic/, 'no hop over a drawn walk') }

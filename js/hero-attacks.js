@@ -34,7 +34,7 @@
   for (const name of ['bowdraw', 'read']) Object.assign(SETS.male[name], { backSrcs: [BASE + name + '-ne.webp'], backKey: name + '-ne', checkBack: true });
   /* v98.1689 · the two archers of the team draw the bow like the leads: one picture, front and rear */
   for (const who of ['ren', 'berg']) { const at = `assets/tactics/companion-attacks/${who}/bowdraw`; SETS[who] = { bowdraw: { srcs: [at + '.webp'], backSrcs: [at + '-ne.webp'], backKey: 'bowdraw-ne' } } }
-  /* v98.1698 · the picture the wind-up is HELD on = the one with the weapon farthest back. In the sets below that is picture 1 (picture 2 is the blow already on its way down or out,
+  /* v98.1700 · the picture the wind-up is HELD on = the one with the weapon farthest back. In the sets below that is picture 1 (picture 2 is the blow already on its way down or out,
      so the fighter stood charging with the weapon in front); picture 2 then opens the strike. In every other set picture 1 leads into picture 2, as drawn. front = SW / SE, back = NE / NW. */
   const HOLD1 = {
     male: { slash2: 'both', thrust2: 'both' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },

@@ -1,6 +1,6 @@
 <!-- v98.1676 · renders the pictures of the job page (agrenor-assets ui/jobs): put this file beside three/ (three@0.170) and a/ (the assets), then: node shot.cjs stage warrior … m-warrior … -->
 <!doctype html><body style="margin:0;background:#445"><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script><script type="module">
-import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const S=1240,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(S,S);document.body.append(R.domElement);
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.98;
 const sc=new T.Scene();sc.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.38;
@@ -31,13 +31,10 @@ add(stage,new T.CylinderGeometry(4.05,4.2,.42,96),[M('#fff',{map:wal}),M('#d8c8a
 add(stage,new T.CylinderGeometry(3.72,3.8,.34,96),[M('#fff',{map:wal}),M('#fff0d8',{map:flo}),M('#fff')],0,-.27);
 add(stage,new T.TorusGeometry(3.7,.07,12,120),gold,0,-.1,0,Math.PI/2);
 add(stage,new T.TorusGeometry(1.05,.045,12,90),gold,0,-.09,0,Math.PI/2);add(stage,new T.CylinderGeometry(1.0,1.04,.12,64),M('#efe0c0',{map:flo}),0,-.06);
-const groove=M('#8a6a3a',{metalness:.35,roughness:.5}),pos=ANG.map(a=>[Math.cos(a)*RAD,Math.sin(a)*RAD*.98]);
-for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const[a,b]=[pos[i],pos[j]],dx=b[0]-a[0],dz=b[1]-a[1];add(stage,new T.BoxGeometry(Math.hypot(dx,dz),.02,.045),groove,(a[0]+b[0])/2,-.092,(a[1]+b[1])/2,0,-Math.atan2(dz,dx))}
+const pos=ANG.map(a=>[Math.cos(a)*RAD,Math.sin(a)*(Math.sin(a)>.1?RAD*1.2:RAD*.98)]);/* the two front plinths stand further out, so their props do not hide the light of the side ones */
 const props={},holders={};
 ORD.forEach((id,i)=>{const[x,z]=pos[i];add(stage,new T.CylinderGeometry(.62,.72,.34,40),[M('#fff',{map:wl2}),M('#e8d8b8',{map:flo}),M('#fff')],x,.06,z);add(stage,new T.TorusGeometry(.6,.05,10,50),gold,x,.24,z,Math.PI/2);add(stage,new T.CylinderGeometry(.54,.54,.05,40),M(COL[id],{roughness:.45}),x,.25,z);
- const h=new T.Group(),e=E[id]();e.scale.setScalar(.92);e.position.y=1.08;e.rotation.x=-.28;h.add(e);add(h,new T.CylinderGeometry(.05,.09,.3,14),gold,0,.38);h.position.set(x,0,z);sc.add(h);holders[id]=h});
-const gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const put=async(n,x,z,s,ry=0,y=-.42)=>{try{const o=(await gl.loadAsync('a/village-town/3d/'+n+'.glb')).scene,b=new T.Box3().setFromObject(o),h=b.max.y-b.min.y;o.scale.multiplyScalar(s/h);o.position.set(x,y-b.min.y*s/h,z);o.rotation.y=ry;o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});stage.add(o)}catch(e){console.log('glb',n,e.message)}};
-await Promise.all([put('tree-round',-2.9,-3.5,2.9),put('tree-round-b',2.9,-3.5,2.9),put('war-banner',0,-3.9,3.0),put('kit-brazier',-3.55,-1.35,1.05),put('kit-brazier',3.55,-1.35,1.05),put('kit-herb-pots',-2.9,2.75,.6,.6),put('mira-book-stack',2.95,2.7,.5,-.6)]);
+ const h=new T.Group(),e=E[id]();e.scale.setScalar(.92);e.position.y=1.08;e.rotation.x=-.28;h.add(e);add(h,new T.CylinderGeometry(.05,.09,.3,14),gold,0,.38);h.position.set(x,0,z);if(id==='mage'||id==='cleric')h.scale.setScalar(id==='mage'?.8:.74);sc.add(h);holders[id]=h});
 const setMat=(o,f)=>o.traverse(m=>{if(m.isMesh)for(const k of[].concat(m.material))f(k)});
 const ghost=(o,g)=>setMat(o,m=>{m.colorWrite=!g;m.depthWrite=!g});
 window.snap=what=>{ // 'stage' | line id

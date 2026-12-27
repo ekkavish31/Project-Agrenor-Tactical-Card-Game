@@ -1,4 +1,4 @@
-/* v98.1698 · "ดูรวม" of battle-check.html (user, 27 Dec 2026: "ตัวพรีวิว ... ต่อเข้ากับ asset, animation ที่เกมจริงใช้อยู่ ... จะได้ไม่ต้องอัดคลิปใหม่ทุกครั้ง"): everybody of one group moving at once.
+/* v98.1700 · "ดูรวม" of battle-check.html (user, 27 Dec 2026: "ตัวพรีวิว ... ต่อเข้ากับ asset, animation ที่เกมจริงใช้อยู่ ... จะได้ไม่ต้องอัดคลิปใหม่ทุกครั้ง"): everybody of one group moving at once.
    Nothing is recorded: every card is drawn each frame by the game's own drawing code in the battle frame (MonsterArt, VillagerDraw, TownFolk), so a new picture or a new pose shows the next time the page is opened.
    A monster with no picture of the pose asked for is marked: that is the list of pictures still missing.
      CheckLive.groups() → [[id, name, head]]  ·  start({ W, id, dir, kinds, speed(), box, open(item id), lacks(names) })  ·  stop() */
