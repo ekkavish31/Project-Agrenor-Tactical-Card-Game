@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1710';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1717';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -141,6 +141,7 @@
     for (const pose of ['windup','strike']) im('assets/characters/hero-female/attack/'+pose+'-ne.webp');
     window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); window.BattleText?.preload();
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
+    for (const { key } of PARTY) if (window.WeaponAnchors?.get(key, 'victory', 'SW')) { im(cheerSrc(key)); im(cheerSrc(key, true)) }
     window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'hit', 'down', 'loot']);
   }
   /* embedded (world map): a black veil until the arena is ready, then tell the parent */
@@ -1064,7 +1065,7 @@
       aim(ids, z) { if (PROBE) PROBE.cam = ids ? { on: ids.map(id => st.units.find(u => u.id === id)).filter(Boolean), z: z || baseZoom() } : null },
       look(id) { const u = st.units.find(x => x.id === id); if (!u) return null; const t = now(); return { pose: u.pose, dir: u.dir, hp: u.hp, walking: !!u.walking, wp: u._wp || null, fx: effects.filter(e => e.by === u && t < e.start + e.duration).length, charging: glows.some(x => x.by === u && x.charge && t < x.t0 + x.dur), palm: !!u._palm, src: u._src } },
       running: () => { const t = now(); return effects.some(e => t < e.start + e.duration) || st.units.some(u => holding(u) || u._act || u.walking) },
-      pose(id, pose, dir) { const u = st.units.find(x => x.id === id); if (!u) return; if (PROBE) PROBE.walk = null; u.walking = false; if (pose === 'walk') { if (PROBE) PROBE.walk = u; pose = 'idle' } u.idle0 = null; u._keep = null; u._act = null; u.face = u.dir = u.frontDir = dir; if (pose === 'down') u.hp = 0; else { u.hp = u.shown = u.maxHp; u.deadAt = 0 } u.pose = pose },
+      pose(id, pose, dir) { const u = st.units.find(x => x.id === id); if (!u) return; if (PROBE) PROBE.walk = null; u.walking = false; if (pose === 'walk') { if (PROBE) PROBE.walk = u; pose = 'idle' } u.idle0 = null; u._keep = null; u._act = pose === 'victory' ? { kind: 'victory' } : null; if (u._act) pose = 'idle'; u.face = u.dir = u.frontDir = dir; if (pose === 'down') u.hp = 0; else { u.hp = u.shown = u.maxHp; u.deadAt = 0 } u.pose = pose },
       status(id, k) { const u = st.units.find(x => x.id === id); if (u) { u.sts = k ? { [k]: 99 } : {}; refresh() } return !!u },
       evolves: () => Object.keys(EVOLVE), state: () => st,
       screen: id => { const u = st.units.find(x => x.id === id); return u ? screenOf(u) : null },
@@ -1589,6 +1590,7 @@
      The fight is over, so the step changes no rule. Called at the last blow and again by finish(), for fights that end another way. */
   function victoryView() {
     if (st.outcome !== 'win') return; document.getElementById('tipCard')?.remove();
+    for (const u of [FB.hero(st), ...FB.allies(st)]) if (u && u.hp > 0) u._act = { kind: 'victory' };   // the whole team cheers, not only the lead
     const h = FB.hero(st); if (!h || h.hp <= 0) return;
     const hp = project(h.vu, h.vv), e = project(h.vu + 1, h.vv), s = project(h.vu, h.vv + 1), w = Math.max(Math.abs(e.x - hp.x), Math.abs(s.x - hp.x)), t = Math.max(Math.abs(e.y - hp.y), Math.abs(s.y - hp.y));   // one cell on the screen, whichever way the camera looks
     const over = (u, v) => { const p = project(u, v); return Math.abs(p.x - hp.x) < w * .9 && Math.abs(p.y - hp.y) < t * 3 };
@@ -2616,9 +2618,12 @@
     if (H?.cell) { const sheet = im(window.CompanionAttacks?.files(u.key)), flip = u.dir === 'SE' || u.dir === 'NW'; return sheet ? { pic: sheetCell(sheet, ...H.cell), flip, at: { x: flip ? 1 - H.x : H.x, y: H.y, a, layer: back ? 'under' : 'over' }, k: 1 } : null }
     const src = `assets/tactics/${u.key}_${u.dir.toLowerCase()}_${own}.webp`, pic = im(src), at = WA.get(u.key, own, u.dir, wk); return pic && at ? { pic, flip: false, at: { ...at, a }, k: (CS?.frameFactor?.(src) || 1) * (CS?.poseFactor(u.key, own, null, u.dir) || 1) } : null;
   }
-  function drawReadyHold(g, u, t, p) {
+  /* v98.1717 · the won fight: the companions' own cheer, the weapon in the raised fist. Two pictures each (front as SW, rear as NE, the others mirrored) on a canvas 1.25 × the standing one, so the arm fits (tools/cut-victory-poses.py) */
+  const CHEER_K = 1.25, cheerSrc = (key, back) => `assets/tactics/${key}_${back ? 'ne' : 'sw'}_victory.webp`;
+  function cheerPicture(u, wk) { const pic = im(cheerSrc(u.key, ['NE', 'NW'].includes(u.dir))), at = window.WeaponAnchors?.get(u.key, 'victory', u.dir, wk); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: CHEER_K } : null }
+  function drawReadyHold(g, u, t, p, cheer) {
     const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(); if (!wk || !WA || !A) return false;
-    const R = readyPicture(u, wk); if (!R) return false; u._drawn = READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
+    const R = cheer ? cheerPicture(u, wk) : readyPicture(u, wk); if (!R) return false; u._drawn = !cheer && READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
     const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * .9375, pm = poseMotion(u, t), an = WA.gripped(R.at, W);
     const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: pic, left, top, w: size, h: size, flip, x: p.x + pm.dx, lift: u.lift });
     g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .5);
@@ -2627,7 +2632,7 @@
     if (an.layer !== 'over') WA.draw(g, wi, W, an, size, left, top);
     body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() }
     if (an.layer === 'over') { WA.draw(g, wi, W, an, size, left, top); if (wk !== 'tome') WA.fistDraw(g, pic, flip, an, size, left, top) }
-    g.restore(); bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0'); return true;
+    g.restore(); bar(g, p, p.y - size / artK * (cheer ? .97 : .8), u.shown / u.maxHp, '#7fc8a0'); return true;
   }
   const VILLAGE_STAND = new Set(['ren', 'nadia', 'sigrid', 'orla', 'olwen']);   /* their standing picture is the village one */
   const standPic = u => im(VILLAGE_STAND.has(u.key) ? `assets/village-town/npc/${u.key}/${u.dir.toLowerCase()}-stand.webp` : `assets/tactics/${u.key}_${u.dir.toLowerCase()}_idle.webp`);
@@ -2638,6 +2643,7 @@
       if (tab) { SPR_TABLE = tab; try { drawHero(g, u, t) } finally { SPR_TABLE = null } return }
     }
     const p = project(u.vu, u.vv), back = ['NE', 'NW'].includes(u.dir), flip = ['SW', 'NW'].includes(u.dir), pose = u.hp <= 0 ? 'down' : u.walking ? 'idle' : (['windup', 'strike', 'hit', 'guard'].includes(u.pose) ? u.pose : 'idle');
+    if (!OLDPOSE && u._act?.kind === 'victory' && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p, true)) return;
     if (!OLDPOSE && !u._rdy && !u.walking && drawCompanionAttack(g, u, t, p, pose)) return;
     if (!OLDPOSE && u._rdy && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p)) return;
     /* pose review 26 Dec 2026 · the companions that joined later walk and stand through the same drawing as the first four: the village drawing made them 11–14 % smaller and left their weapon out at every step */
