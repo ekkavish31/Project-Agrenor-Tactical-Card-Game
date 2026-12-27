@@ -1,12 +1,8 @@
-// node tools/world-map-3d/check-lands.mjs : what the lands of the main map (js/world3d/lands.js) change for towns, quests, danger and the wall of Nor'Qrad. Needs python3 with PIL.
-import fs from 'fs';import {execSync} from 'child_process';import vm from 'vm';
+// node tools/world-map-3d/check-lands.mjs : what the lands of the main map (NORCHORTAL_K2.lands) change for towns, quests, danger and the wall of Nor'Qrad.
+import fs from 'fs';import vm from 'vm';
 const R=new URL('../../',import.meta.url).pathname;globalThis.window=globalThis;
 for(const f of ['world-norchorthal','world-norchorthal-k2','world-scale','world-gen'])vm.runInThisContext(fs.readFileSync(R+'js/'+f+'.js','utf8'));
-const G=WorldGen;fs.writeFileSync('/tmp/lands-mod.mjs',fs.readFileSync(R+'js/world3d/lands.js','utf8').replace(/import .*fetch3d.*\n/,'const get3d=0;\n'));
-const {repaint}=await import('/tmp/lands-mod.mjs');
-const J=JSON.parse(fs.readFileSync(R+'data/world-r20/lands.json'));const raw=execSync(`python3 -c "from PIL import Image;import sys;sys.stdout.buffer.write(Image.open('${R}data/world-r20/lands.webp').convert('L').tobytes())"`,{maxBuffer:1e8});
-const L={w:J.w,h:J.h};J.tiles.forEach((n,i)=>{const v=L[n]=new Float32Array(J.w*J.h),ox=(i%4)*J.w,oy=(i>>2)*J.h;for(let y=0;y<J.h;y++)for(let x=0;x<J.w;x++)v[y*J.w+x]=raw[(oy+y)*J.w*4+ox+x]/255});
-const A=G.generate(1),B=G.generate(1),ch=repaint(B,G,L,{x0:-20,z0:-20,s:.5});
+const G=WorldGen,A=G.generate(1,{lands:false}),B=G.generate(1),ch=Object.values(B.tiles).filter(t=>t.was).map(t=>({t,from:t.was,to:t.biome}));ch.foes=Object.values(B.tiles).filter(t=>t.enc?.foe&&t.enc.foe!==A.tiles[t.c+','+t.r].enc.foe).length;
 const pass=t=>G.BIOME[t.biome].pass,all=w=>Object.values(w.tiles);
 console.log('hexes',all(A).length,'changed',ch.length,'foes swapped',ch.foes,'battles',all(A).filter(t=>t.enc?.type==='battle').length);
 const cnt={};for(const c of ch){const k=c.from+'>'+c.to;cnt[k]=(cnt[k]||0)+1}console.log(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,24).join('  '));

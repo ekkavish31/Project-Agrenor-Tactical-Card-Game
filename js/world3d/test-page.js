@@ -1,13 +1,13 @@
 // world-r20-test.html: the whole 3D world map without the game round it, to measure how smooth it runs. Saves nothing.
 import { makeView, toUnit, toPx } from './view.js';
 import { get3d } from '../town3d/fetch3d.js';
-import { loadLands, repaint } from './lands.js';
+import { loadLands } from './lands.js';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), G = window.WorldGen, json = f => get3d(f, { as: 'json' }), note = (t, k) => { if (!$('loadText')) return; $('loadText').textContent = t; $('load').querySelector('i').style.width = k * 100 + '%' };
 const HW = Math.sqrt(3) * 36, center = (c, r) => ({ x: 4 + HW * (c + .5 * (r & 1)) + HW / 2, y: 40 + 54 * r }), SIZE = 92;
 async function start() {
   // two maps to compare: the game's own hexes (old) and the lands of the main map v6.9 (new); the other one is made when it is first asked for
-  const maps = {}, build = async (kind, canvas) => { const world = G.generate(1), lands = kind === 'new' ? await loadLands() : null, changed = lands ? repaint(world, G, lands, { x0: -20, z0: -20, s: .5 }) : []; return maps[kind] = { kind, world, changed, canvas, v: await makeView({ world, G, canvas, lands, step: note }) } };
+  const maps = {}, build = async (kind, canvas) => { const world = G.generate(1, { lands: kind === 'new' }), lands = kind === 'new' ? await loadLands() : null; return maps[kind] = { kind, world, canvas, v: await makeView({ world, G, canvas, lands, step: note }) } };
   let now = await build(Q.get('land') === 'old' ? 'old' : 'new', $('land')), { v, world } = now;
   const HERO = await json('data/world-r20/hero.json'), frames = await loadFrames(HERO);
   const over = $('over'), g = over.getContext('2d'), stops = [{ ...world.home, name: 'เฟิร์นเวล' }, ...world.towns, ...world.dests], start = center(world.home.c, world.home.r), cam = { ...start, z: 1.9 }, me = { ...start, dir: 'SE', way: [], t: 0 }; let W, H, day = 0, fog = false, stop = 0, dots = [], free = false, tour = false, busy = false;
@@ -35,7 +35,7 @@ async function start() {
   await v.settle(cam, i => note('กำลังวางเมืองและป่า', .75 + Math.min(.24, i / 160))); step(0, .016, 0); show(); $('load').remove();
   let last = 0, n = 0, t0 = 0, worst = 0; const frame = t => { requestAnimationFrame(frame); const gap = t - last; last = t; if (busy) return; step(t, Math.min(.05, gap / 1000), gap); n++; worst = Math.max(worst, gap); if (t - t0 > 1000) { $('fps').textContent = Math.round(n * 1000 / (t - t0)) + ' เฟรม/วินาที'; $('more').textContent = `ช้าสุด ${Math.round(worst)} ms · ${(v.tris / 1e6).toFixed(2)} ล้านสามเหลี่ยม · ${v.calls} ชิ้น · ${v.gpu}`; n = worst = 0; t0 = t; show() } };
   if (Q.get('still') !== '1') requestAnimationFrame(t => { last = t0 = t; requestAnimationFrame(frame) });
-  window.WR = { get kind() { return now.kind }, get v() { return v }, changed: now.changed, cam, me, world, center, toPx, step, setFog, day: d => { day = d }, free: f => { free = f } };
+  window.WR = { get kind() { return now.kind }, get v() { return v }, cam, me, world, center, toPx, step, setFog, day: d => { day = d }, free: f => { free = f } };
 }
 async function loadFrames(HERO) {
   const imgs = new Map(), get = src => { if (!imgs.has(src)) imgs.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src })); return imgs.get(src) }, out = {};

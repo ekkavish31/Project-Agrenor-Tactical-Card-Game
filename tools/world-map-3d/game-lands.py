@@ -19,7 +19,8 @@ def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t
 mix = lambda a, b, t: a + (b - a) * t[..., None]
 # the painting, put together as painted() does in world-map-3d.src.html
 x, z, k, _, _ = J['skin']['UB']; m = cut(J['skin']['u'], x, z, k, k); x, z, k, _, _ = J['north']['NP']; q = cut(J['north']['np'], x, z, k, k); a = q[..., 3] / 255 * (1 - sm(-720, -480, Z)); m = mix(m, q[..., :3], a)
-x, z, kx, kz, w, h = J['paint']['HD']; e = np.minimum.reduce([X - x, x + w * kx - X, Z - z, z + h * kz - Z]); m = mix(m, cut(J['paint']['hd'], x, z, kx, kz), sm(0, 30, e) * (1 - (1 - sm(z, z + 200, Z)) * sm(0, .3, a)))
+x, z, kx, kz, w, h = J['paint']['HD']; e = np.minimum.reduce([X - x, x + w * kx - X, Z - z, z + h * kz - Z]); rng = np.random.default_rng(20261227); octave = lambda sig: (lambda q: q / q.std())(nd.gaussian_filter(rng.standard_normal((H, W)), sig, mode='wrap'))   # sig in dots, two to a unit
+m = mix(m, cut(J['paint']['hd'], x, z, kx, kz), sm(0, 30, e) * (1 - (1 - sm(z, z + 200, Z)) * sm(0, .3, a)))
 # what grows or lies there, read from its colour
 lum = lambda p: p @ [.3, .59, .11]; r, g, b = np.moveaxis(m, 2, 0); l = lum(m)
 wet = ((b > r + 22) & (b > g + 8) & (l < 110)) | nd.binary_opening((l < 34) & (b >= g) & (b > r) | (b > r + 18) & (b > g + 4) & (l < 150) & (high < 9)); lab, k = nd.label(wet, np.ones((3, 3))); size = np.bincount(lab.ravel()); size[0] = 0; wet = size[lab] >= 40   # tarns of the northern painting are too small to show
@@ -30,6 +31,11 @@ wide = soft(2.2); wood = (1 - sm(68, 84, lum(wide))) * sm(9, 19, wide[..., 1] - 
 core = lambda t: np.minimum(t, nd.gaussian_filter(nd.grey_opening(t, 7), 1.5) * 1.3); wood, snow = core(wood), core(snow)   # no thin rims along the shore
 snow = np.clip(snow * .35 + nd.gaussian_filter(snow, 6) * .65, 0, 1)   # the snow thins out over some 30 km
 far = soft(5); warm = np.clip(.18 + (far[..., 0] - far[..., 1] + 12) / 44 + (lum(far) - 105) / 260, 0, 1); range_ = nd.gaussian_filter(sm(14, 30, nd.gaussian_filter(high, 4)) * sm(8, 20, nd.gaussian_filter(relief, 4)), 1.5)
+# the painting's borders run too straight for the game's camera: they wander a few hexes, and break into patches where two lands meet; crags stand before the foot of a range (creator 27 Dec 2026)
+jj, ii = np.mgrid[0:H, 0:W].astype(float); shift = lambda: 9 * octave(26) + 4.5 * octave(10) + 2 * octave(4); wx, wz = shift(), shift(); rough = .55 * octave(9) + .35 * octave(4) + .2 * octave(2)
+def loose(t, soft_, ragged):
+    q = nd.gaussian_filter(nd.map_coordinates(t, [jj + wz, ii + wx], order=1, mode='nearest'), soft_); return sm(.22, .78, q + rough * ragged * 4 * q * (1 - q))
+wood, snow, rock, ash = loose(wood, 3, .30), loose(snow, 11, .34), np.maximum(loose(rock, 9, .36), .85 * sm(.35, 1.25, octave(8) + .5 * octave(3) + 1.1 * nd.gaussian_filter(rock, 14)) * sm(.02, .22, nd.gaussian_filter(rock * (range_ > .2), 24))), loose(ash, 4, .25); range_ = nd.gaussian_filter(range_, 7)
 T = [wood, snow, rock, ash, nd.gaussian_filter(1. * wet, .7), warm, range_, 0 * warm]; T = [np.round(np.clip(t, 0, 1) * 255).astype(np.uint8) for t in T]
 im = Image.fromarray(np.vstack([np.hstack(T[:4]), np.hstack(T[4:])])); out = ROOT + '/data/world-r20/lands.webp'; im.convert('RGB').save(out, quality=82, method=6)
 json.dump({'w': W, 'h': H, 'tiles': ['forest', 'snow', 'rock', 'ash', 'water', 'warm', 'range'], 'across': 4, 'from': 'v6.9'}, open(ROOT + '/data/world-r20/lands.json', 'w')); print(os.path.getsize(out) // 1024, 'KB', im.size)
