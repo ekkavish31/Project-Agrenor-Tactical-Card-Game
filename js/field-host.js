@@ -170,11 +170,20 @@ window.FieldHeight = (function () {
   const RAMPB = .36;   /* cells: how far the ramp of a bridge reaches onto the bank */
   function arch(u, v) { const cu = Math.floor(u), cv = Math.floor(v); if (deck(cu, cv)) return archIn(cu, cv, u, v); if (FLATB) return 0; let y = 0;
     for (const [du, dv, e] of [[1, 0, cu + 1 - u], [-1, 0, u - cu], [0, 1, cv + 1 - v], [0, -1, v - cv]]) { if (e >= RAMPB) continue; const D = deck(cu + du, cv + dv); if (D && D.alongV === !!dv && !isWater(cu, cv)) y = Math.max(y, archIn(cu + du, cv + dv, du ? cu + (du > 0 ? 1 : 0) : u, dv ? cv + (dv > 0 ? 1 : 0) : v) * (1 - e / RAMPB)) } return y }
+  /* 27 Dec 2026 (user: no flat fields): open ground swells and sinks a little. It dies out towards steps, slopes, water, bridges and boards, so a rule level still reads as a step. Only the look, like the bridges.
+     swell(u, v) = how much higher (sub-levels) the ground is at (u, v) */
+  const HUMPS = new Map(), SWELL = .34 / 1.592 * CELLH, hsh = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + n * 7.3) * 43758.5453; return s - Math.floor(s) }, ease = t => t * t * (3 - 2 * t);
+  const hump = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = ease(x - i), b = ease(y - j); return (hsh(i, j) * (1 - a) + hsh(i + 1, j) * a) * (1 - b) + (hsh(i, j + 1) * (1 - a) + hsh(i + 1, j + 1) * a) * b };
+  /* 0 … 1 at the corner where the cells (a − 1 … a, b − 1 … b) meet */
+  function free(a, b) { const k = a + ',' + b; if (HUMPS.has(k)) return HUMPS.get(k); const F = window.FieldR19, q = t => Math.max(-R, Math.min(R, t)); let k1 = 1, L = null;
+    for (const [u, v] of [[a, b], [a - 1, b], [a, b - 1], [a - 1, b - 1]].map(p => p.map(q))) { const l = level(u, v), m = map.mat?.[idx(u, v)] || 0; if (L == null) L = l; if (l !== L || ramp(u, v) || isWater(u, v) || isDeck(u, v) || m > 2 || F?.plank && l >= F.plank) { k1 = 0; break } if (m === 1 || F?.paved?.(u, v, l)) k1 = Math.min(k1, .55) }
+    HUMPS.set(k, k1); return k1 }
+  function swell(u, v) { if (FLATB) return 0; const a = Math.floor(u), b = Math.floor(v), f = ease(u - a), g = ease(v - b), k = (free(a, b) * (1 - f) + free(a + 1, b) * f) * (1 - g) + (free(a, b + 1) * (1 - f) + free(a + 1, b + 1) * f) * g; return k ? k * SWELL * Math.max(0, Math.min(1, hump(u * .42 + 3.7, v * .42 + 8.1) * 1.5 - .25)) : 0 }
   /* a cell's four corners on the ground, bridges included */
-  function cornersAt(u, v) { const i = idx(u, v), c = i >= 0 ? T.corners(map, i) : [0, 0, 0, 0], D = deck(u, v); return !D ? c : [[u, v], [u + 1, v], [u + 1, v + 1], [u, v + 1]].map((p, k) => c[k] + (D.len === 1 ? archIn(u, v, u + .5, v + .5) * .9 : archIn(u, v, ...p))) }
+  function cornersAt(u, v) { const i = idx(u, v), c = i >= 0 ? T.corners(map, i) : [0, 0, 0, 0], D = deck(u, v); const at4 = [[u, v], [u + 1, v], [u + 1, v + 1], [u, v + 1]]; if (!D) return i < 0 ? c : c.map((y, k) => y + swell(...at4[k])); return at4.map((p, k) => c[k] + (D.len === 1 ? archIn(u, v, u + .5, v + .5) * .9 : archIn(u, v, ...p))) }
   function liftAt(u, v) {
     const cu = Math.floor(u), cv = Math.floor(v), L = sub(cu, cv), fu = u - cu - .5, fv = v - cv - .5;
-    let y = (T.surfaceAt(map, u, v) + arch(u, v)) * PX;
+    let y = (T.surfaceAt(map, u, v) + arch(u, v) + swell(u, v)) * PX;
     if (ramp(cu, cv)) return y;
     for (const [f, du, dv] of [[fu, Math.sign(fu), 0], [fv, 0, Math.sign(fv)]]) {
       const e = Math.abs(f); if (e < .3 || !(du || dv) || ramp(cu + du, cv + dv)) continue;
@@ -212,7 +221,7 @@ window.FieldHeight = (function () {
       const c = { u: a - R, v: b - R }; if (!prefer) return c; if (!first) first = c; const e = prefer.get?.(c.u + ',' + c.v); if (e && e.cost > 0) return c }
     return first;
   }
-  return { map, get view() { return view }, get meta() { return meta }, setView, hit, sub, level, deck, archIn, arch, cornersAt, liftAt, lift: (u, v) => sub(u, v) * PX, R, n, STEP: ST };
+  return { map, get view() { return view }, get meta() { return meta }, setView, hit, sub, level, deck, archIn, arch, swell, cornersAt, liftAt, lift: (u, v) => sub(u, v) * PX, R, n, STEP: ST };
 })();
 
 function blockedBase(u, v) { const c = FIELD.cells.get(FIELD.key(Math.floor(u), Math.floor(v))); return !c || c.k === 'blocked' }

@@ -66,6 +66,8 @@
       for (let k = 0; k < L; k++) for (let d = 0; d < wide; d++) { const u = along ? k : row + d, v = along ? row + d : k; if (inside(m, u, v) && !keep(u, v)) cells.push(v * m.w + u) }
       const pos = i => along ? i % m.w : (i / m.w) | 0, at = k => cells.filter(i => pos(i) === k);
       let bridges = cells.filter(i => m.flat[i]);
+      /* where the river runs along the road the whole road would become one long flat deck: keep a crossing every five cells */
+      { const on = new Set(bridges.map(pos)), drop = new Set(); for (let k = 0; k < L; k++) { if (!on.has(k) || on.has(k - 1)) continue; let e = k; while (on.has(e + 1)) e++; if (e - k > 3) for (let q = k; q <= e; q++) if ((q - k) % 5 !== 2) drop.add(q) } if (drop.size) bridges = bridges.filter(i => !drop.has(pos(i))) }
       if (!bridges.length || attempt >= 2) bridges = bridges.concat(at(L >> 1));          // later tries: more crossings
       if (attempt >= 3) bridges = bridges.concat(at(2 + ((r() * (L - 4)) | 0)), at(attempt % 2 ? 2 : L - 3));
       for (const i of cells) { m.ramp[i] = 0; m.stair[i] = 0; if (bridges.includes(i)) { m.levels[i] = Math.max(1, Math.min(ST, m.levels[i])); m.mat[i] = 2; m.blocked[i] = 0; m.water[i] = 0 } else { m.levels[i] = 0; m.water[i] = 1; m.blocked[i] = 1; m.mat[i] = 0 } }

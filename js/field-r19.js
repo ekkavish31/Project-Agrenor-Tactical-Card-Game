@@ -26,28 +26,49 @@ const at = (u, v) => CELLS.get(kk(u, v)), cl2 = q => max(-R, min(R, q)), near = 
 const hs = (x, y) => { const s = sin(x * 127.1 + y * 311.7) * 43758.5453; return s - floor(s) }, nz = (x, y) => { const i = floor(x), j = floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return (hs(i, j) * (1 - a) + hs(i + 1, j) * a) * (1 - b) + (hs(i, j + 1) * (1 - a) + hs(i + 1, j + 1) * a) * b };
 const isPlank = c => c.mat === 2 || !!T.plank && c.level >= T.plank && walk(c), isWet = c => !!c.water, isPaved = c => c.mat ? c.mat !== 2 : !!T.paved?.(c.u, c.v, c.level) && c.ch !== 'x' && c.ch !== '~' && !isPlank(c);
 /* level (rule levels) of a cell's ground at a point: a slope climbs half a level on either side of its middle · under water and bridges lies the bed */
-const FH = window.FieldHeight || { deck: () => null, archIn: () => 0, STEP: 2 }, RAMP = window.TerrainHeight.RAMP_DIR, BED = -1.15, WET = -.4, ashlar = c => T.cliff === 'ashlar' || c.mat > 2;
+const FH = window.FieldHeight || { deck: () => null, archIn: () => 0, swell: () => 0, STEP: 2 }, RAMP = window.TerrainHeight.RAMP_DIR, BED = -1.15, WET = -.4, ashlar = c => T.cliff === 'ashlar' || c.mat > 2;
 function topAt(u, v, x, z) { const c = near(u, v); if (c.water || c.mat === 2) return BED; if (!c.ramp) return c.level; const [a, b] = RAMP[c.ramp]; return c.level + max(-.5, min(.5, ((x - cx(u)) * a + (z - cx(v)) * b) / CELL)) }
 /* where people stand: height at the middle of a cell and how it leans (metres per metre) · js/field-live-gl.js tells ground from things with it */
-const floorAt = (u, v) => { const c = near(u, v), [a, b] = RAMP[c.ramp || 0] || [0, 0]; const D = FH.deck(c.u, c.v); if (D) { const e = .5, y = (p, q) => FH.archIn(c.u, c.v, c.u + .5 + p, c.v + .5 + q) / FH.STEP * LV; return [c.level * LV + y(0, 0) * (D.len === 1 ? .9 : 1), D.len === 1 || D.alongV ? 0 : (y(e, 0) - y(-e, 0)) / CELL, D.len === 1 || !D.alongV ? 0 : (y(0, e) - y(0, -e)) / CELL] } return [(c.water ? WET : c.level) * LV, a * LV / CELL, b * LV / CELL] };
+const floorAt = (u, v) => { const c = near(u, v), [a, b] = RAMP[c.ramp || 0] || [0, 0]; const D = FH.deck(c.u, c.v); if (D) { const e = .5, y = (p, q) => FH.archIn(c.u, c.v, c.u + .5 + p, c.v + .5 + q) / FH.STEP * LV; return [c.level * LV + y(0, 0) * (D.len === 1 ? .9 : 1), D.len === 1 || D.alongV ? 0 : (y(e, 0) - y(-e, 0)) / CELL, D.len === 1 || !D.alongV ? 0 : (y(0, e) - y(0, -e)) / CELL] } const x = cx(u), z = cx(v), e = CELL * .4; return [(c.water ? WET : c.level) * LV + swell(x, z), a * LV / CELL + (swell(x + e, z) - swell(x - e, z)) / (2 * e), b * LV / CELL + (swell(x, z + e) - swell(x, z - e)) / (2 * e)] };
+/* metres the open ground swells at a point (js/field-host.js) */
+function swell(x, z) { const m = (R + .5) * CELL - .001; return FH.swell(max(-m, min(m, x)) / CELL + .5, max(-m, min(m, z)) / CELL + .5) / FH.STEP * LV }
 /* height of a bridge's deck at a point of its cell c (js/field-host.js bows it) */
 const deckY = (c, x, z) => c.level * LV + FH.archIn(c.u, c.v, x / CELL + .5, z / CELL + .5) / FH.STEP * LV;
 /* height of the land: each cell flat at its level, its rim rounded down to a lower neighbour inside the higher cell (so nobody ever stands on a slope that the rules call flat) */
 /* 27 Dec 2026 (user: no exact squares): the outer corners of raised natural ground are round and river banks wander. Only the look: cells, heights and where people stand do not change.
    A corner of cell (u, v) is outer when the ground falls on both its sides; boards and the banks beside a bridge keep their corners (laid stone turns them too: a round bastion, not a box). ?soft=0 = as before, to compare */
 const SOFT = new URLSearchParams(location.search).get('soft') !== '0', CR = .5 * CELL, CORNER = new Map(), falls = (u, v, a, b) => { const c = near(u, v), n = near(u + a, v + b); return !c.water && n.mat !== 2 && !n.ramp && (n.water || c.level - n.level > .3) };
-function corner(u, v, sx, sz) { const k = kk(u, v) + sx + sz; let on = CORNER.get(k); if (on == null) { const c = near(u, v); CORNER.set(k, on = SOFT && !c.ramp && !isPlank(c) && c.mat !== 2 && falls(u, v, sx, 0) && falls(u, v, 0, sz) && (near(u + sx, v + sz).water || near(u + sx, v + sz).level < c.level)) } return on }
+function corner(u, v, sx, sz) { const k = kk(u, v) + sx + sz; let on = CORNER.get(k); if (on == null) { const c = near(u, v); CORNER.set(k, on = SOFT && !c.ramp && c.mat !== 2 && falls(u, v, sx, 0) && falls(u, v, 0, sz) && (near(u + sx, v + sz).water || near(u + sx, v + sz).level < c.level)) } return on }
 /* a point of the square cell → its place on the rounded one (dir 1), or back (dir -1) */
 function round2(u, v, x, z, dir = 1) { const X = x - cx(u), Z = z - cx(v), sx = X < 0 ? -1 : 1, sz = Z < 0 ? -1 : 1, m = CELL / 2 - CR, a = abs(X) - m, b = abs(Z) - m; if (a <= 0 || b <= 0 || !corner(u, v, sx, sz)) return null; const k = pow(max(a, b) / hypot(a, b), dir); return [cx(u) + sx * (m + a * k), cx(v) + sz * (m + b * k)] }
 const bankIn = (x, z) => SOFT ? .62 * max(0, nz(x * .5 + 3.1, z * .5 + 9.7) * 1.9 - .5) : 0;   /* how far (m) the water has eaten into the bank here */
 /* the same for a step or a cliff of natural ground: how far its rim has worn back from the straight line of the cells towards (a, b) */
-function wornIn(u, v, a, b, x, z) { if (!SOFT) return 0; const c = near(u, v), n = near(u + a, v + b); if (c.mat === 2 || isPlank(c)) return 0; const k = T.auto && c.mat === 3 && walk(c) && c.level - n.level > .3 ? 1.2 : 1; if (n.water && k === 1) return c.level > .6 || c.mat > 2 ? 0 : bankIn(x, z); return k === 1 && ashlar(c) || c.ramp || n.ramp || n.mat === 2 || c.level - n.level < .3 ? 0 : .40 * k * meets(u, v, a, b, x, z) * max(0, nz(x * .47 + 21.3, z * .47 + 5.1) * 1.9 - .5) }
-/* 0 … 1: where a face runs into other high ground (an inner corner, a stair) it stays on the line, so no gap opens there */
-function meets(u, v, a, b, x, z) { const m = b ? x - cx(u) : z - cx(v), e = m < 0 ? -1 : 1, c = near(u, v), n = near(u + (b ? e : 0) + a, v + (b ? 0 : e) + b), s = near(u + (b ? e : 0), v + (b ? 0 : e)); return s.level >= c.level - .3 && n.level < c.level - .3 && !n.ramp && !s.ramp || s.level < c.level - .3 && !s.ramp && !n.ramp ? 1 : cl((CELL / 2 - abs(m)) / .5) }
+function wornIn(u, v, a, b, x, z) {
+  if (!SOFT) return 0; if (a && !b) x = cx(u) + a * CELL / 2; else if (b && !a) z = cx(v) + b * CELL / 2;   /* read on the line itself, so ground and stones agree */
+  const k = wearOf(u, v, a, b); if (!k) return 0; if (k === 'bank') return bankIn(x, z);
+  return .40 * k * meets(u, v, a, b, x, z, k) * max(0, nz(x * .47 + 21.3, z * .47 + 5.1) * 1.9 - .5);
+}
+/* how much a rim wears: high rock most, a narrow ridge (a drop on the other side too) least · 'bank' = the edge of water */
+function wearOf(u, v, a, b) {
+  if (a && b) return 0;   /* past a corner the straight faces beside it decide */
+  const c = near(u, v), n = near(u + a, v + b), D = c.level - n.level; if (c.mat === 2 || isPlank(c) || nearDoor(u, v)) return 0;
+  const old = T.auto && c.mat === 3 && walk(c) && D > .3; if (n.water && !old) return c.level > .6 || c.mat > 2 ? 0 : 'bank';
+  const tall = !walk(c) && D > 1.2 && !n.water; if (!walk(c) && ashlar(c) && !tall || c.ramp || n.ramp || n.mat === 2 || D < .3) return 0;
+  return falls(u, v, -a, -b) ? .85 : old ? 1.2 : tall && !ashlar(c) ? 1.9 : 1.25;
+}
+/* a door stands in a straight piece of wall */
+function nearDoor(u, v) { return (T.doors || []).some(([p, q]) => abs(p - u) + abs(q - v) < 2.5) }
+/* 0 … 1: where a face runs into other high ground (an inner corner, a stair) or into a face that wears differently it stays on the line, so no gap opens there */
+function meets(u, v, a, b, x, z, k) { const m = b ? x - cx(u) : z - cx(v), e = m < 0 ? -1 : 1, c = near(u, v), p = u + (b ? e : 0), q = v + (b ? 0 : e), n = near(p + a, q + b), s = near(p, q); return s.level >= c.level - .3 && n.level < c.level - .3 && !n.ramp && !s.ramp && wearOf(p, q, a, b) === k || s.level < c.level - .3 && !s.ramp && !n.ramp ? 1 : cl((CELL / 2 - abs(m)) / .5) }
+/* the ground of a cell with its inner corners filled: a pool or a shallow hollow is round, not a box (a point outside the cell counts as the nearest one inside) */
+function topF(u, v, x, z) {
+  const L = topAt(u, v, x, z), c = near(u, v); if (!SOFT || c.ramp || c.mat === 2 || isPlank(c)) return L; const r = .74, X = max(-CELL / 2, min(CELL / 2, x - cx(u))), Z = max(-CELL / 2, min(CELL / 2, z - cx(v))), a = abs(X) - CELL / 2 + r, b = abs(Z) - CELL / 2 + r, d = hypot(a, b) - r; if (a <= 0 || b <= 0 || d <= 0) return L;
+  const A = near(u + (X < 0 ? -1 : 1), v), B = near(u, v + (Z < 0 ? -1 : 1)); if ([A, B].some(q => q.ramp || q.water || q.mat === 2 || isPlank(q) || q.level < L + .06)) return L; const top = min(A.level, B.level); if (!c.water && top - L > .8) return L; const t = cl(d / .24); return L + (top - L) * t * t * (3 - 2 * t);
+}
 function hIn(u, v, x, z) {
-  const sq = round2(u, v, x, z, -1); if (sq) { [x, z] = sq; if (max(abs(x - cx(u)), abs(z - cx(v))) > CELL / 2) { const a = x > cx(u) ? 1 : -1, b = z > cx(v) ? 1 : -1; return max(topAt(u + a, v, x, z), topAt(u, v + b, x, z)) * LV } }
-  const L = topAt(u, v, x, z); let h = L * LV; if (L > BED) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const n = topAt(u + a, v + b, x, z); if (n >= L - .06) continue; const d = hypot(max(0, abs(x - cx(u + a)) - CELL / 2), max(0, abs(z - cx(v + b)) - CELL / 2)) - wornIn(u, v, a, b, x, z), w = (L - n > 1 ? ashlar(near(u, v)) ? .16 : .30 : .15) * (.7 + .6 * nz(x * 1.9 + 7, z * 1.9)); if (d < w) h = min(h, (n + (L - n) * (1 - pow(1 - max(0, d) / w, 2.6))) * LV) }
-  return h + (isPlank(near(u, v)) && !near(u, v).mat ? -.05 : (nz(x * 1.1, z * 1.1) - .5) * .05 * (abs(x) > EDGE + 1 || abs(z) > EDGE + 1 ? 5 : 1));
+  const sq = round2(u, v, x, z, -1); if (sq) { [x, z] = sq; if (max(abs(x - cx(u)), abs(z - cx(v))) > CELL / 2) { const a = x > cx(u) ? 1 : -1, b = z > cx(v) ? 1 : -1; const A = topF(u + a, v, x, z), B = topF(u, v + b, x, z), t = cl((abs(x - cx(u)) - abs(z - cx(v))) / .3 + .5); return (B + (A - B) * t) * LV } }
+  const L = topF(u, v, x, z); let h = L * LV; if (L > BED) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const n = topF(u + a, v + b, x, z); if (n >= L - .06) continue; const d = hypot(max(0, abs(x - cx(u + a)) - CELL / 2), max(0, abs(z - cx(v + b)) - CELL / 2)) - wornIn(u, v, a, b, x, z), w = (L - n > 1 ? ashlar(near(u, v)) ? .16 : .30 : SOFT && L - n < .8 && !isPlank(near(u, v)) && near(u, v).mat < 3 ? .40 : .15) * (.7 + .6 * nz(x * 1.9 + 7, z * 1.9)); if (d < w) h = min(h, (n + (L - n) * (1 - pow(1 - max(0, d) / w, 2.6))) * LV) }
+  return h + (near(u, v).water || near(u, v).mat === 2 ? 0 : swell(x, z)) + (isPlank(near(u, v)) && !near(u, v).mat ? -.05 : (nz(x * 1.1, z * 1.1) - .5) * .05 * (abs(x) > EDGE + 1 || abs(z) > EDGE + 1 ? 5 : 1));
 }
 const H = (x, z) => hIn(round(x / CELL), round(z / CELL), x, z);
 
@@ -78,9 +99,11 @@ function paveEdge(u, v) {
   for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const n = near(cu + a, cv + b), g = Math.exp(-((u - cu - a) ** 2 + (v - cv - b) ** 2) / .5), flat = n.level === c.level && !n.ramp && !c.ramp && !n.water && n.mat !== 2 && isPlank(n) === isPlank(c) && n.k !== 'slow'; w += g; if (flat ? paveOn(cu + a, cv + b) || isPlank(n) : own) o += g }
   return cl((.44 - o / w) * 2.1 + (o > .02 * w && o < .98 * w ? (nz(u * 1.7 + 4, v * 1.7) - .5) * .5 : 0), -1, 1);
 }
+/* trodden paths and mud never run along a ruler */
+const wander = (u, v) => [u + (nz(u * .55 + 31, v * .55 + 2) - .5) * 1.5 + (nz(u * 1.4, v * 1.4 + 17) - .5) * .5, v + (nz(u * .55 + 5, v * .55 + 47) - .5) * 1.5 + (nz(u * 1.4 + 23, v * 1.4) - .5) * .5];
 function maskTex() {
   const q = 8, n = (2 * (R + OUT) + 1) * q, d = new Uint8Array(n * n * 4).fill(255), kinds = [c => c.k === 'slow', c => !!T.path?.(c.u, c.v), c => isPaved(c) || isPlank(c)];
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + .5) / q - (R + OUT) - .5, v = (j + .5) / q - (R + OUT) - .5, cu = round(u), cv = round(v); kinds.forEach((is, k) => { const get = (a, b) => k === 1 && !inside(a, b) ? is({ u: a, v: b }) : inside(a, b) && is(at(a, b)), own = get(cu, cv); let m = 1; if (k === 2 && SOFT) m = paveEdge(u, v); else if (k === 2) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (get(cu + a, cv + b) !== own) m = min(m, hypot(max(0, abs(u - cu - a) - .5), max(0, abs(v - cv - b) - .5))); m = own ? -m : m } else { let w = 0, o = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const g = Math.exp(-((u - cu - a) ** 2 + (v - cv - b) ** 2) / .42); w += g; if (get(cu + a, cv + b)) o += g } m = cl((.46 - o / w) * 2.1, -1, 1) } d[(j * n + i) * 4 + k] = 127.5 + m * 127 }) }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u0 = (i + .5) / q - (R + OUT) - .5, v0 = (j + .5) / q - (R + OUT) - .5; kinds.forEach((is, k) => { const [u, v] = SOFT && k < 2 ? wander(u0, v0) : [u0, v0], cu = round(u), cv = round(v), get = (a, b) => k === 1 && !inside(a, b) ? is({ u: a, v: b }) : inside(a, b) && is(at(a, b)), own = get(cu, cv); let m = 1; if (k === 2 && SOFT) m = paveEdge(u, v); else if (k === 2) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (get(cu + a, cv + b) !== own) m = min(m, hypot(max(0, abs(u - cu - a) - .5), max(0, abs(v - cv - b) - .5))); m = own ? -m : m } else { let w = 0, o = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const g = Math.exp(-((u - cu - a) ** 2 + (v - cv - b) ** 2) / .42); w += g; if (get(cu + a, cv + b)) o += g } m = cl((.46 - o / w) * 2.1, -1, 1) } d[(j * n + i) * 4 + k] = 127.5 + m * 127 }) }
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return { t, span: n / q * CELL };
 }
 const F = n => '(' + Number(n).toFixed(3) + ')';
@@ -122,16 +145,30 @@ function terrain(mat) {
     for (const b of t) for (const a of t) { const x = cx(u) + (a - .5) * CELL, z = cx(v) + (b - .5) * CELL, h = hIn(u, v, x, z), q = [x, h, z], gx = (hIn(u, v, x + E, z) - hIn(u, v, x - E, z)) / (2 * E), gz = (hIn(u, v, x, z + E) - hIn(u, v, x, z - E)) / (2 * E), l = hypot(gx, 1, gz); p.push(...q); nn.push(-gx / l, 1 / l, -gz / l); ids.push(...id) }
     for (let j = 0; j < m - 1; j++) for (let i = 0; i < m - 1; i++) { const k = b0 + j * m + i; ix.push(k, k + m, k + 1, k + 1, k + m, k + m + 1) }
   }
+  /* where the rims of two neighbours do not meet, a wall of earth joins them, so nothing shows through */
+  for (let v = -R - OUT; v < R + OUT; v++) for (let u = -R - OUT; u < R + OUT; u++) for (const [a, b] of [[1, 0], [0, 1]]) {
+    const E2 = ts.map(t => { const x = cx(u) + (a ? .5 : t - .5) * CELL, z = cx(v) + (b ? .5 : t - .5) * CELL; return [x, hIn(u, v, x, z), hIn(u + a, v + b, x, z), z] }), id = inside(u, v) ? idOf(u, v) : NOID;
+    for (let i = 0; i < n - 1; i++) { const q = E2[i], w = E2[i + 1], d = q[1] - q[2] + w[1] - w[2]; if (max(abs(q[1] - q[2]), abs(w[1] - w[2])) < .012) continue; const s = d > 0 ? 1 : -1, k = p.length / 3; for (const [e, y] of [[q, 1], [q, 2], [w, 1], [w, 2]]) { p.push(e[0], e[y], e[3]); nn.push(a * s * .96, .28, b * s * .96); ids.push(...id) } ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3, k, k + 2, k + 1, k + 2, k + 3, k + 1) }
+  }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('aId', new THREE.Float32BufferAttribute(ids, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.userData.ids = true; land.add(m);
 }
 const ROCK = T.rock.map(h => col(h).toArray()), tone = (k = 1) => PR.mul(PR.pick(ROCK), PR.rr(.88, 1.12) * k);
 /* stones along every drop of the land: rough courses on a cliff, laid ashlar on the city wall, kerb and treads where people step up */
+/* the inner corner of a room or a gorge is never a right angle: laid walls turn in a quarter circle, rock comes down in a heap */
+function nook(u, v, sx, sz, id) {
+  const c = near(u, v), a = near(u + sx, v), b = near(u, v + sz), d = near(u + sx, v + sz), T0 = min(a.level, b.level, d.level) - c.level; if (T0 <= .3 || c.water || c.ramp || isPlank(c) || c.mat === 2 || a.ramp || b.ramp || isPlank(a) || isPlank(b) || a.water || b.water || nearDoor(u + sx, v) || nearDoor(u, v + sz)) return;
+  const { rr, rnd } = PR, r = .66, hx = cx(u) + sx * (CELL / 2 - r), hz = cx(v) + sz * (CELL / 2 - r), y0 = c.level * LV, top = T0 * LV, laid = ashlar(a) && T0 > 1.2 && !walk(a) && !walk(b);
+  if (laid) { const rows = round(top / .30), hh = top / rows; for (let i = 0; i < rows; i++) for (let q = 0; q < 3; q++) { const t = (q + (i % 2 ? .28 : .72)) / 3 * Math.PI / 2; if (t > 1.62) continue; const R1 = r + .05; KIT.put('brick', [hx + sx * cos(t) * R1, y0 + (i + .5) * hh - (i === rows - 1 ? .05 : 0), hz + sz * sin(t) * R1], [.17, hh * .55, .21], [0, Math.atan2(-sz * sin(t), sx * cos(t)), 0], tone(i ? 1 : .86), id) }
+    for (const [p, q] of [[.86, .86], [1.0, .62], [.62, 1.0]]) KIT.put('block', [hx + sx * r * p, y0 + top - .16, hz + sz * r * q], [.24, .17, .24], [0, rr(-.3, .3), 0], tone(1.02), id); if (rnd() < .8) KIT.put('brick', [hx + sx * r * .74, y0 + top + .17, hz + sz * r * .74], [.17, .2, .24], [0, Math.atan2(-sz, sx), 0], tone(1.1), id) }
+  else for (let i = 0, N = T0 > 1.2 ? 8 : 5; i < N; i++) { const t = i / (N - 1), k = rr(.72, 1.05), e = rr(.15, 1.42), q = rr(.24, .40) * (1 - t * .3) * (T0 > 1.2 ? 1 : T0 > .6 ? .8 : .62); KIT.put('rock', [hx + sx * cos(e) * r * (k + t * .25), y0 + top * .86 * t * rr(.7, 1) + q * .3, hz + sz * sin(e) * r * (k + t * .25)], [q * 1.15, q * rr(.9, 1.5), q], [rr(-.2, .2), rr(0, 3), rr(-.2, .2)], tone(rr(.86, 1)), id) }
+}
 function edges() {
   const { rr, rnd } = PR; let U = 0, V = 0, A = 0, B = 0;
   const turnOf = (x, z) => { if (!round2(U, V, x, z)) return 0; const X = x - cx(U), Z = z - cx(V), m = CELL / 2 - CR, t = Math.atan2(abs(Z) - m, abs(X) - m), s = sign(X) * sign(Z); return A ? -t * s : B ? (Math.PI / 2 - t) * s : 0 };   /* and a stone on the bend faces outwards */
   const put = (kind, p, size, rot, ...more) => { const [x, z] = follow(p[0], p[2]); KIT.put(kind, [x, p[1], z], size, [rot[0], rot[1] + turnOf(p[0], p[2]), rot[2]], ...more) }, follow = (x, z) => { const q = round2(U, V, x, z) || [x, z], w = A || B ? wornIn(U, V, A, B, ...q) : 0; return [q[0] - A * w, q[1] - B * w] };   /* stones follow the round corner and the worn rim */
   for (let v = -R - 3; v <= R + 3; v++) for (let u = -R - 3; u <= R + 3; u++) { const c = near(u, v), id = inside(u, v) ? idOf(u, v) : NOID; if (c.water || c.mat === 2) continue; U = u; V = v; A = B = 0;
     if (c.stair && c.ramp) { const [a, b] = RAMP[c.ramp], N = 4; for (let i = 0; i < N; i++) { const t = (i + .5) / N - .5, top = (c.level + t + .12) * LV; let s = -CELL / 2 + .03; while (s < CELL / 2 - .08) { let w = rr(.20, .31); if (s + 2 * w > CELL / 2 - .12) w = (CELL / 2 - .02 - s) / 2; const m = s + w; put('block', [cx(u) + a * t * CELL - b * m, top - .10, cx(v) + b * t * CELL + a * m], [w, .13, CELL / N * .56], [rr(-.02, .02), Math.atan2(-a, -b) + rr(-.04, .04), rr(-.02, .02)], tone(1.02), id); s += 2 * w } } }
+    if (SOFT) for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) nook(u, v, sx, sz, id);
     for (const [a, b] of N4) { A = a; B = b; const ex = cx(u) + a * CELL / 2, ez = cx(v) + b * CELL / 2, L = topAt(u, v, ex, ez), n = topAt(u + a, v + b, ex, ez), D = L - n; if (D <= .06) continue; const o = near(u + a, v + b), tx = -b, tz = a, yaw = Math.atan2(-tz, tx), y0 = n * LV;
       if ((o.water || o.mat === 2) && !(SOFT && L > 1.2)) { if (c.mat > 2 || L > .6) { let s = -CELL / 2; while (s < CELL / 2 - .1) { const w = rr(.2, .34), m = s + w; put('block', [ex - a * .12 + tx * m, (y0 + L * LV) / 2, ez - b * .12 + tz * m], [w * 1.05, D * LV * .52, .24], [0, yaw + rr(-.1, .1), 0], tone(), id); s += 2 * w } } else for (let i = 0; i < 4; i++) { if (rnd() < .4) continue; const m = rr(-.75, .75), q = rr(.09, .24); const e = rr(-.12, .16); put('rock', [ex + a * e + tx * m, WET * LV + rr(-.1, .06), ez + b * e + tz * m], [q * 1.25, q * .8, q], [0, rr(0, 3), 0], tone(.86), NOID) } continue }
       if (D < .8) { for (let i = 0; i < 3; i++) { if (rnd() < .45) continue; const m = rr(-.72, .72), q = rr(.08, .20); put('rock', [ex + a * .02 + tx * m, y0 + q * .3, ez + b * .02 + tz * m], [q * 1.3, q * .8, q], [0, rr(0, 3), 0], tone(.95), id) } continue }
@@ -144,7 +181,7 @@ function edges() {
         const ruin = SOFT && T.auto && c.mat === 3 && walk(c);   /* an old fort: stones have fallen out of its rim and lie at its foot */
         if (ruin && rnd() < .55) { const m0 = rr(-.5, .5); for (let i = 0; i < 5; i++) { const q = rr(.12, .34) * (i ? .8 : 1.1), m = m0 + rr(-.45, .45); put(rnd() < .5 ? 'block' : 'rock', [ex + a * rr(.02, .40) + tx * m, max(y0, o.water ? WET * LV - .05 : y0) + q * .45, ez + b * rr(.02, .40) + tz * m], [q * 1.2, q * .8, q], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(.94), NOID) } }
         if (ruin) for (let i = 0; i < 3; i++) { if (rnd() < .42) continue; const m = (i - 1) * CELL * .33 + rr(-.06, .06), h = rr(.10, .24); put('block', [ex - a * .15 + tx * m, y0 + D * LV + h * .8, ez - b * .15 + tz * m], [rr(.17, .25), h, rr(.15, .20)], [rr(-.08, .08), yaw + rr(-.25, .25), rr(-.08, .08)], tone(1.08), id) }
-        else if (lay) for (let i = 0; i < 2; i++) { const m = (i - .25) * CELL * .5; put('brick', [ex - a * .13 + tx * m, y0 + D * LV + .17, ez - b * .13 + tz * m], [abs(tx) * .24 + abs(tz) * .17, .20, abs(tz) * .24 + abs(tx) * .17], [0, 0, 0], tone(1.1), id) }
+        else if (lay) for (let i = 0; i < 2; i++) { const m = (i - .25) * CELL * .5; if (SOFT && !walk(c) && rnd() < .22) continue; put('brick', [ex - a * .13 + tx * m, y0 + D * LV + .17, ez - b * .13 + tz * m], [abs(tx) * .24 + abs(tz) * .17, .20, abs(tz) * .24 + abs(tx) * .17], [0, 0, 0], tone(1.1), id) }
         if (!lay) for (let i = 0; i < 2; i++) { const m = rr(-.7, .7), q = rr(.08, .2); put('rock', [ex + a * rr(.02, .22) + tx * m, y0 + q * .4, ez + b * rr(.02, .22) + tz * m], [q * 1.2, q, q], [0, rr(0, 3), 0], tone(.9), NOID) }
       } else if (walk(c) && walk(o) && (!T.auto || c.mat)) { const wood = isPlank(c); let s = -CELL / 2 + .03; while (s < CELL / 2 - .08) { let w = wood ? CELL / 4 : rr(.20, .31); if (s + 2 * w > CELL / 2 - .12) w = (CELL / 2 - .02 - s) / 2; const m = s + w, x = ex + tx * m, z = ez + tz * m;
         if (wood) { put('plank', [x + a * .02, y0 + LV * .5, z + b * .02], [abs(tx) * w * .97 + abs(tz) * .045, LV * .49, abs(tz) * w * .97 + abs(tx) * .045], [0, 0, 0], PR.mul(PR.pick(KIT.WOOD), .95), id); }
@@ -190,7 +227,7 @@ function paving() {
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) if (corner(u, v, a, b)) for (const t of [.39, .785, 1.18]) { const p = a * cos(t), q = b * sin(t); pol = clip(pol, p, q, cx(u) * p + cx(v) * q + (CELL / 2 - CR) * (cos(t) + sin(t)) + CR - .30) }
     if (pol.length < 3) continue; let ar = 0; pol.forEach((q, n) => { const w = pol[(n + 1) % pol.length]; ar += q[0] * w[1] - w[0] * q[1] }); if (abs(ar) < .09) continue; const mx = pol.reduce((s, q) => s + q[0], 0) / pol.length, mz = pol.reduce((s, q) => s + q[1], 0) / pol.length;
     const ring = []; for (let n = 0; n < pol.length; n++) { const q = pol[n], a = pol[(n + pol.length - 1) % pol.length], b = pol[(n + 1) % pol.length], f = .16; for (const t of [[a, f], [null, 0], [b, f]]) ring.push(t[0] ? [q[0] + (t[0][0] - q[0]) * f, q[1] + (t[0][1] - q[1]) * f] : [q[0] + (mx - q[0]) * .06, q[1] + (mz - q[1]) * .06]) }
-    const y = lvl * LV, h = rr(.042, .062), C = PR.mul(PR.pick(pal), rr(.80, 1.10)), m = ring.length, id = inside(u, v) ? idOf(u, v) : NOID, n0 = g.p.length / 3; g.grid(m, 4, (s, t) => { const q = ring[round(s * m) % m], k2 = [.95, .95, .87, .60, 0][round(t * 4)], yy = [-.03, h * .45, h * .86, h * 1.04, h * 1.10][round(t * 4)]; return { p: [mx + (q[0] - mx) * k2, y + yy, mz + (q[1] - mz) * k2], c: PR.mul(C, [.6, .74, .94, 1, 1.02][round(t * 4)]) } }, 0, true); for (let n = g.p.length / 3 - n0; n--;) ids.push(...id) }
+    const y = lvl * LV + swell(mx, mz), tl = swell(mx + .2, mz) - swell(mx - .2, mz), tv = swell(mx, mz + .2) - swell(mx, mz - .2), h = rr(.042, .062), C = PR.mul(PR.pick(pal), rr(.80, 1.10)), m = ring.length, id = inside(u, v) ? idOf(u, v) : NOID, n0 = g.p.length / 3; g.grid(m, 4, (s, t) => { const q = ring[round(s * m) % m], k2 = [.95, .95, .87, .60, 0][round(t * 4)], yy = [-.03, h * .45, h * .86, h * 1.04, h * 1.10][round(t * 4)]; return { p: [mx + (q[0] - mx) * k2, y + yy + (tl * (q[0] - mx) + tv * (q[1] - mz)) * k2 / .4, mz + (q[1] - mz) * k2], c: PR.mul(C, [.6, .74, .94, 1, 1.02][round(t * 4)]) } }, 0, true); for (let n = g.p.length / 3 - n0; n--;) ids.push(...id) }
   if (!g.p.length) return; for (let i = 0; i < g.i.length; i += 3) { const t = g.i[i]; g.i[i] = g.i[i + 1]; g.i[i + 1] = t } const m = g.build(PR.mat); m.geometry.setAttribute('aId', new THREE.Float32BufferAttribute(ids, 3)); m.castShadow = false; m.userData.ids = true; land.add(m);
 }
 const TREES = { meadow: [['tree-oak', .5], ['tree-broadleaf', .5], ['tree-round', .52], ['tree-birch', .5]], swamp: [['farm-snag', .95], ['farm-snag', .8], ['tree-oak', .5], ['tree-cypress', .6]], snow: [['tree-snow-pine', .6], ['tree-snow-spruce', .54], ['tree-pine-b', .6]], desert: [], pines: [['tree-pine', .62], ['tree-pine-b', .6], ['tree-birch', .5]], forest: [['tree-oak', .72], ['tree-pine', .62], ['tree-birch', .58], ['tree-round', .62]], houses: [['tree-round', .55], ['tree-birch', .5]] };
@@ -223,13 +260,13 @@ async function build() {
   const linked = (c, same) => N4.filter(([a, b]) => { const n = at(c.u + a, c.v + b); return n && same(n) });
 
   /* what stands on the cells */
-  for (const c of CELLS.values()) { const x = cx(c.u), z = cx(c.v), y = c.level * LV, id = idOf(c.u, c.v, 1), s = c.seed, sp = { id, y, turn: 0, size: 1 };
-    if (c.mat === 2) bridge(c, x, z, idOf(c.u, c.v)); else if (isPlank(c)) KIT.boards(x, z, CELL / 2, y - .01, true, idOf(c.u, c.v), T.yard ? .92 : 1);
+  for (const c of CELLS.values()) { const x = cx(c.u), z = cx(c.v), y = c.level * LV + swell(x, z), id = idOf(c.u, c.v, 1), s = c.seed, sp = { id, y, turn: 0, size: 1 };
+    if (c.mat === 2) bridge(c, x, z, idOf(c.u, c.v)); else if (isPlank(c)) (SOFT ? stage : KIT.boards)(...(SOFT ? [c, x, z, y, idOf(c.u, c.v)] : [x, z, CELL / 2, y - .01, true, idOf(c.u, c.v), T.yard ? .92 : 1]));
     if (c.ch === 'o') { if (at(c.u - 1, c.v)?.ch !== 'o' && at(c.u, c.v - 1)?.ch !== 'o') millstone(x + CELL / 2, y, z + CELL / 2, id) }
     else if (ownThing(c)) LANDS.thing(ownThing(c), x, y, z, id, s, sp, k => linked(c, n => ownThing(n) === k));
     else if (c.prop === 'boulder') { reseed(1 + s * 1e5); const big = rr(.52, .66); put('rock', [x + rr(-.1, .1), y + big * .42, z + rr(-.1, .1)], [big * rr(.98, 1.14), big * rr(.74, 1.0), big * rr(.92, 1.08)], [rr(-.12, .12), rr(0, TAU), rr(-.12, .12)], tone(), id);
       for (let i = 0; i < 3; i++) { const a = rr(0, TAU), q = rr(.16, .30); put('rock', [x + cos(a) * .58, y + q * .42, z + sin(a) * .58], [q * 1.15, q * .9, q], [0, rr(0, TAU), 0], tone(), id) } for (const [a, b] of [[1, 0], [0, 1]]) { const n = at(c.u + a, c.v + b); if (n && (n.prop === 'boulder' || n.level > c.level + 1)) { const q = rr(.36, .48); put('rock', [x + a * CELL * .5, y + q * .5, z + b * CELL * .5], [q * 1.1, q * rr(.8, 1.05), q * 1.05], [0, rr(0, TAU), 0], tone(), id) } } }
-    else if (c.prop === 'barricade') { const run = linked(c, n => n.prop === 'barricade'), hold = linked(c, n => !walk(n) && n.prop !== 'barricade' && n.prop !== 'tent'); KIT.palisade(x, z, CELL / 2, run.length ? run : hold.length ? [hold[0], hold[0].map(q => -q)] : [], H, id, { h: T.yard ? .92 : 1.12 }) }
+    else if (c.prop === 'barricade') { const run = linked(c, n => n.prop === 'barricade'), hold = linked(c, n => !walk(n) && n.prop !== 'barricade' && n.prop !== 'tent'); KIT.palisade(x, z, CELL / 2, run.length ? run : hold.length ? [hold[0], hold[0].map(q => -q)] : [], H, id, { h: T.yard ? .92 : 1.12, bend: SOFT }) }
     else if (T.auto && wild(c, x, y, z, id, s, sp, linked)) { }
     else if (c.prop === 'pillar') pillar(c, x, y, z, id, s, linked);
     else if (c.prop === 'tent') place(KIT.tent(s, T.tent), x, z, { ...sp, turn: c.u < 0 ? -.2 : Math.PI + .25, size: .98 });
@@ -260,6 +297,13 @@ async function build() {
       case 'house': place(model(HOUSES[floor(s * 9) % HOUSES.length]), X, Z, { ...sp, size: .5 }); return true;
       case 'pool': return true;
     } return false;
+  }
+  /* one cell of a wooden stage: boards of uneven length, round outer corners, a log along the edge and a post with a rope ring at every corner */
+  function stage(c, x, z, y, id) {
+    reseed(90 + c.seed * 1e5); const h = CELL / 2, n = 6, w = CELL / n, dark = T.yard ? .92 : 1, open = (a, b) => { const o = near(c.u + a, c.v + b); return !isPlank(o) && o.level < c.level }, back = (o, sx) => { const sz = o < 0 ? -1 : 1, d = abs(o) - (h - CR); return corner(c.u, c.v, sx, sz) && d > 0 ? CR - Math.sqrt(max(0, CR * CR - d * d)) : 0 };
+    for (let i = 0; i < n; i++) { const o = -h + (i + .5) * w, e = [-1, 1].map(s => open(s, 0) ? h + rr(-.03, .17) - back(o, s) : h), l = (e[0] + e[1]) / 2; put('plank', [x + (e[1] - e[0]) / 2, y - .01 + rr(0, .03), z + o], [l * .995, .042, w * .47], [rr(-.02, .02), rr(-.015, .015), rr(-.008, .008)], PR.mul(PR.pick(KIT.WOOD), rr(1.02, 1.36) * dark), id) }
+    for (const s of [-1, 1]) if (open(0, s)) { const a = corner(c.u, c.v, -1, s) ? .5 : 1, b = corner(c.u, c.v, 1, s) ? .5 : 1; KIT.bar('log', [x - h * a, y - .10, z + s * (h + .03)], [x + h * b, y - .10, z + s * (h + .03)], .085, KIT.WOOD[2], id) }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (corner(c.u, c.v, sx, sz)) { const q = h - CR + CR * .74, X = x + sx * q, Z = z + sz * q, f = min(near(c.u + sx, c.v).level, near(c.u, c.v + sz).level) * LV; KIT.bar('stake', [X, f - .05, Z], [X, y + .62, Z], .11, KIT.WOOD[1], id); for (const t of [.30, .36]) put('plank', [X, y + t, Z], [.125, .028, .125], [0, .6, 0], [.62, .48, .29], id) }
   }
   /* a plank bridge: a bowed deck of single boards on two beams, a deep side beam with struts down to posts in the water, rails that follow the bow, a short ramp onto each bank */
   function bridge(c, x, z, id) {
@@ -339,13 +383,13 @@ async function build() {
   }
   if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands();
   if (T.hearths) { const fires = {};   /* braziers the player lights (js/town-battle.js): the flame stands there unseen until hearth(u, v, true) */
-    for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV, size: 1.15 }) }
+    for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), size: 1.15 }) }
     API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = !!on; FieldLive.ver++ } } }
   if (T.winches) { for (const w of T.winches) winch(...w); riverChain(T.winches); if (T.pin) pinPost(...T.pin) }
   if (T.tools) workTools(...T.tools);
-  for (const [u, v] of T.fires || []) { const c = at(u, v), y = (c?.level || 0) * LV, x = cx(u) + .52, z = cx(v) + .52; place(KIT.brazier(), x, z, { id: idOf(u, v, 1), y, size: .92 }); glow(x, y + 1.3, z, 'fire', 1.1) } for (const [u, v, y, k] of T.lights || []) glow(cx(u), lv(u, v) * LV + y, cx(v), k);
+  for (const [u, v] of T.fires || []) { const c = at(u, v), x = cx(u) + .52, z = cx(v) + .52, y = (c?.level || 0) * LV + swell(x, z); place(KIT.brazier(), x, z, { id: idOf(u, v, 1), y, size: .92 }); glow(x, y + 1.3, z, 'fire', 1.1) } for (const [u, v, y, k] of T.lights || []) glow(cx(u), lv(u, v) * LV + y, cx(v), k);
   for (const d of T.doors || []) door(...d);
-  for (const [n, u, v, t, s] of T.decor || []) place(model(n), cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV, turn: t, size: s });
+  for (const [n, u, v, t, s] of T.decor || []) place(model(n), cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), turn: t, size: s });
   if (T.crystals) for (const c of CELLS.values()) { const free = !c.prop && c.k === 'blocked', by = N4.some(([a, b]) => walk(at(c.u + a, c.v + b))); if (free && by && c.seed < .34 || c.ch === '#' && c.seed < .3) { const [a, b] = N4.find(([p, q]) => walk(at(c.u + p, c.v + q))) || [0, 0]; const o = KIT.crystals(c.seed, T.crystals), low = free && c.level > 1; o.traverse(q => { if (q.isMesh) { q.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .25, emissive: T.crystals, emissiveIntensity: .55, side: THREE.DoubleSide, flatShading: true }) } }); place(o, cx(c.u) + a * (low ? .2 : .55), cx(c.v) + b * (low ? .2 : .55), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 6, size: low ? .8 : .7 }) } }
   if (T.bones) { let n = 0; for (const c of CELLS.values()) if (!c.prop && c.ch === 'n' && c.seed < .12 && n++ < 3) place(KIT.bones(c.seed), cx(c.u), cx(c.v), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 9 }) }
   littles(); KIT.flush(land);
@@ -355,9 +399,9 @@ function rim() {
   const X = [...CELLS.values()].filter(c => c.ch === 'x' && !T.winches?.some(w => w[0] === c.u && w[1] === c.v)); if (!X.length) return; const open = (u, v) => { const c = at(u, v); return c && c.ch !== 'x' }, posts = new Map(), I = .24;
   for (const c of X) for (const [a, b] of N4) { if (!open(c.u + a, c.v + b)) continue; const tx = abs(b), tz = abs(a), ox = cx(c.u) + a * (CELL / 2 - I), oz = cx(c.v) + b * (CELL / 2 - I), id = idOf(c.u, c.v, 1);
     const end = e => { const q = at(c.u + tx * e, c.v + tz * e), go = q && q.ch === 'x' && open(c.u + tx * e + a, c.v + tz * e + b); if (go) return CELL / 2; const inner = !(q && q.ch === 'x'), l = inner ? CELL / 2 - I : CELL / 2 + I, px = ox + tx * e * l, pz = oz + tz * e * l; posts.set(px.toFixed(1) + ',' + pz.toFixed(1), [px, pz, id]); return l };
-    const e0 = end(-1), e1 = end(1); KIT.wall([ox - tx * e0, oz - tz * e0], [ox + tx * e1, oz + tz * e1], () => c.level * LV, () => .5, .155, ROCK, id, { cap: true, course: .24 }) }
+    const e0 = end(-1), e1 = end(1); KIT.wall([ox - tx * e0, oz - tz * e0], [ox + tx * e1, oz + tz * e1], H, () => .5, .155, ROCK, id, { cap: true, course: .24, sway: SOFT }) }
   for (const c of X) if (N4.filter(([a, b]) => open(c.u + a, c.v + b)).length > 1 && max(abs(c.u), abs(c.v)) >= R - 1) place(model('plant-bush-flowers'), cx(c.u), cx(c.v), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 6, size: .5 });
-  for (const [x, z, id] of posts.values()) KIT.post(x, z, 0, .68, .23, ROCK, id);
+  for (const [x, z, id] of posts.values()) { const [X, Z] = SOFT ? KIT.sway(x, z) : [x, z]; KIT.post(X, Z, H(x, z), .68, .23, ROCK, id) };
 }
 /* beyond the field · far things show only while they are behind it, so nothing tall ever stands between the player and the fight */
 function outskirts() {
@@ -375,7 +419,7 @@ function garlands() { const { Geo } = PR, HUES = ['#e8693a', '#f0b43c', '#d84a5a
 /* small growth and pebbles, thick on open ground and against every stone, none on roads, paving or mud */
 function littles() {
   const { Geo, rr, rnd, reseed, cover, pick } = PR, g = new Geo(), grow = new Geo(); reseed(303); const A = EDGE + 5.5, n = round(4 * A * A * 3.4);
-  for (let i = 0; i < n; i++) { const x = rr(-A, A), z = rr(-A, A), u = round(x / CELL), v = round(z / CELL), c = near(u, v), out = !inside(u, v), L = c.level; if (!out && (c.k === 'slow' || isPaved(c) || isPlank(c)) || isWet(c) || c.mat === 2 || c.ramp && c.stair) continue; const y = H(x, z); if (abs(y - topAt(u, v, x, z) * LV) > .12) continue; const path = T.path?.(u, v), k = rnd(), edge = c.k === 'blocked' || out;
+  for (let i = 0; i < n; i++) { const x = rr(-A, A), z = rr(-A, A), u = round(x / CELL), v = round(z / CELL), c = near(u, v), out = !inside(u, v), L = c.level; if (!out && (c.k === 'slow' || isPaved(c) || isPlank(c)) || isWet(c) || c.mat === 2 || c.ramp && c.stair) continue; const y = H(x, z); if (abs(y - swell(x, z) - topAt(u, v, x, z) * LV) > .12) continue; const path = T.path?.(u, v), k = rnd(), edge = c.k === 'blocked' || out;
     if (!T.grass) { if (k < .4) cover.stone(g, x, y, z, rr(.02, .07)); continue } if (path) { if (k < .22) cover.stone(g, x, y, z, rr(.02, .06)); else if (k < .27) cover.tuft(grow, x, y, z, rr(.4, .7)); continue }
     if (k > T.grass * (edge ? .95 : .62)) continue; const s = edge ? 1.25 : .82; if (k < .5) cover.tuft(grow, x, y, z, rr(.6, 1.05) * s); else if (k < .66) cover.clover(grow, x, y, z, rr(.7, 1.1) * s); else if (k < .75) cover.bloom(grow, x, y, z, rr(.7, 1) * s); else cover.stone(g, x, y, z, rr(.03, .08)) }
   // what grows is a piece of its own: it moves in the wind (js/field-live-air.js)
