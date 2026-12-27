@@ -104,6 +104,8 @@ def body_mask(s, a):
     Y, X = np.mgrid[:H, :W]
     if s.who in LONG:
         body[(Y < s.top + s.h * .72) & (X > s.left + s.w * .7)] = 0        # ponytail, ribbon, ends of the head band
+    if s.who in ('sigrid', 'nadia'):                                        # only standing and walking: no arm is there
+        body[(Y < s.chin + 42 * k) & (X < s.left + s.w * .3)] = 0            # the long lock in front of the shoulder
     if s.who in HAIR_MIN_LIGHT:
         lab = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2LAB).astype(np.float32)
         crown = (((X - s.centre[0]) / (s.w * .42)) ** 2 + ((Y - s.top - s.h * .27) / (s.h * .2)) ** 2 < 1) & (alpha > 200) & (lab[..., 0] > 90)
