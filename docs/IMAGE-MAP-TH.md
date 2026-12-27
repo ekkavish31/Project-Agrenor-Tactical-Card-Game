@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4960 ไฟล์ (377.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4985 ไฟล์ (380.4 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -16,13 +16,13 @@
 ## จำนวนต่อหมวดหมู่
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
-| 🗣 ภาพสนทนา (portrait) | 381 | 32.3 MB | `assets/portraits` 378 · `assets/generated-village` 3 | 121 | 4 |
+| 🗣 ภาพสนทนา (portrait) | 387 | 33.1 MB | `assets/portraits` 384 · `assets/generated-village` 3 | 127 | 4 |
 | 🧑‍🎤 ตัวเอก | 1044 | 27.9 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
-| 👥 ชาวบ้าน / NPC | 543 | 11.1 MB | `assets/village-town` 542 · `assets/generated-village` 1 | 459 | 22 |
+| 👥 ชาวบ้าน / NPC | 557 | 11.3 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 360 | 9.4 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
-| 👹 มอนสเตอร์ | 604 | 80.6 MB | `assets/enemies` 604 | 575 | 3 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 464 | 14.6 MB | `assets/tactics` 463 · `assets/generated-village` 1 | 361 | 2 |
-| 🃏 การ์ด | 491 | 63.0 MB | `assets/cards` 489 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 391 | 5 |
+| 👹 มอนสเตอร์ | 605 | 81.1 MB | `assets/enemies` 605 | 564 | 0 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 468 | 14.7 MB | `assets/tactics` 467 · `assets/generated-village` 1 | 361 | 2 |
+| 🃏 การ์ด | 491 | 64.2 MB | `assets/cards` 489 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 391 | 2 |
 | 🎛 UI · ไอคอน · เมนู | 332 | 14.3 MB | `assets/ui` 152 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 121 | 4.1 MB | `assets/interior` 121 | 0 | 0 |
@@ -38,7 +38,7 @@
 
 ### 🗣 ภาพสนทนา (portrait)
 - ตัวเอก · ชาวบ้าน — 332
-- ตัวละครเนื้อเรื่อง (4 อารมณ์) — 46
+- ตัวละครเนื้อเรื่อง (4 อารมณ์) — 52
 - ภาพสนทนาหมู่บ้าน — 3
 
 ### 🧑‍🎤 ตัวเอก
@@ -49,7 +49,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 👥 ชาวบ้าน / NPC
-- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 542
+- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 556
 - พนักงานร้านและกิลด์ (atlas) — 1
 
 ### 🤝 เพื่อนร่วมทีม
@@ -67,11 +67,11 @@
 
 ### 👹 มอนสเตอร์
 - แอนิเมชันมอนสเตอร์ — 429
-- มอนสเตอร์ (หน้า/หลัง) — 175
+- มอนสเตอร์ (หน้า/หลัง) — 176
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
-- ท่าต่อสู้ · อาวุธในมือ — 140
+- ท่าต่อสู้ · อาวุธในมือ — 144
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
@@ -154,10 +154,7 @@
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/sw-walk11.webp`, `assets/village-town/npc/bram/sw-walk3.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/ne-walk12.webp`, `assets/village-town/npc/bram/ne-walk4.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/ne-walk10.webp`, `assets/village-town/npc/bram/ne-walk2.webp`
-- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/portraits/en-pumpkinBoss.webp`, `assets/enemies/pumpkinBoss.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/ne-walk11.webp`, `assets/village-town/npc/bram/ne-walk3.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/allies/kier.webp`, `assets/tactics/kier_sw_idle.webp`
-- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/portraits/en-pumpkin.webp`, `assets/enemies/pumpkin.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/action-chest.webp`, `assets/icons/menu/treasure.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/favicon.webp`, `assets/icons/menu/map.webp`
-- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/cards/portraits/en-pest.webp`, `assets/enemies/pest.webp`
