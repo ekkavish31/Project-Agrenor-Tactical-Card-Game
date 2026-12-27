@@ -120,7 +120,7 @@
     root.clearTimeout(bandT); if (band) { band._card.remove(); band.remove(); band = null } html.classList.remove('bl-strike');
     if (pile) { pile.classList.remove('bl-hit'); void pile.offsetWidth; pile.classList.add('bl-hit'); await new Promise(r => root.setTimeout(r, reduced() ? 0 : 200)) }
   };
-  /* v98.1708 · a played card keeps its face up until it can be read (user 27 Dec 2026: it turned over too fast, a move card after 0.3 s): 1.6–2.6 s by the length of its words,
+  /* v98.1710 · a played card keeps its face up until it can be read (user 27 Dec 2026: it turned over too fast, a move card after 0.3 s): 1.6–2.6 s by the length of its words,
      counted from the moment it stands still, so time spent on the action counts too. Battle speed shortens it; a press or a key while it waits turns it at once. */
   BL.readMs = el => Math.min(2600, Math.max(1600, 1100 + 16 * (el.querySelector('.cf-text > div')?.textContent.trim().length || 0)));
   BL.read = (el, speed = 1) => new Promise(done => {

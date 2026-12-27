@@ -665,19 +665,20 @@ function clear(a, b) {
  return true
 }
 
+/* v98.1709 · the half-cell a route starts from / ends at. Close to a table the nearest one can lie inside the table (no route = the hero would not walk): then the nearest free one that p can step to. */
+function gridNear(p) {
+ const q = { u: Math.round(p.u * 2) / 2, v: Math.round(p.v * 2) / 2 };
+ if (!blocked(q.u, q.v) || blocked(p.u, p.v)) return q;
+ let best = q, bd = 1e9;
+ for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = { u: q.u + i / 2, v: q.v + j / 2 }, d = Math.hypot(c.u - p.u, c.v - p.v); if (d < bd && !blocked(c.u, c.v) && clear(p, c)) { bd = d; best = c } }
+ return best
+}
 /* v98.540 · painted roads (🛣 / any path material) pull auto-walking: off the road a step costs ROAD_PULL × more — the hero a lot, villagers only a little. No painted road → plain shortest path as before. */
 const ROAD_PULL = { hero: 1.8, npc: 1.2 };
 function onRoadUV(u, v) { const P = window.PlacePaint; return !!P && P.walk(1100 + (u - v) * 45, 700 + (u + v) * 22.5) > 0 }
 function route(from, to, who = 'hero') {
  const pull = window.PlacePaint?.hasPath?.() ? (ROAD_PULL[who] || 1) : 1;
- const end = {
-   u: Math.round(to.u * 2) / 2,
-   v: Math.round(to.v * 2) / 2
-  },
-  start = {
-   u: Math.round(from.u * 2) / 2,
-   v: Math.round(from.v * 2) / 2
-  };
+ const end = gridNear(to), start = gridNear(from);
  if (blocked(end.u, end.v)) return [];
  const open = [start],
   cost = new Map([
@@ -1337,6 +1338,7 @@ function draw(t) {
  const dt = Math.min(.08, (t - last) / 1000 || 0);
  last = t;
  if (!editing) window.WorldState?.tick(dt);   // v94.02: the one clock runs here too
+ if (!path.length && !editing && window.Place3D?.blocked?.(hero.u, hero.v)) freeHero();
  if (path.length && !editing) {
   const b = path[0],
    du = b.u - hero.u,
@@ -1767,12 +1769,23 @@ document.querySelectorAll('[data-menu]').forEach(b => b.onclick = () => send('me
  id: b.dataset.menu
 }));
 
+/* v98.1709 · 3D rooms: the hero never stands inside furniture. Coming in = as far from the door as the free floor goes (a small home has its table where a big hall has its entrance);
+   anything else that puts him in a table (an old temporary save) = out to the nearest floor that leads to the door. */
+function entrySpot() {
+ const [du, dv] = EXIT_DIRS[exitDir()], at = d => ({ u: M.exit.u - du * d, v: M.exit.v - dv * d }), far = EXIT_BACK + 1.5;
+ if (window.Place3D?.blocked) for (let d = far; d > 0; d -= .1) { const q = at(d); if (!blocked(q.u, q.v) && route(q, exitSpot()).length) return q }
+ return at(far)
+}
+function freeHero() {
+ for (let r = .1; r <= 4; r += .1) for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2, q = { u: hero.u + Math.cos(t) * r, v: hero.v + Math.sin(t) * r }; if (!blocked(q.u, q.v) && route(q, exitSpot()).length) return Object.assign(hero, q) }
+ Object.assign(hero, entrySpot())
+}
 function setup() {
  window.Place3D?.adopt?.(M);
  $('title').textContent = M.name;
  $('subtitle').textContent = M.sub || '';
  document.title = M.name + ' · Project A';
- { const d = EXIT_DIRS[exitDir()]; hero.u = M.exit.u - d[0] * (EXIT_BACK + 1.5); hero.v = M.exit.v - d[1] * (EXIT_BACK + 1.5); hero.dir = ({ SW: 'NE', SE: 'NW', NE: 'SW', NW: 'SE' })[exitDir()] }   /* v98.548 · steps in from the doorway, facing into the room */
+ { Object.assign(hero, entrySpot()); hero.dir = ({ SW: 'NE', SE: 'NW', NE: 'SW', NW: 'SE' })[exitDir()] }   /* v98.548 · steps in from the doorway, facing into the room */
  path = [];
  target = null;
  dirty = true;
@@ -1943,6 +1956,6 @@ window.TouchControls?.attach({
 </script><script>if (window.Place3D) {
  const out = { leave: () => send('leave'), leaveText: 'กลับหมู่บ้าน' }, lost = f => () => Only3D.fail(Object.assign(Error(f), { name: 'Load3DError' }), out), s = document.createElement('script');
  Only3D.watch({ done: () => !!Place3D.room, step: t => SceneLoad?.say(t), ...out }); Place3D.fail = e => Only3D.fail(e, out);
- s.src = 'js/vendor/three-glb.js'; s.onload = () => import('./js/place-3d.js?v=v98.1666').catch(lost('js/place-3d.js')); s.onerror = lost('js/vendor/three-glb.js');
+ s.src = 'js/vendor/three-glb.js'; s.onload = () => import('./js/place-3d.js?v=v98.1709').catch(lost('js/place-3d.js')); s.onerror = lost('js/vendor/three-glb.js');
  if (Only3D.webgl()) document.head.append(s); else Only3D.fail(Error('WebGL 2'), out);
 }</script><script src="js/roof-tint.js?v=v98.1636"></script><script src="js/place-surround.js?v=v98.1609"></script><script src="js/place-catalog.js?v=v98.1636"></script><script src="js/art-lights.js?v=v98.894"></script><script src="js/day-light.js?v=v98.1494"></script><script src="js/place-build.js?v=v98.1620"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/injury.js?v=v98.332"></script><script src="js/world-state.js?v=v98.1455"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/unit-ground.js?v=v98.1662"></script><script src="js/town-folk-kit-data.js?v=v98.1674"></script><script src="js/town-folk-kit.js?v=v98.1664"></script><script src="js/town-folk.js?v=v98.1674"></script><script src="js/villager-draw.js?v=v98.1700"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1646"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/quest-gem.js?v=v98.1031"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/place-people.js?v=v98.1666"></script><script>/* v98.1587 · the guild and the inn: villagers get the full conversation window (js/place-talk.js) */ if (['guild', 'inn', 'temple', 'shop', 'healer', 'house'].includes(KIND)) document.write([...(KIND === 'shop' || KIND === 'healer' || KIND === 'house' ? ['js/law.js?v=98.294'] : []), ...(KIND === 'house' ? ['js/garden.js?v=v98.1550', 'js/offices.js?v=v98.1310'] : []), 'js/progression.js?v=v98.1696', 'js/factions.js?v=v98.1310', 'js/village-projects.js?v=97.41', 'js/local-faces.js?v=v98.1697', 'js/story-actors.js?v=v98.1698', 'js/victory-screen.js?v=v98.1676', 'js/battle-launcher.js?v=v98.1598', 'js/buy-fx.js?v=v98.1431', 'js/place-services.js?v=v98.1608', 'js/place-talk.js?v=v98.1666'].map(f => '<script src="' + f + '"><\/script>').join(''))</script><script src="js/dev-window.js?v=v98.1701"></script></html>

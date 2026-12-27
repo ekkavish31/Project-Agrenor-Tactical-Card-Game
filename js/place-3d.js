@@ -99,8 +99,8 @@ async function start() {
     window.SceneLoad?.painted();
   };
   P3.room = room; P3.layout = L; P3.turn = turn; P3.still = q => { goal = q; setAngle(q); compass.sync(-q); focus(); look() };
-  size(); look(); P3.adopt(M); if (P3.blocked(hero.u, hero.v)) { hero.u = L.exit.u; hero.v = L.exit.v - (L.exit.in || 3) }   /* small rooms have furniture where a big one has its entrance */
-  setup(); fitView(); look();
+  size(); look(); setup();   /* takes the room's layout (adopt) and puts the hero on free floor inside the door */
+  fitView(); look();
 }
 
 start().catch(P3.fail);
