@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v98.1686 · Repair monster animation sheets that were cut between two frames.
+"""v98.1687 · Repair monster animation sheets that were cut between two frames.
 
 Some sheets in assets/enemies/animations were sliced a little too early: the end of a wing, a tail or a
 splash of one frame sits at the edge of the next frame. This puts each piece back on its own frame, on
