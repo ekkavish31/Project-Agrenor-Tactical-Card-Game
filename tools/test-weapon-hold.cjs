@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const read = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), src = read('town-battle.js');
 const W = vm.createContext({ localStorage: { getItem: () => null } }); vm.runInContext(read('weapon-anchors.js'), W); const WA = W.WeaponAnchors;
-const KEYS = ['bram', 'kier', 'mil', 'luna', 'sigrid', 'ren', 'nadia', 'orla', 'berg'], WEAPONS = ['sword', 'axe', 'hammer', 'log', 'staff', 'spear', 'knife', 'oldKnife', 'rapier', 'bow', 'tome'];
+const KEYS = ['bram', 'kier', 'mil', 'luna', 'sigrid', 'ren', 'nadia', 'orla', 'berg', 'olwen'], WEAPONS = ['sword', 'axe', 'hammer', 'log', 'staff', 'spear', 'knife', 'oldKnife', 'rapier', 'bow', 'tome'];
 for (const k of KEYS) for (const pose of ['windup', 'strike', 'guard', 'hit']) for (const dir of ['SE', 'SW', 'NE', 'NW']) for (const wk of WEAPONS) {
   const a = WA.get(k, pose, dir, wk), id = [k, pose, dir, wk].join(' '), fs = dir[1] === 'E' ? 1 : -1; assert.ok(a, id + ' has a hold');
   assert.ok((a.x - .5) * fs > .04 && a.y > 0 && a.y < .75, id + ': the leading hand, on the side he faces'); assert.equal(a.layer, dir[0] === 'N' ? 'under' : 'over', id);
