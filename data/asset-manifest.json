@@ -28040,8 +28040,8 @@
    "subject": "wisp · guard · SE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
    "animation": {
     "columns": 2,
@@ -28051,8 +28051,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -28063,7 +28063,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v32",
+   "artRevision": "v98.1693",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -28093,8 +28093,8 @@
    "subject": "wisp · down · SE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
    "animation": {
     "columns": 2,
@@ -28104,8 +28104,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -28116,7 +28116,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v32",
+   "artRevision": "v98.1693",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -28146,8 +28146,8 @@
    "subject": "wisp · guard · NE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
    "animation": {
     "columns": 2,
@@ -28156,9 +28156,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -28169,7 +28169,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v32",
+   "artRevision": "v98.1693",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -28199,8 +28199,8 @@
    "subject": "wisp · down · NE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
    "animation": {
     "columns": 2,
@@ -28209,9 +28209,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -28222,7 +28222,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v32",
+   "artRevision": "v98.1693",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -69649,7 +69649,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.83203125
@@ -69688,7 +69688,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.83203125
@@ -69727,7 +69727,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.83203125
@@ -69766,7 +69766,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.83203125
@@ -69805,7 +69805,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.83203125
@@ -69844,7 +69844,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.859375
@@ -69883,7 +69883,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.859375
@@ -69922,7 +69922,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.859375
@@ -69961,7 +69961,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.83984375
@@ -70000,7 +70000,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.826171875
@@ -70039,7 +70039,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.826171875
@@ -70078,7 +70078,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.826171875
@@ -70117,7 +70117,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.826171875
@@ -70156,7 +70156,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.826171875
@@ -70195,7 +70195,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.81640625
@@ -70234,7 +70234,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.81640625
@@ -70273,7 +70273,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.81640625
@@ -70312,7 +70312,7 @@
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1693",
    "pivot": [
     0.5,
     0.818359375
@@ -70347,7 +70347,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1693"
   },
   {
    "id": "enemy-murk-back",
@@ -70359,7 +70360,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1693"
   },
   {
    "id": "unit-card-en-murk",
@@ -70371,7 +70373,8 @@
     512,
     512
    ],
-   "transparent": false
+   "transparent": false,
+   "artRevision": "v98.1693"
   },
   {
    "id": "enemy-anim-hunger-se-idle",
@@ -102764,10 +102767,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -102781,10 +102784,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "idle",
@@ -102806,8 +102809,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -102824,10 +102827,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "walk",
@@ -102849,8 +102852,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -102867,10 +102870,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "windup",
@@ -102892,8 +102895,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -102910,10 +102913,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "strike",
@@ -102933,10 +102936,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -102953,10 +102956,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "cast",
@@ -102976,10 +102979,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -102996,10 +102999,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "hit",
@@ -103021,8 +103024,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103039,10 +103042,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -103056,10 +103059,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "idle",
@@ -103080,9 +103083,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103099,10 +103102,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "walk",
@@ -103123,9 +103126,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103142,10 +103145,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "windup",
@@ -103166,9 +103169,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103185,10 +103188,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "strike",
@@ -103208,10 +103211,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103228,10 +103231,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "cast",
@@ -103251,10 +103254,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103271,10 +103274,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "hit",
@@ -103295,9 +103298,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103314,10 +103317,10 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1693"
   },
   {
    "id": "enemy-stoneScorpion",
@@ -103888,10 +103891,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -103905,10 +103908,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "idle",
@@ -103930,8 +103933,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103948,10 +103951,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "walk",
@@ -103973,8 +103976,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103991,10 +103994,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "windup",
@@ -104016,8 +104019,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104034,10 +104037,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "strike",
@@ -104057,10 +104060,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104077,10 +104080,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "cast",
@@ -104100,10 +104103,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104120,10 +104123,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "hit",
@@ -104145,8 +104148,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104163,10 +104166,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -104180,10 +104183,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "idle",
@@ -104204,9 +104207,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104223,10 +104226,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "walk",
@@ -104247,9 +104250,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104266,10 +104269,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "windup",
@@ -104290,9 +104293,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104309,10 +104312,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "strike",
@@ -104332,10 +104335,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104352,10 +104355,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "cast",
@@ -104375,10 +104378,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104395,10 +104398,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "hit",
@@ -104419,9 +104422,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104450,10 +104453,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -104467,10 +104470,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "SE",
    "pose": "idle",
@@ -104492,8 +104495,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104510,10 +104513,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "SE",
    "pose": "walk",
@@ -104535,8 +104538,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104553,10 +104556,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "SE",
    "pose": "windup",
@@ -104578,8 +104581,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104596,10 +104599,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "SE",
    "pose": "strike",
@@ -104619,10 +104622,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104639,10 +104642,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "SE",
    "pose": "cast",
@@ -104662,10 +104665,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104682,10 +104685,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "SE",
    "pose": "hit",
@@ -104707,8 +104710,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104725,10 +104728,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -104742,10 +104745,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "NE",
    "pose": "idle",
@@ -104766,9 +104769,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104785,10 +104788,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "NE",
    "pose": "walk",
@@ -104809,9 +104812,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104828,10 +104831,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "NE",
    "pose": "windup",
@@ -104852,9 +104855,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104871,10 +104874,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "NE",
    "pose": "strike",
@@ -104894,10 +104897,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104914,10 +104917,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "NE",
    "pose": "cast",
@@ -104937,10 +104940,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -104957,10 +104960,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "soldier",
    "view": "NE",
    "pose": "hit",
@@ -104981,9 +104984,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105048,10 +105051,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -105065,10 +105068,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "idle",
@@ -105090,8 +105093,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105108,10 +105111,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "walk",
@@ -105133,8 +105136,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105151,10 +105154,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "windup",
@@ -105176,8 +105179,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105194,10 +105197,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "strike",
@@ -105217,10 +105220,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105237,10 +105240,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "cast",
@@ -105260,10 +105263,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105280,10 +105283,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "hit",
@@ -105305,8 +105308,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105323,10 +105326,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -105340,10 +105343,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "idle",
@@ -105364,9 +105367,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105383,10 +105386,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "walk",
@@ -105407,9 +105410,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105426,10 +105429,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "windup",
@@ -105450,9 +105453,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105469,10 +105472,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "strike",
@@ -105492,10 +105495,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105512,10 +105515,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "cast",
@@ -105535,10 +105538,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105555,10 +105558,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "hit",
@@ -105579,9 +105582,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106734,10 +106737,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -106751,10 +106754,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "SE",
    "pose": "idle",
@@ -106776,8 +106779,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106794,10 +106797,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "SE",
    "pose": "walk",
@@ -106819,8 +106822,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106837,10 +106840,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "SE",
    "pose": "windup",
@@ -106862,8 +106865,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106880,10 +106883,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "SE",
    "pose": "strike",
@@ -106903,10 +106906,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106923,10 +106926,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "SE",
    "pose": "cast",
@@ -106946,10 +106949,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
+      512,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106966,10 +106969,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "SE",
    "pose": "hit",
@@ -106991,8 +106994,8 @@
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107009,10 +107012,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "transparent": true,
    "pivot": [
     0.5,
@@ -107026,10 +107029,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "NE",
    "pose": "idle",
@@ -107050,9 +107053,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107069,10 +107072,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "NE",
    "pose": "walk",
@@ -107093,9 +107096,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107112,10 +107115,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "NE",
    "pose": "windup",
@@ -107136,9 +107139,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107155,10 +107158,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "NE",
    "pose": "strike",
@@ -107178,10 +107181,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107198,10 +107201,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "NE",
    "pose": "cast",
@@ -107221,10 +107224,10 @@
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107241,10 +107244,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    640,
-    640
+    1024,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1693",
    "enemy": "wisp",
    "view": "NE",
    "pose": "hit",
@@ -107265,9 +107268,9 @@
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107846,10 +107849,10 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1693"
   },
   {
    "id": "art-ingrid",
