@@ -86,6 +86,7 @@ import { makeCompass } from './js/town3d/compass.js?v=v98.1609';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1578';
 import { breath } from './js/town3d/ease.js?v=v98.1713';
+import { gpuClock } from './js/town3d/gpu-clock.js';
 import { makePace } from './js/town3d/pace.js?v=v98.1665';
 import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1714';
 import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1609';
@@ -99,7 +100,7 @@ import { sculptPieces, clayUrl, PIECES } from './js/town3d/clay-sculpt.js';
 import { makeLens, seeThrough } from './js/town3d/clay.js';
 import { makeQuality } from './js/town3d/quality.js';
 import { stillShadow } from './js/town3d/still-shadow.js';
-import { farModels } from './js/town3d/far-models.js';
+import { farModels } from './js/town3d/far-models.js?v=v98.1718';
 import { makeScape } from './js/town3d/scape.js';
 import { winterPlan, realmLook } from './js/town3d/realm-ground.js';
 import { realmFences } from './js/town3d/realm-fences.js';
@@ -211,13 +212,15 @@ const R = new THREE.WebGLRenderer({ antialias: !R18 || Q.get('lens') === '0' /* 
 // Now up to 2 device px per CSS px everywhere, within a pixel budget that a phone's screen fits in.
 // 25 Dec 2026 · a computer draws within the dots its quality step allows (js/town3d/quality.js); the clay look and the shadows stay on at every step
 const QT = LOW ? null : makeQuality(() => applyQuality(), { fixed: Q.get('quality') || (Q.has('bench') ? 'high' : null) });
-const fitPR = () => QT ? QT.ratio(innerWidth, innerHeight, devicePixelRatio) : Math.min(devicePixelRatio, 2, Math.max(1.5, Math.sqrt(1.7e6 / (innerWidth * innerHeight))));
-let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+// 27 Dec 2026 · the canvas has the screen's own dots at every step (people, names and door lights stay sharp); only the photograph of the town has fewer (fitLens) and is laid on it sharpened
+const fitPR = () => QT ? (LENS ? QT.canvas : QT.ratio)(innerWidth, innerHeight, devicePixelRatio) : Math.min(devicePixelRatio, 2, Math.max(1.5, Math.sqrt(1.7e6 / (innerWidth * innerHeight))));
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.45;
 R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap; R.domElement.tabIndex = 0; R.domElement.id = 'world'; document.body.append(R.domElement);   // id: the people code takes clicks on #world (js/town-npcs.js)
 const DEEP = R18 && Q.get('lens') !== '0' && Q.get('dof') !== '0', MACRO = DEEP && Q.get('dof') !== '1', TILT = MACRO ? (+Q.get('el') || 24) * Math.PI / 180 : Math.atan(Math.tan(Math.PI / 6) * Math.SQRT2);   // 23 Dec 2026 (user: "24 degrees fits very well"): a low camera with perspective and blur by true distance, like a macro photograph · ?dof=0 the flat camera of before · dof=1 only the new blur
-const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW, deep: DEEP }) : null; LENS?.size(innerWidth, innerHeight, PR);   // the miniature photograph (js/town3d/clay.js)
-function applyQuality() { PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); if (LENS && QT) { LENS.samples = QT.step.samples; LENS.u.taps.value = QT.step.taps } LENS?.size(innerWidth, innerHeight, PR) }
+const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW, deep: DEEP }) : null;   // the miniature photograph (js/town3d/clay.js)
+const fitLens = () => QT && LENS ? QT.ratio(innerWidth, innerHeight, devicePixelRatio) / PR : 1;
+let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+function applyQuality() { PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); if (LENS && QT) { LENS.scale = fitLens(); LENS.samples = QT.step.samples; LENS.u.taps.value = QT.step.taps } LENS?.size(innerWidth, innerHeight, PR) }
 if (QT) applyQuality();
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 r18?.materials(MODELS); if (SCULPT) sculptPieces(THREE, MODELS);
@@ -229,7 +232,7 @@ const hemi = new THREE.HemisphereLight(0xffeccc, 0x4a3a24, 1.6); S.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcae, 2.8); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 S.add(sun, sun.target); const sunDir = new THREE.Vector3(-0.45, 1, 0.55).normalize();   // fixed in the world: the light does not follow the camera
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
-const SHADOW = LOW ? null : stillShadow(THREE, R, S, sun);   // the still town's shadow is kept, not drawn anew every frame (js/town3d/still-shadow.js)
+const SHADOW = LOW ? null : stillShadow(THREE, R, S, sun, { thin: o => FAR?.shade(o) });   // the still town's shadow is kept, not drawn anew every frame (js/town3d/still-shadow.js)
 // ---- effects (smoke, fire, lamp light, water, cloth) and the game clock's day / night (same colours as fernvale-3d.html)
 const FX = buildFX(THREE, S, L, MODELS, r18 ? { poolY: 0.1, poolGain: 0.45 } : {});   // R18: above the raised paving stones
 // 26 Dec 2026 · wind, leaves, rain, snow, mist, clouds: the sky of js/weather.js (Settings: ลมและสภาพอากาศ · ?nature=0 without · ?wx=rain holds one weather)
@@ -512,7 +515,7 @@ addEventListener('wheel', e => {
 }, { passive: true });
 addEventListener('resize', () => {
   if (!innerWidth || !innerHeight) return;
-  PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); LENS?.size(innerWidth, innerHeight, PR);
+  PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); if (LENS) { LENS.scale = fitLens(); LENS.size(innerWidth, innerHeight, PR) }
   if (!Q.has('ppu') || zoomRatio !== 1) ppu = ppu2D() * zoomRatio;
 });
 document.addEventListener('keydown', () => sendGame('input'), { capture: true });
@@ -684,8 +687,9 @@ function autoQuality() {
   if (navigator.webdriver || Q.has('bench') || !townActive || document.hidden || busy() || PACE?.idle || performance.now() - shownAt < 6000) { QT?.rest(); return }   // test browsers render in software: never judge them
   QT?.tick(fps);
 }
-const QUAL = () => LOW ? 'เบา (มือถือ)' : QT.name() + ' · ' + R.domElement.width + '×' + R.domElement.height;
-const FAR = LOW || Q.get('far') === '0' ? null : farModels(THREE, S, { skip: n => /^(farm-(soil|worn|chips|falling)|wind-|r18-green|kit-sign-)/.test(n) });
+if (LENS) LENS.clock = gpuClock(R.getContext());   // speed report only
+const QUAL = () => LOW ? 'เบา (มือถือ)' : QT.name() + ' · ' + (LENS?.dots || [R.domElement.width, R.domElement.height]).join('×');
+const FAR = LOW || Q.get('far') === '0' ? null : farModels(THREE, S, { skip: n => /^(farm-(soil|worn|chips|falling)|wind-|r18-green|kit-sign-)/.test(n), flat: /^r18-paving$/, few: /^r18-pebbles$/ });
 // a frame that nobody sees is not drawn: behind the title and the prologue, a fight, the world map, inside a place. The first WARM frames are drawn all the same, so the shaders are ready when the town appears
 // v98.1713 · the WARM frames are drawn before the town says 'ready', also in a hidden tab (no animation frames come there): the loading screen used to say 100 % over a town that had never been drawn,
 // and all of that work fell on the first moment of play. PEOPLE = frames after that, so the characters' pictures are on the graphics card too
@@ -719,7 +723,7 @@ function frame(t) {
   if (live) FARM?.update(dt);
   if (live && !busy()) padLook(dt);
   { const k = 1 - Math.exp(-dt * 18); yawShow += (yaw - yawShow) * k; tiltShow += (tilt - tiltShow) * k }
-  { let k = 0; try { k = nightFix ?? nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); SKY?.light(); FX.update(t / 1000, { ppu: ppu * PR, night: nightShow }); stageSet?.fx.update(t / 1000, { ppu: ppu * PR, night: nightShow }) }
+  { let k = 0; try { k = nightFix ?? nightAt(WS().now().minutes) } catch { } nightShow += (k - nightShow) * Math.min(1, dt * 2); sky(nightShow); SKY?.light(); const dots = ppu * PR * (LENS?.scale || 1); FX.update(t / 1000, { ppu: dots, night: nightShow }); stageSet?.fx.update(t / 1000, { ppu: dots, night: nightShow }) }
   // v98.1563 · no card and no highlight on the building under the mouse: the light at its door brightens (also for the door walked to or stood at)
   { const quiet = busy(), to = path.length ? destination : null; DOORS?.update(t / 1000, dt, P => !quiet && (P === hoverP || to && P.loc === to || !to && Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.2), ppu * PR, nightShow, DEEP ? H : null) }
   H.y += (W.ground(H.x, H.z) - H.y) * Math.min(1, raw * 6);
@@ -728,8 +732,8 @@ function frame(t) {
   scale = ppu * mapUnits; zoom = 1;   // characters keep Fernvale's size in every town (a town's cell is wider, js/town3d/layouts/town.js)
   if (live) paintHero(t);
   if (live) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, pull: PULL, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
-  SHADOW?.update(H.x, H.z, sunDir); SKY?.update(t / 1000, dt);
-  if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far, { front: DEEP && LENS ? LENS.u.front.value : undefined, least: QT.step.least });
+  LENS?.clock?.go('shadow'); SHADOW?.update(H.x, H.z, sunDir); LENS?.clock?.go(null, 1); SKY?.update(t / 1000, dt);
+  if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far, { front: DEEP && LENS ? LENS.u.front.value : undefined, least: QT.step.least, tol: QT.step.tol, ppm: ppu * PR * (LENS?.scale || 1), blur: DEEP && LENS ? LENS.u.back.value.toArray() : null });
   if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
   if (drawn >= WARM && !document.hidden && QT?.fresh && !navigator.webdriver) trial();
   overlay(t);
@@ -775,7 +779,7 @@ $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
 $('townGameMenu').hidden = false; status($('status').textContent);
 R.domElement.focus();
 requestAnimationFrame(frame);
-FAR?.start();
+FAR?.start(C.position);
 sendGame('ready');
 window.__townDrawnAt = performance.now();
 </script></body></html>

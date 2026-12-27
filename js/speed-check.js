@@ -111,7 +111,7 @@
     }
     show('⏱ กำลังวัด… (ประมาณ 10 วินาที) อย่าสลับแท็บ'); await wait(300);
     const b2 = median([bench2d(), bench2d(), bench2d()]); const gl = benchGL(); const glMs = gl ? median([benchGL().ms, gl.ms, benchGL().ms]) : null;
-    const town0 = townDrawn(), S = await sample(5000), line3d = scenes3d(town0, S.secs);
+    gpuClocks(k => k.start()); const town0 = townDrawn(), S = await sample(5000), gpu3d = gpuLine(), line3d = scenes3d(town0, S.secs);
     const big = lt.filter(x => x[1] > 300), blocked = big.reduce((a, x) => a + x[1], 0) / 1000, lastEnd = (big.length ? Math.max(...big.map(x => x[0] + x[1])) : 0) / 1000, drawn = (window.__townDrawnAt || 0) / 1000;
     const dts = S.dts.slice().sort((a, b) => a - b), pct = q => dts.length ? dts[Math.min(dts.length - 1, Math.floor(dts.length * q))] : 0, worst = pct(0.99), jank = dts.filter(x => x > 50).length;
     /* v98.104 · experiments: the same fps with the CSS effects hidden, to see whether the compositor (not our JS) is the limit */
@@ -169,6 +169,7 @@
       'ความกระตุก: เฟรมช้าสุด ' + (dts.length ? dts[dts.length - 1].toFixed(0) : '—') + ' ms · 1% ที่แย่สุด ≥ ' + worst.toFixed(0) + ' ms (≈' + (worst ? (1000 / worst).toFixed(0) : '—') + ' fps) · มัธยฐาน ' + pct(0.5).toFixed(1) + ' ms · เฟรมกระตุก (>50 ms) ' + jank + ' จาก ' + dts.length,
       'ฉาก: ' + scene() + ' · ' + extra(),
       line3d,
+      gpu3d,
       (() => { const rows = Object.entries(D).map(([k, v]) => [k, v[0] / S.n, v[1] / S.n]).sort((a, b) => b[1] - a[1]), sum = rows.reduce((a, r) => a + r[1], 0), tot = (S.T['วาดวัตถุ'] || 0) / S.n; return 'ใน drawSorted: ทั้งหมด ' + tot.toFixed(1) + ' ms/เฟรม · วาดจริง (draw ของแต่ละชิ้น) ' + sum.toFixed(1) + ' ms · จัดกลุ่ม/เรียง/อื่นๆ ' + (tot - sum).toFixed(1) + ' ms · วัตถุที่ส่งมา ~' + (NN.frames ? Math.round(NN.objs / NN.frames) : '?') + ' ชิ้น/เฟรม\n   แพงสุด: ' + (rows.slice(0, 8).map(r => r[0] + ' ' + r[1].toFixed(1) + 'ms (' + r[2].toFixed(0) + ' ชิ้น)').join(' · ') || '—') })(),
       anatomy,
       expTxt,
@@ -199,6 +200,13 @@
     const o = [], n = townDrawn(); try { const w = pages().find(w => w.V3D?.QT); if (n != null && before != null) o.push('เมืองวาด ' + n1((n - before) / secs) + ' ครั้ง/วิ' + (w ? ' (คุณภาพ ' + w.V3D.QT.name() + ')' : '')) } catch (e) { }
     try { const L = fightPage()?.FieldLive, g = L?.on && L.gl; if (g) o.push('สนามต่อสู้ ' + n1(g.stats.fps || 0) + ' fps · ' + Math.round((g.stats.tris || 0) / 1000) + ' พันสามเหลี่ยม · ' + g.stats.calls + ' ชิ้น · ' + g.picture().width + '×' + g.picture().height + ' จุด · คุณภาพ ' + g.quality.name()) } catch (e) { }
     return 'ฉาก 3D: ' + (o.join(' · ') || '—');
+  }
+  /* v98.1718 · what the graphics card itself spends on each part of the 3D picture (js/town3d/gpu-clock.js): the browser's own frame times cannot tell */
+  const gpuClocks = f => { const o = []; for (const w of pages()) try { for (const [name, k] of [['เมือง', w.V3D?.LENS?.clock], ['สนามต่อสู้', w.FieldLive?.gl?.clock]]) if (k) o.push([name, f(k), w]) } catch (e) { } return o };
+  const PART = { shadow: 'เงา', scene: 'ฉาก', lens: 'เลนส์/เบลอ', people: 'ตัวละครและวางภาพ' };
+  function gpuLine() {
+    const o = []; for (const [name, r, w] of gpuClocks(k => k.stop())) if (r) { const sum = Object.values(r.parts).reduce((a, b) => a + b, 0), L = w.V3D?.LENS, F = w.V3D?.FAR; o.push(name + ' ' + n1(sum) + ' ms/ภาพ (' + Object.entries(r.parts).map(([k, v]) => (PART[k] || k) + ' ' + n1(v)).join(' · ') + ')' + (name === 'เมือง' && L?.stats ? ' · ' + Math.round(L.stats.tris / 1000) + ' พันสามเหลี่ยม · ' + L.stats.calls + ' ชิ้น · ' + L.dots.join('×') + ' จุด' : '') + (F && F.stats.made < F.stats.todo ? ' · โมเดลเบาทำแล้ว ' + F.stats.made + '/' + F.stats.todo : '')) }
+    return 'การ์ดจอ: ' + (o.join(' · ') || 'เบราว์เซอร์นี้ไม่บอกเวลา');
   }
   const n1 = x => (Math.round(x * 10) / 10).toFixed(1);
   function extra() {   // render settings that decide the cost of a frame
