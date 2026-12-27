@@ -670,6 +670,7 @@
   const ALIAS = { third: 'corvin', mage: 'serrien' };
   function face(id, emotion = 'neutral') {
     id = ALIAS[id] || id;
+    { const local = root.LocalFaces?.face(id, emotion); if (local) return local }   /* v98.1697 */
     /* v98.586 · the lead and the other sibling by the look the player chose (was always the brother) */
     if (id === 'hero' || id === 'sib') { const fem = (() => { try { return root.HeroVariant?.get?.() === 'female' } catch (e) { return false } })(), me = id === 'hero' ? fem : !fem, m = ({ happy: 'happy', angry: 'angry', worry: 'worry', sad: 'sad', calm: 'calm' })[emotion] || 'neutral';
       return { src: `assets/portraits/hero-${me ? 'female' : 'male'}-${m}.webp`, pos: '50% 4%', size: '230%' } }
