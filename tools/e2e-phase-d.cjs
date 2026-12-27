@@ -13,7 +13,7 @@
    --write → docs/audit/PHASE-D-PLAY-TH.md. Exit 1 when a check fails. ~3 min. Sound / video are not fetched. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), WRITE = process.argv.includes('--write');
+const ROOT = path.join(__dirname, '..'), WRITE = process.argv.includes('--write'), ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7), part = k => !ONLY || ONLY.includes(k);   /* --only=C = one part */
 const EARLY = path.join(__dirname, 'fixtures/saves/v98.1300-early.json');   /* early in the story: every stage window is still ahead (MainStory.advanceTo only moves forward) */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
@@ -26,7 +26,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const fresh = async () => { const ctx = await b.newContext({ viewport: { width: 1440, height: 800 } }); await ctx.route(/\.(mp3|ogg|wav|m4a|mp4|webm)(\?|$)/, r => r.abort()); const p = await ctx.newPage(), er = []; p.on('pageerror', e => er.push(e.message.slice(0, 160))); await p.goto(BASE + 'tools/fixtures/saves/x'); await p.evaluate(kv => { localStorage.clear(); for (const [a, v] of Object.entries(kv)) localStorage.setItem(a, v) }, JSON.parse(fs.readFileSync(EARLY, 'utf8')).keys); return { ctx, p, er } };
 
   /* ---------- A · every Phase D crossroad, in world-map.html ---------- */
-  { const { ctx, p, er } = await fresh();
+  if (part('A')) { const { ctx, p, er } = await fresh();
     await p.goto(BASE + 'world-map.html'); await p.waitForFunction(() => window.Crossroads && window.MainStory && window.WorldMap?.state?.() && window.StoryCast, null, { timeout: 90000 });
     const A = await p.evaluate(() => {
       const C = Crossroads, M = MainStory, SC = StoryCast, S0 = WorldMap.state(), G0 = WorldState.game();
@@ -89,7 +89,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     globalThis.__A = A; await ctx.close() }
 
   /* ---------- B · the Xyriel forge recipes in the village ---------- */
-  { const { ctx, p, er } = await fresh();
+  if (part('B')) { const { ctx, p, er } = await fresh();
     await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForFunction(() => typeof openPanel === 'function' && window.Progression && window.MainStory && typeof chooseRecipe === 'function', null, { timeout: 90000 }); await wait(6000);
     const B = await p.evaluate(async () => {
       const r = {}, v = s.village, book = async () => { openPanel('smith'); await new Promise(q => setTimeout(q, 400)); const d = document.getElementById('panel'), t = d.innerText; d.close(); return t };
@@ -117,7 +117,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await ctx.close() }
 
   /* ---------- C · gusOrders through the world map UI ---------- */
-  { const { ctx, p, er } = await fresh();
+  if (part('C')) { const { ctx, p, er } = await fresh();
     try {
       await p.goto(BASE + 'index.html?skipTitle=1'); await wait(10000);
       await p.evaluate(() => { s.village.story = Object.assign(s.village.story || {}, { mode: 'done', closed: false }); MainStory.advanceTo(s, 'signs', { silent: true }); MainStory.set(s, 'cr_armor', 1); for (const k of ['r2Gus', 'cr_gusOrders']) delete (s.village.main?.flags || {})[k]; MainStory.set(s, 'crDay', -1); delete s.village.crHome; delete s.village.crRun; save() });
@@ -140,8 +140,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       ok(cs, 'C5 the crossroad is told in the cutscene player');
       for (let i = 0; i < 40 && await p.evaluate(() => Cutscene.isPlaying() && !document.querySelector('.cs-ask')); i++) { await p.mouse.click(720, 700); await wait(500) }
       W = p.frames().find(f => /world-map\.html/.test(f.url()));
-      const chose = await p.evaluate(() => { const bt = [...document.querySelectorAll('.cs-ask button')].find(x => !x.disabled && /ช่วยกัส/.test(x.innerText)); if (bt) { bt.click(); return bt.innerText } return [...document.querySelectorAll('.cs-ask button')].map(x => x.innerText).join(' / ') || null });
-      ok(/ช่วยกัส/.test(chose || ''), 'C6 the choice window offers "ช่วยกัส…" and it is picked: ' + chose);
+      const chose = await p.evaluate(() => { const bt = [...document.querySelectorAll('.cs-ask button')].find(x => !x.disabled && /^ไป/.test(x.innerText.trim())); if (bt) { bt.click(); return bt.innerText } return [...document.querySelectorAll('.cs-ask button')].map(x => x.innerText).join(' / ') || null });
+      ok(/^ไป/.test((chose || '').trim()), 'C6 the talk asks to come along and it is picked: ' + chose);
+      /* v98.1682 · the choice is made in the forge itself (js/story-walks.js): three bundles, coal when the fire needs it */
+      let area = false; for (let i = 0; i < 30 && !area; i++) { await wait(400); W = p.frames().find(f => /world-map\.html/.test(f.url())); area = !!W && await W.evaluate(() => !!document.querySelector('.wm-area')).catch(() => false) } ok(area, 'C6b the forge opens on the map page');
+      const shown = await p.evaluate(() => { const f = [...document.querySelectorAll('iframe')].find(x => /world-map/.test(x.src)), r = f?.getBoundingClientRect(); return !f || r.width > 600 && getComputedStyle(f).visibility !== 'hidden' && +getComputedStyle(f).opacity > .9 }); ok(shown, 'C6c and can be seen'); await wait(800); if (process.env.SP) await p.screenshot({ path: process.env.SP + '/phase-d-forge.png' });
+      for (const [c, r] of [[3, 1], [6, 3], [9, 1], [11, 3], [9, 1], [6, 3], [8, 7], [6, 3]]) { const q = await W.evaluate(([c, r]) => document.querySelector('.wm-area')?.__t.ctr(c, r), [c, r]).catch(() => null); if (!q) break; const f = await W.frameElement(), bx = await f.boundingBox(); await p.mouse.click(bx.x + q.x, bx.y + q.y); for (let i = 0; i < 30; i++) { await wait(200); if (!await W.evaluate(() => document.querySelector('.wm-area')?.__t.busy()).catch(() => false)) break } }
       for (let i = 0; i < 60; i++) { await wait(500); if (await p.evaluate(() => Cutscene.isPlaying())) { await p.mouse.click(720, 600); continue } const Wn = p.frames().find(f => /world-map\.html/.test(f.url())); if (!Wn) break; await Wn.evaluate(() => { const bt = [...document.querySelectorAll('.wm-modal button')].find(x => !x.disabled); bt?.click() }).catch(() => { }) }
       await wait(6000);
       const after = await p.evaluate(() => ({ world: VillageTown.onWorld(), r2Gus: MainStory.flag(s, 'r2Gus'), cr: MainStory.flag(s, 'cr_gusOrders'), open: Progression.recipeOpen(RECIPES.xyrielMail, s), home: s.village.crHome || null }));

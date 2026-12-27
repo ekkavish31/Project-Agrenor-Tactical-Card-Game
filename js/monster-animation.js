@@ -12,7 +12,8 @@
   let pose=hp<=0?'down':v.guardUntil>now&&entry(kind,dir,'guard')?'guard':v.hitUntil>now?'hit':v.walking?'walk':v.pose||'idle';
   // Camera turns change the image, never the action clock.
   let key=`${kind}|${pose}`,s=states.get(id);if(!s||s.key!==key){s={key,since:now};states.set(id,s)}
-  let resolved=resolve(kind,dir,pose),a=resolved?.entry;if(!a)return null;let e=load(a.file);if(!e.ready)return null;let im=e.image,an=a.animation||{},cols=an.columns||1,rows=an.rows||1,count=an.frames||cols*rows,times=an.timings||Array(count).fill(120),total=times.reduce((a,b)=>a+b,0),elapsed=Math.max(0,now-s.since)*(window.GAME_SPEED||1)*(pose==='idle'||pose==='down'?1:M.speed),t=an.loop?elapsed%total:Math.min(elapsed,total-1),i=0;
+  let resolved=resolve(kind,dir,pose)||(pose==='down'||pose==='loot'?null:resolve(kind,dir,'idle')),a=resolved?.entry;if(!a)return null; // a pose without its own clip keeps the standing one: the plain picture has another size
+  let e=load(a.file);if(!e.ready)return null;let im=e.image,an=a.animation||{},cols=an.columns||1,rows=an.rows||1,count=an.frames||cols*rows,times=an.timings||Array(count).fill(120),total=times.reduce((a,b)=>a+b,0),elapsed=Math.max(0,now-s.since)*(window.GAME_SPEED||1)*(pose==='idle'||pose==='down'?1:M.speed),t=an.loop?elapsed%total:Math.min(elapsed,total-1),i=0;
   while(i<count-1&&t>=times[i])t-=times[i++];if(!enabled||reduced())i=pose==='down'?count-1:0;
   let sourceFrame=an.indices?.[i]??i,r=an.regions?.[i]||[sourceFrame%cols*im.naturalWidth/cols,Math.floor(sourceFrame/cols)*im.naturalHeight/rows,im.naturalWidth/cols,im.naturalHeight/rows];return {image:im,sx:r[0],sy:r[1],sw:r[2],sh:r[3],flip:(resolved.mirror!==!!a.sourceFlip)!==!!an.frameFlips?.[i],clipId:a.id,nativeView:a.view,pivot:an.pivots?.[i]||a.pivot||[.5,.95],barHeight:a.barHeight||1,renderHeight:an.renderHeights?.[i]||a.renderHeight||1,pose,frame:i,frames:count};
  }
