@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4682 ไฟล์ (370.2 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4710 ไฟล์ (370.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,12 +17,12 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 1044 | 28.3 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
+| 🧑‍🎤 ตัวเอก | 1044 | 27.9 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
 | 👥 ชาวบ้าน / NPC | 543 | 11.1 MB | `assets/village-town` 542 · `assets/generated-village` 1 | 459 | 22 |
-| 🤝 เพื่อนร่วมทีม | 360 | 9.6 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
+| 🤝 เพื่อนร่วมทีม | 360 | 9.4 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 604 | 80.6 MB | `assets/enemies` 604 | 575 | 3 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 460 | 14.5 MB | `assets/tactics` 459 · `assets/generated-village` 1 | 361 | 2 |
-| 🃏 การ์ด | 350 | 57.6 MB | `assets/cards` 348 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 278 | 5 |
+| 🃏 การ์ด | 378 | 59.0 MB | `assets/cards` 376 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 278 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 332 | 14.3 MB | `assets/ui` 152 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 121 | 4.1 MB | `assets/interior` 121 | 0 | 0 |
@@ -75,7 +75,7 @@
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
-- กรอบ · การ์ดทั่วไป — 98
+- กรอบ · การ์ดทั่วไป — 126
 - การ์ด skills — 86
 - การ์ด item — 81
 - ภาพการ์ดยูนิต — 60

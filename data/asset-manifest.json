@@ -44538,7 +44538,7 @@
    "transparent": true,
    "view": "SW",
    "pose": "idle",
-   "artRevision": "mwcast2"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-ne-idle",
@@ -44552,7 +44552,7 @@
    "transparent": true,
    "view": "NE",
    "pose": "idle",
-   "artRevision": "mwcast2"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-nadia-sw-idle",
@@ -44650,7 +44650,7 @@
    "transparent": true,
    "view": "SW",
    "pose": "idle",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-ne-idle",
@@ -44664,7 +44664,7 @@
    "transparent": true,
    "view": "NE",
    "pose": "idle",
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-se-idle",
@@ -44679,7 +44679,7 @@
    "view": "SE",
    "pose": "idle",
    "usedIn": "เพื่อนร่วมทีม ren",
-   "artRevision": "mwcast2"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-nw-idle",
@@ -44694,7 +44694,7 @@
    "view": "NW",
    "pose": "idle",
    "usedIn": "เพื่อนร่วมทีม ren",
-   "artRevision": "mwcast2"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-sw-walk-1",
@@ -45039,7 +45039,7 @@
    "view": "SE",
    "pose": "idle",
    "usedIn": "เพื่อนร่วมทีม olwen",
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-nw-idle",
@@ -45054,7 +45054,7 @@
    "view": "NW",
    "pose": "idle",
    "usedIn": "เพื่อนร่วมทีม olwen",
-   "artRevision": "v98.1621"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-sw-walk-1",
@@ -49407,7 +49407,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-2",
@@ -49434,7 +49434,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-3",
@@ -49461,7 +49461,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-4",
@@ -49488,7 +49488,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-5",
@@ -49515,7 +49515,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-6",
@@ -49542,7 +49542,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-7",
@@ -49569,7 +49569,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-8",
@@ -49596,7 +49596,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-9",
@@ -49623,7 +49623,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-10",
@@ -49650,7 +49650,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-11",
@@ -49677,7 +49677,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-sw-walk-mw2xfrok-12",
@@ -49704,7 +49704,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-1",
@@ -49731,7 +49731,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-2",
@@ -49758,7 +49758,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-3",
@@ -49785,7 +49785,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-4",
@@ -49812,7 +49812,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-5",
@@ -49839,7 +49839,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-6",
@@ -49866,7 +49866,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-7",
@@ -49893,7 +49893,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-8",
@@ -49920,7 +49920,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-9",
@@ -49947,7 +49947,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-10",
@@ -49974,7 +49974,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-11",
@@ -50001,7 +50001,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-se-walk-mw2xfv7d-12",
@@ -50028,7 +50028,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-1",
@@ -50055,7 +50055,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-2",
@@ -50082,7 +50082,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-3",
@@ -50109,7 +50109,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-4",
@@ -50136,7 +50136,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-5",
@@ -50163,7 +50163,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-6",
@@ -50190,7 +50190,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-7",
@@ -50217,7 +50217,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-8",
@@ -50244,7 +50244,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-9",
@@ -50271,7 +50271,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-10",
@@ -50298,7 +50298,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-11",
@@ -50325,7 +50325,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-nw-walk-mw2xfz84-12",
@@ -50352,7 +50352,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-1",
@@ -50379,7 +50379,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-2",
@@ -50406,7 +50406,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-3",
@@ -50433,7 +50433,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-4",
@@ -50460,7 +50460,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-5",
@@ -50487,7 +50487,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-6",
@@ -50514,7 +50514,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-7",
@@ -50541,7 +50541,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-8",
@@ -50568,7 +50568,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-9",
@@ -50595,7 +50595,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-10",
@@ -50622,7 +50622,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-11",
@@ -50649,7 +50649,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-olwen-ne-walk-mw2xg2j2-12",
@@ -50676,7 +50676,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-orla-sw-walk-mw2xgb1j-1",
@@ -51999,7 +51999,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-2",
@@ -52026,7 +52026,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-3",
@@ -52053,7 +52053,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-4",
@@ -52080,7 +52080,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-5",
@@ -52107,7 +52107,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-6",
@@ -52134,7 +52134,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-7",
@@ -52161,7 +52161,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-8",
@@ -52188,7 +52188,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-9",
@@ -52215,7 +52215,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-10",
@@ -52242,7 +52242,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-11",
@@ -52269,7 +52269,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-sw-walk-mw2xh3vj-12",
@@ -52296,7 +52296,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh3vj"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-1",
@@ -52323,7 +52323,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-2",
@@ -52350,7 +52350,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-3",
@@ -52377,7 +52377,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-4",
@@ -52404,7 +52404,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-5",
@@ -52431,7 +52431,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-6",
@@ -52458,7 +52458,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-7",
@@ -52485,7 +52485,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-8",
@@ -52512,7 +52512,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-9",
@@ -52539,7 +52539,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-10",
@@ -52566,7 +52566,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-11",
@@ -52593,7 +52593,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-se-walk-mw2xh7fx-12",
@@ -52620,7 +52620,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xh7fx"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-1",
@@ -52647,7 +52647,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-2",
@@ -52674,7 +52674,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-3",
@@ -52701,7 +52701,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-4",
@@ -52728,7 +52728,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-5",
@@ -52755,7 +52755,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-6",
@@ -52782,7 +52782,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-7",
@@ -52809,7 +52809,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-8",
@@ -52836,7 +52836,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-9",
@@ -52863,7 +52863,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-10",
@@ -52890,7 +52890,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-11",
@@ -52917,7 +52917,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-ne-walk-mw2xhe7z-12",
@@ -52944,7 +52944,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhe7z"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-1",
@@ -52971,7 +52971,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-2",
@@ -52998,7 +52998,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-3",
@@ -53025,7 +53025,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-4",
@@ -53052,7 +53052,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-5",
@@ -53079,7 +53079,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-6",
@@ -53106,7 +53106,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-7",
@@ -53133,7 +53133,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-8",
@@ -53160,7 +53160,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-9",
@@ -53187,7 +53187,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-10",
@@ -53214,7 +53214,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-11",
@@ -53241,7 +53241,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-ren-nw-walk-mw2xhiau-12",
@@ -53268,7 +53268,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "mw2xhiau"
+   "artRevision": "v98.1690"
   },
   {
    "id": "studio-ally-sigrid-nw-walk-mw2xi4so-1",
@@ -57421,7 +57421,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-se-windup",
@@ -57440,7 +57440,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-sw-strike",
@@ -57459,7 +57459,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-se-strike",
@@ -57478,7 +57478,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-sw-guard",
@@ -57497,7 +57497,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-se-guard",
@@ -57516,7 +57516,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-sw-hit",
@@ -57535,7 +57535,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-se-hit",
@@ -57554,7 +57554,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-sw-down",
@@ -57573,7 +57573,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-se-down",
@@ -57592,7 +57592,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134422"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-ne-windup",
@@ -57611,7 +57611,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-nw-windup",
@@ -57630,7 +57630,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-ne-strike",
@@ -57649,7 +57649,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-nw-strike",
@@ -57668,7 +57668,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-ne-guard",
@@ -57687,7 +57687,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-nw-guard",
@@ -57706,7 +57706,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-ne-hit",
@@ -57725,7 +57725,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-nw-hit",
@@ -57744,7 +57744,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-ne-down",
@@ -57763,7 +57763,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-ren-nw-down",
@@ -57782,7 +57782,7 @@
     "name": "Ren",
     "group": "characters"
    },
-   "artRevision": "20261106-134438"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-sw-windup",
@@ -57801,7 +57801,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-se-windup",
@@ -57820,7 +57820,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-sw-strike",
@@ -57839,7 +57839,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-se-strike",
@@ -57858,7 +57858,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-sw-guard",
@@ -57877,7 +57877,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-se-guard",
@@ -57896,7 +57896,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-sw-hit",
@@ -57915,7 +57915,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-se-hit",
@@ -57934,7 +57934,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-sw-down",
@@ -57953,7 +57953,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261106-134729"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-se-down",
@@ -57972,7 +57972,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261106-134730"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-ne-windup",
@@ -57991,7 +57991,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-nw-windup",
@@ -58010,7 +58010,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-ne-strike",
@@ -58029,7 +58029,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-nw-strike",
@@ -58048,7 +58048,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-ne-guard",
@@ -58067,7 +58067,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-nw-guard",
@@ -58086,7 +58086,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-ne-hit",
@@ -58105,7 +58105,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-nw-hit",
@@ -58124,7 +58124,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261224-080000"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-ne-down",
@@ -58143,7 +58143,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261106-134745"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-olwen-nw-down",
@@ -58162,7 +58162,7 @@
     "name": "Olwen",
     "group": "characters"
    },
-   "artRevision": "20261106-134745"
+   "artRevision": "v98.1690"
   },
   {
    "id": "tactics-orla-sw-windup",
@@ -121188,7 +121188,7 @@
    "studioOwner": {
     "id": "ren"
    },
-   "artRevision": "v98.1689"
+   "artRevision": "v98.1690"
   },
   {
    "id": "weapon-ren-bowdraw-ne-1",
@@ -121211,7 +121211,7 @@
    "studioOwner": {
     "id": "ren"
    },
-   "artRevision": "v98.1689"
+   "artRevision": "v98.1690"
   },
   {
    "id": "weapon-berg-bowdraw-sw-1",
