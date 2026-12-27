@@ -16,7 +16,7 @@ export function repaint(world, G, L, box) {
     // Nor'Qrad stays one wall with one way through, Nir'Qrad (tools/seal-norqrad.cjs) : east of hex 150 only the wood that leads up to that pass opens
     if (old === 'mountain' && (high > .3 || t.c >= 150 && !(wood > .45 && t.c <= 160))) return old;
     if (mean(L.ash, t) > .3 || old === 'ash' && t.r > 176) return 'ash';
-    if (wood > .45) return 'forest'; if (snow > .5) return 'snow'; if (rock > .55 || high > .5) return 'highland'; if (rock > .25 || snow > .25) return 'hills'; return old === 'swamp' ? old : 'grass';
+    if (wood > .45) return 'forest'; if (snow > .5) return 'snow'; if (rock > .55 || high > .5) return 'highland'; if (rock > .25 || snow > .25) return 'hills'; return old === 'swamp' || old === 'hills' ? old : 'grass';   // low hills on the main map's plain stay: the kobolds, rock apes and scorpions of the forge's recipes live there
   };
   for (const t of Object.values(world.tiles)) {
     let b = kind(t); if ((b === 'snow' || b === 'ash') && G.dist(t, world.home) <= 9 * S) b = 'highland';   // the country round Fernvale stays mild (js/world-gen.js)
