@@ -80,7 +80,6 @@ function targetsOf(step,d){const t=typeof step.targets==='function'?step.targets
 const SPOT={
  goats:{key:'goats',kind:'goat',near:['square','inn','market','npc7'],n:2,spread:7,flee:true},   /* v98.331 · 2 goats (was 3): touching one starts the goat fight */
  planks:{key:'planks',kind:'plank',near:['npc3','forge'],n:2,spread:2,mark:true,label:'กองไม้'},   /* v98.1176 · TWO separate piles: one by Ken's house, one at the forge */
- ripe:{key:'ripe',kind:'ripe',near:['npc13'],n:3,spread:4,mark:true,label:'ฟักทองสุก'},
  plot:{key:'plot',kind:'plot',near:['npc13'],n:1,spread:2,mark:true,label:'ฟักทองประกวดของฮิลดา'},
  stall:{key:'stall',kind:'stall',near:['market'],n:1,spread:3,mark:true,label:'แผงขายของ'},
  contest:{key:'contest',kind:'pumpkin',near:['square'],n:1,spread:3,mark:true,label:'ลานประกวดฟักทอง'},
@@ -164,9 +163,11 @@ const STEPS=[
   begin:d=>{try{const g=G();if(g){const mx=g.stMax||100,t=Math.round(mx*.3);if((g.stamina??mx)>t){g.stamina=t;doSave()}}   /* v98.1335 · after the goat chase the stamina is down to 30 % */}catch(e){}try{const b=V().bag||(V().bag={});if(!((b.mayBread||0)>0||(b.bread||0)>0||(b.smallPumpkin||0)>0)){b.mayBread=1;doSave();toast('🍞 แม่ยัดขนมปังป้าเมย์ไว้ในสมุดให้ 1 ก้อน')}}catch(e){}},check:d=>!!d.ate,acts:[]},
 talkStep({id:'seeds',outro:'seeds',title:'งานในไร่ของฮิลดา',talk:'hilda',goal:'ไปหาฮิลดาชาวนา ถามว่าช่วยอะไรได้บ้าง',hint:'เช้าอยู่ที่ไร่ เที่ยงถึงบ่ายสามขายผักที่ตลาด · '+HINT_WALK,
   reward:()=>{V().story.seeds=true}}),
-{id:'pumpkin',tag:'real',outro:'pumpkinDone',npc:'hilda',todo:d=>[{t:'เก็บฟักทองสุกในไร่ 3 ลูก',done:(d.got||0)>=3},{t:'ดูแลฟักทองประกวดของฮิลดา (วันละครั้ง)',done:waterDays()>=1}],title:'ช่วยงานในไร่',goal:'เก็บฟักทองสุกในไร่ 3 ลูก แล้วดูแลฟักทองประกวดของฮิลดา',hint:'เดินไปแตะฟักทองสุก 🎃 ในไร่ฮิลดา · แล้วแตะฟักทองประกวด 🌿 เพื่อดูแล (วันละครั้ง ยิ่งดูแลครบทุกวัน ฟักทองยิ่งใหญ่ ประกวดวันที่ 3)',
-  spot:SPOT.ripe,progress:d=>Math.min(1,((d.got||0)+(waterDays()>=1?1:0))/4),targets:()=>({spots:wateredToday()?[]:[SPOT.plot]}),check:d=>(d.got||0)>=3&&waterDays()>=1,acts:[guideBtn],
-  reward:async()=>{/* v98.605 · Hilda's thank-you: the first attack card (⚡ อัสนีบาต). It goes to the collection only — NOT into the deck — so the deck lesson at home has something to place */
+/* v98.1707 · taking Hilda's job goes straight into the pumpkin-patch fight (auto): no ripe pumpkins and no contest pumpkin stand in the village first (creator 27 Dec 2026).
+   Today's care of the contest pumpkin is part of the job (reward); from day 2 it is a thing to walk to (plotIfDry). The button is only for a fight that ended without a win. */
+{id:'pumpkin',tag:'real',auto:true,outro:'pumpkinDone',npc:'hilda',title:'ช่วยงานในไร่',goal:'เก็บฟักทองสุกในไร่ของฮิลดา 3 ลูก',hint:'ฟักทองที่สุกแล้ว พอล้มจะกลายเป็นผลให้เก็บ · ระวังด้วงกินใบที่ซุกอยู่ใต้ใบ',
+  check:d=>(d.got||0)>=3,acts:[{label:'เข้าไร่ฮิลดา',primary:true,hide:d=>!!d.fighting,run:()=>enterFight()}],
+  reward:async()=>{if(!wateredToday())tend();/* v98.605 · Hilda's thank-you: the first attack card (⚡ อัสนีบาต). It goes to the collection only — NOT into the deck — so the deck lesson at home has something to place */
    const thunderOK=await (async()=>{try{await root.StarterKit?.unlock?.([{group:'combat',id:'thunder',n:1}],{noReveal:true});return true}catch(e){return false}})();   /* v98.1173 · the card and the small pumpkin are shown together in ONE gift scene (◀ ▶) */
    try{const dk=V().tacticDecks;if(dk?.combat?.thunder){dk.combat.thunder-=1;if(dk.combat.thunder<=0)delete dk.combat.thunder;doSave()}}catch(e){}
    try{const gifts=[];if(thunderOK)gifts.push({id:'a-thunder',key:'thunder',n:1,text:'ฮิลดาให้ไพ่ใบนี้เป็นของขอบคุณ — ยังไม่ได้ใส่ในสำรับ ไว้ตอนเย็นจัดสำรับที่บ้านนะ'});
@@ -249,9 +250,10 @@ const byId=id=>STEPS.findIndex(x=>x.id===id);
 
 /* ---------- pumpkin (temp farming) ---------- */
 function waterDays(){return Object.keys(V()?.story?.water||{}).length}
+function tend(){const st=V().story;(st.water||={})[G().day]=true;st.seeds=true;doSave();doRender()}
 function wateredToday(){return !!V()?.story?.water?.[G().day]}
 function water(){const st=V().story;st.water||={};if(st.water[G().day])return 'วันนี้ดูแลฟักทองไปแล้ว';const why=spend(2,10,1);if(why)return why;
- st.seeds=true;st.water[G().day]=true;doSave();doRender();return '🌿 ดูแลฟักทองประกวดของฮิลดาแล้ว ('+waterDays()+'/3 วัน)'}
+ tend();return '🌿 ดูแลฟักทองประกวดของฮิลดาแล้ว ('+waterDays()+'/3 วัน)'}
 
 /* ---------- v95.01: hooks the village pages call (same origin, through parent) ---------- */
 /* v98.1348 · TODO §48.13 · a Fernvale crossroad waits for the player in the village (js/world-map.js arriveHome sets s.village.crHome = {id, who, name}):
@@ -270,6 +272,9 @@ async function questEvent(ev){{const te=townEv();if(te&&ev&&ev.key===te.key){te.
  if(ev.key==='plot')return {msg:water(),consume:wateredToday()};
  if(step.spot?.key===ev.key&&step.onSpot){const r=await step.onSpot(d);doSave();try{if(step.check?.(d))setTimeout(()=>tick().catch(()=>{}),30);else dropHold()}catch(e){dropHold()}return r}
  return null}
+/* v98.1707 · a step with auto:true opens its fight by itself, once per visit to the step; after that its button does */
+let autoDone='';
+async function enterFight(){const step=cur();if(!step?.onSpot)return;const d=dataOf(step);if(d.fighting||onWorld())return;autoDone=step.id;const r=await step.onSpot(d);doSave();if(r?.msg)toast(r.msg);if(step.check(d))setTimeout(()=>tick().catch(()=>{}),30);else dropHold()}
 /* v98.1179 · the bag reports every consumable the player uses (js/bag.js) — eating during step 'bread' finishes it */
 function itemUsed(key,msg){const step=cur();if(!step||step.id!=='bread'||!/^ใช้/.test(msg||''))return;const d=dataOf(step);if(!d.ate){d.ate=true;doSave();setTimeout(()=>tick().catch(()=>{}),1700)}}
 /* v98.1184 · the player's story phase for loading-screen tips (js/game-loader.js): 0 = day 1 daytime · 1 = day 1 evening (chest / deck) · 2 = day 2–3 festival · 3 = after the raid → leaving · 4 = free play / done */
@@ -461,12 +466,13 @@ async function tick(){if(busy||root.QuestAnnouncement?.busy()||!G()||!V())return
   const introId=typeof step.intro==='function'?step.intro():step.intro;
   if(introId&&!d.introSeen){d.introSeen=true;if(introId==='opening'){V().story.bookSeen=true;V().story.bookIntro=true}doSave();draw();await root.Cutscene.play(sceneAt(introId));if(introId==='opening')await bookTour();if(introId==='breadHungry'&&!d.ate){d.tourSeen=true;doSave();await breadTour(d)}}
   /* v98.1177 · the step was already finished before its briefing could open (e.g. the fight started the moment the hero arrived): do NOT pop the briefing after the fight — go straight to the outro. The lesson is still filed in the journal. */
-  if((d.briefingPending||LESSON[step.id]&&!d.lessonSeen)&&step.check(d)){d.briefingPending=false;if(LESSON[step.id]&&!d.lessonSeen){d.lessonSeen=true;rememberLesson(step.id)}doSave()}
+  if((d.briefingPending||LESSON[step.id]&&!d.lessonSeen)&&(step.auto||step.check(d))){d.briefingPending=false;if(LESSON[step.id]&&!d.lessonSeen){d.lessonSeen=true;rememberLesson(step.id)}doSave()}
   if(d.briefingPending||LESSON[step.id]&&!d.lessonSeen){if(['cave','expedition'].includes(step.id))V().story.tut=step.id;doSave();if(step.id==='wake'){/* v98.1480 · prologue audit B1: the walking tour teaches click-to-walk · W A S D · 📍 itself — the lesson card no longer opens ON TOP of it (3 teaching layers at once);
    it comes after the tour with only what the tour did not teach (talk · Esc · Shift · E/Space) */const tour=!!(root.GuidedTour&&!V().story.walkTour);await questBriefing(step,d,{noLesson:tour});if(tour){const ok=await walkTour();if(!d.lessonSeen){d.lessonSeen=true;lessonCard('wake',ok?LESSON.wake[1].filter(l=>!/^คลิกถนน|^◆|^เดินด้วยปุ่ม/.test(l)):null);doSave()}}}else await questBriefing(step,d)}
+  if(step.auto&&autoDone!==step.id&&!d.fighting&&!step.check(d)&&!onWorld()&&root.Resume?.settled?.()!==false){enterFight().catch(e=>console.warn('[story]',e));return}
   if(step.check(d)){d.done=true;await stampDone();const outroId=typeof step.outro==='function'?step.outro(d):step.outro;if(outroId){const pl=root.Cutscene.play(sceneAt(outroId));setTimeout(dropHold,900);await pl}else dropHold();await step.reward?.(d);st.i++;doSave();doRender();try{root.RunSlots?.tm?.mark()}catch(e){}   /* v98.1080 · time machine checkpoint at every new step */
    const nx=STEPS[st.i];if(nx){if(st.closed)st.unseen=(st.unseen||0)+1;/* The next step presents its ribbon and lesson together after its intro. */tracker().classList.remove('stk-pop');void tracker().offsetWidth;tracker().classList.add('stk-pop')}else{st.mode='done';doSave()}}
- }finally{busy=false}draw()}
+ }finally{busy=false}draw();if(st.mode==='active'&&STEPS[st.i]!==step&&STEPS[st.i]?.auto)setTimeout(()=>tick().catch(()=>{}),0)}
 
 /* v98.1019 · a save that is ALREADY past the Light / Heavy unlock point (before this version) gets the signature cards once, with a note in the reveal */
 function sigCatchUp(){try{const st=story(),v=V();if(!st||!v||st.mode==='offer')return;const lvl=(st.mode==='done'||st.i>byId('rest'))?2:(st.i>byId('sibSword'))?1:0;
@@ -622,7 +628,7 @@ async function walkTour(){if(tourBusy||!root.GuidedTour)return false;tourBusy=tr
 let shieldEl=null,shieldKey=null;
 function inputShield(on){if(on){if(shieldEl)return;const d=document.createElement('div');d.id='storyShield';d.tabIndex=-1;d.style.cssText='position:fixed;inset:0;z-index:8500;background:transparent;cursor:wait;touch-action:none';for(const t of['pointerdown','pointerup','click','dblclick','contextmenu','wheel','touchstart'])d.addEventListener(t,e=>{e.stopPropagation();e.preventDefault()},{passive:false});document.body.append(d);shieldEl=d;shieldKey=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('keydown',shieldKey,true);document.addEventListener('keyup',shieldKey,true);try{document.activeElement?.blur?.();d.focus({preventScroll:true})}catch(e){}}
  else{try{shieldEl?.remove()}catch(e){}shieldEl=null;if(shieldKey){document.removeEventListener('keydown',shieldKey,true);document.removeEventListener('keyup',shieldKey,true);shieldKey=null}}}
-async function bookTour(){if(tourBusy||!root.GuidedTour)return false;const v=V();if(!v)return false;tourBusy=true;inputShield(true);const t0=Date.now(),poll=setInterval(()=>{if(document.getElementById('gtour')||Date.now()-t0>20000){clearInterval(poll);inputShield(false)}},60);try{v.story=v.story||{};if(!v.story.bookGift){v.story.bookGift=true;const b=v.bag||(v.bag={});b.potion=(b.potion||0)+1;b.momWater=(b.momWater||0)+1;b.mayBread=(b.mayBread||0)+4;doSave();await root.ItemGet?.show([{key:'potion',n:1},{key:'momWater',n:1},{key:'mayBread',n:4}],{kicker:'ของจากแม่',text:'แม่ห่อของใส่สมุดผนึกของทั้งสองคนไว้ให้ก่อนออกจากบ้าน'})}   /* v98.668 · the ของใช้ page is not empty: 1 potion (+HP) and 1 water from mother (+stamina) · v98.1022 · + the 4 loaves of Aunt May's bread that mother counted ("แม่นับขนมปังไว้แล้ว สี่ก้อน") */
+async function bookTour(){if(tourBusy||!root.GuidedTour)return false;const v=V();if(!v)return false;tourBusy=true;inputShield(true);const t0=Date.now(),poll=setInterval(()=>{if(document.getElementById('gtour')||Date.now()-t0>20000){clearInterval(poll);inputShield(false)}},60);try{v.story=v.story||{};if(!v.story.bookGift){v.story.bookGift=true;const b=v.bag||(v.bag={});b.potion=(b.potion||0)+1;b.momWater=(b.momWater||0)+1;b.mayBread=(b.mayBread||0)+4;doSave();await root.ItemGet?.show([{key:'potion',n:1},{key:'momWater',n:1},{key:'mayBread',n:4}],{kicker:'ของจากแม่',text:'แม่ห่อของใส่สมุดผนึกของทั้งสองคนไว้ให้ก่อนออกจากบ้าน',full:true})}   /* v98.668 · the ของใช้ page is not empty: 1 potion (+HP) and 1 water from mother (+stamina) · v98.1022 · + the 4 loaves of Aunt May's bread that mother counted ("แม่นับขนมปังไว้แล้ว สี่ก้อน") · v98.1704 · full: the first gift of the game keeps the big card scene; all three are common, so the corner card of v98.1431 had taken its place */
   const ok=await root.GuidedTour.run(BOOK_TOUR,{bright:true});try{if($('panel')?.open)$('panel').close()}catch(e){}v.story=v.story||{};v.story.bookSeen=true;doSave();return ok}finally{tourBusy=false;clearInterval(poll);inputShield(false)}}
 async function bookFirst(){return false}   /* v98.613 · the book lesson now plays at the end of the opening scene */
 async function bookFirstOld(){const v=V();if(!v||!root.Cutscene)return false;v.story=v.story||{};if(v.story.bookSeen)return false;const st=story();if(!st||st.mode!=='active'||st.i>=byId('hire'))return false;v.story.bookSeen=true;doSave();await root.Cutscene.play(D().SCENES.bookFirst);return true}

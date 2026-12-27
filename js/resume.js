@@ -23,7 +23,7 @@
     if (/^place:/.test(sc)) return { kind: 'place', src: V.marketFrame.getAttribute('src') || '', hero: hook(V.marketFrame) };
     return null;
   }
-  let applied = false;
+  let applied = false, settled = false;
   /* v98.1010 · how the last resume went — Resume.last() · localStorage 'projectA.resumeLast' — so a failure can be seen (and is shown to the player as a toast) instead of silently dropping them elsewhere */
   let LAST = null;
   function note(ok, kind, why) { LAST = { ok, kind, why: ok ? '' : (why || ''), at: Date.now() }; try { localStorage.setItem('projectA.resumeLast', JSON.stringify(LAST)) } catch (e) { } if (!ok && why !== 'new-game') { try { root.toast?.('กลับไปที่เดิมไม่สำเร็จ (' + kind + '): ' + why) } catch (e) { } } }
@@ -36,7 +36,7 @@
   addEventListener('pagehide', write); addEventListener('beforeunload', write); document.addEventListener('freeze', write); document.addEventListener('visibilitychange', () => { if (document.hidden) write() });
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  /* v98.1702 · only visible time counts: a place cannot draw itself in a hidden tab, and the player was then told 'แมพย่อยโหลดไม่เสร็จ' */
+  /* v98.1712 · only visible time counts: a place cannot draw itself in a hidden tab, and the player was then told 'แมพย่อยโหลดไม่เสร็จ' */
   async function until(fn, ms = 30000) { let left = ms, at = performance.now(); while (left > 0) { try { if (fn()) return true } catch (e) { } await sleep(250); const n = performance.now(); if (!document.hidden) left -= Math.min(n - at, 1000); at = n } return false }
   async function goHome() {
     const V = T(); try { s.village.location = 'home'; save() } catch (e) { }
@@ -49,7 +49,7 @@
   let job = null;
   /* v98.1010 · `applied` is set whatever apply0 does (also the early returns): a New-Game session used to return from apply0 with applied=false, and write() then refused to overwrite the
      record it had itself written a moment before → the record froze at the first position of the session and Continue after a reload always went back there */
-  const apply = () => job || (job = apply0().catch(e => { note(false, 'error', String(e && e.message || e)); console.warn('[resume]', e) }).finally(() => { applied = true }));
+  const apply = () => job || (job = apply0().catch(e => { note(false, 'error', String(e && e.message || e)); console.warn('[resume]', e) }).finally(() => { applied = true; settled = true }));
   async function apply0() {
     const V = T(), rec = rd(KEY), home = (() => { try { return sessionStorage.getItem(HOME) === '1' } catch (e) { return false } })();
     if (root.TitleScreen?.newGame) { try { localStorage.removeItem(KEY); sessionStorage.removeItem(HOME) } catch (e) { } note(true, 'new-game', 'new-game'); return }
@@ -69,5 +69,5 @@
     await until(() => T() && root.TitleScreen && !root.TitleScreen.active, 24 * 3600e3);
     await sleep(600); try { await apply() } catch (e) { console.warn('[resume]', e); applied = true }
   })();
-  root.Resume = { prepare: apply, peek: () => rd(KEY), clear: () => localStorage.removeItem(KEY), collect, last: () => LAST };
+  root.Resume = { prepare: apply, peek: () => rd(KEY), clear: () => localStorage.removeItem(KEY), collect, last: () => LAST, settled: () => settled };
 })(globalThis);

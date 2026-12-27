@@ -1,5 +1,5 @@
 /* node tools/e2e-tab-hide.cjs [--mbps 25] [--hide 24] [--new]
-   The player goes to another browser tab while the game loads (v98.1702). Checks that the title is not left before the 3D town has been drawn, and that the town goes on being drawn afterwards.
+   The player goes to another browser tab while the game loads (v98.1712). Checks that the title is not left before the 3D town has been drawn, and that the town goes on being drawn afterwards.
    Playwright keeps every page "visible", so this one talks to Chromium directly: two real tabs, the game's tab is really hidden (document.hidden, no animation frames, slow timers).
    Default: Continue with a small save. --new: New Game. About 100 s on a machine without a graphics card. Exit code 1 = the game opened on a town that was not drawn, or it never opened. */
 'use strict';
