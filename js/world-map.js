@@ -1208,7 +1208,7 @@
     passTime((cost + (wasNight ? 1 / SCx : 0)) * sideTime(to));   /* v98.1301 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
        /* v97.35 · R3 projects */
     /* v95.26 · the heights are cold: walking there tires you faster and eats more */
-    if (world.real && (t.biome === 'snow' || t.biome === 'highland')) { const cold = (t.biome === 'snow' ? 1 : .5) * (t.road ? .5 : 1);   /* v98.1692 · a cleared road costs half as much: the new snow covers most of the way north */ S.trek = (S.trek || 0) + cost * cold; if (S.coldDay !== S.day) { S.coldDay = S.day; log('ลมหนาวบนที่สูง เหนื่อยเร็วและหิวไว'); toast('❄ หนาวจัด: เหนื่อยเร็วขึ้น กินเสบียงมากขึ้น') } }
+    if (world.real && (t.biome === 'snow' || t.biome === 'highland')) { const cold = (t.biome === 'snow' ? 1 : .5) * (t.road ? .5 : 1);   /* v98.1693 · a cleared road costs half as much: the new snow covers most of the way north */ S.trek = (S.trek || 0) + cost * cold; if (S.coldDay !== S.day) { S.coldDay = S.day; log('ลมหนาวบนที่สูง เหนื่อยเร็วและหิวไว'); toast('❄ หนาวจัด: เหนื่อยเร็วขึ้น กินเสบียงมากขึ้น') } }
     /* v95.23: a ration lasts 12 hours of walking, not one hex */
     let eat = !t.road && !t.poi; if (world.real) { S.trek = (S.trek || 0) + cost; eat = S.trek >= 12; if (eat) S.trek -= 12 }
     if (eat) { if (S.food > 0) S.food--; else { S.hp = Math.max(1, S.hp - 5); log('เสบียงหมด! หิวโหย −5 HP'); toast('เสบียงหมด −5 HP') } }
