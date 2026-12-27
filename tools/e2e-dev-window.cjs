@@ -27,6 +27,7 @@ const FIX = path.join(__dirname, 'fixtures/saves/v98.1300-early.json');
   /* 2 · Ctrl+Shift+D opens / closes it, also from inside the village frame */
   await p.keyboard.press('Control+Shift+D'); await p.waitForTimeout(300); assert.ok(await isOpen(), 'Ctrl+Shift+D opens the window');
   await p.keyboard.press('Control+Shift+D'); await p.waitForTimeout(300); assert.ok(!(await isOpen()), 'Ctrl+Shift+D again closes it');
+  for (const on of [true, false]) { await p.keyboard.press('F2'); await p.waitForTimeout(300); assert.equal(await isOpen(), on, 'F2 opens and closes the window') }
   await village().evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'D', code: 'KeyD', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }))); await p.waitForTimeout(300);
   assert.ok(await isOpen(), 'the key pressed in the village frame opens it on the top page');
   for (const t of ['▶ เล่นแทน', '⏩ เร่ง', '⏹ หยุด', '📊 ตรวจประสิทธิภาพ']) assert.equal(await p.locator('#devWin button', { hasText: t }).count(), 1, 'button ' + t);
