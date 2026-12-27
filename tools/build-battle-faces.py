@@ -26,21 +26,21 @@ TALK = {  # assets/portraits/<name>-angry.webp
     'boss-voidKing': (33, 26, 79, 72), 'boss-wolf': (7, 16, 95, 100),
 }
 CARD = {  # assets/cards/portraits/en-<name>.webp
-    'alarmHorn': (16, 1, 74, 42), 'alpha': (8, 7, 44, 51), 'archer': (22, 1, 82, 34), 'bandit': (25, 0, 65, 38), 'bat': (32, 12, 82, 72),
-    'blightBeetle': (10, 16, 82, 82), 'bogHunter': (22, 0, 66, 36), 'bogHydra': (22, 2, 64, 36), 'bogSlime': (26, 11, 70, 56), 'byrexael': (12, 22, 46, 58),
+    'alarmHorn': (20, 2, 74, 38), 'alpha': (8, 7, 44, 51), 'archer': (22, 1, 82, 34), 'bandit': (25, 0, 65, 38), 'bat': (32, 12, 82, 72),
+    'blightBeetle': (8, 26, 90, 86), 'bogHunter': (22, 0, 66, 36), 'bogHydra': (22, 2, 64, 36), 'bogSlime': (26, 11, 70, 56), 'byrexael': (24, 14, 52, 40),
     'captain': (28, 4, 62, 36), 'captainHook': (18, 0, 80, 43), 'coralGolem': (30, 4, 66, 38), 'corsair': (38, 0, 76, 28), 'crystalKing': (42, 18, 80, 46),
     'cultist': (32, 1, 72, 38), 'dummy': (24, 1, 78, 32), 'foreman': (34, 10, 86, 52), 'frostQueen': (42, 3, 72, 36), 'frostSlime': (12, 2, 78, 78),
-    'frostWolf': (10, 16, 46, 58), 'gargoyle': (24, 24, 64, 66), 'ghostKnight': (56, 8, 80, 38), 'goat': (12, 12, 78, 76), 'golem': (42, 6, 78, 40),
-    'gull': (18, 26, 54, 62), 'hunger': (10, 14, 84, 84), 'hungerRoot': (18, 14, 80, 84), 'iceWolf': (13, 24, 52, 68), 'kobold': (26, 1, 82, 44),
-    'mipDark': (8, 18, 48, 70), 'mireBat': (32, 28, 68, 70), 'mudTroll': (28, 18, 62, 52), 'murk': (16, 10, 54, 60), 'pest': (26, 52, 78, 94),
-    'pirate': (22, 0, 70, 36), 'poacher': (32, 2, 76, 44), 'pumpkin': (16, 30, 84, 96), 'pumpkinBoss': (24, 5, 77, 54), 'rockApe': (38, 1, 80, 40),
+    'frostWolf': (10, 16, 46, 58), 'gargoyle': (24, 24, 64, 66), 'ghostKnight': (56, 8, 80, 38), 'goat': (28, 0, 92, 48), 'golem': (42, 6, 78, 40),
+    'gull': (18, 26, 54, 62), 'hunger': (12, 8, 84, 72), 'hungerRoot': (16, 14, 82, 68), 'iceWolf': (13, 24, 52, 68), 'kobold': (26, 1, 82, 44),
+    'mipDark': (8, 18, 48, 70), 'mireBat': (32, 28, 68, 70), 'mudTroll': (28, 18, 62, 52), 'murk': (16, 10, 54, 60), 'pest': (16, 10, 90, 66),
+    'pirate': (22, 0, 70, 36), 'poacher': (32, 2, 76, 44), 'pumpkin': (16, 8, 88, 82), 'pumpkinBoss': (16, 2, 82, 70), 'rockApe': (42, 1, 74, 42),
     'seaSlime': (10, 8, 88, 86), 'shadowWolf': (12, 14, 54, 70), 'skeleton': (32, 0, 62, 36), 'slime': (12, 12, 84, 78), 'snowKobold': (32, 3, 80, 42),
-    'snowOwl': (22, 34, 50, 66), 'soldier': (43, 6, 72, 42), 'soulCore': (12, 2, 90, 94), 'sporeCap': (4, 5, 98, 66), 'stoneScorpion': (2, 4, 98, 96),
-    'straw': (34, 0, 74, 36), 'swampWitch': (28, 4, 80, 42), 'treant': (36, 8, 68, 46), 'voidKing': (46, 5, 78, 42), 'webSpinner': (4, 12, 98, 86),
-    'wisp': (14, 2, 86, 96), 'wolf': (17, 7, 62, 66), 'yeti': (38, 1, 72, 38),
+    'snowOwl': (22, 34, 50, 66), 'soldier': (34, 2, 62, 34), 'soulCore': (10, 4, 90, 90), 'sporeCap': (8, 2, 94, 66), 'stoneScorpion': (2, 2, 98, 96),
+    'straw': (34, 0, 74, 36), 'swampWitch': (28, 4, 80, 42), 'treant': (36, 8, 68, 46), 'voidKing': (46, 5, 78, 42), 'webSpinner': (28, 30, 60, 60),
+    'wisp': (20, 2, 80, 86), 'wolf': (17, 7, 62, 66), 'yeti': (38, 1, 72, 38),
 }
 BODY = {  # assets/enemies/<name>.webp
-    'mine-timber': (12, 2, 88, 98), 'oldRoot': (22, 2, 80, 98), 'nulethSoldier': (26, 21, 62, 57), 'blightWolf': (3, 74, 39, 113), 'blightBat': (28, 104, 60, 137),
+    'mine-timber': (12, 2, 88, 98), 'oldRoot': (22, 2, 80, 98), 'nulethSoldier': (28, 22, 62, 58), 'blightWolf': (3, 74, 39, 113), 'blightBat': (28, 104, 60, 137),
     'blightApe': (17, 30, 56, 72), 'forestBear': (4, 63, 46, 108), 'charger': (4, 70, 48, 114), 'swampCroc': (2, 84, 48, 120), 'thornHog': (19, 94, 54, 130),
     'leech': (17, 52, 58, 92), 'sandCrab': (18, 82, 86, 122), 'sandCentipede': (20, 76, 54, 106), 'gladeStag': (2, 36, 48, 76), 'bogMother': (1, 62, 50, 108), 'iceStag': (5, 40, 48, 76),
 }
