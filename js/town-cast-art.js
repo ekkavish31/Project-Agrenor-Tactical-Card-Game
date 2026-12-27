@@ -5,7 +5,7 @@
   function spots(map, actions, places, door, blocked) {
     const assets = root.ASSET_MANIFEST?.assets || [], seen = new Set(), used = {}, out = [];
     for (const a of actions) {
-      if (!['darren', 'helga', 'ingrid'].includes(a.who)) continue;
+      if (!['darren', 'helga', 'ingrid', 'corvin', 'mierris', 'lorrik', 'vik', 'irene', 'torben'].includes(a.who)) continue;
       if (!/^[a-z0-9_-]+$/i.test(a.who || '') || seen.has(a.who) || !Array.isArray(a.with)) continue;
       if (!assets.some(x => x.id === 'npc-' + a.who + '-sw-stand' && x.status === 'final' && x.file)) continue;
       const place = places.find(p => !p.hidden && (map.acts[p.id] || []).some(x => a.with.includes(x)));

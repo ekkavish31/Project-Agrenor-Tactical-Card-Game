@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1696';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1698';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -2662,24 +2662,29 @@
   /* v98.1601 · where a MONSTER's spell gathers and leaves from (user, 24 Dec 2026: the dragon's fire starts in its mouth, a held-out hand at the finger tips, a staff at its head).
      Read off the pictures, 0–1 of the frame as it is shown facing RIGHT (SE / NE; SW / NW mirror it): [view-pose] → one point per frame of the clip. A monster without a row = the farthest point of its figure on the side it faces (reachOf). */
   const CAST_AT = {
-    byrexael: { 'se-windup': [[.80, .354]], 'se-strike': [[.832, .407]], 'ne-windup': [[.82, .30]], 'ne-strike': [[.826, .324]] },   /* mouth */
-    hunger: { 'se-windup': [[.76, .50]], 'se-strike': [[.71, .46]], 'ne-windup': [[.76, .40]], 'ne-strike': [[.72, .38]] },   /* the maw */
+    rockApe: { 'se-windup': [[0.704, 0.309]], 'se-strike': [[0.923, 0.588]], 'ne-windup': [[0.748, 0.195]], 'ne-strike': [[0.914, 0.386]] },
+    webSpinner: { 'se-windup': [[0.571, 0.855]], 'se-strike': [[0.588, 0.821]], 'ne-windup': [[0.599, 0.613]], 'ne-strike': [[0.58, 0.596]] },
+    stoneScorpion: { 'se-windup': [[0.482, 0.579]], 'se-strike': [[0.729, 0.774]], 'ne-windup': [[0.511, 0.494]], 'ne-strike': [[0.723, 0.641]] },
+    blightBeetle: { 'se-windup': [[0.574, 0.77]], 'se-strike': [[0.637, 0.86]], 'ne-windup': [[0.63, 0.591]], 'ne-strike': [[0.661, 0.604]] },
+    mipDark: { 'se-windup': [[0.734, 0.809]], 'se-strike': [[0.725, 0.801]], 'ne-windup': [[0.791, 0.599]], 'ne-strike': [[0.793, 0.54]] },
+    byrexael: { 'se-windup': [[0.758, 0.28]], 'se-strike': [[0.857, 0.538]], 'ne-windup': [[0.749, 0.244]], 'ne-strike': [[0.875, 0.437]] },   /* mouth */
+    hunger: { 'se-windup': [[0.755, 0.546]], 'se-strike': [[0.702, 0.588]], 'ne-windup': [[0.811, 0.515]], 'ne-strike': [[0.879, 0.411]] },   /* the maw */
     frostQueen: { 'se-windup': [[.40, .165], [.39, .16]], 'se-strike': [[.865, .69]], 'ne-windup': [[.86, .185], [.82, .13]], 'ne-strike': [[.82, .13], [.875, .285]] },   /* head of the staff */
     treant: { 'se-windup': [[.67, .55], [.70, .40]], 'se-strike': [[.76, .55], [.72, .64]], 'ne-windup': [[.69, .62], [.71, .61]], 'ne-strike': [[.75, .29], [.73, .61]] },   /* the reaching hand */
     frostWolf: { 'se-windup': [[.90, .655], [.84, .87]], 'se-strike': [[.84, .87], [.92, .605]], 'ne-windup': [[.98, .29], [.885, .325]], 'ne-strike': [[.885, .325], [.90, .42]] },   /* muzzle */
     /* v98.1643 · the common ones too: the farthest point of a wolf was its brow or its nape, of a soldier the shield */
     wolf: { 'se-windup': [[.80, .71], [.76, .80]], 'se-strike': [[.75, .75], [.76, .76]], 'ne-windup': [[.82, .48], [.80, .58]], 'ne-strike': [[.91, .32], [.93, .32]] },   /* mouth */
     shadowWolf: { 'se-windup': [[.67, .79], [.68, .81]], 'se-strike': [[.71, .82], [.67, .83]], 'ne-windup': [[.69, .48], [.685, .49]], 'ne-strike': [[.70, .43], [.70, .51]] },
-    murk: { 'se-windup': [[.84, .48]], 'se-strike': [[.85, .62]], 'ne-windup': [[.86, .28]], 'ne-strike': [[.93, .36]] },
+    murk: { 'se-windup': [[0.772, 0.723]], 'se-strike': [[0.764, 0.586]], 'ne-windup': [[0.842, 0.492]], 'ne-strike': [[0.804, 0.348]] },   /* mouth */
     golem: { 'se-windup': [[.67, .76], [.37, .48]], 'se-strike': [[.69, .64], [.63, .76]], 'ne-windup': [[.66, .62], [.63, .45]], 'ne-strike': [[.67, .48], [.64, .74]] },   /* the fist that strikes */
-    soldier: { 'se-windup': [[.24, .75]], 'se-strike': [[.77, .58]], 'ne-windup': [[.76, .46]], 'ne-strike': [[.82, .15]] },   /* tip of the sword */
-    nulethSoldier: { se: [[.075, .83]], ne: [[.90, .825]], 'se-strike': [[.86, .81]], 'ne-strike': [[.985, .345]] },
+    soldier: { 'se-windup': [[0.554, 0.135]], 'se-strike': [[0.862, 0.846]], 'ne-windup': [[0.524, 0.041]], 'ne-strike': [[0.965, 0.254]] },   /* tip of the sword · the shield on the rear blow */
+    nulethSoldier: { 'se-windup': [[0.562, 0.1]], 'se-strike': [[0.903, 0.827]], 'ne-windup': [[0.534, 0.091]], 'ne-strike': [[0.918, 0.32]] },   /* tip of the sword · the shield on the rear blow */
     kobold: { 'se-windup': [[.86, .58], [.38, .28]], 'se-strike': [[.83, .82], [.40, .46]], 'ne-windup': [[.86, .52], [.38, .30]], 'ne-strike': [[.85, .58], [.74, .40]] },   /* head of the pick */
     snowKobold: { 'se-windup': [[.92, .56], [.30, .15]], 'se-strike': [[.30, .15], [.90, .47]], 'ne-windup': [[.90, .50], [.60, .07]], 'ne-strike': [[.60, .07], [.89, .38]] },
     iceStag: { se: [[.83, .44]], ne: [[.81, .43]], 'se-strike': [[.69, .825]], 'ne-strike': [[.73, .63]] }, gladeStag: { se: [[.92, .43]], ne: [[.88, .43]], 'se-strike': [[.72, .55]], 'ne-strike': [[.68, .37]] },   /* muzzle · one still picture per side and the blow */
-    sporeCap: { 'se-windup': [[.65, .47]], 'se-strike': [[.80, .47]], 'ne-windup': [[.70, .44]], 'ne-strike': [[.76, .45]] },   /* front edge of the cap */
-    wisp: { 'se-windup': [[.55, .75]], 'se-strike': [[.72, .81]], 'ne-windup': [[.43, .75]], 'ne-strike': [[.27, .81]] },   /* the bright core */
-    snowOwl: { 'se-windup': [[.59, .72]], 'se-strike': [[.61, .72]], 'ne-windup': [[.60, .62]], 'ne-strike': [[.645, .71]] },   /* beak */
+    sporeCap: { 'se-windup': [[0.756, 0.724]], 'se-strike': [[0.634, 0.592]], 'ne-windup': [[0.765, 0.676]], 'ne-strike': [[0.634, 0.553]] },   /* front edge of the cap */
+    wisp: { 'se-windup': [[0.581, 0.841]], 'se-strike': [[0.677, 0.899]], 'ne-windup': [[0.613, 0.812]], 'ne-strike': [[0.688, 0.582]] },   /* the bright core */
+    snowOwl: { 'se-windup': [[0.672, 0.757]], 'se-strike': [[0.7, 0.776]], 'ne-windup': [[0.626, 0.517]], 'ne-strike': [[0.628, 0.568]] },   /* beak */
     gull: { 'se-windup': [[.65, .585], [.72, .595]], 'se-strike': [[.67, .59], [.75, .65]], 'ne-windup': [[.53, .31], [.55, .30]], 'ne-strike': [[.55, .27], [.595, .29]] }   /* beak */
   };
   /* f = { img, sx, sy, sw, sh (the frame in its sheet), flip (drawn mirrored), left, top, w, h (from the ground point), pose, frame } */

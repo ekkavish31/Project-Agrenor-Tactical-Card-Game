@@ -8153,14 +8153,14 @@
    "category": "unit-card-art",
    "status": "final",
    "size": [
-    1200,
-    1200
+    512,
+    512
    ],
    "transparent": false,
    "subject": "ดวงวิญญาณ — ภาพการ์ด",
    "prompt": "Use case: stylized-concept. NEW square full-bleed premium fantasy RPG card illustration. Reference defines exact identity, anatomy, costume, palette, weapons and materials; preserve recognizable design. Blue-violet ghost flame spiraling toward viewer in an elegant luminous arc, two bright eyes, floating sparks and translucent flame trails. Background: ancient crumbling ruins, violet spectral light and deep atmospheric shadows. Beautiful crisp hand-painted anime fantasy, rich materials, cinematic lighting, strong readable silhouette. Close dynamic composition; subject fills 85–95% of frame with face/heads and torso central and unobscured. Painted environment extends to every edge. No small standing sprite, no blank margins, no text, card frame, UI, logo or watermark.",
    "usedIn": "Card Studio / การ์ดยูนิต (แยกจากสไปรต์สนาม)",
-   "artRevision": "v20"
+   "artRevision": "v98.1696"
   },
   {
    "id": "card-en-cultist",
@@ -28040,11 +28040,11 @@
    "subject": "wisp · guard · SE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1024,
+    1536,
     1024
    ],
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -28063,7 +28063,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -28079,8 +28079,8 @@
    "qaResolvedIds": [],
    "qaIssueIds": [],
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true
   },
@@ -28093,11 +28093,11 @@
    "subject": "wisp · down · SE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1024,
+    1536,
     1024
    ],
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -28116,7 +28116,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -28132,8 +28132,8 @@
    "qaResolvedIds": [],
    "qaIssueIds": [],
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true
   },
@@ -28146,11 +28146,11 @@
    "subject": "wisp · guard · NE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1024,
+    1536,
     1024
    ],
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -28169,7 +28169,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -28185,8 +28185,8 @@
    "qaResolvedIds": [],
    "qaIssueIds": [],
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true
   },
@@ -28199,11 +28199,11 @@
    "subject": "wisp · down · NE",
    "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1024,
+    1536,
     1024
    ],
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -28222,7 +28222,7 @@
    },
    "status": "final",
    "sourceFlip": false,
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "qaStatus": "reviewed-static",
    "qaNote": "v98.1687 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
@@ -28238,8 +28238,8 @@
    "qaResolvedIds": [],
    "qaIssueIds": [],
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true
   },
@@ -60255,19 +60255,19 @@
   {
    "id": "enemy-anim-pest-se-idle",
    "subject": "ด้วงกินใบ · ยืน/หายใจ · SE",
-   "file": "assets/enemies/animations/pest/se-idle-v98-438.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "idle",
    "view": "SE",
    "size": [
-    1536,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60277,46 +60277,50 @@
    "barHeight": 0.4727083333333333,
    "animation": {
     "columns": 4,
-    "rows": 1,
-    "frames": 4,
+    "rows": 2,
+    "frames": 1,
     "timings": [
-     180,
-     145,
-     180,
-     145
+     800
     ],
-    "impactMs": 180,
-    "loop": true
+    "impactMs": 0,
+    "loop": true,
+    "regions": [
+     [
+      0,
+      0,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "เฟรมวาดเพิ่ม 4 เฟรม/ท่า มุม SE/NE; SW/NW กลับด้านโดย MonsterArt; สเกลเดียวต่อชนิด เทียบภาพเดิม ฐาน y=360; คงท่าอื่นเดิม",
-   "artRevision": "v98.438",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
-   "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.9375,
-    "motionSourceScale": 0.873846
-   },
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-walk",
    "subject": "ด้วงกินใบ · เดิน · SE",
-   "file": "assets/enemies/animations/pest/se-walk-v98-438.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "walk",
    "view": "SE",
    "size": [
-    1536,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60326,46 +60330,50 @@
    "barHeight": 0.4727083333333333,
    "animation": {
     "columns": 4,
-    "rows": 1,
-    "frames": 4,
+    "rows": 2,
+    "frames": 1,
     "timings": [
-     90,
-     90,
-     90,
-     90
+     800
     ],
-    "impactMs": 180,
-    "loop": true
+    "impactMs": 0,
+    "loop": true,
+    "regions": [
+     [
+      0,
+      0,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "เฟรมวาดเพิ่ม 4 เฟรม/ท่า มุม SE/NE; SW/NW กลับด้านโดย MonsterArt; สเกลเดียวต่อชนิด เทียบภาพเดิม ฐาน y=360; คงท่าอื่นเดิม",
-   "artRevision": "v98.438",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
-   "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.9375,
-    "motionSourceScale": 0.873846
-   },
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-windup",
    "subject": "ด้วงกินใบ · เตรียมโจมตี · SE",
-   "file": "assets/enemies/animations/pest/se-windup.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "windup",
    "view": "SE",
    "size": [
-    384,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60374,41 +60382,49 @@
    ],
    "barHeight": 0.4727083333333333,
    "animation": {
-    "columns": 1,
-    "rows": 1,
+    "columns": 4,
+    "rows": 2,
     "frames": 1,
     "timings": [
      360
     ],
-    "impactMs": 180,
-    "loop": false
+    "impactMs": 0,
+    "loop": false,
+    "regions": [
+     [
+      512,
+      0,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "ภาพท่าหลักจากชีต 12 พ.ย. 2026; 1 เฟรมต่อท่า ยังไม่มีเฟรมแทรก; สเกลร่วมทุกท่า/สองมุม ท่าล้มไม่ขยายเต็มกรอบ",
-   "artRevision": "v98.418",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
    "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
     "baseline": 0.9375
    }
   },
   {
    "id": "enemy-anim-pest-se-strike",
    "subject": "ด้วงกินใบ · โจมตี · SE",
-   "file": "assets/enemies/animations/pest/se-strike-v98-438.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "strike",
    "view": "SE",
    "size": [
-    1536,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60418,46 +60434,50 @@
    "barHeight": 0.4727083333333333,
    "animation": {
     "columns": 4,
-    "rows": 1,
-    "frames": 4,
+    "rows": 2,
+    "frames": 1,
     "timings": [
-     80,
-     70,
-     70,
-     140
+     240
     ],
-    "impactMs": 150,
-    "loop": false
+    "impactMs": 120,
+    "loop": false,
+    "regions": [
+     [
+      1024,
+      0,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "เฟรมวาดเพิ่ม 4 เฟรม/ท่า มุม SE/NE; SW/NW กลับด้านโดย MonsterArt; สเกลเดียวต่อชนิด เทียบภาพเดิม ฐาน y=360; คงท่าอื่นเดิม",
-   "artRevision": "v98.438",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
-   "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.9375,
-    "motionSourceScale": 0.873846
-   },
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-hit",
    "subject": "ด้วงกินใบ · สะดุ้งเมื่อโดนโจมตี · SE",
-   "file": "assets/enemies/animations/pest/se-hit.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "hit",
    "view": "SE",
    "size": [
-    384,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60466,41 +60486,49 @@
    ],
    "barHeight": 0.4727083333333333,
    "animation": {
-    "columns": 1,
-    "rows": 1,
+    "columns": 4,
+    "rows": 2,
     "frames": 1,
     "timings": [
-     360
+     800
     ],
-    "impactMs": 180,
-    "loop": false
+    "impactMs": 0,
+    "loop": false,
+    "regions": [
+     [
+      0,
+      0,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "ภาพท่าหลักจากชีต 12 พ.ย. 2026; 1 เฟรมต่อท่า ยังไม่มีเฟรมแทรก; สเกลร่วมทุกท่า/สองมุม ท่าล้มไม่ขยายเต็มกรอบ",
-   "artRevision": "v98.418",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
    "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
     "baseline": 0.9375
    }
   },
   {
    "id": "enemy-anim-pest-se-down",
    "subject": "ด้วงกินใบ · ล้ม · SE",
-   "file": "assets/enemies/animations/pest/se-down.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "down",
    "view": "SE",
    "size": [
-    384,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60509,41 +60537,49 @@
    ],
    "barHeight": 0.4727083333333333,
    "animation": {
-    "columns": 1,
-    "rows": 1,
+    "columns": 4,
+    "rows": 2,
     "frames": 1,
     "timings": [
-     360
+     800
     ],
-    "impactMs": 180,
-    "loop": false
+    "impactMs": 0,
+    "loop": false,
+    "regions": [
+     [
+      1536,
+      0,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "ภาพท่าหลักจากชีต 12 พ.ย. 2026; 1 เฟรมต่อท่า ยังไม่มีเฟรมแทรก; สเกลร่วมทุกท่า/สองมุม ท่าล้มไม่ขยายเต็มกรอบ",
-   "artRevision": "v98.418",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
    "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
     "baseline": 0.9375
    }
   },
   {
    "id": "enemy-anim-pest-ne-idle",
    "subject": "ด้วงกินใบ · ยืน/หายใจ · NE",
-   "file": "assets/enemies/animations/pest/ne-idle-v98-438.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "idle",
    "view": "NE",
    "size": [
-    1536,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60553,46 +60589,50 @@
    "barHeight": 0.4727083333333333,
    "animation": {
     "columns": 4,
-    "rows": 1,
-    "frames": 4,
+    "rows": 2,
+    "frames": 1,
     "timings": [
-     180,
-     145,
-     180,
-     145
+     800
     ],
-    "impactMs": 180,
-    "loop": true
+    "impactMs": 0,
+    "loop": true,
+    "regions": [
+     [
+      0,
+      512,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "เฟรมวาดเพิ่ม 4 เฟรม/ท่า มุม SE/NE; SW/NW กลับด้านโดย MonsterArt; สเกลเดียวต่อชนิด เทียบภาพเดิม ฐาน y=360; คงท่าอื่นเดิม",
-   "artRevision": "v98.438",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
-   "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.9375,
-    "motionSourceScale": 0.873846
-   },
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-walk",
    "subject": "ด้วงกินใบ · เดิน · NE",
-   "file": "assets/enemies/animations/pest/ne-walk-v98-438.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "walk",
    "view": "NE",
    "size": [
-    1536,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60602,89 +60642,50 @@
    "barHeight": 0.4727083333333333,
    "animation": {
     "columns": 4,
-    "rows": 1,
-    "frames": 4,
+    "rows": 2,
+    "frames": 1,
     "timings": [
-     90,
-     90,
-     90,
-     90
+     800
     ],
-    "impactMs": 180,
-    "loop": true
+    "impactMs": 0,
+    "loop": true,
+    "regions": [
+     [
+      0,
+      512,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "เฟรมวาดเพิ่ม 4 เฟรม/ท่า มุม SE/NE; SW/NW กลับด้านโดย MonsterArt; สเกลเดียวต่อชนิด เทียบภาพเดิม ฐาน y=360; คงท่าอื่นเดิม",
-   "artRevision": "v98.438",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
-   "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.9375,
-    "motionSourceScale": 0.873846
-   },
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-windup",
    "subject": "ด้วงกินใบ · เตรียมโจมตี · NE",
-   "file": "assets/enemies/animations/pest/ne-windup.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "windup",
    "view": "NE",
    "size": [
-    384,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "pivot": [
-    0.5,
-    0.9375
-   ],
-   "barHeight": 0.4727083333333333,
-   "animation": {
-    "columns": 1,
-    "rows": 1,
-    "frames": 1,
-    "timings": [
-     360
-    ],
-    "impactMs": 180,
-    "loop": false
-   },
-   "usedIn": "สนามต่อสู้",
-   "note": "ภาพท่าหลักจากชีต 12 พ.ย. 2026; 1 เฟรมต่อท่า ยังไม่มีเฟรมแทรก; สเกลร่วมทุกท่า/สองมุม ท่าล้มไม่ขยายเต็มกรอบ",
-   "artRevision": "v98.418",
-   "renderHeight": 1,
-   "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.9375
-   }
-  },
-  {
-   "id": "enemy-anim-pest-ne-strike",
-   "subject": "ด้วงกินใบ · โจมตี · NE",
-   "file": "assets/enemies/animations/pest/ne-strike-v98-438.webp",
-   "category": "enemy-animations",
-   "status": "final",
-   "enemy": "pest",
-   "pose": "strike",
-   "view": "NE",
-   "size": [
-    1536,
-    384
-   ],
-   "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60694,46 +60695,101 @@
    "barHeight": 0.4727083333333333,
    "animation": {
     "columns": 4,
-    "rows": 1,
-    "frames": 4,
+    "rows": 2,
+    "frames": 1,
     "timings": [
-     80,
-     70,
-     70,
-     140
+     360
     ],
-    "impactMs": 150,
-    "loop": false
+    "impactMs": 0,
+    "loop": false,
+    "regions": [
+     [
+      512,
+      512,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "เฟรมวาดเพิ่ม 4 เฟรม/ท่า มุม SE/NE; SW/NW กลับด้านโดย MonsterArt; สเกลเดียวต่อชนิด เทียบภาพเดิม ฐาน y=360; คงท่าอื่นเดิม",
-   "artRevision": "v98.438",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
    "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.9375,
-    "motionSourceScale": 0.873846
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
+  },
+  {
+   "id": "enemy-anim-pest-ne-strike",
+   "subject": "ด้วงกินใบ · โจมตี · NE",
+   "file": "assets/enemies/new-art/pest-poses.webp",
+   "category": "enemy-animations",
+   "status": "final",
+   "enemy": "pest",
+   "pose": "strike",
+   "view": "NE",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "barHeight": 0.4727083333333333,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 1,
+    "timings": [
+     240
+    ],
+    "impactMs": 120,
+    "loop": false,
+    "regions": [
+     [
+      1024,
+      512,
+      512,
+      512
+     ]
+    ]
    },
+   "usedIn": "สนามต่อสู้",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
+   "renderHeight": 1,
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-hit",
    "subject": "ด้วงกินใบ · สะดุ้งเมื่อโดนโจมตี · NE",
-   "file": "assets/enemies/animations/pest/ne-hit.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "hit",
    "view": "NE",
    "size": [
-    384,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60742,41 +60798,49 @@
    ],
    "barHeight": 0.4727083333333333,
    "animation": {
-    "columns": 1,
-    "rows": 1,
+    "columns": 4,
+    "rows": 2,
     "frames": 1,
     "timings": [
-     360
+     800
     ],
-    "impactMs": 180,
-    "loop": false
+    "impactMs": 0,
+    "loop": false,
+    "regions": [
+     [
+      0,
+      512,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "ภาพท่าหลักจากชีต 12 พ.ย. 2026; 1 เฟรมต่อท่า ยังไม่มีเฟรมแทรก; สเกลร่วมทุกท่า/สองมุม ท่าล้มไม่ขยายเต็มกรอบ",
-   "artRevision": "v98.418",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
    "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
     "baseline": 0.9375
    }
   },
   {
    "id": "enemy-anim-pest-ne-down",
    "subject": "ด้วงกินใบ · ล้ม · NE",
-   "file": "assets/enemies/animations/pest/ne-down.webp",
+   "file": "assets/enemies/new-art/pest-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "pest",
    "pose": "down",
    "view": "NE",
    "size": [
-    384,
-    384
+    2048,
+    1024
    ],
    "frameSize": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -60785,22 +60849,30 @@
    ],
    "barHeight": 0.4727083333333333,
    "animation": {
-    "columns": 1,
-    "rows": 1,
+    "columns": 4,
+    "rows": 2,
     "frames": 1,
     "timings": [
-     360
+     800
     ],
-    "impactMs": 180,
-    "loop": false
+    "impactMs": 0,
+    "loop": false,
+    "regions": [
+     [
+      1536,
+      512,
+      512,
+      512
+     ]
+    ]
    },
    "usedIn": "สนามต่อสู้",
-   "note": "ภาพท่าหลักจากชีต 12 พ.ย. 2026; 1 เฟรมต่อท่า ยังไม่มีเฟรมแทรก; สเกลร่วมทุกท่า/สองมุม ท่าล้มไม่ขยายเต็มกรอบ",
-   "artRevision": "v98.418",
+   "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
+   "artRevision": "v98.1696",
    "renderHeight": 1,
    "normalization": {
-    "commonScale": 0.622711,
-    "sharedAcross": "all poses and both views per species",
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
     "baseline": 0.9375
    }
   },
@@ -61435,12 +61507,12 @@
    "category": "enemies",
    "status": "final",
    "size": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "note": "ภาพนิ่งจากท่า idle ใช้สเกลและจุดยึดเดียวกับท่าต่อสู้",
-   "artRevision": "v98.418",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.9375
@@ -61453,12 +61525,12 @@
    "category": "enemies",
    "status": "final",
    "size": [
-    384,
-    384
+    512,
+    512
    ],
    "transparent": true,
    "note": "ภาพนิ่งจากท่า idle ใช้สเกลและจุดยึดเดียวกับท่าต่อสู้",
-   "artRevision": "v98.418",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.9375
@@ -69644,19 +69716,19 @@
    "view": "se",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -69683,19 +69755,19 @@
    "view": "se",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -69722,24 +69794,24 @@
    "view": "se",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -69761,19 +69833,19 @@
    "view": "se",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -69800,19 +69872,19 @@
    "view": "se",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -69839,24 +69911,24 @@
    "view": "se",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.859375
+    0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -69878,24 +69950,24 @@
    "view": "se",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.859375
+    0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -69917,24 +69989,24 @@
    "view": "se",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.859375
+    0.83203125
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -69956,24 +70028,24 @@
    "view": "se",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.83984375
    ],
    "renderHeight": 1.401729106628242,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       0,
       512,
       512
@@ -69995,19 +70067,19 @@
    "view": "ne",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70034,19 +70106,19 @@
    "view": "ne",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70073,24 +70145,24 @@
    "view": "ne",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -70112,19 +70184,19 @@
    "view": "ne",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70151,19 +70223,19 @@
    "view": "ne",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70190,24 +70262,24 @@
    "view": "ne",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.81640625
+    0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -70229,24 +70301,24 @@
    "view": "ne",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.81640625
+    0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -70268,24 +70340,24 @@
    "view": "ne",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.81640625
+    0.826171875
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -70307,24 +70379,24 @@
    "view": "ne",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "สัตว์ทมิฬ",
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.818359375
    ],
    "renderHeight": 1.3217391304347825,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       512,
       512,
       512
@@ -70385,19 +70457,19 @@
    "view": "se",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70424,19 +70496,19 @@
    "view": "se",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70463,24 +70535,24 @@
    "view": "se",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -70502,19 +70574,19 @@
    "view": "se",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70541,19 +70613,19 @@
    "view": "se",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70580,24 +70652,24 @@
    "view": "se",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -70619,24 +70691,24 @@
    "view": "se",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -70658,24 +70730,24 @@
    "view": "se",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.908203125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -70697,24 +70769,24 @@
    "view": "se",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.8828125
    ],
    "renderHeight": 2.2035443037974685,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       0,
       512,
       512
@@ -70736,19 +70808,19 @@
    "view": "ne",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70775,19 +70847,19 @@
    "view": "ne",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70814,24 +70886,24 @@
    "view": "ne",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -70853,19 +70925,19 @@
    "view": "ne",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70892,19 +70964,19 @@
    "view": "ne",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -70931,24 +71003,24 @@
    "view": "ne",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.890625
+    0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -70970,24 +71042,24 @@
    "view": "ne",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.890625
+    0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -71009,24 +71081,24 @@
    "view": "ne",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.890625
+    0.869140625
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -71048,24 +71120,24 @@
    "view": "ne",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ก้อนหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.849609375
    ],
    "renderHeight": 2.3716621253405994,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       512,
       512,
       512
@@ -71088,7 +71160,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-hunger-back",
@@ -71100,7 +71173,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "unit-card-en-hunger",
@@ -71112,7 +71186,8 @@
     512,
     512
    ],
-   "transparent": false
+   "transparent": false,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-anim-hungerRoot-se-idle",
@@ -71123,19 +71198,19 @@
    "view": "se",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71162,19 +71237,19 @@
    "view": "se",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71201,24 +71276,24 @@
    "view": "se",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -71240,19 +71315,19 @@
    "view": "se",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71279,19 +71354,19 @@
    "view": "se",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71318,24 +71393,24 @@
    "view": "se",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.91796875
+    0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -71357,24 +71432,24 @@
    "view": "se",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.91796875
+    0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -71396,24 +71471,24 @@
    "view": "se",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.91796875
+    0.916015625
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -71435,24 +71510,24 @@
    "view": "se",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.892578125
    ],
    "renderHeight": 1.052054794520548,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       0,
       512,
       512
@@ -71474,19 +71549,19 @@
    "view": "ne",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71513,19 +71588,19 @@
    "view": "ne",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71552,24 +71627,24 @@
    "view": "ne",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -71591,19 +71666,19 @@
    "view": "ne",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71630,19 +71705,19 @@
    "view": "ne",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71669,24 +71744,24 @@
    "view": "ne",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.873046875
+    0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -71708,24 +71783,24 @@
    "view": "ne",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.873046875
+    0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -71747,24 +71822,24 @@
    "view": "ne",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.873046875
+    0.875
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -71786,24 +71861,24 @@
    "view": "ne",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "ปมหิว",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.86328125
    ],
    "renderHeight": 1.0919431279620853,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       512,
       512,
       512
@@ -71826,7 +71901,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-hungerRoot-back",
@@ -71838,7 +71914,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "unit-card-en-hungerRoot",
@@ -71850,7 +71927,8 @@
     512,
     512
    ],
-   "transparent": false
+   "transparent": false,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-anim-alarmHorn-se-idle",
@@ -71861,19 +71939,19 @@
    "view": "se",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71900,19 +71978,19 @@
    "view": "se",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -71939,24 +72017,24 @@
    "view": "se",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -71978,19 +72056,19 @@
    "view": "se",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72017,19 +72095,19 @@
    "view": "se",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72056,24 +72134,24 @@
    "view": "se",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -72095,24 +72173,24 @@
    "view": "se",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -72134,24 +72212,24 @@
    "view": "se",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.953125
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -72173,24 +72251,24 @@
    "view": "se",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.951171875
    ],
    "renderHeight": 0.9220338983050848,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       0,
       512,
       512
@@ -72212,19 +72290,19 @@
    "view": "ne",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72251,19 +72329,19 @@
    "view": "ne",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72290,24 +72368,24 @@
    "view": "ne",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -72329,19 +72407,19 @@
    "view": "ne",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72368,19 +72446,19 @@
    "view": "ne",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72407,24 +72485,24 @@
    "view": "ne",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -72446,24 +72524,24 @@
    "view": "ne",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -72485,24 +72563,24 @@
    "view": "ne",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.955078125
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -72524,24 +72602,24 @@
    "view": "ne",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แตรสัญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.94921875
    ],
    "renderHeight": 0.9010351966873705,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       512,
       512,
       512
@@ -72564,7 +72642,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-alarmHorn-back",
@@ -72576,7 +72655,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "unit-card-en-alarmHorn",
@@ -72588,7 +72668,8 @@
     512,
     512
    ],
-   "transparent": false
+   "transparent": false,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-anim-byrexael-se-idle",
@@ -72599,19 +72680,19 @@
    "view": "se",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72638,19 +72719,19 @@
    "view": "se",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72677,24 +72758,24 @@
    "view": "se",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -72716,19 +72797,19 @@
    "view": "se",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72755,19 +72836,19 @@
    "view": "se",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72794,24 +72875,24 @@
    "view": "se",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.8203125
+    0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -72833,24 +72914,24 @@
    "view": "se",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.8203125
+    0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -72872,24 +72953,24 @@
    "view": "se",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.8203125
+    0.81640625
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -72911,24 +72992,24 @@
    "view": "se",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.8046875
    ],
    "renderHeight": 3.4635294117647057,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       0,
       512,
       512
@@ -72950,19 +73031,19 @@
    "view": "ne",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -72989,19 +73070,19 @@
    "view": "ne",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73028,24 +73109,24 @@
    "view": "ne",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -73067,19 +73148,19 @@
    "view": "ne",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73106,19 +73187,19 @@
    "view": "ne",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73145,24 +73226,24 @@
    "view": "ne",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.822265625
+    0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -73184,24 +73265,24 @@
    "view": "ne",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.822265625
+    0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -73223,24 +73304,24 @@
    "view": "ne",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
-    0.822265625
+    0.826171875
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -73262,24 +73343,24 @@
    "view": "ne",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "มังกรดำจ้าววิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.81640625
    ],
    "renderHeight": 3.393659942363112,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       512,
       512,
       512
@@ -73302,7 +73383,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-byrexael-back",
@@ -73314,7 +73396,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "unit-card-en-byrexael",
@@ -73326,7 +73409,8 @@
     512,
     512
    ],
-   "transparent": false
+   "transparent": false,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-anim-soulCore-se-idle",
@@ -73337,19 +73421,19 @@
    "view": "se",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73376,19 +73460,19 @@
    "view": "se",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73415,24 +73499,24 @@
    "view": "se",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -73454,19 +73538,19 @@
    "view": "se",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73493,19 +73577,19 @@
    "view": "se",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73532,24 +73616,24 @@
    "view": "se",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -73571,24 +73655,24 @@
    "view": "se",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -73610,24 +73694,24 @@
    "view": "se",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -73649,24 +73733,24 @@
    "view": "se",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       0,
       512,
       512
@@ -73688,19 +73772,19 @@
    "view": "ne",
    "pose": "idle",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73727,19 +73811,19 @@
    "view": "ne",
    "pose": "walk",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73766,24 +73850,24 @@
    "view": "ne",
    "pose": "windup",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -73805,19 +73889,19 @@
    "view": "ne",
    "pose": "guard",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73844,19 +73928,19 @@
    "view": "ne",
    "pose": "hit",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -73883,24 +73967,24 @@
    "view": "ne",
    "pose": "strike",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -73922,24 +74006,24 @@
    "view": "ne",
    "pose": "cast",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -73961,24 +74045,24 @@
    "view": "ne",
    "pose": "special",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -74000,24 +74084,24 @@
    "view": "ne",
    "pose": "down",
    "size": [
-    1536,
+    2048,
     1024
    ],
    "transparent": true,
    "subject": "แก่นตะกอนวิญญาณ",
-   "artRevision": "v98.515",
+   "artRevision": "v98.1696",
    "pivot": [
     0.5,
     0.923828125
    ],
    "renderHeight": 1.0784922394678491,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1536,
       512,
       512,
       512
@@ -74040,7 +74124,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-soulCore-back",
@@ -74052,7 +74137,8 @@
     512,
     512
    ],
-   "transparent": true
+   "transparent": true,
+   "artRevision": "v98.1696"
   },
   {
    "id": "unit-card-en-soulCore",
@@ -74064,7 +74150,8 @@
     512,
     512
    ],
-   "transparent": false
+   "transparent": false,
+   "artRevision": "v98.1696"
   },
   {
    "id": "tactics-berg-sw-windup",
@@ -102784,16 +102871,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -102802,7 +102889,7 @@
    ],
    "barHeight": 0.6781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -102827,16 +102914,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -102845,7 +102932,7 @@
    ],
    "barHeight": 0.6781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -102870,16 +102957,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -102888,12 +102975,12 @@
    ],
    "barHeight": 0.6781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -102913,16 +103000,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -102931,12 +103018,12 @@
    ],
    "barHeight": 0.6781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -102956,16 +103043,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -102974,12 +103061,12 @@
    ],
    "barHeight": 0.6781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -102999,16 +103086,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103017,7 +103104,7 @@
    ],
    "barHeight": 0.6781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -103059,16 +103146,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103077,7 +103164,7 @@
    ],
    "barHeight": 0.6719,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -103102,16 +103189,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103120,7 +103207,7 @@
    ],
    "barHeight": 0.6719,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -103145,16 +103232,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103163,12 +103250,12 @@
    ],
    "barHeight": 0.6719,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -103188,16 +103275,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103206,12 +103293,12 @@
    ],
    "barHeight": 0.6719,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -103231,16 +103318,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103249,12 +103336,12 @@
    ],
    "barHeight": 0.6719,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -103274,16 +103361,16 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103292,7 +103379,7 @@
    ],
    "barHeight": 0.6719,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -103329,10 +103416,10 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -103346,16 +103433,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103364,15 +103451,15 @@
    ],
    "barHeight": 0.5813,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103389,16 +103476,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103407,15 +103494,15 @@
    ],
    "barHeight": 0.5813,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103432,16 +103519,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103450,15 +103537,15 @@
    ],
    "barHeight": 0.5813,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
+      512,
       0,
-      0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103475,16 +103562,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103493,15 +103580,15 @@
    ],
    "barHeight": 0.5813,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103518,16 +103605,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103536,15 +103623,15 @@
    ],
    "barHeight": 0.5813,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103561,16 +103648,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103579,15 +103666,15 @@
    ],
    "barHeight": 0.5813,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103604,10 +103691,10 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -103621,16 +103708,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103639,15 +103726,15 @@
    ],
    "barHeight": 0.55,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103664,16 +103751,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103682,15 +103769,15 @@
    ],
    "barHeight": 0.55,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103707,16 +103794,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103725,15 +103812,15 @@
    ],
    "barHeight": 0.55,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103750,16 +103837,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103768,15 +103855,15 @@
    ],
    "barHeight": 0.55,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103793,16 +103880,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103811,15 +103898,15 @@
    ],
    "barHeight": 0.55,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103836,16 +103923,16 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "stoneScorpion",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103854,15 +103941,15 @@
    ],
    "barHeight": 0.55,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -103879,10 +103966,10 @@
    "subject": "แมงป่องหิน",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-blightBeetle",
@@ -103908,16 +103995,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103926,7 +104013,7 @@
    ],
    "barHeight": 0.4562,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -103951,16 +104038,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -103969,7 +104056,7 @@
    ],
    "barHeight": 0.4562,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -103994,16 +104081,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104012,12 +104099,12 @@
    ],
    "barHeight": 0.4562,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -104037,16 +104124,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104055,12 +104142,12 @@
    ],
    "barHeight": 0.4562,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -104080,16 +104167,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104098,12 +104185,12 @@
    ],
    "barHeight": 0.4562,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -104123,16 +104210,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104141,7 +104228,7 @@
    ],
    "barHeight": 0.4562,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104183,16 +104270,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104201,7 +104288,7 @@
    ],
    "barHeight": 0.5094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104226,16 +104313,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104244,7 +104331,7 @@
    ],
    "barHeight": 0.5094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104269,16 +104356,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104287,12 +104374,12 @@
    ],
    "barHeight": 0.5094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -104312,16 +104399,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104330,12 +104417,12 @@
    ],
    "barHeight": 0.5094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -104355,16 +104442,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104373,12 +104460,12 @@
    ],
    "barHeight": 0.5094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -104398,16 +104485,16 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "blightBeetle",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104416,7 +104503,7 @@
    ],
    "barHeight": 0.5094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104441,10 +104528,10 @@
    "subject": "ด้วงทมิฬ",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-soldier",
@@ -104470,16 +104557,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104488,7 +104575,7 @@
    ],
    "barHeight": 0.8781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104513,16 +104600,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104531,7 +104618,7 @@
    ],
    "barHeight": 0.8781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104556,16 +104643,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104574,12 +104661,12 @@
    ],
    "barHeight": 0.8781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -104599,16 +104686,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104617,12 +104704,12 @@
    ],
    "barHeight": 0.8781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -104642,16 +104729,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104660,12 +104747,12 @@
    ],
    "barHeight": 0.8781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -104685,16 +104772,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104703,7 +104790,7 @@
    ],
    "barHeight": 0.8781,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104745,16 +104832,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104763,7 +104850,7 @@
    ],
    "barHeight": 0.9,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104788,16 +104875,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104806,7 +104893,7 @@
    ],
    "barHeight": 0.9,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -104831,16 +104918,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104849,12 +104936,12 @@
    ],
    "barHeight": 0.9,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -104874,16 +104961,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104892,12 +104979,12 @@
    ],
    "barHeight": 0.9,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -104917,16 +105004,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104935,12 +105022,12 @@
    ],
    "barHeight": 0.9,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -104960,16 +105047,16 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "soldier",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -104978,7 +105065,7 @@
    ],
    "barHeight": 0.9,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -105003,10 +105090,10 @@
    "subject": "ทหารหลวง",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-oldRoot",
@@ -105068,16 +105155,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105086,7 +105173,7 @@
    ],
    "barHeight": 0.5844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -105111,16 +105198,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105129,7 +105216,7 @@
    ],
    "barHeight": 0.5844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -105154,16 +105241,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105172,12 +105259,12 @@
    ],
    "barHeight": 0.5844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -105197,16 +105284,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105215,12 +105302,12 @@
    ],
    "barHeight": 0.5844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -105240,16 +105327,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105258,12 +105345,12 @@
    ],
    "barHeight": 0.5844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -105283,16 +105370,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105301,7 +105388,7 @@
    ],
    "barHeight": 0.5844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -105343,16 +105430,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105361,7 +105448,7 @@
    ],
    "barHeight": 0.6906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -105386,16 +105473,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105404,7 +105491,7 @@
    ],
    "barHeight": 0.6906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -105429,16 +105516,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105447,12 +105534,12 @@
    ],
    "barHeight": 0.6906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -105472,16 +105559,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105490,12 +105577,12 @@
    ],
    "barHeight": 0.6906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -105515,16 +105602,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105533,12 +105620,12 @@
    ],
    "barHeight": 0.6906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -105558,16 +105645,16 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "sporeCap",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105576,7 +105663,7 @@
    ],
    "barHeight": 0.6906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -105601,10 +105688,10 @@
    "subject": "เห็ดพิษเดิน",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-webSpinner",
@@ -105613,10 +105700,10 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -105630,16 +105717,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105648,15 +105735,15 @@
    ],
    "barHeight": 0.4906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105673,16 +105760,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105691,15 +105778,15 @@
    ],
    "barHeight": 0.4906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105716,16 +105803,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105734,15 +105821,15 @@
    ],
    "barHeight": 0.4906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
+      512,
       0,
-      0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105759,16 +105846,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105777,15 +105864,15 @@
    ],
    "barHeight": 0.4906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105802,16 +105889,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105820,15 +105907,15 @@
    ],
    "barHeight": 0.4906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105845,16 +105932,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105863,15 +105950,15 @@
    ],
    "barHeight": 0.4906,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105888,10 +105975,10 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -105905,16 +105992,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105923,15 +106010,15 @@
    ],
    "barHeight": 0.4844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105948,16 +106035,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -105966,15 +106053,15 @@
    ],
    "barHeight": 0.4844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -105991,16 +106078,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106009,15 +106096,15 @@
    ],
    "barHeight": 0.4844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106034,16 +106121,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106052,15 +106139,15 @@
    ],
    "barHeight": 0.4844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106077,16 +106164,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106095,15 +106182,15 @@
    ],
    "barHeight": 0.4844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106120,16 +106207,16 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "webSpinner",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106138,15 +106225,15 @@
    ],
    "barHeight": 0.4844,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106163,10 +106250,10 @@
    "subject": "แมงมุมป่า",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-rockApe",
@@ -106175,10 +106262,10 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -106192,16 +106279,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106210,15 +106297,15 @@
    ],
    "barHeight": 0.7438,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106235,16 +106322,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106253,15 +106340,15 @@
    ],
    "barHeight": 0.7438,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106278,16 +106365,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106296,15 +106383,15 @@
    ],
    "barHeight": 0.7438,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
+      512,
       0,
-      0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106321,16 +106408,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106339,15 +106426,15 @@
    ],
    "barHeight": 0.7438,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106364,16 +106451,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106382,15 +106469,15 @@
    ],
    "barHeight": 0.7438,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106407,16 +106494,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106425,15 +106512,15 @@
    ],
    "barHeight": 0.7438,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106450,10 +106537,10 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -106467,16 +106554,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106485,15 +106572,15 @@
    ],
    "barHeight": 0.8094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106510,16 +106597,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106528,15 +106615,15 @@
    ],
    "barHeight": 0.8094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106553,16 +106640,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106571,15 +106658,15 @@
    ],
    "barHeight": 0.8094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106596,16 +106683,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106614,15 +106701,15 @@
    ],
    "barHeight": 0.8094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106639,16 +106726,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106657,15 +106744,15 @@
    ],
    "barHeight": 0.8094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106682,16 +106769,16 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "rockApe",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106700,15 +106787,15 @@
    ],
    "barHeight": 0.8094,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -106725,10 +106812,10 @@
    "subject": "ลิงขว้างหิน",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-wisp",
@@ -106754,16 +106841,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106772,7 +106859,7 @@
    ],
    "barHeight": 0.5969,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -106797,16 +106884,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106815,7 +106902,7 @@
    ],
    "barHeight": 0.5969,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -106840,16 +106927,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106858,12 +106945,12 @@
    ],
    "barHeight": 0.5969,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       0,
       512,
       512
@@ -106883,16 +106970,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106901,12 +106988,12 @@
    ],
    "barHeight": 0.5969,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -106926,16 +107013,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106944,12 +107031,12 @@
    ],
    "barHeight": 0.5969,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       0,
       512,
       512
@@ -106969,16 +107056,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -106987,7 +107074,7 @@
    ],
    "barHeight": 0.5969,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -107029,16 +107116,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107047,7 +107134,7 @@
    ],
    "barHeight": 0.6,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -107072,16 +107159,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107090,7 +107177,7 @@
    ],
    "barHeight": 0.6,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -107115,16 +107202,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107133,12 +107220,12 @@
    ],
    "barHeight": 0.6,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
+      512,
       512,
       512,
       512
@@ -107158,16 +107245,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107176,12 +107263,12 @@
    ],
    "barHeight": 0.6,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -107201,16 +107288,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107219,12 +107306,12 @@
    ],
    "barHeight": 0.6,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      1024,
       512,
       512,
       512
@@ -107244,16 +107331,16 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    1024,
+    1536,
     1024
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1696",
    "enemy": "wisp",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107262,7 +107349,7 @@
    ],
    "barHeight": 0.6,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
@@ -107287,10 +107374,10 @@
    "subject": "ไฟพราย",
    "status": "final",
    "size": [
-    288,
-    288
+    512,
+    512
    ],
-   "artRevision": "v98.1280"
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-snowOwl",
@@ -107299,10 +107386,10 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -107316,16 +107403,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107334,15 +107421,15 @@
    ],
    "barHeight": 0.5938,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107359,16 +107446,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107377,15 +107464,15 @@
    ],
    "barHeight": 0.5938,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107402,16 +107489,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107420,15 +107507,15 @@
    ],
    "barHeight": 0.5938,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
+      512,
       0,
-      0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107445,16 +107532,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107463,15 +107550,15 @@
    ],
    "barHeight": 0.5938,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107488,16 +107575,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107506,15 +107593,15 @@
    ],
    "barHeight": 0.5938,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
+      1024,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107531,16 +107618,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107549,15 +107636,15 @@
    ],
    "barHeight": 0.5938,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      320,
-      320
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107574,10 +107661,10 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    320,
-    320
+    512,
+    512
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "transparent": true,
    "pivot": [
     0.5,
@@ -107591,16 +107678,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107609,15 +107696,15 @@
    ],
    "barHeight": 0.5656,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107634,16 +107721,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107652,15 +107739,15 @@
    ],
    "barHeight": 0.5656,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107677,16 +107764,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107695,15 +107782,15 @@
    ],
    "barHeight": 0.5656,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107720,16 +107807,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107738,15 +107825,15 @@
    ],
    "barHeight": 0.5656,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107763,16 +107850,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107781,15 +107868,15 @@
    ],
    "barHeight": 0.5656,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      320,
-      320,
-      320,
-      320
+      1024,
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -107806,16 +107893,16 @@
    "subject": "นกเค้าหิมะ",
    "status": "final",
    "size": [
-    640,
-    640
+    1536,
+    1024
    ],
-   "artRevision": "v98.1280",
+   "artRevision": "v98.1696",
    "enemy": "snowOwl",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    320,
-    320
+    512,
+    512
    ],
    "transparent": true,
    "pivot": [
@@ -107824,15 +107911,15 @@
    ],
    "barHeight": 0.5656,
    "animation": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      320,
-      320,
-      320
+      512,
+      512,
+      512
      ]
     ],
     "timings": [
@@ -108084,6 +108171,84 @@
    "transparent": true,
    "subject": "ทอร์เบน",
    "artRevision": "v98.1281"
+  },
+  {
+   "id": "portrait-story-ingrid-happy",
+   "category": "characters",
+   "file": "assets/portraits/story/ingrid-happy.webp",
+   "status": "final",
+   "size": [
+    800,
+    731
+   ],
+   "transparent": true,
+   "subject": "อิงริด",
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "portrait-story-ingrid-angry",
+   "category": "characters",
+   "file": "assets/portraits/story/ingrid-angry.webp",
+   "status": "final",
+   "size": [
+    800,
+    731
+   ],
+   "transparent": true,
+   "subject": "อิงริด",
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "portrait-story-ingrid-worry",
+   "category": "characters",
+   "file": "assets/portraits/story/ingrid-worry.webp",
+   "status": "final",
+   "size": [
+    800,
+    731
+   ],
+   "transparent": true,
+   "subject": "อิงริด",
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "portrait-story-torben-happy",
+   "category": "characters",
+   "file": "assets/portraits/story/torben-happy.webp",
+   "status": "final",
+   "size": [
+    760,
+    731
+   ],
+   "transparent": true,
+   "subject": "ทอร์เบน",
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "portrait-story-torben-angry",
+   "category": "characters",
+   "file": "assets/portraits/story/torben-angry.webp",
+   "status": "final",
+   "size": [
+    760,
+    731
+   ],
+   "transparent": true,
+   "subject": "ทอร์เบน",
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "portrait-story-torben-worry",
+   "category": "characters",
+   "file": "assets/portraits/story/torben-worry.webp",
+   "status": "final",
+   "size": [
+    760,
+    731
+   ],
+   "transparent": true,
+   "subject": "ทอร์เบน",
+   "artRevision": "v98.1696"
   },
   {
    "id": "npc-darren-sw-stand",
@@ -110197,7 +110362,8 @@
     0.5,
     1
    ],
-   "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน"
+   "note": "ภาพเฉพาะตัว หันซ้ายล่าง สามส่วน",
+   "artRevision": "v98.1696"
   },
   {
    "id": "enemy-nulethSoldier-back",
@@ -110215,7 +110381,8 @@
     0.5,
     1
    ],
-   "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน"
+   "note": "ภาพเฉพาะตัว หันซ้ายบน สามส่วน",
+   "artRevision": "v98.1696"
   },
   {
    "id": "tactic-card-knockback",
@@ -118468,40 +118635,83 @@
    "usedIn": "ของใช้ · ตะปูยึดพื้น"
   },
   {
+   "id": "enemy-anim-nulethSoldier-se-windup",
+   "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · เตรียมโจมตี · SE",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1696",
+   "enemy": "nulethSoldier",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9492
+   ],
+   "barHeight": 0.97,
+   "renderHeight": 1.0189,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      512,
+      0,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
    "id": "enemy-anim-nulethSoldier-se-strike",
    "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
    "category": "enemy-animations",
    "subject": "ทหารลาดตระเวนนูเลท · โจมตี · SE",
    "status": "final",
    "size": [
-    1080,
-    512
+    1536,
+    1024
    ],
-   "artRevision": "v98.1689",
+   "artRevision": "v98.1696",
    "enemy": "nulethSoldier",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    540,
+    512,
     512
    ],
    "transparent": true,
-   "sourceFlip": true,
    "pivot": [
     0.5,
-    1
+    0.9492
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 0.97,
+   "renderHeight": 1.0189,
    "animation": {
-    "columns": 2,
-    "rows": 1,
+    "columns": 3,
+    "rows": 2,
     "frames": 1,
     "regions": [
      [
+      1024,
       0,
-      0,
-      540,
+      512,
       512
      ]
     ],
@@ -118519,34 +118729,33 @@
    "subject": "ทหารลาดตระเวนนูเลท · โจมตี · SE",
    "status": "final",
    "size": [
-    1080,
-    512
+    1536,
+    1024
    ],
-   "artRevision": "v98.1689",
+   "artRevision": "v98.1696",
    "enemy": "nulethSoldier",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    540,
+    512,
     512
    ],
    "transparent": true,
-   "sourceFlip": true,
    "pivot": [
     0.5,
-    1
+    0.9492
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 0.97,
+   "renderHeight": 1.0189,
    "animation": {
-    "columns": 2,
-    "rows": 1,
+    "columns": 3,
+    "rows": 2,
     "frames": 1,
     "regions": [
      [
+      1024,
       0,
-      0,
-      540,
+      512,
       512
      ]
     ],
@@ -118558,40 +118767,83 @@
    }
   },
   {
+   "id": "enemy-anim-nulethSoldier-ne-windup",
+   "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · เตรียมโจมตี · NE",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1696",
+   "enemy": "nulethSoldier",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9492
+   ],
+   "barHeight": 0.97,
+   "renderHeight": 1.0189,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      512,
+      512,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
    "id": "enemy-anim-nulethSoldier-ne-strike",
    "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
    "category": "enemy-animations",
    "subject": "ทหารลาดตระเวนนูเลท · โจมตี · NE",
    "status": "final",
    "size": [
-    1080,
-    512
+    1536,
+    1024
    ],
-   "artRevision": "v98.1689",
+   "artRevision": "v98.1696",
    "enemy": "nulethSoldier",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    540,
+    512,
     512
    ],
    "transparent": true,
-   "sourceFlip": true,
    "pivot": [
     0.5,
-    1
+    0.9492
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 0.97,
+   "renderHeight": 1.0189,
    "animation": {
-    "columns": 2,
-    "rows": 1,
+    "columns": 3,
+    "rows": 2,
     "frames": 1,
     "regions": [
      [
-      540,
-      0,
-      540,
+      1024,
+      512,
+      512,
       512
      ]
     ],
@@ -118609,34 +118861,33 @@
    "subject": "ทหารลาดตระเวนนูเลท · โจมตี · NE",
    "status": "final",
    "size": [
-    1080,
-    512
+    1536,
+    1024
    ],
-   "artRevision": "v98.1689",
+   "artRevision": "v98.1696",
    "enemy": "nulethSoldier",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    540,
+    512,
     512
    ],
    "transparent": true,
-   "sourceFlip": true,
    "pivot": [
     0.5,
-    1
+    0.9492
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 0.97,
+   "renderHeight": 1.0189,
    "animation": {
-    "columns": 2,
-    "rows": 1,
+    "columns": 3,
+    "rows": 2,
     "frames": 1,
     "regions": [
      [
-      540,
-      0,
-      540,
+      1024,
+      512,
+      512,
       512
      ]
     ],
@@ -121135,6 +121386,356 @@
    "frame": 1
   },
   {
+   "id": "npc-corvin-sw-stand",
+   "file": "assets/village-town/npc/corvin/sw-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "นายพลคอร์วิน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:corvin",
+    "name": "นายพลคอร์วิน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-corvin-ne-stand",
+   "file": "assets/village-town/npc/corvin/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "นายพลคอร์วิน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:corvin",
+    "name": "นายพลคอร์วิน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-mierris-sw-stand",
+   "file": "assets/village-town/npc/mierris/sw-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "เมียร์ริส · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:mierris",
+    "name": "เมียร์ริส",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-mierris-ne-stand",
+   "file": "assets/village-town/npc/mierris/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "เมียร์ริส · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:mierris",
+    "name": "เมียร์ริส",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-lorrik-sw-stand",
+   "file": "assets/village-town/npc/lorrik/sw-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ลอร์ริก · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:lorrik",
+    "name": "ลอร์ริก",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-lorrik-ne-stand",
+   "file": "assets/village-town/npc/lorrik/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ลอร์ริก · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:lorrik",
+    "name": "ลอร์ริก",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-serrien-sw-stand",
+   "file": "assets/village-town/npc/serrien/sw-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "เซอร์เรียน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:serrien",
+    "name": "เซอร์เรียน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-serrien-ne-stand",
+   "file": "assets/village-town/npc/serrien/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "เซอร์เรียน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:serrien",
+    "name": "เซอร์เรียน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-vik-sw-stand",
+   "file": "assets/village-town/npc/vik/sw-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "วิก · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:vik",
+    "name": "วิก",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-vik-ne-stand",
+   "file": "assets/village-town/npc/vik/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "วิก · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:vik",
+    "name": "วิก",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-irene-sw-stand",
+   "file": "assets/village-town/npc/irene/sw-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "หมอหญิงไอรีน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:irene",
+    "name": "หมอหญิงไอรีน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-irene-ne-stand",
+   "file": "assets/village-town/npc/irene/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "หมอหญิงไอรีน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:irene",
+    "name": "หมอหญิงไอรีน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-torben-sw-stand",
+   "file": "assets/village-town/npc/torben/sw-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ทอร์เบน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:torben",
+    "name": "ทอร์เบน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
+   "id": "npc-torben-ne-stand",
+   "file": "assets/village-town/npc/torben/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ทอร์เบน · ยืน",
+   "usedIn": "คนในเมืองของเนื้อเรื่อง",
+   "studioOwner": {
+    "id": "npc:torben",
+    "name": "ทอร์เบน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1696"
+  },
+  {
    "id": "weapon-ren-bowdraw-sw-1",
    "file": "assets/tactics/companion-attacks/ren/bowdraw.webp",
    "category": "allies",
@@ -122918,7 +123519,7 @@
    "transparent": false,
    "subject": "❖ หนามเรืองสีเข้ม",
    "usedIn": "ไอเทม",
-   "artRevision": "v98.1691"
+   "artRevision": "v98.1696"
   },
   {
    "id": "item-mayaLeech",
