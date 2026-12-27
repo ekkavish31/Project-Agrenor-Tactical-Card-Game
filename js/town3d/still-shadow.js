@@ -45,7 +45,7 @@ export function stillShadow(THREE, R, S, sun, { half = 45, size = 2304, follow =
   function people() {
     for (const m of S.userData.sunCards || []) {
       let w = twins.get(m); if (!w) { w = new THREE.Mesh(m.geometry, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.material.map, alphaTest: .5, side: THREE.DoubleSide, blending: THREE.NoBlending })); w.matrixAutoUpdate = false; w.frustumCulled = false; twins.set(m, w); CS.add(w) }
-      w.visible = m.visible; if (m.visible) { m.updateMatrix(); w.matrix.copy(m.matrix); w.matrixWorldNeedsUpdate = true }
+      w.visible = m.visible; if (m.visible) { w.material.map = m.material.map; m.updateMatrix(); w.matrix.copy(m.matrix); w.matrixWorldNeedsUpdate = true }
     }
   }
   return {

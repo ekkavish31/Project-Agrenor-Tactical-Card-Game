@@ -173,10 +173,13 @@ export function buildTufts(THREE, S, L, F, D, mask, rnd, opt = {}) {
     for (let k = 0; k < n; k++) put(cx + (rnd() - 0.5) * 1.6, cz + (rnd() - 0.5) * 1.6, 0.9 + rnd() * 0.5);
   }
   if (!spots.length) return { draws: 0 };
-  const m = new THREE.InstancedMesh(geo, mat, spots.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
-  spots.forEach(([x, z, s], i) => { m.setMatrixAt(i, M.compose(V.set(x, -0.02, z), Q.setFromEuler(E.set(0, rnd() * 6.283, 0)), SC.set(s * 1.2, s, s * 1.2))); m.setColorAt(i, C.set(D.tuft[Math.floor(rnd() * D.tuft.length)])) });
-  m.receiveShadow = true; m.castShadow = false; m.name = 'grass-tufts'; m.computeBoundingSphere(); S.add(m);
-  return { draws: 1, count: spots.length };
+  // 27 Dec 2026 · one mesh per 24 m of ground (was one for the whole town, drawn in full wherever the hero stood)
+  const cells = new Map(); for (const p of spots) { const k = Math.floor(p[0] / 24) + ',' + Math.floor(p[1] / 24); (cells.get(k) || cells.set(k, []).get(k)).push(p) }
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
+  for (const list of cells.values()) { const m = new THREE.InstancedMesh(geo, mat, list.length);
+  list.forEach(([x, z, s], i) => { m.setMatrixAt(i, M.compose(V.set(x, -0.02, z), Q.setFromEuler(E.set(0, rnd() * 6.283, 0)), SC.set(s * 1.2, s, s * 1.2))); m.setColorAt(i, C.set(D.tuft[Math.floor(rnd() * D.tuft.length)])) });
+  m.receiveShadow = true; m.castShadow = false; m.name = 'grass-tufts'; m.computeBoundingSphere(); S.add(m) }
+  return { draws: cells.size, count: spots.length };
 }
 
 // grass mask: the finished ground canvas shrunk to 1 px ≈ 0.5 m, with every footprint blacked out; green-ish = grass
