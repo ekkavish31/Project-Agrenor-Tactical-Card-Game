@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const NC = root.NORCHORTAL || null;   // v95.22: the real map of Nor'Chorthal (js/world-norchorthal.js); without it the old random map
-  const TK = NC?.time || 1;   /* v98.1488 · lore-scale preview (?world=lore · js/world-lore.js): a hex is 17.4 km instead of 12, so every step takes ×1.45 the hours (creator's choice 15 Dec 2026: walking speed stays the same). 1 on the normal map */
+  const TK = NC?.time || 1;   /* v98.1488 · the lore scale (the game map js/world-norchorthal-k2.js since 27 Dec 2026, and ?world=lore): a hex is 17.4 km instead of 12, so every step takes ×1.45 the hours (creator's choice 15 Dec 2026: walking speed stays the same). 1 on the old maps ?world=1 and ?world=2x */
   const COLS = NC ? NC.cols : 30, ROWS = NC ? NC.rows : 22, SC = NC?.scale || 1;   /* v98.612 · SC = 2 when the half-size-hex world is on (js/world-scale.js): every distance below that means "hexes" is multiplied by it */
   const BIOME = {
     grass: { name: 'ทุ่งหญ้า', cost: 2, pass: true },
@@ -276,6 +276,6 @@
     while (q.length) { const [c, r] = q.pop(); for (const [a, b] of neighbors(c, r)) { const k = key(a, b); if (!s.has(k) && BIOME[w.tiles[k].biome].pass) { s.add(k); q.push([a, b]) } } }
     REACH.set(w, s); return s;
   }
-  const api = { reach, ROAD_SPEED, PACE, SCALE: SC, KM: NC?.km || 1, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
+  const api = { reach, ROAD_SPEED, PACE, SCALE: SC, KM: NC?.km || 1, TIME: TK, COLS, ROWS, BIOME, FOES, DESTS, TOWNS, rng, key, inside, neighbors, dist, within, stepCost, path, generate, danger };
   root.WorldGen = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
