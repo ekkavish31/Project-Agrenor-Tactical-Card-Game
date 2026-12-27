@@ -7,7 +7,8 @@ behind are filled from the clothes beside them. Long hair, ribbons and ponytails
 
 head-up.json  source   = the commit of agrenor-assets with the untouched pictures (never run on turned ones)
               people   = head box, neck joint and face centre on one reference picture
-              pictures = person, direction, file, centre of the matched head x y, its scale, its own turn, degrees to turn
+              pictures = person, direction, file, centre of the matched head x y, its scale, its own turn, degrees to turn,
+                         and (optional) pixels to push the head back over the neck
 
   python3 tools/characters/head-up.py              pictures into assets/
   python3 tools/characters/head-up.py --out DIR    pictures into DIR
@@ -42,7 +43,8 @@ def original(path):
 class Spot:
     """Where the head of one picture is. South-east pictures are handled mirrored, as south-west."""
     def __init__(self, row):
-        self.who, self.dir, self.path, self.x, self.y, self.scale, self.own, self.turn = row
+        self.who, self.dir, self.path, self.x, self.y, self.scale, self.own, self.turn = row[:8]
+        self.back = row[8] if len(row) > 8 else 0                         # to the right: these people look to the left
         self.person = DATA['people'][self.who]
         x, y, w, h = self.person['head']
         # the centre of the patch the head was found with
@@ -62,7 +64,7 @@ class Spot:
         """Where a point that is fixed to the head goes."""
         t = np.deg2rad(self.turn)
         dx, dy = x - self.neck[0], y - self.neck[1]
-        return self.neck[0] + dx * np.cos(t) - dy * np.sin(t), self.neck[1] + dx * np.sin(t) + dy * np.cos(t)
+        return self.neck[0] + self.back + dx * np.cos(t) - dy * np.sin(t), self.neck[1] + dx * np.sin(t) + dy * np.cos(t)
 
 
 def grab(rgb, alpha, inside, outside):
@@ -169,8 +171,9 @@ def turn_head(s, a):
     edge = np.where(cv2.dilate(rest, square(3)) > 0, 1, 2)
     top[..., 3] *= np.clip(cv2.GaussianBlur(piece.astype(np.float32), (0, 0), .7) * edge, 0, 1) * (piece > 0)
     top[..., :3] *= top[..., 3:] / 255
-    t = np.deg2rad(s.turn) * ((1 - smooth(away, .8, 1.6)) * (1 - smooth(Y, s.chin + 2 * k, s.chin + 45 * k)) if long else 1)
-    dx, dy, c, n = X - s.neck[0], Y - s.neck[1], np.cos(t), np.sin(t)
+    fade = (1 - smooth(away, .8, 1.6)) * (1 - smooth(Y, s.chin + 2 * k, s.chin + 45 * k)) if long else 1
+    t = np.deg2rad(s.turn) * fade
+    dx, dy, c, n = X - s.back * fade - s.neck[0], Y - s.neck[1], np.cos(t), np.sin(t)
     sx, sy = s.neck[0] + dx * c + dy * n, s.neck[1] - dx * n + dy * c
     lift = np.exp(-(((sx - s.face[0]) / (s.w * .42)) ** 2 + ((sy - s.face[1]) / (s.h * .34)) ** 2) ** 1.5)
     sy = sy + .4 * s.turn * k * lift                                                  # the features go up a little too
