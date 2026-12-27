@@ -1,10 +1,15 @@
 // Lighter models for what stands far from the hero (25 Dec 2026). A house 34 m away is behind the lens' blur and one of its small clay edges is thinner than a dot of the screen,
 // yet it cost as many triangles as the house beside the hero. A second, lighter list of triangles is made for every big model, in the browser's spare time after the town is shown
 // (no files, no change to the models): corners within `cell` metres of each other (under 2 dots of the screen at that distance) become one, and triangles
-// that vanish by it are left out. Leaf cards: fewer of them, grown. Three such lists,
-// the lighter the farther. What stands between the camera and the hero is always in full.
-//   const FAR = farModels(THREE, S, { skip: name => … });   FAR.update(camera, metres from the camera to the hero, from)   FAR.near() = everything in full (pictures of the town map)
-const LEVELS = [{ cell: .055, keep: .7, plus: -18 }, { cell: .09, keep: .5, plus: 0 }, { cell: .16, keep: .3, plus: 22 }], MIN = 1200;   // plus: metres from the line given to update()
+// that vanish by it are left out. Leaf cards: fewer of them, grown. Four such lists,
+// the lighter the farther.
+// 27 Dec 2026 (user: 10 frames a second in Fernvale on a small Radeon): the lists start much nearer. Behind the hero the lens softens everything by true distance (js/town3d/clay.js coc:
+// a circle of 6 cm at 6 m, 12 cm at 10 m, 21 cm at 20 m, 28 cm at 40 m), so a list is used from where its cell is smaller than that circle, and nobody can see the difference.
+// The plants never got a lighter list: their corners are stored as shares of the model's size, and the cells were not. What stands between the camera and the hero is in full
+// where it is sharp; a roof or a crown so near the camera that the lens blurs it (more than `front` metres before the hero) is drawn lighter too.
+//   const FAR = farModels(THREE, S, { skip: name => … });   FAR.update(camera, metres from the camera to the hero, from, { front, least })   FAR.near() = everything in full (pictures of the town map)
+const LEVELS = [{ cell: .06, keep: .7, plus: -4 }, { cell: .10, keep: .5, plus: 0 }, { cell: .17, keep: .32, plus: 9 }, { cell: .28, keep: .2, plus: 28 }], MIN = 260, PLANT = .5;   // plus: metres from the line given to update()
+const unit = a => a.normalized ? { Int16Array: 32767, Uint16Array: 65535, Int8Array: 127, Uint8Array: 255 }[(a.isInterleavedBufferAttribute ? a.data.array : a.array).constructor.name] || 1 : 1;   // what the stored number 1.0 is
 const reader = a => a.isInterleavedBufferAttribute ? [a.data.array, a.data.stride, a.offset] : [a.array, a.itemSize, 0];
 
 export function merged(THREE, geo, cell, ix = geo.index?.array) {
@@ -32,9 +37,9 @@ function fewerCards(THREE, geo, KEEP, cell) {
   for (let i = 0; i < cor.length; i++) cor[i] *= grow;
   return { index: new ix.constructor(out), aCorner: new THREE.BufferAttribute(cor, 2) };
 }
-export function lighter(THREE, geo, scale, L) {
+export function lighter(THREE, geo, scale, L, material = '') {
   const n = geo.index?.count / 3 || 0; if (n < MIN) return null; let index, more = {};
-  const cell = scale.map(s => L.cell / (s || 1));
+  const thin = /flora/.test(material) ? PLANT : 1, q = unit(geo.attributes.position), cell = scale.map(s => L.cell * thin * q / (s || 1));   // petals and blades are thin: finer cells
   if (geo.attributes.aCard) { const r = fewerCards(THREE, geo, L.keep, cell); index = r.index; more.aCorner = r.aCorner } else index = merged(THREE, geo, cell);
   if (!index || index.length / 3 > n * .8) return null;
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, more[k] || geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(index, 1)); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; g.name = geo.name; g.userData = geo.userData; return g;
@@ -42,15 +47,16 @@ export function lighter(THREE, geo, scale, L) {
 
 export function farModels(THREE, S, { skip = () => false } = {}) {
   const list = [], light = new Map(), M = new THREE.Matrix4(), V = new THREE.Vector3(), stats = { made: 0, todo: 0, saved: 0 };
-  S.traverse(o => { if (o.isInstancedMesh && o.geometry.index && o.count && !skip(o.name) && !Array.isArray(o.material)) { if (!o.boundingSphere) o.computeBoundingSphere(); const b = o.boundingSphere; if (b.radius < 40) list.push({ o, full: o.geometry, x: b.center.x, y: b.center.y, z: b.center.z, r: b.radius, at: 0 }) } });
-  const todo = [...new Set(list.map(e => e.full))].map(g => { const e = list.find(q => q.full === g); e.o.getMatrixAt(0, M); const s = [0, 1, 2].map(c => V.setFromMatrixColumn(M, c).length()); return [g, s] }); stats.todo = todo.length;
+  S.traverse(o => { if (o.isInstancedMesh && o.geometry.index && o.count && !skip(o.name) && !Array.isArray(o.material)) { if (!o.boundingSphere) o.computeBoundingSphere(); const b = o.boundingSphere; if (b.radius < 40) list.push({ o, full: o.geometry, b, at: 0 }) } });
+  const todo = [...new Set(list.map(e => e.full))].map(g => { const e = list.find(q => q.full === g); e.o.getMatrixAt(0, M); const s = [0, 1, 2].map(c => V.setFromMatrixColumn(M, c).length()); return [g, s, null, e.o.material.name] }); stats.todo = todo.length;
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(() => f({ timeRemaining: () => 8 }), 60);
   // v98.1656 · one list at a time (a big house's three together held the page up)
-  const work = d => { do { const j = todo[0]; if (!j) return; let l = j[2] ||= []; try { l.push(lighter(THREE, j[0], j[1], LEVELS[l.length])); if (l.length < LEVELS.length) continue; todo.shift(); if (l[2]) { l[1] ||= l[2]; l[0] ||= j[0]; light.set(j[0], l); stats.saved += (j[0].index.count - l[1].index.count) / 3 } } catch (e) { if (todo[0] === j) todo.shift(); console.warn('[far models]', e) } stats.made++ } while (d.timeRemaining() > 6); if (todo.length) idle(work) };
+  const work = d => { do { const j = todo[0]; if (!j) return; let l = j[2] ||= []; try { l.push(lighter(THREE, j[0], j[1], LEVELS[l.length], j[3])); if (l.length < LEVELS.length) continue; todo.shift(); if (l.some(Boolean)) { let last = j[0]; for (let i = 0; i < l.length; i++) last = l[i] ||= last; light.set(j[0], l); stats.saved += (j[0].index.count - l[1].index.count) / 3 } } catch (e) { if (todo[0] === j) todo.shift(); console.warn('[far models]', e) } stats.made++ } while (d.timeRemaining() > 6); if (todo.length) idle(work) };
   let next = 0; const put = (e, at) => { e.at = at; e.o.geometry = at ? light.get(e.full)[at - 1] : e.full };   // at: 0 = in full
   return {
     list, stats, start() { idle(work) }, finish() { while (todo.length) work({ timeRemaining: () => 0 }) },
-    update(C, base, from) { const t = performance.now(); if (t < next) return; next = t + 250; for (const e of list) { if (!light.has(e.full)) continue; const p = C.position, d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) - e.r - base; let at = 0; for (const [i, L] of LEVELS.entries()) if (d > from + L.plus - (e.at > i ? 3 : 0)) at = i + 1; if (at !== e.at) put(e, at) } },
+    /** least: the lightest quality step draws nothing heavier than this list (0 = in full) */
+    update(C, base, from, { front = 1e9, least = 0 } = {}) { const t = performance.now(); if (t < next) return; next = t + 250; for (const e of list) { if (!light.has(e.full)) continue; const p = C.position, c = e.b.center, d = Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) - e.b.radius - base; let at = 0; for (const [i, L] of LEVELS.entries()) if (d > from + L.plus - (e.at > i ? 3 : 0)) at = i + 1; if (!at) { const m = -(d + e.b.radius * 1.7) - front + (e.at ? 1 : 0); at = m > 4 ? 2 : m > 2 ? 1 : 0 } if (at < least) at = least; if (at !== e.at) put(e, at) } },
     near() { next = 0; for (const e of list) if (e.at) put(e, 0) },
   };
 }

@@ -71,9 +71,10 @@
   function pic(S, d, k) { const own = S[d + '-' + k]; if (ready(own)) return { im: own, flip: false }; const m = S[MIR[d] + '-' + k]; return ready(m) ? { im: m, flip: true } : null }
   /* v98.152 · ONE shadow for every walker (village, battle-in-village, interiors): a soft wide oval + a darker contact core right under the feet, both sized by the character's scale */
   function contactShadow(g, x, y, s) { g.save(); g.fillStyle = 'rgba(20,16,10,.17)'; g.beginPath(); g.ellipse(x, y, 19 * s, 7.6 * s, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(20,16,10,.34)'; g.beginPath(); g.ellipse(x, y, 11 * s, 4.2 * s, 0, 0, 7); g.fill(); g.restore() }
-  function spriteDraw(g, L, x, y, t, o) {
+  /* which picture of the set shows this moment, how big and how far off the ground · spriteDraw() paints it, draw.still() names it */
+  function spritePose(L, t, o) {
     const S = sprites(L.sprite), info = S.info || SPR_INFO[L.sprite], d = (o.face || 'SE').toLowerCase(), ph = o.phase || 0, act = o.act || '', walking = !!o.walking;
-    let P = pic(S, d, 'stand'); if (!P) return false;
+    let P = pic(S, d, 'stand'); if (!P) return null;
     // Pim/Pip are smaller in the image itself, matching the lineup. L.small
     // remains for the code fallback, but must not shrink these pictures again.
     const s = (o.scale || 1) * (L.small && !info.ageScaleBaked ? .72 : 1) * (L.spriteScale || 1), k = s * 84 / 330 * (LINEUP_ALLY.has(L.sprite) ? allyK() : 1) * (o.poseAdj && root.CharScaleAdjust ? root.CharScaleAdjust.poseFactor(L.sprite, walking && act === '' ? 'walk' : 'idle', null, o.face || 'SE') : 1);   /* v98.1004 · the size set for this pose in 📐 เรียงท่า (walk@SW …) — only for callers that ask (poseAdj): village, sub-maps, rooms */
@@ -84,6 +85,10 @@
     const proc = procKey && root.ProcMotion && (root.ProcMotion.config ? root.ProcMotion.config(procKey, { frames: wn, pose: 'walk', npc: true }) : root.ProcMotion.raw && root.ProcMotion.raw(procKey));   /* v98.646 · no saved setting → the default (single-frame walk = bob 0.3× / 0.6×) */   /* the studio's ขยับในเกม setting of that walk set (e.g. bob 0.3 / 0.6) replaces the built-in bob */
     /* v98.1700 · the body rises once per step, as the legs pass each other, softly (sin²) and in time with the pictures; a walk of 4 pictures or more has its own rise */
     const hop = proc?.type === 'bob', bob = proc && !hop ? 0 : walking ? (wn >= 4 ? 0 : Math.sin(stepP) ** 2 * (hop ? 384 * k * .027 * (proc.amp ?? 1) : 1.2 * s)) : act === 'play' ? Math.abs(Math.sin(t * .008 + ph)) * 2 * s : Math.sin(t * .002 + ph) * .8;
+    return { P, s, k, wn, info, act, ph, procKey, proc, hop, bob };
+  }
+  function spriteDraw(g, L, x, y, t, o) {
+    const pose = spritePose(L, t, o); if (!pose) return false; const { P, s, k, wn, info, act, ph, procKey, proc, hop } = pose, bob = o.still ? 0 : pose.bob;
     if (!root.UnitGround?.feet(g, { img: P.im, x, y: y + (act === 'sit' ? 8 * s : 0), left: -192 * k, top: -CharSize.FEET_Y * k, w: 384 * k, h: 384 * k, flip: P.flip })) contactShadow(g, x, y, s * (info.ageScaleBaked ? .72 : 1));   /* v98.1550 · a contact spot under each foot (js/unit-ground.js) */
     g.save(); g.translate(x, y - bob + (act === 'sit' ? 8 * s : 0)); if (proc && !hop) { try { root.ProcMotion.apply(g, procKey, { frames: wn, pose: 'walk' }, t, 384 * k * .9, L.sprite) } catch (e) { } } if (P.flip) g.scale(-1, 1);
     /* v98.605 · the villager picture goes through the SAME sharpening / quality pipeline as the hero and the followers (TownArt.draw) — drawn raw it looked soft and aliased next to them */
@@ -137,5 +142,9 @@
     g.restore();
     fx(g, act, x, y, s, t, ph);
   }
+  /* v98.1703 · the name of the picture draw() would paint now, and `bob` = how far it stands off the ground: whoever shows the same name again can keep the picture and only move it
+     (js/town3d/actors3d.js). Paint it with o.still, without the bob. null = it changes all the time or is not loaded yet: draw it as before */
+  const names = new WeakMap(); let named = 0; const nameOf = im => names.get(im) || (names.set(im, ++named), named);
+  draw.still = (L, t, o = {}) => { if (!L?.sprite || o.act) return null; const q = spritePose(L, t, o); return q && !(q.proc && !q.hop) ? { key: nameOf(q.P.im) + (q.P.flip ? 'f' : '') + '|' + q.k.toFixed(4) + '|' + q.s.toFixed(4), bob: q.bob } : null };
   root.VillagerDraw = draw; draw.sprites = sprites; draw.shadow = contactShadow;   /* v98.131 · for tests / tools: the pictures a sprite set really uses */
 })(globalThis);
