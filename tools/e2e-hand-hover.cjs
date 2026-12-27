@@ -1,4 +1,4 @@
-/* v98.1702 · node tools/e2e-hand-hover.cjs — pointing at the battle hand is steady and every click lands.
+/* v98.1707 · node tools/e2e-hand-hover.cjs — pointing at the battle hand is steady and every click lands.
    Real battle page (sandbox) at 1600×900: a still pointer opens the full card once · a sweep over the row opens each card once, in order, both ways · leaving the row closes it · a click anywhere on a card reaches it, and a played card really leaves the hand. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
