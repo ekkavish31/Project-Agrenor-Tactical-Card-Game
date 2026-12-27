@@ -88,9 +88,12 @@
      info = { hit: the forecast of the blow, why: the reason it can't be played } → a slanted label beside it: number, target, multipliers as symbols */
   BL.above = (el, b, info = {}) => {
     BL.low(); b.classList.add('bl-on'); el.classList.add('bl-full', 'bl-big'); const r = b.getBoundingClientRect(), x = r.left / k + 2; el.style.cssText += ';' + tone(el);
-    el.style.left = x + 'px'; el.style.top = (r.bottom / k - CARD_H) + 'px'; el.insertAdjacentHTML('afterbegin', '<i class="bl-slab"></i>');
+    el.style.left = x + 'px'; el.style.top = (r.bottom / k - CARD_H) + 'px';
     const key = b.querySelector('.bl-key'); if (key) el.append(key.cloneNode(true));
-    const say = el.querySelector('.say'), h = info.hit; if (!say) return; say.className = 'say bl-say' + (x < 850 ? ' right' : '');
+    /* v98.1690 · beside the card, above the row: the words of the card at a size that can be read (the ones printed on it are 7–10 px at 1600 × 900), and over them the label of the blow */
+    const side = doc.createElement('div'), words = el.querySelector('.cf-text > div')?.innerHTML || ''; side.className = 'bl-side' + (x < 850 ? ' right' : ''); el.append(side);
+    if (words) side.innerHTML = `<div class="bl-words"><b>${esc(el.querySelector('.cf-name')?.textContent || '')}</b>${words}</div>`;
+    const say = el.querySelector('.say'), h = info.hit; if (!say) return; say.className = 'say bl-say' + (x < 850 ? ' right' : ''); side.prepend(say);
     const sym = (h?.notes || []).map(t => { const s = root.BattleText?.sym?.(t); return s ? `<span class="bl-sym ${s.down ? 'down' : ''}" title="${esc(t)}"><img class="${s.seal ? 'seal' : ''}" src="${s.pic}" alt="">${esc(s.txt)}</span>` : '' }).join('');
     say.innerHTML = info.why ? `<span class="why">${esc(info.why)}</span>` : h ? `<b>−${h.total}</b><span><em>${h.kill ? '<img src="assets/cards/paper/sym/skull.webp" class="seal" alt="ล้ม" title="ล้ม">' : ''}${esc(h.target.name)}</em>${sym ? `<span class="bl-syms">${sym}</span>` : ''}</span>` : '';
   };
