@@ -8722,8 +8722,8 @@
      ]
     ],
     "renderHeights": [
-     0.86,
-     0.8702730375426622
+     0.6056,
+     0.6129
     ],
     "timings": [
      95,
@@ -8853,11 +8853,11 @@
    "pose": "down",
    "view": "SE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -10257,11 +10257,11 @@
    "pose": "walk",
    "view": "SE",
    "size": [
-    2048,
+    2816,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -10303,11 +10303,11 @@
    "pose": "walk",
    "view": "NE",
    "size": [
-    2048,
+    2816,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -10393,11 +10393,11 @@
    "pose": "windup",
    "view": "NE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -10437,11 +10437,11 @@
    "pose": "strike",
    "view": "SE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -10482,11 +10482,11 @@
    "pose": "strike",
    "view": "NE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -11217,11 +11217,11 @@
    "pose": "down",
    "view": "NE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -11510,10 +11510,10 @@
      ]
     ],
     "renderHeights": [
-     0.8599999999999999,
-     1.1751369863013696,
-     0.8717808219178081,
-     1.024931506849315
+     0.3909,
+     0.5342,
+     0.3963,
+     0.4659
     ],
     "timings": [
      140,
@@ -11692,11 +11692,11 @@
    "pose": "strike",
    "view": "SE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -11737,11 +11737,11 @@
    "pose": "strike",
    "view": "NE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -11912,11 +11912,11 @@
    "pose": "down",
    "view": "NE",
    "size": [
-    1024,
+    1408,
     512
    ],
    "frameSize": [
-    512,
+    704,
     512
    ],
    "transparent": true,
@@ -28070,71 +28070,51 @@
    "pose": "guard",
    "view": "SE",
    "subject": "wisp · guard · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1284,
-    1225
+    640,
+    640
    ],
    "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     0,
-     5
-    ],
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
     "regions": [
      [
-      75,
-      30,
-      221,
-      301
-     ],
-     [
-      443,
-      383,
-      218,
-      247
+      0,
+      0,
+      320,
+      320
      ]
-    ],
-    "pivots": [
-     [
-      0.38687782805429866,
-      0.99
-     ],
-     [
-      0.17660550458715596,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.901951219512195,
-     0.7401393728222996
     ],
     "timings": [
-     80,
-     300
+     360
     ],
-    "loop": false
+    "loop": false,
+    "impactMs": 0
    },
    "status": "final",
    "sourceFlip": false,
    "artRevision": "v32",
    "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
+   "qaNote": "v98.1686 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
+   "barHeight": 0.5969,
    "previousArt": {
     "file": null,
     "qaStatus": null,
     "qaIssueIds": null
    },
    "qaResolvedIds": [],
-   "qaIssueIds": []
+   "qaIssueIds": [],
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true
   },
   {
    "id": "enemy-anim-wisp-se-down",
@@ -28143,71 +28123,51 @@
    "pose": "down",
    "view": "SE",
    "subject": "wisp · down · SE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1284,
-    1225
+    640,
+    640
    ],
    "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     6,
-     7
-    ],
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
     "regions": [
      [
-      719,
-      369,
-      233,
-      255
-     ],
-     [
-      1031,
-      518,
-      217,
-      105
+      0,
+      0,
+      320,
+      320
      ]
-    ],
-    "pivots": [
-     [
-      0.3583690987124464,
-      0.99
-     ],
-     [
-      0.42626728110599077,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.7641114982578396,
-     0.3146341463414634
     ],
     "timings": [
-     120,
-     700
+     360
     ],
-    "loop": false
+    "loop": false,
+    "impactMs": 0
    },
    "status": "final",
    "sourceFlip": false,
    "artRevision": "v32",
    "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
+   "qaNote": "v98.1686 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
+   "barHeight": 0.5969,
    "previousArt": {
     "file": null,
     "qaStatus": null,
     "qaIssueIds": null
    },
    "qaResolvedIds": [],
-   "qaIssueIds": []
+   "qaIssueIds": [],
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true
   },
   {
    "id": "enemy-anim-wisp-ne-guard",
@@ -28216,71 +28176,51 @@
    "pose": "guard",
    "view": "NE",
    "subject": "wisp · guard · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1284,
-    1225
+    640,
+    640
    ],
    "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     8,
-     13
-    ],
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
     "regions": [
      [
-      91,
-      659,
-      215,
-      273
-     ],
-     [
-      432,
-      956,
-      212,
-      251
+      0,
+      320,
+      320,
+      320
      ]
-    ],
-    "pivots": [
-     [
-      0.32325581395348835,
-      0.99
-     ],
-     [
-      0.23349056603773585,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.8180487804878048,
-     0.7521254355400696
     ],
     "timings": [
-     80,
-     300
+     360
     ],
-    "loop": false
+    "loop": false,
+    "impactMs": 0
    },
    "status": "final",
    "sourceFlip": false,
    "artRevision": "v32",
    "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
+   "qaNote": "v98.1686 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
+   "barHeight": 0.6,
    "previousArt": {
     "file": null,
     "qaStatus": null,
     "qaIssueIds": null
    },
    "qaResolvedIds": [],
-   "qaIssueIds": []
+   "qaIssueIds": [],
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true
   },
   {
    "id": "enemy-anim-wisp-ne-down",
@@ -28289,71 +28229,51 @@
    "pose": "down",
    "view": "NE",
    "subject": "wisp · down · NE",
-   "file": "assets/enemies/animations/v32/wisp.webp",
+   "file": "assets/enemies/new-art/wisp-poses.webp",
    "size": [
-    1284,
-    1225
+    640,
+    640
    ],
    "animation": {
-    "columns": 4,
-    "rows": 4,
-    "frames": 2,
-    "indices": [
-     14,
-     15
-    ],
+    "columns": 2,
+    "rows": 2,
+    "frames": 1,
     "regions": [
      [
-      732,
-      955,
-      245,
-      255
-     ],
-     [
-      1035,
-      1070,
-      221,
-      116
+      0,
+      320,
+      320,
+      320
      ]
-    ],
-    "pivots": [
-     [
-      0.28775510204081634,
-      0.99
-     ],
-     [
-      0.4004524886877828,
-      0.99
-     ]
-    ],
-    "renderHeights": [
-     0.7641114982578396,
-     0.34759581881533097
     ],
     "timings": [
-     120,
-     700
+     360
     ],
-    "loop": false
+    "loop": false,
+    "impactMs": 0
    },
    "status": "final",
    "sourceFlip": false,
    "artRevision": "v32",
    "qaStatus": "reviewed-static",
-   "qaNote": "ตรวจภาพนิ่งและทิศแล้ว ยังต้องตรวจจังหวะบนเครื่องจริง",
+   "qaNote": "v98.1686 · ใช้ภาพเปลวไฟชุดเดียวกับท่าอื่น (ภาพ v32 เป็นไฟสีน้ำเงิน)",
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.86,
-   "renderHeight": 1,
+   "barHeight": 0.6,
    "previousArt": {
     "file": null,
     "qaStatus": null,
     "qaIssueIds": null
    },
    "qaResolvedIds": [],
-   "qaIssueIds": []
+   "qaIssueIds": [],
+   "frameSize": [
+    320,
+    320
+   ],
+   "transparent": true
   },
   {
    "id": "enemy-anim-captainHook-se-idle",
@@ -30986,31 +30906,27 @@
    "pose": "strike",
    "view": "SE",
    "subject": "snowKobold · strike · SE",
-   "file": "assets/enemies/animations/v32/snow-fixed.webp",
+   "file": "assets/enemies/animations/snowKobold/attacks.webp",
    "size": [
-    1230,
-    1278
+    1536,
+    640
    ],
    "animation": {
     "columns": 4,
     "rows": 4,
     "frames": 2,
-    "indices": [
-     3,
-     4
-    ],
     "regions": [
      [
-      928,
-      10,
+      0,
+      288,
       258,
       331
      ],
      [
-      23,
-      359,
-      360,
-      257
+      0,
+      0,
+      384,
+      288
      ]
     ],
     "pivots": [
@@ -31019,13 +30935,13 @@
       0.99
      ],
      [
-      0.36319444444444443,
-      0.99
+      0.3718,
+      0.9826
      ]
     ],
     "renderHeights": [
      1.014830659536542,
-     0.7879500891265596
+     0.8831
     ],
     "timings": [
      80,
@@ -31060,31 +30976,27 @@
    "pose": "guard",
    "view": "SE",
    "subject": "snowKobold · guard · SE",
-   "file": "assets/enemies/animations/v32/snow-fixed.webp",
+   "file": "assets/enemies/animations/snowKobold/attacks.webp",
    "size": [
-    1230,
-    1278
+    1536,
+    640
    ],
    "animation": {
     "columns": 4,
     "rows": 4,
     "frames": 2,
-    "indices": [
-     0,
-     5
-    ],
     "regions": [
      [
-      12,
-      56,
+      384,
+      288,
       285,
       274
      ],
      [
-      356,
-      357,
-      264,
-      260
+      384,
+      0,
+      384,
+      288
      ]
     ],
     "pivots": [
@@ -31093,13 +31005,13 @@
       0.99
      ],
      [
-      0.39867424242424243,
-      0.99
+      0.4304,
+      0.9826
      ]
     ],
     "renderHeights": [
      0.8400713012477719,
-     0.7971479500891264
+     0.8829
     ],
     "timings": [
      80,
@@ -31279,31 +31191,27 @@
    "pose": "cast",
    "view": "SE",
    "subject": "snowKobold · cast · SE",
-   "file": "assets/enemies/animations/v32/snow-fixed.webp",
+   "file": "assets/enemies/animations/snowKobold/attacks.webp",
    "size": [
-    1230,
-    1278
+    1536,
+    640
    ],
    "animation": {
     "columns": 4,
     "rows": 4,
     "frames": 2,
-    "indices": [
-     3,
-     4
-    ],
     "regions": [
      [
-      928,
-      10,
+      0,
+      288,
       258,
       331
      ],
      [
-      23,
-      359,
-      360,
-      257
+      0,
+      0,
+      384,
+      288
      ]
     ],
     "pivots": [
@@ -31312,13 +31220,13 @@
       0.99
      ],
      [
-      0.36319444444444443,
-      0.99
+      0.3718,
+      0.9826
      ]
     ],
     "renderHeights": [
      1.014830659536542,
-     0.7879500891265596
+     0.8831
     ],
     "timings": [
      220,
@@ -31584,31 +31492,27 @@
    "pose": "strike",
    "view": "NE",
    "subject": "snowKobold · strike · NE",
-   "file": "assets/enemies/animations/v32/snow-fixed.webp",
+   "file": "assets/enemies/animations/snowKobold/attacks.webp",
    "size": [
-    1230,
-    1278
+    1536,
+    640
    ],
    "animation": {
     "columns": 4,
     "rows": 4,
     "frames": 2,
-    "indices": [
-     11,
-     12
-    ],
     "regions": [
      [
-      928,
-      619,
+      768,
+      288,
       281,
       323
      ],
      [
-      14,
-      964,
-      599,
-      263
+      768,
+      0,
+      384,
+      288
      ]
     ],
     "pivots": [
@@ -31617,13 +31521,13 @@
       0.99
      ],
      [
-      0.23330550918196996,
-      0.99
+      0.3795,
+      0.9826
      ]
     ],
     "renderHeights": [
      0.9903030303030301,
-     0.8063458110516933
+     0.8829
     ],
     "timings": [
      80,
@@ -31658,31 +31562,27 @@
    "pose": "guard",
    "view": "NE",
    "subject": "snowKobold · guard · NE",
-   "file": "assets/enemies/animations/v32/snow-fixed.webp",
+   "file": "assets/enemies/animations/snowKobold/attacks.webp",
    "size": [
-    1230,
-    1278
+    1536,
+    640
    ],
    "animation": {
     "columns": 4,
     "rows": 4,
     "frames": 2,
-    "indices": [
-     8,
-     13
-    ],
     "regions": [
      [
-      18,
-      648,
+      1152,
+      288,
       281,
       287
      ],
      [
-      14,
-      964,
-      599,
-      263
+      1152,
+      0,
+      384,
+      288
      ]
     ],
     "pivots": [
@@ -31691,13 +31591,13 @@
       0.99
      ],
      [
-      0.746661101836394,
-      0.99
+      0.4616,
+      0.9826
      ]
     ],
     "renderHeights": [
      0.8799286987522281,
-     0.8063458110516933
+     0.8829
     ],
     "timings": [
      80,
@@ -31877,31 +31777,27 @@
    "pose": "cast",
    "view": "NE",
    "subject": "snowKobold · cast · NE",
-   "file": "assets/enemies/animations/v32/snow-fixed.webp",
+   "file": "assets/enemies/animations/snowKobold/attacks.webp",
    "size": [
-    1230,
-    1278
+    1536,
+    640
    ],
    "animation": {
     "columns": 4,
     "rows": 4,
     "frames": 2,
-    "indices": [
-     11,
-     12
-    ],
     "regions": [
      [
-      928,
-      619,
+      768,
+      288,
       281,
       323
      ],
      [
-      14,
-      964,
-      599,
-      263
+      768,
+      0,
+      384,
+      288
      ]
     ],
     "pivots": [
@@ -31910,13 +31806,13 @@
       0.99
      ],
      [
-      0.23330550918196996,
-      0.99
+      0.3795,
+      0.9826
      ]
     ],
     "renderHeights": [
      0.9903030303030301,
-     0.8063458110516933
+     0.8829
     ],
     "timings": [
      220,
