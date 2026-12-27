@@ -410,10 +410,10 @@
     if(!live) try { window.ProcMotion?.apply(g, 'tactics.' + (walk0 ? 'walk' : 'idle') + '.' + face.toLowerCase(), { frames: walk0 ? (MOT.directions?.[face]?.walk?.length || 1) : 1, pose: walk0 ? 'walk' : 'idle' }, now, s, 'town-hero') } catch (e) { }
     if (f.flipImage) g.scale(-1, 1);
     if (LOOK && !motArg) JobLook.aura(g, LOOK, ap, s, now, false);
-    { const stw = window.WeaponAnchors?.heroStow({ im: im0, f, d: face, size: s, a, follower: !!motArg, look }); const carry=()=>{g.save();if(live)g.translate(live.x*s,live.y*s);stw.draw(g);g.restore()};
-      if (stw && stw.layer !== 'over') carry();
+    { const stw = window.WeaponAnchors?.heroStow({ im: im0, f, d: face, size: s, a, follower: !!motArg, look }); const carry=over=>{g.save();if(live)g.translate(live.x*s,live.y*s);stw.draw(g,over);g.restore()};
+      if (stw) carry(false);
       g.drawImage(live?.body||im, -s * a[0], -s * a[1], s, s);
-      if (stw && stw.layer === 'over') carry() }   /* v98.1199 · the equipped weapon is carried on the back while the party walks the world map (js/weapon-anchors.js) */
+      if (stw) carry(true) }   /* v98.1199 · the equipped weapon is carried on the back while the party walks the world map (js/weapon-anchors.js) */
     if (LOOK && !motArg) JobLook.aura(g, LOOK, ap, s, now, true);
     g.restore(); return true;
   }
@@ -898,6 +898,7 @@
     /* v98.1679 · no list of endings: the four sides wait round the mouth of the mine and you walk to the one you stand with (js/endings.js standWith) */
     const sctx = { scene: pageSeq, ask: (t, o) => askScene(t, { card: null, ...o }), area: o => areaExplore({ ...o, ctx: sctx }) }, side = await E.standWith(g, sctx);
     if (side == null) return;
+    if (E.mipFate(g, side, rel) === 'purified') await window.MipName?.call(g, sctx);   /* v98.1685 · its name before, said by the player */
     const res = E.run(g, S, { release: rel, side }); if (!res) return; WS.commit(); save();
     await pageSeq('⚑ ' + res.name, res.pages);
     toast('🏁 ตอนจบ: ' + res.name); log('🏁 ตอนจบ: ' + res.name + ' (' + res.tone + ')');
@@ -1394,6 +1395,7 @@
       requestAnimationFrame(frame); status();
       box.__t = { spots, cells, ctr, lair, pos: () => pos, busy: () => walking || acting, cv: cvA };   /* tools/e2e-area-explore.cjs */
       if (o.ctx) o.ctx.say = say;
+      if (!o.lit) { const K = window.MipName?.scout(WS.game(), Object.values(spots), pos); if (K) { for (const x of K.show) seen.add(KK(x.c, x.r)); say(K.text, 5200) } }   /* v98.1685 · Mip goes with you: what it notices depends on how it is with you */
       const finish = v => { done = true; removeEventListener('resize', fit); box.remove(); busy = false; hudSync(); save(); resolve(v) };
       box.querySelector('header button').onclick = () => { if (!walking && !acting && !modalOpen) finish('left') };
       async function arrive(s) {

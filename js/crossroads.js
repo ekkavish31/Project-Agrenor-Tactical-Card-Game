@@ -646,6 +646,8 @@
       ],
       fallback: c => ['น้ำในทะเลสาบไม่ลดลงอีกเลยปีนั้น ซากหินจมอยู่ใต้น้ำทั้งก้อน'] }
   ];
+  /* v98.1685 · each carving also holds one word of a name (js/mip-name.js): every way of taking the rubbing shows it */
+  for (const e of EVENTS) if (/^n9(Mine|Shrine|Swamp)$/.test(e.id)) for (const ch of e.choices) { const run = ch.run; ch.run = c => { const L = run(c) || [], t = root.MipName?.FOUND[e.id]; return t ? [...L, t] : L } }
   /* ================= v98.490 · ผลของทางเลือก "ผ่านระบบเกมจริง" (ไม่ใช่แค่กดปุ่ม) =================
      ทางเลือกหนึ่งมีได้ 3 แบบ (ใส่ใน MECH[อีเวนต์][ลำดับทางเลือก]) — ถ้าไม่มีใน MECH ก็เป็นข้อความธรรมดาเหมือนเดิม:
        fight: เปิดการต่อสู้จริงในสนามรบแบบการ์ด (ศัตรู/จำนวน/เป้าหมาย: ป้องกันค่าย defend:N · ฝ่าวงล้อม escape · ล้มหัวหน้า leader) → win / lose / flee

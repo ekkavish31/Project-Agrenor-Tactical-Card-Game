@@ -14,8 +14,9 @@ const CASES = {
   convoy: { stage: 'release', war: 3, way: WAY.convoy, flag: ['convoyFollowed', true], fights: 0 }, convoySeen: { id: 'convoy', stage: 'release', war: 3, way: Array.from({ length: 12 }, (_, i) => [i + 1, 4]), flag: ['convoyFollowed', true], fights: 1 },
   lightPass: { stage: 'release', way: WAY.lightPass, flag: ['cr_lightPass', 1], fights: 0 }, lightPassSeen: { id: 'lightPass', stage: 'release', way: Array.from({ length: 12 }, (_, i) => [i + 1, 4]), flag: ['cr_lightPass', 1], fights: 1 },
   refugeeShelter: { stage: 'release', war: 3, way: [[10, 6]], yes: ['สร้างเพิง'], flag: ['shelterWarm', true], also: ['shelter', 'built'], fights: 0 },
+  armor: { stage: 'signs', war: 2, way: [[9, 1], [8, 2], [8, 3], [9, 3], [8, 3], [9, 1], [8, 2], [8, 3], [9, 3], [8, 3], [9, 1], [8, 2], [8, 3], [9, 3], [8, 3]], flag: ['armorSupplied', true], fights: 0 },
   gusOrders: { stage: 'signs', way: [[3, 1], [6, 3], [9, 1], [11, 3], [9, 1], [6, 3], [8, 7], [6, 3]], pre: { cr_armor: 1 }, flag: ['r2Gus', 'help'], fights: 0 } };
-const TOWN = { convoy: 'northgate', lightPass: 'thornwatch', refugeeShelter: 'fernvale', gusOrders: 'fernvale' };
+const TOWN = { armor: 'lakenhold', convoy: 'northgate', lightPass: 'thornwatch', refugeeShelter: 'fernvale', gusOrders: 'fernvale' };
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '✓ ' : '✗ ') + m) };
 (async () => {
   await new Promise(r => server.listen(0, r)); const B = 'http://localhost:' + server.address().port + '/', { chromium } = require('playwright'), b = await chromium.launch(), only = process.argv.slice(2);
@@ -24,7 +25,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
       const p = await cx.newPage(); p.on('pageerror', e => er.push(e.message.slice(0, 160)));
       await p.route(/battle-field\.html/, r => { const u = r.request().url(); if (/warm=1/.test(u)) return r.fulfill({ contentType: 'text/html', body: '' }); fights.push(u); r.fulfill({ contentType: 'text/html', body: `<script>parent.postMessage({type:'agrenor-battle-ready'},'*');setTimeout(()=>parent.postMessage({type:'agrenor-battle',outcome:'win',hp:90,kills:3,party:[],used:{},turns:4,goal:''},'*'),400)</script>` }) });
       await p.goto(B + 'world-map.html'); await p.waitForFunction(() => window.WorldMap && window.StoryWalks && window.WMCross, null, { timeout: 40000 });
-      const due = await p.evaluate(([id, town, K]) => { const g = WorldState.game(); g.village.story = { mode: 'done' }; g.village.materials = { ...g.village.materials, wood: 9 }; MainStory.check(g); MainStory.advanceTo(g, K.stage, { silent: true }); for (const [k, v] of Object.entries(K.pre || {})) MainStory.set(g, k, v); const S = WorldMap.state(); S.food = 99; S.gold = 200; S.maxHp = S.hp = 120;
+      const due = await p.evaluate(([id, town, K]) => { const g = WorldState.game(); g.village.story = { mode: 'done' }; g.village.materials = { ...g.village.materials, wood: 9, iron: 9, coal: 9 }; MainStory.check(g); MainStory.advanceTo(g, K.stage, { silent: true }); for (const [k, v] of Object.entries(K.pre || {})) MainStory.set(g, k, v); const S = WorldMap.state(); S.food = 99; S.gold = 200; S.maxHp = S.hp = 120;
         for (let k = 0; k < 60; k++) { const e = Crossroads.pick(g, S, town); if (!e || e.id === id) { WorldState.commit(); if (e) window.WMCross(town); return e?.id || null } MainStory.set(g, 'cr_' + e.id, 'skip') } return null }, [id, TOWN[id], K]);
       ok(due === id, name + ': offered in ' + TOWN[id] + ' (' + due + ')'); if (due !== id) continue;
       const quiet = "!document.querySelector('.wm-modal') && !document.getElementById('wmBattle') && !WorldMap.modal()", free = quiet + " && document.querySelector('.wm-area') && !document.querySelector('.wm-area').__t.busy()", gone = "!document.querySelector('.wm-area') && " + quiet;

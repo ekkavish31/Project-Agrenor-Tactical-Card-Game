@@ -1,7 +1,8 @@
-/* v98.1682 · CROSSROADS YOU WALK — four choices of js/crossroads.js that are no longer picked from a list: the talk ends, a small place opens, and what you do there IS the choice.
+/* v98.1682 · CROSSROADS YOU WALK — five choices of js/crossroads.js that are no longer picked from a list: the talk ends, a small place opens, and what you do there IS the choice.
      convoy          follow the carts before dawn: they roll on with every step you take. Too close = seen, too far = they are gone. When the guard is about to turn, be off the road.
      lightPass       lead Mierris to the side gate past two sentries who walk their round (unseen = nobody has to fight)
      refugeeShelter  before dark: a shelter on the right spot, a wagon, three doors to knock on, or a place by the fire
+     armor           forge three sample pieces: strike while the metal is orange (cold = a hidden crack), or stall, or hand the order back
      gusOrders       carry three bundles of scythes to the forge before the fire dies, write the letter for him, or look at the ore
    play(id, { g, S, ctx, why, marks }) → { v: index of the choice, seen, clean, note } | null (walked away: nothing is decided, it can be met again).
    The results, prices, flags and leanings stay where they were (js/crossroads.js) — this file only finds out WHICH choice it was. The caller (js/world-map.js crossroadsAt) hands `seen` / `clean` to Crossroads.begin.
@@ -92,12 +93,32 @@
     return num(r) == null ? null : { v: num(r) };
   }
 
-  const PLAYS = { convoy, lightPass, refugeeShelter, gusOrders };
+  /* ---------- เกราะ Xyriel ---------- */
+  const ANVIL = ['#############', '##...###...##', '#...........#', '#...........#', '.....#.#.....', '#...........#', '#...........#', '##...###...##', '#############'];
+  const HOT = 9, GOOD = [3, 5];   /* straight from the hearth it is too hot: walk it round the yard until the glow is right */
+  async function armor(p) {
+    let heat = 0, done = 0, flaw = 0; const glow = () => heat > GOOD[1] ? 'ขาว' : heat >= GOOD[0] ? 'ส้ม' : 'คล้ำ';
+    const onStep = () => { if (!heat) return null; heat--; if (heat === GOOD[1]) p.ctx.say?.('🟠 เหล็กเปลี่ยนจากขาวเป็นส้มแล้ว · ตีตอนนี้ได้'); else if (heat === GOOD[0] - 1) p.ctx.say?.('⚫ เหล็กเริ่มคล้ำ · ถ้าตีตอนนี้มันจะร้าวข้างใน'); return null };
+    const strike = async () => {
+      if (!heat) { p.ctx.say?.('ทั่งเย็นเฉียบ · ยังไม่มีเหล็กร้อนในคีม'); return 'stay' }
+      if (heat > GOOD[1]) { p.ctx.say?.('⚪ ร้อนเกินไป แร่สีหม่นไหลหนีค้อน · รอให้เป็นสีส้มก่อน'); return 'stay' }
+      const bad = heat < GOOD[0]; heat = 0; done++; if (bad) flaw++;
+      if (done >= 3) return 'finish:0'; p.ctx.say?.(bad ? '⚒ เสียงค้อนแห้ง มีรอยร้าวเส้นผมอยู่ข้างใน มองจากข้างนอกไม่เห็น · เหลืออีก ' + (3 - done) + ' ชิ้น' : '⚒ เสียงค้อนใส แผ่นเกราะเบาจนน่าตกใจ และเย็นลงเร็วเกินไป · เหลืออีก ' + (3 - done) + ' ชิ้น'); return 'stay' };
+    const r = await p.ctx.area({ title: 'ลานตีเหล็กหลวง เลคเอนโฮลด์', sub: 'ตีเกราะตัวอย่างสามชิ้น · ทุกก้าวเหล็กในคีมเย็นลง ตีตอนมันเป็นสีส้ม', biome: 'hills', seed: 7135, dang: 0, foes: ['wolf'], map: ANVIL, lit: true, onStep, status: () => ' · เสร็จ ' + done + '/3 ชิ้น' + (heat ? ' · เหล็กสี' + glow() + ' (' + heat + ')' : ''),
+      spots: [{ c: 9, r: 1, icon: '🔥', name: 'เตาหลวง', async run() { const no = p.why(0); if (no) { await p.ctx.scene('เตาหลวง', [tell('นายเตามองกระเป๋าของคุณก่อนมองหน้า "แร่ราชสำนักออกให้ แต่เหล็กกับถ่านต้องเอามาเอง"'), tell('ตอนนี้ยังทำไม่ได้ · ' + no)]); return 'back' } heat = HOT; p.ctx.say?.('🔥 คุณคีบเหล็กผสมแร่ออกจากเตา มันขาวจนแสบตา'); return 'stay' } },
+        { c: 8, r: 3, icon: '⚒', name: 'ทั่ง', run: strike }, way(p, 1, { c: 3, r: 1, icon: '👤', name: 'หญิงชุดสีอ่อน', text: 'เธอยืนอยู่ในเงาของกำแพง มองเหล็กในเตาเหมือนมองคนป่วย "ถ้ามันไปถึงช้าสักหน่อย จะมีคนได้นอนหลับเพิ่มอีกหลายคืน" แล้วเธอก็ไม่พูดอะไรอีก', label: 'บอกทหารว่าวัตถุดิบไม่พอ' }),
+        way(p, 2, { c: 3, r: 7, icon: '📋', name: 'โต๊ะรับงาน', text: 'ใบสั่งสองร้อยชุดวางรออยู่ ช่องลงชื่อช่างยังว่าง ทหารฝ่ายเสบียงหมุนปากกาเล่นอยู่ข้างๆ', label: 'คืนใบสั่ง ไม่รับงานนี้' })] });
+    if (num(r) == null) return null; let note = '';
+    if (r === '0' && flaw >= 2) { set(p.g, 'armorFlaw', true); note = 'นายตรวจเคาะเกราะตัวอย่างทีละชิ้น แล้วขมวดคิ้ว สูตรที่ส่งไปถูกแก้ให้ใส่แร่น้อยลงครึ่งหนึ่ง ไม่มีใครรู้ว่าคุณตั้งใจหรือเปล่า' }
+    return { v: num(r), note };
+  }
+
+  const PLAYS = { armor, convoy, lightPass, refugeeShelter, gusOrders };
   const has = id => !!PLAYS[id];
   async function play(id, p) { return PLAYS[id] ? PLAYS[id](p) : null }
   /* what the people you sheltered give you before you go down (js/world-map.js finaleScene, once) */
   function gift(g) { const s = fl(g, 'shelter'); if (!s || s === 'none' || fl(g, 'shelterGift')) return null; set(g, 'shelterGift', true); const warm = !!fl(g, 'shelterWarm');
     return { food: 2, potions: warm ? 2 : 1, pages: [tell('ที่หัวบันไดมีห่อผ้าวางอยู่ ข้างในเป็นขนมปังแบน' + (warm ? 'กับยาสองขวด' : 'กับยาหนึ่งขวด') + ' และตุ๊กตาไม้แกะตัวหนึ่ง คนที่ฝากมาบอกอัศวินแค่ว่า "ให้คนที่หาที่นอนให้เรา"')] } }
-  const api = { PLAYS, has, play, gift, dist, NB, ROAD, CAMP, YARD, FORGE, ROUND, SITES, DOORS, TURN, FAR, FIRE };
+  const api = { PLAYS, has, play, gift, dist, NB, ROAD, CAMP, YARD, FORGE, ANVIL, HOT, GOOD, ROUND, SITES, DOORS, TURN, FAR, FIRE };
   root.StoryWalks = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

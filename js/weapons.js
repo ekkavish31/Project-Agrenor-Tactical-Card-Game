@@ -15,8 +15,10 @@ if(typeof RECIPES!=='undefined')for(let [k,r] of Object.entries(ADD))RECIPES[k]|
 const OWN={};
 function own(id,dir){if(OWN[id]===undefined){OWN[id]='';const im=new Image(),src=dir+id+'.webp';im.onload=()=>{OWN[id]=src;document.querySelectorAll('[data-own="'+id+'"]').forEach(e=>{if(e.tagName==='IMG')e.src=src;else e.innerHTML='<img src="'+src+'" alt="" style="width:100%;border-radius:8px">'})};im.src=src}return OWN[id]}
 function ownArt(id){return id&&typeof RECIPES!=='undefined'&&RECIPES[id]?.art?own(id,'assets/weapons/'):''}
-// armour and trinkets: assets/cards/item/<recipe>.webp when that picture exists, '' = the emoji
-window.gearImg=id=>{const r=typeof RECIPES!=='undefined'&&RECIPES[id];return r&&(r.kind==='armor'||r.kind==='trinket')?own(id,'assets/cards/item/'):''};
+// armour, trinkets and off-hand pieces: assets/cards/item/<recipe>.webp when that picture exists, '' = the emoji
+/* v98.1673 · the emoji of a piece without its own picture · an off-hand piece shows the picture it has in the battle (assets/tactics/shield.webp · orb.webp) until assets/cards/item/<recipe>.webp exists */
+window.gearIcon=id=>{const r=typeof RECIPES!=='undefined'&&RECIPES[id]||{};return r.kind==='armor'?'🛡':r.kind==='offhand'?'<img src="assets/tactics/'+(r.art?id:r.hold==='orb'?'orb':'shield')+'.webp" alt="" style="height:1.4em;width:auto;vertical-align:middle">':'💍'};
+window.gearImg=id=>{const r=typeof RECIPES!=='undefined'&&RECIPES[id];return r&&(r.kind==='armor'||r.kind==='trinket'||r.kind==='offhand')?own(id,'assets/cards/item/'):''};
 window.weaponImg=value=>{const o=typeof value==='object'&&value,mine=o?ownArt(value.recipe):'';if(mine)return mine;const k=o?(value.kind==='knife'&&value.recipe==='oldKnife'?'oldKnife':value.kind):value;return k==='sword'||k==='hammer'?'assets/'+k+'.webp':'assets/weapons/'+(k||'sword')+'.webp'};
 window.weaponName=x=>!x?'':(typeof RECIPES!=='undefined'&&RECIPES[x.recipe||x.kind]?.name)||{sword:'ดาบเหล็ก',hammer:'ค้อนเหล็ก'}[x.kind]||x.kind;
 })();
