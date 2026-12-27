@@ -1,4 +1,4 @@
-/* node tools/e2e-place-move.cjs — a save from before v98.1593 (Fernvale, Deepcairn, Nirasa and the wolf den moved) opens at the new spots. SP=dir leaves a picture. */
+/* node tools/e2e-place-move.cjs — a save from before v98.1593 (Fernvale, Deepcairn, Nirasa and the wolf den moved), or from before the second move of Deepcairn and Nirasa, opens at the new spots. SP=dir leaves a picture. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), SPD = process.env.SP;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
@@ -11,8 +11,9 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
   const old = (pos, more = {}) => p.evaluate(([pos, more]) => { const g = WorldState.game(); g.village.story = { mode: 'done' }; const S = WorldMap.state(); delete S.placeRev; Object.assign(S, { pos: { c: pos[0], r: pos[1] }, prev: null, trail: [], known: { [pos.join()]: 1 }, ...more }); WorldState.writeWorld(S); WorldState.commit() }, [pos, more]);
   const at = () => p.evaluate(() => { const S = WorldMap.state(), t = WorldMap.world().tiles[S.pos.c + ',' + S.pos.r]; return { poi: t.poi?.id || null, pos: [S.pos.c, S.pos.r], rev: S.placeRev, open: WorldGen.reach(WorldMap.world()).has(S.pos.c + ',' + S.pos.r), dest: S.dest, gold: S.gold } });
   try {
-    await open(true); ok((await at()).rev === 2 && (await at()).poi === 'home', 'a new game starts at Fernvale');
-    for (const [pos, id] of [[[154, 90], 'home'], [[132, 46], 'town:deepcairn'], [[66, 154], 'town:nirasa'], [[135, 51], 'den']]) { await old(pos, { dest: 'mine', gold: 77 }); await open(); const a = await at(); ok(a.poi === id && a.rev === 2 && a.dest === 'mine' && a.gold === 77, 'old save in ' + id + ' → ' + JSON.stringify(a)) }
+    await open(true); ok((await at()).rev === 3 && (await at()).poi === 'home', 'a new game starts at Fernvale');
+    for (const [pos, id] of [[[154, 90], 'home'], [[132, 46], 'town:deepcairn'], [[66, 154], 'town:nirasa'], [[135, 51], 'den']]) { await old(pos, { dest: 'mine', gold: 77 }); await open(); const a = await at(); ok(a.poi === id && a.rev === 3 && a.dest === 'mine' && a.gold === 77, 'old save in ' + id + ' → ' + JSON.stringify(a)) }
+    for (const [pos, id] of [[[160, 54], 'town:deepcairn'], [[98, 136], 'town:nirasa']]) { await old(pos, { placeRev: 2 }); await open(); const a = await at(); ok(a.poi === id && a.rev === 3, 'save from revision 2 in ' + id + ' → ' + JSON.stringify(a)) }   /* the move of 27 Dec 2026 */
     await old([140, 70]); await open(); { const a = await at(); ok(a.pos.join() === '140,70' && a.open, 'an old save on the road stays where it was') }
     await open(); ok((await at()).pos.join() === '140,70', 'the move runs once');
     if (process.env.SP) { await old([154, 90]); await open(); await p.evaluate(() => WorldMap.revealAll()); await p.waitForTimeout(4000); await p.screenshot({ path: process.env.SP + '/fernvale-new.png' }) }

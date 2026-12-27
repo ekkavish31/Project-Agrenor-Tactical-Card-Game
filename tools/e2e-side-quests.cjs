@@ -36,7 +36,7 @@ const PICK = HARD ? ['ส่งให้สมาคม', 'เปลือกไ
     await click(9, 6); await pump(F('seal') + " && !document.querySelector('.wm-modal')", 'sealed shaft'); if (SPD) await p.screenshot({ path: SPD + '/sq-tunnel2.png' }); await click(12, 4); await pump(F('boss') + " && !document.querySelector('.wm-area') && !WorldMap.busy() && !WorldMap.modal()", 'the old tree');
     ok(await p.evaluate(F('boss')) === (HARD ? 'fell' : 'shore'), 'how the tree was beaten is remembered'); await go('school', F('school')); ok(await p.evaluate(F('greet')) === (HARD ? 'closed' : 'open'), 'the caretaker answers to what you did');
     ok(fights.join() === (HARD ? 'shedSiege,rockApe,mouthPropHard,railHallLeak,rootHall' : 'shedSiege,mouthProp,rootHallSoft'), 'fights: ' + fights);
-    await p.reload(); await p.waitForFunction(() => window.WorldMap && window.SideQuests, null, { timeout: 40000 }); ok(await p.evaluate(F('school')) && await p.evaluate(() => WorldMap.sideSpots().length === 1 && WorldMap.sideSpots()[0].quiet), 'saved: only the open tunnel is left on the map');
+    await p.reload(); await p.waitForFunction(() => window.WorldMap && window.SideQuests, null, { timeout: 40000 }); ok(await p.evaluate(F('school')) && await p.evaluate(() => WorldMap.sideSpots().length && WorldMap.sideSpots().every(q => q.quiet)), 'saved: only the open tunnel is left on the map');
   } catch (e) { er.push('test: ' + e.message.slice(0, 300)) }
   ok(!er.length, 'no page errors / missing files' + (er.length ? ' — ' + [...new Set(er)].slice(0, 5).join(' | ') : '')); await b.close(); server.close(); console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
 })();

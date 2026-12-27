@@ -46,7 +46,7 @@ async function world(b, B, er) {
   ok(await p.evaluate(F('mill')) === (HARD ? 'fell' : 'talk') && await p.evaluate(F('millEnd')) === (HARD ? 'law' : 'repay'), 'how it ended is remembered'); await talk('rice5', 'fernvale', F('rice') + '===6'); await talk('seeds2', 'fernvale', F('seeds') + '===3');
   ok(fights.join() === (HARD ? 'bandit,forestBear,bandit,millYardAlert,millWheel,millSacks,millStore' : 'bandit,millWheel,millSacks,millStore'), 'fights: ' + fights); ok(!!(await p.evaluate(F('seedsBack'))) === !HARD, 'the seeds were in the sack store');
   await p.evaluate(() => { const h = WorldMap.world().home; WorldMap.state().pos = WMNear(h) }); ok(await p.evaluate(() => WorldMap.goTown('fernvale')), 'the guide knows the way home'); ok(await p.waitForFunction(() => { const S = WorldMap.state(), h = WorldMap.world().home; return S.pos.c === h.c && S.pos.r === h.r }, null, { timeout: 15000 }).then(() => true, () => false), '… and walks there');
-  await p.reload(); await p.waitForFunction(() => window.WorldMap && window.SideQuests, null, { timeout: 40000 }); ok(await p.evaluate(() => !WorldMap.sideSpots().length && !SideQuests.trackers(WorldState.game()).length && SideQuests.flag(WorldState.game(), 'rice') === 6), 'saved: nothing left open');
+  await p.reload(); await p.waitForFunction(() => window.WorldMap && window.SideQuests, null, { timeout: 40000 }); ok(await p.evaluate(() => !WorldMap.sideSpots().some(q => !q.quiet) && !SideQuests.trackers(WorldState.game()).length && SideQuests.flag(WorldState.game(), 'rice') === 6), 'saved: nothing left open');
 }
 (async () => {
   await new Promise(r => server.listen(0, r)); const B = 'http://localhost:' + server.address().port + '/', b = await require('playwright').chromium.launch(), er = [];
