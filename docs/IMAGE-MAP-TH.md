@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4640 ไฟล์ (367.3 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4641 ไฟล์ (367.5 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -18,9 +18,9 @@
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
 | 🧑‍🎤 ตัวเอก | 1044 | 28.3 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
-| 👥 ชาวบ้าน / NPC | 537 | 11.3 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 22 |
+| 👥 ชาวบ้าน / NPC | 537 | 11.2 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 22 |
 | 🤝 เพื่อนร่วมทีม | 360 | 9.7 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
-| 👹 มอนสเตอร์ | 588 | 79.4 MB | `assets/enemies` 588 | 562 | 3 |
+| 👹 มอนสเตอร์ | 589 | 79.6 MB | `assets/enemies` 589 | 562 | 3 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 456 | 14.4 MB | `assets/tactics` 455 · `assets/generated-village` 1 | 357 | 2 |
 | 🃏 การ์ด | 334 | 55.7 MB | `assets/cards` 332 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 262 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 332 | 14.3 MB | `assets/ui` 152 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
@@ -66,7 +66,7 @@
 - ภาพทีม — 4
 
 ### 👹 มอนสเตอร์
-- แอนิเมชันมอนสเตอร์ — 428
+- แอนิเมชันมอนสเตอร์ — 429
 - มอนสเตอร์ (หน้า/หลัง) — 160
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
