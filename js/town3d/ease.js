@@ -4,7 +4,7 @@
 //   ease(gen, ms)   in slices of about ms; the browser may draw and answer between them
 export function run(gen) { let r; while (!(r = gen.next()).done); return r.value }
 let port = null; const next = [];
-function breath() {
+export function breath() {
   if (globalThis.scheduler?.yield) return scheduler.yield();
   if (!port) { const c = new MessageChannel(); c.port1.onmessage = () => next.shift()?.(); port = c.port2 }
   return new Promise(r => { next.push(r); port.postMessage(0) });
