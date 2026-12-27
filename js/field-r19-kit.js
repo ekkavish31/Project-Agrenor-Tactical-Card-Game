@@ -63,18 +63,23 @@ export function makeKit(THREE, PR, tex) {
     for (const [kind, b] of bins) { const n = b.m.length / 16, [geo, mt] = SHAPES[kind], g = geo.clone(), im = new THREE.InstancedMesh(g, mt === 'rock' ? rockMat : PR.mat, n); im.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(b.m), 16); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(b.c), 3); g.setAttribute('aId', new THREE.InstancedBufferAttribute(new Float32Array(b.id), 3)); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.ids = true; parent.add(im) } bins.clear();
   }
 
+  /* fences and garden walls do not run along a ruler: a slow bend, the same for everything that stands in one line */
+  const sway = (x, z) => [x + .20 * sin(z * .62 + 1.3) + .07 * sin(z * 1.7), z + .20 * sin(x * .58 + 4.1) + .07 * sin(x * 1.6 + 2)];
+
   /* ---------- laid stone ---------- */
   /* a wall of stones from a to b (x, z), foot y(x, z), height top(t 0…1) · thick = half depth · cap = flat stones on top · rag: broken top */
-  function wall(a, b, yAt, top, thick, cols, id, { cap = false, course = .25, len = [.22, .36] } = {}) {
+  function wall(a, b, yAt, top, thick, cols, id, { cap = false, course = .25, len = [.22, .36], sway: bend = false } = {}) {
     const L = hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, yaw = Math.atan2(-uz, ux), hi = max(top(0), top(.5), top(1)), rows = max(1, Math.ceil(hi / course));
-    for (let r = 0; r < rows; r++) { let s = -(r % 2) * .16; while (s < L) { const w = rr(...len), m = s + w, t = min(1, max(0, m / L)), H = top(t), y = (r + .5) * course; if (y < H + .02) { const x = a[0] + ux * m, z = a[1] + uz * m, last = y + course > H; put('block', [x + rr(-.012, .012), yAt(x, z) + y - .02, z + rr(-.012, .012)], [w * 1.03, course * .56 * rr(.95, 1.1), thick * rr(.93, 1.08)], [rr(-.03, .03), yaw + rr(-.05, .05), rr(-.03, .03)], mul(pick(cols), rr(.86, 1.12) * (r ? 1 : .88)), id); if (last && cap) put('block', [x, yAt(x, z) + y + course * .62, z], [w * 1.06, .062, thick * 1.24], [0, yaw + rr(-.04, .04), rr(-.03, .03)], mul(pick(cols), rr(1.02, 1.2)), id) } s += w * 2 } }
+    for (let r = 0; r < rows; r++) { let s = -(r % 2) * .16; while (s < L) { const w = rr(...len), m = s + w, t = min(1, max(0, m / L)), H = top(t), y = (r + .5) * course; if (y < H + .02) { const [x, z] = bend ? sway(a[0] + ux * m, a[1] + uz * m) : [a[0] + ux * m, a[1] + uz * m], last = y + course > H; put('block', [x + rr(-.012, .012), yAt(x, z) + y - .02, z + rr(-.012, .012)], [w * 1.03, course * .56 * rr(.95, 1.1), thick * rr(.93, 1.08)], [rr(-.03, .03), yaw + rr(-.05, .05), rr(-.03, .03)], mul(pick(cols), rr(.86, 1.12) * (r ? 1 : .88)), id); if (last && cap) put('block', [x, yAt(x, z) + y + course * .62, z], [w * 1.06, .062, thick * 1.24], [0, yaw + rr(-.04, .04), rr(-.03, .03)], mul(pick(cols), rr(1.02, 1.2)), id) } s += w * 2 } }
   }
   function post(x, z, y, h, r, cols, id) { const n = max(1, Math.round(h / .27)); for (let i = 0; i < n; i++) put('block', [x, y + (i + .5) * h / n, z], [r * rr(.95, 1.05), h / n * .56, r * rr(.95, 1.05)], [0, rr(-.08, .08), 0], mul(pick(cols), rr(.9, 1.12)), id); put('block', [x, y + h + .05, z], [r * 1.28, .085, r * 1.28], [0, rr(-.05, .05), 0], mul(pick(cols), 1.12), id); put('rock', [x, y + h + .16, z], [r * .55, .11, r * .55], [0, rr(0, 3), 0], mul(pick(cols), 1.16), id) }
 
   /* ---------- timber ---------- */
+  const place1 = put, bar1 = bar;
   const WOOD = ['#7a5636', '#8a6440', '#6b4a2e', '#94704a', '#5f4229'].map(C), ROPE = C('#b8935a');
   /* palisade on one cell: stakes from the middle to every side where it goes on, so runs, corners and ends join by themselves */
-  function palisade(x, z, half, dirs, yAt, id, { h = 1.12, dark = 1 } = {}) {
+  function palisade(x, z, half, dirs, yAt, id, { h = 1.12, dark = 1, bend = false } = {}) {
+    const put = (k, p, ...o) => place1(k, bend ? mv(p) : p, ...o), bar = (k, a, b, ...o) => bend ? bar1(k, mv(a), mv(b), ...o) : bar1(k, a, b, ...o), mv = p => { const [X, Z] = sway(p[0], p[2]); return [X, p[1], Z] };
     const ends = dirs.length ? dirs : [[1, 0], [-1, 0]], W = () => mul(pick(WOOD), rr(.85, 1.15) * dark);
     for (const [dx, dz] of ends) { const L = dirs.length ? half : half * .82, px = -dz, pz = dx;
       for (const [y, off] of [[.34, .085], [.76, -.085]]) bar('log', [x - dx * .06 + px * off, yAt(x, z) + y, z - dz * .06 + pz * off], [x + dx * (L + .04) + px * off, yAt(x + dx * L * .98, z + dz * L * .98) + y + rr(-.03, .03), z + dz * (L + .04) + pz * off], .052, W(), id);
@@ -116,5 +121,5 @@ export function makeKit(THREE, PR, tex) {
     g.lathe(0, -.04, 0, [[.17, 0], [.21, .15], [.22, H * .5], [.21, H * .82], [.16, H * .94], [.07, H], [0, H + .01]], col, 54, rib);
     for (const e of rnd() < .6 ? [-1, 1] : [1]) { const y = H * rr(.36, .55), h = rr(.35, .6), pts = [[0, y, 0], [e * .22, y + .02, 0], [e * .36, y + .10, 0], [e * .41, y + .26, 0], [e * .41, y + .26 + h, 0]]; g.tube(pts, t => .125 * (t > .93 ? .55 : 1), mul(K[1], .9), 5, 12, .10); if (rnd() < .7) g.lathe(e * .41, y + .25 + h, 0, [[.03, 0], [.09, .06], [.05, .10], [0, .08]], C('#d8587a'), 9) }
     g.lathe(0, H - .02, 0, [[.03, 0], [.10, .07], [.06, .12], [0, .09]], C('#e07a90'), 9); return wrap(g) }
-  return { ice, cactus, put, bar, flush, wall, post, palisade, boards, mineProp, column, tent, canopy, crystals, mushrooms, bones, brazier, rock, rockMat, WOOD, mixc, SHAPES };
+  return { ice, cactus, put, bar, flush, sway, wall, post, palisade, boards, mineProp, column, tent, canopy, crystals, mushrooms, bones, brazier, rock, rockMat, WOOD, mixc, SHAPES };
 }

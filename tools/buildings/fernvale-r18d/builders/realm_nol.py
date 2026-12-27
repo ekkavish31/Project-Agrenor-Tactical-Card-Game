@@ -1,6 +1,7 @@
 """Noluth · Nolasa · R20"""
 from realm_kit import *
 from windows import kind,plate,trough,propped,baybox,hoop,puff
+import nuance_realms as nr
 B=stone('c8955a','d0a066','bd8a50','c99a60');B2=stone('a9733f','9c6838','b37c46');LI=lime('fbf0da','f4e7cc');RED=paint('b23a2a','a83425');lime('b23a2b','d9822b','7fa6c2','c9a878');BM=timber('6b4a2e','5f4128');DO=timber('7a4c2c','85552f','6e4326')
 def arch(x,z,w,rise,h=.30,d=.26,n=9):
  """flat arch of bricks in two colours"""
@@ -81,6 +82,7 @@ def parapet(bb,z,h=.50):
  axis()
  for x in (x0+.05,x1-.05):
   for y in (y0+.05,y1-.05):box(x,y,z+.36,.58,.58,.82,B2[0]);box(x,y,z+.87,.42,.42,.24,B2[1]);box(x,y,z+1.03,.56,.56,.12,LI[0]);solid([(x-.2,y-.2,z+1.08),(x+.2,y-.2,z+1.08),(x+.2,y+.2,z+1.08),(x-.2,y+.2,z+1.08)],[(x-.03,y-.03,z+1.28),(x+.03,y-.03,z+1.28),(x+.03,y+.03,z+1.28),(x-.03,y+.03,z+1.28)],LI[1])
+ nr.terracework(bb,z,B,LI,RED,BM)
 def pole(x,y,z0,h,cols):
  bar([(x,y,z0),(x,y,z0+h)],.10,.10,BM[0]);ball(x,y,z0+h+.10,.12,BRASS)
  for i,c in enumerate(cols):
@@ -133,7 +135,7 @@ def cartdoor(x,w=1.5,h=2.12):
  box(x,-.10,1.1,.035,.05,2.2,'33241a');arch(x,h,w,.26,.40,.30,max(11,round(w/.15)|1))
  for k in (-1,1):
   for j in range(7):box(x+k*(w/2+.13),-.08,.16+j*.30,.27 if j%2 else .22,.26,.285,B2[j%3])
- box(x,-.34,.05,w+.5,.56,.11,B2[1])
+ box(x,-.34,.05,w+.5,.56,.11,B2[1]);nr.dress_door(nr.next_dress(),x,.05,w*.92,h*.94,-.12,BM[0])
 AW=['b23a2b','ede3cf','d9822b','ede3cf']
 def awning(x,L=2.0,z=2.92,dep=1.02,cols=AW,poles=False):
  n=max(4,round(L/.25))
@@ -146,8 +148,12 @@ def awning(x,L=2.0,z=2.92,dep=1.02,cols=AW,poles=False):
   if poles:box(u,-dep-.04,(z-.45*dep)/2,.10,.10,z-.45*dep,BM[0]);ball(u,-dep-.04,z-.45*dep+.06,.09,BRASS)
   else:bar([(u,-.05,z-.87),(u,-dep-.06,z-.50*dep)],.05,.05,IRON,(1,0,0))
 def kiln(cx,cy,z0,h=1.35,s=.80):
- """brick chimney with a pierced head"""
- axis();t=z0+h;e=s/.80;blocks_stack(cx,cy,z0,t,s,B,.24)
+ """brick chimney with a pierced head; or a limed cone, or three clay pots"""
+ axis();t=z0+h;e=s/.80;k=nr.next_chimney()
+ if k=='cone':turned(FLAT(cx,cy,z0),[(s*.75,0),(s*.70,.3),(s*.42,h*.8),(s*.30,h*1.15),(s*.36,h*1.2),(s*.36,h*1.3),(s*.20,h*1.3),(s*.18,h)],lambda i,j:RED[0] if j in (4,5) else LI[0],18);fx('smoke',cx,cy,z0+h*1.5,r=.3);return
+ if k=='pots':
+  blocks_stack(cx,cy,z0,t,s,B,.24);box(cx,cy,t+.07,s+.2,s+.2,.15,LI[0]);[turned(FLAT(cx+s*.24*cos(q*tau/3),cy+s*.24*sin(q*tau/3),t+.13),[(.13,0),(.12,.1),(.10,.42),(.14,.48),(.14,.56),(.08,.56)],B2[0],12) for q in range(3)];fx('smoke',cx,cy,t+.9,r=.3);return
+ blocks_stack(cx,cy,z0,t,s,B,.24)
  for j in range(3):
   for i in range(4):
    if (i+j)%2:

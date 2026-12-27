@@ -1,6 +1,7 @@
 """Urathal · Palasa · R20"""
 from realm_kit import *
 from windows import kind,plate,trough,propped,baybox,hoop
+import nuance_realms as nr
 HAT=[(0,1),(.12,.915),(.25,.80),(.40,.645),(.55,.465),(.68,.305),(.78,.205),(.88,.125),(1,.04)]
 def hat(t):
  x,y=zip(*HAT);return float(np.interp(t,x,y))
@@ -39,6 +40,7 @@ def mat(x,z):
 def herbs(x,z):louvre(x,z);trough(x,z-.62,1.0,[T[0],T[1]],-.34,['d9803a','f1e3c4','b0506a','e0b64c'])
 PANES=dict(bay=bay,moon=moon,bars=bars,hung=mat,box=herbs)
 def louvre2(m,f,x,z):k=kind(m,f);PANES[k](x,z) if k else louvre(x,z)
+N_CL=lambda:CL
 def straw(RX,RY,E,rise,wall,H,TH=TH,horn=WI,crown=True):
  """the hat, ridge along y in the current frame: bundles of straw in courses over a dark underside; RX, RY to the brim, E half the ridge; it clears a wall `wall` from the ridge that is H high. Returns z(x,y)"""
  z0=H+.12-rise*hat(wall/RX);cx=0;rim=CUT if TH is not TILE else TILERIM
@@ -69,9 +71,14 @@ def straw(RX,RY,E,rise,wall,H,TH=TH,horn=WI,crown=True):
  bar([(cx,-E-.60,rz+.36),(cx,0,rz+.27),(cx,E+.60,rz+.36)],.17,.17,T[0],(1,0,0))
  for f in (-1,1):
   for k in (-1,1):y=f*(E+.40);bar([(cx-k*.40,y,rz-.14),(cx+k*.10,y+f*.03,rz+.42),(cx+k*.62,y+f*.12,rz+1.12)],.15,.15,T[0]);ball(cx+k*.65,y+f*.13,rz+1.20,.13,horn)
+ nr.thatchwork(top,RX,RY,E,rise,straw,[N_CL()],T,horn)
  return top
 def jarpot(x,y,q):
  """the chimney: a lidded jar standing on the thatch at height q"""
+ if nr.next_chimney()=='clay':
+  turned(FLAT(x,y,q-.3),[(.52,0),(.46,.5),(.34,1.1),(.28,1.5),(.36,1.56),(.36,1.70),(.22,1.70),(.18,1.3)],lambda i,j:CL if j not in (4,5) else RV[2],16)
+  for i in range(9):a=i*tau/9;ball(x+.47*cos(a),y+.47*sin(a),q+.02,.14,pick(RV))
+  fx('smoke',x,y,q+1.9,r=.3);return
  turned(FLAT(x,y,q-.15),[(.30,0),(.33,.30),(.30,.36),(.46,.72),(.48,.98),(.38,1.26),(.24,1.44),(.30,1.56),(.30,1.62),(.20,1.60),(0,1.4)],lambda i,j:'b0563a' if j not in (4,) else '7f3a28',18)
  for i in range(3):a=i*tau/3;box(x+.22*cos(a),y+.22*sin(a),q+1.55,.05,.05,.20,'8a4530')
  turned(FLAT(x,y,q+1.63),[(.40,0),(.40,.05),(.12,.24),(.06,.34),(0,.36)],'b0563a',16);fx('smoke',x,y,q+2.1,r=.3)
@@ -144,7 +151,7 @@ def leafdoor(x,Z,w=1.24,h=2.02):
   planks(x+k*w/4,Z+.10,w/2-.02,h,LV,-.08,3)
   for j in range(4):box(x+k*w/4,-.14,Z+1.15+j*.22,w*.34,.04,.05,T[0],k*.55)
  for k in (-1,1):box(x+k*(w/2+.10),-.10,Z+h/2+.1,.18,.20,h+.1,T[1])
- box(x,-.13,Z+h+.22,w+.7,.24,.26,T[0]);ball(x+.10,-.18,Z+1.02,.05,'b5813c')
+ box(x,-.13,Z+h+.22,w+.7,.24,.26,T[0]);ball(x+.10,-.18,Z+1.02,.05,'b5813c');nr.dress_door(nr.next_dress(),x,Z+.10,w*.94,h,-.14,T[1])
 def riversteps(x,Z,y0,w=1.6,n=3):
  """steps out from local y = y0"""
  for i in range(n):

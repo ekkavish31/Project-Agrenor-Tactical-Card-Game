@@ -29,6 +29,7 @@ function curve(pts) {
 }
 /** metres into a shape (> 0 inside) */
 function depthOf(o) {
+  if (o.soft) return o.soft;   // walled water with its own shore line (soft-edges.js)
   if (o.line) { const q = curve(o.line); o.pts = q; return (x, z) => { let d = 1e9; for (let i = 1; i < q.length; i++) d = Math.min(d, segD(x, z, q[i - 1], q[i])); return o.w / 2 - d + (noise(x * .35, z * .35) - .5) * .9 } }
   if (o.ell) { const [cx, cz, rx, rz] = o.ell, m = Math.min(rx, rz); return (x, z) => (1 - Math.hypot((x - cx) / rx, (z - cz) / rz)) * m + (noise(x * .3 + 5, z * .3) - .5) * 1.1 }
   const P = o.poly; return (x, z) => { let d = 1e9; for (let i = 0; i < P.length; i++) d = Math.min(d, segD(x, z, P[i], P[(i + 1) % P.length])); return (inPoly(x, z, P) ? d : -d) + (o.hard ? 0 : (noise(x * .22 + 3, z * .22) - .5) * 1.4) };
@@ -64,6 +65,7 @@ export function makeScape(L) {
   function paint(g, px, PM) {
     const shape = (o, grow, col) => { g.fillStyle = g.strokeStyle = col; g.lineJoin = g.lineCap = 'round'; g.beginPath();
       if (o.line) { o.pts.forEach((p, i) => i ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.lineWidth = (o.w + 2 * grow) * PM; g.stroke(); return }
+      if (o.lines) { for (let j = -HALF * 4; j < HALF * 4; j++) { let from = null; for (let i = -HALF * 4; i <= HALF * 4; i++) { const w = i < HALF * 4 && o.soft((i + .5) / 4, (j + .5) / 4) > 0; if (w) from ??= i; else if (from != null) { g.rect(px(from / 4), px(j / 4), (i - from) / 4 * PM + 1, PM / 4 + 1); from = null } } } g.fill(); return }
       if (o.ell) { const [x, z, a, b] = o.ell; g.ellipse(px(x), px(z), (a + grow) * PM, (b + grow) * PM, 0, 0, 7); g.fill(); return }
       o.poly.forEach((p, i) => i ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.closePath(); g.fill(); if (grow > 0) { g.lineWidth = 2 * grow * PM; g.stroke() } };
     g.save();

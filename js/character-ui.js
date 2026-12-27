@@ -57,7 +57,7 @@
   const isFemale = () => { try { return (root.HeroVariant?.get?.() || localStorage.getItem('projectA.heroVariant')) === 'female' } catch (e) { return false } };
   const heroName = g => g?.village?.heroName || (isFemale() ? 'น้องสาว' : 'พี่ชาย');
   const team = g => { const v = g.village || {}; const P_ = P(), lv = P_.heroLevel(g), j = P_.jobsOf(g).job;
-    const list = [{ id: 'hero', name: heroName(g), sub: 'Lv.' + lv + ' · ' + (P_.JOBS[j]?.name || ''), pic: 'assets/portraits/hero-' + (isFemale() ? 'female' : 'male') + '-neutral.webp' }];
+    const list = [{ id: 'hero', name: heroName(g), sub: 'Lv.' + lv + ' · ' + (P_.className?.(g) || P_.JOBS[j]?.name || ''), pic: 'assets/portraits/hero-' + (isFemale() ? 'female' : 'male') + '-neutral.webp' }];
     for (const m of (v.party || [])) { const sib = m.key === 'sib'; list.push({ id: 'ally:' + m.key, name: sib ? (v.siblingName || m.name || (isFemale() ? 'พี่ชาย' : 'น้องสาว')) : (m.name || m.key), sub: 'Lv.' + (m.level || 1) + (sib ? ' · พี่น้อง' : ' · เพื่อนร่วมทีม'), pic: 'assets/portraits/' + (sib ? 'hero-' + (isFemale() ? 'male' : 'female') : m.key) + '-neutral.webp', m }) }
     return list };
   const cardName = id => root.TacticsDecks?.COMBAT?.[id]?.name || id;
@@ -85,7 +85,7 @@
     const nc = next ? Pg.LEVEL_CARDS[next][0] : null, sigId = isFemale() ? 'sigLightF' : 'sigLightM';
     return `<div class="cu-card"><h4>พลังในสนามรบ</h4>${chip('♥ HP สูงสุด', Pg.heroMaxHp(lv))}${chip('ϟ แรง', co.stMax)}${chip('⚔ การ์ดอาวุธ', '+' + co.power, co.power > 0 ? 'up' : '')}${chip('✧ การ์ดธาตุ', '+' + co.spell)}${chip('⛨ เกราะ', co.armor)}${chip('✦ คริติคอล', pct(co))}
       <div class="cu-muted" style="margin-top:6px">อาวุธ: <b>${esc(weaponOf(w))}</b></div></div>
-      <div class="cu-two"><div class="cu-card"><h4>อาชีพ</h4><div class="cu-row"><span class="cu-seal" style="--c:${j.col};width:38px;height:38px;font-size:19px">${j.icon}</span><div class="cu-grow"><b>${esc(j.name)}</b><div class="cu-muted">${esc(j.desc)}</div></div><button class="cu-btn" data-act="jobs" style="padding:2px 10px">เปลี่ยน</button></div></div>
+      <div class="cu-two"><div class="cu-card"><h4>อาชีพ</h4><div class="cu-row"><span class="cu-seal" style="--c:${j.col};width:38px;height:38px;font-size:19px">${j.icon}</span><div class="cu-grow"><b>${esc(Pg.className(g))}</b><div class="cu-muted">${esc(j.desc)}</div></div><button class="cu-btn" data-act="jobs" style="padding:2px 10px">เปลี่ยน</button></div></div>
       <div class="cu-card"><h4>ท่าเด่น</h4>${sg ? `<div class="cu-row"><img src="${cardArt(sigId)}" alt="" style="width:54px;height:54px;border-radius:6px;border:2px solid #6b4a1e;object-fit:cover"><div class="cu-grow"><b>${esc(cardName(sigId))}</b></div><button class="cu-btn" data-tab="sg" style="padding:2px 10px">ดูทั้งหมด</button></div>` : '<div class="cu-muted">ยังไม่ปลดจากเรื่อง</div>'}</div></div>
       <div class="cu-two"><div class="cu-card"><h4>${next ? 'เลเวลถัดไป · Lv.' + next : 'เลเวลสูงสุดของการ์ดเลเวล'}</h4>${nc ? `<div class="cu-row"><img src="${cardArt(nc.id)}" alt="" style="width:54px;height:54px;border-radius:6px;border:2px solid #6b4a1e;object-fit:cover"><div><b>${esc(cardName(nc.id))}</b><div class="cu-muted">การ์ดใหม่ · +2 แต้มสเตตัส</div></div></div>` : '<div class="cu-muted">ได้การ์ดจากเลเวลครบแล้ว</div>'}</div>
       <div class="cu-card"><h4>เรื่องราวของตัวนี้</h4><div class="cu-muted">ศึกที่ชนะ <b>${g.village.battles || 0}</b> · ศัตรูที่ล้ม <b>${g.village.kills || 0}</b></div></div></div>` }

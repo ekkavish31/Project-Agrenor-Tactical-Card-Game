@@ -39,8 +39,10 @@
       const w = 3 + ((r() * 3) | 0), h = 3 + ((r() * 2) | 0), u0 = 1 + ((r() * (m.w - w - 2)) | 0), v0 = 1 + ((r() * (m.h - h - 2)) | 0);
       let bad = false, hi = 0; for (let v = v0; v < v0 + h && !bad; v++) for (let u = u0; u < u0 + w; u++) { const i = v * m.w + u; if (m.flat[i] || keep(u, v) || m.water[i]) { bad = true; break } hi = Math.max(hi, m.levels[i]) }
       if (bad) continue;
+      /* 27 Dec 2026 (user: the stone platforms must not be boxes): one to three corners are missing, so the outline turns; the stair leaves from the middle of a side, which always stays */
+      const cut = new Set(), r2 = rng(u0 * 73 + v0 * 179 + w * 31 + h * 7 + (o.seed || 99) % 9973), CUT = [[u0, v0], [u0 + w - 1, v0], [u0 + w - 1, v0 + h - 1], [u0, v0 + h - 1]], c0 = (r2() * 4) | 0, many = w * h > 9 ? 2 + (r2() < .5) : 1 + (r2() < .5); for (let q = 0; q < many; q++) { const [a, b] = CUT[(c0 + q * (many === 2 ? 2 : 1)) % 4]; cut.add(b * m.w + a) }
       const fort = r() < (o.fort || 0), top = Math.min(m.maxLevel, Math.max(2 * ST, hi + 2 * ST + (fort ? ST : 0))), save = snap();
-      for (let v = v0; v < v0 + h; v++) for (let u = u0; u < u0 + w; u++) { const i = v * m.w + u; m.levels[i] = top; m.ramp[i] = 0; if (fort) m.mat[i] = 3 }
+      for (let v = v0; v < v0 + h; v++) for (let u = u0; u < u0 + w; u++) { const i = v * m.w + u; if (cut.has(i)) continue; m.levels[i] = top; m.ramp[i] = 0; if (fort) m.mat[i] = 3 }
       /* a stair: walk out from the middle of one side; each step cell is a ramp one rule level lower than the last */
       const sides = [[0, 1], [1, 0], [0, -1], [-1, 0]], [su, sv] = sides[(r() * 4) | 0];
       let u = su > 0 ? u0 + w : su < 0 ? u0 - 1 : u0 + (w >> 1), v = sv > 0 ? v0 + h : sv < 0 ? v0 - 1 : v0 + (h >> 1), lvl = top - 1, stairs = [];
@@ -64,6 +66,8 @@
       for (let k = 0; k < L; k++) for (let d = 0; d < wide; d++) { const u = along ? k : row + d, v = along ? row + d : k; if (inside(m, u, v) && !keep(u, v)) cells.push(v * m.w + u) }
       const pos = i => along ? i % m.w : (i / m.w) | 0, at = k => cells.filter(i => pos(i) === k);
       let bridges = cells.filter(i => m.flat[i]);
+      /* where the river runs along the road the whole road would become one long flat deck: keep a crossing every five cells */
+      { const on = new Set(bridges.map(pos)), drop = new Set(); for (let k = 0; k < L; k++) { if (!on.has(k) || on.has(k - 1)) continue; let e = k; while (on.has(e + 1)) e++; if (e - k > 3) for (let q = k; q <= e; q++) if ((q - k) % 5 !== 2) drop.add(q) } if (drop.size) bridges = bridges.filter(i => !drop.has(pos(i))) }
       if (!bridges.length || attempt >= 2) bridges = bridges.concat(at(L >> 1));          // later tries: more crossings
       if (attempt >= 3) bridges = bridges.concat(at(2 + ((r() * (L - 4)) | 0)), at(attempt % 2 ? 2 : L - 3));
       for (const i of cells) { m.ramp[i] = 0; m.stair[i] = 0; if (bridges.includes(i)) { m.levels[i] = Math.max(1, Math.min(ST, m.levels[i])); m.mat[i] = 2; m.blocked[i] = 0; m.water[i] = 0 } else { m.levels[i] = 0; m.water[i] = 1; m.blocked[i] = 1; m.mat[i] = 0 } }
@@ -81,7 +85,19 @@
       const base = Math.max(...run.map(i => m.levels[i])); for (const i of run) { m.levels[i] = Math.min(m.maxLevel, base + add); m.blocked[i] = 1; m.mat[i] = 3; m.ramp[i] = 0 }
       if (walkOK(m, A0)) { run.forEach(i => block.add(i)); made++ } else undo(s);
     }
+    unbox(m, A0);
     return { clear: [...clear], block: [...block] };
+  }
+  /* a stone platform that a river cut back to a plain box loses its outer corners as well (one cell each, down to the ground beside it) */
+  function unbox(m, A0) {
+    const seen = new Uint8Array(m.w * m.h), N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], top = (u, v) => { if (!inside(m, u, v)) return false; const i = v * m.w + u; return m.mat[i] === 3 && !m.blocked[i] };
+    for (let s = 0; s < seen.length; s++) { if (seen[s] || !top(s % m.w, (s / m.w) | 0)) continue; const run = [s]; seen[s] = 1; for (const i of run) { const u = i % m.w, v = (i / m.w) | 0; for (const [a, b] of N4) { const j = (v + b) * m.w + u + a; if (top(u + a, v + b) && !seen[j]) { seen[j] = 1; run.push(j) } } }
+      const U = run.map(i => i % m.w), V = run.map(i => (i / m.w) | 0), u0 = Math.min(...U), u1 = Math.max(...U), v0 = Math.min(...V), v1 = Math.max(...V); if (run.length < 6) continue; let gone = (u1 - u0 + 1) * (v1 - v0 + 1) - run.length;
+      for (const [u, v, du, dv] of [[u1, v1, 1, 1], [u0, v0, -1, -1], [u1, v0, 1, -1], [u0, v1, -1, 1]]) { const i = v * m.w + u; if (gone > 1 || !top(u, v)) continue; const by = [[u + du, v], [u, v + dv]].filter(p => inside(m, ...p)).map(p => p[1] * m.w + p[0]); if (by.length < 2 || by.some(j => m.stair[j] || m.mat[j] === 2)) continue; const dry = by.filter(j => !m.water[j]); if (!dry.length) continue;
+        const save = [m.levels[i], m.mat[i]]; m.levels[i] = Math.min(...dry.map(j => m.levels[j])); m.mat[i] = 0; if (walkOK(m, A0)) gone++; else [m.levels[i], m.mat[i]] = save }
+      /* and one or two ends have come down to a lower terrace: a ruin that steps down, never one flat block */
+      let low = run.length > 7 ? 2 : 1; const open = i => N4.map(([a, b]) => [i % m.w + a, ((i / m.w) | 0) + b]).filter(p => inside(m, ...p)).map(p => p[1] * m.w + p[0]).filter(j => m.levels[j] < m.levels[i] - 1), ends = run.filter(i => m.mat[i] === 3).map(i => [i, open(i)]).filter(([i, by]) => by.length > 1 && !by.some(j => m.mat[j] === 2) && !N4.some(([a, b]) => m.stair[i + b * m.w + a])).sort((a, b) => b[1].length - a[1].length || a[0] - b[0]);
+      for (const [i] of ends) { if (!low) break; const by = open(i).filter(j => !m.water[j]); if (!by.length) continue; const g = Math.min(...by.map(j => m.levels[j])), was = m.levels[i], to = g + STEP(); if (was - to < STEP()) continue; m.levels[i] = to; if (walkOK(m, A0)) low--; else m.levels[i] = was } }
   }
   /* the same map turned by quarter turns (view space): cell (u,v) → (−v, u) per turn around the field centre; ramps turn with it */
   function rotate(m, turns) {

@@ -4,13 +4,13 @@
    CardFace.fit(root)                         → shrinks a name / text that does not fit its box (call it after the html is on the page)
    CardFace.stats(card) / extras(card)        → the numbers and rule words, read from the RULES of the game (js/flat-battle.js), never typed twice
    Pictures: assets/cards/paper/ (one paper per element, back, sym/) · boxes: measured on the 1500 × 2202 px paper, written here as px and turned into cqw / %.
-   Two looks: 'full' (v98.1628 · the picture fills the card, a big element orb in the middle, light words on a dark foot — the creator's pick of 24 Dec) and 'paper' (v98.1619). CardFace.look() reads it, ?card=paper / ?card=full in the address tries the other one.
+   Two looks: 'full' (v98.1628 · the picture fills the card, the element orb in a compass ring, light words on a leather foot — the creator's picks of 24 and 27 Dec; the corners show the rarity) and 'paper' (v98.1619). CardFace.look() reads it, ?card=paper / ?card=full in the address tries the other one.
    In a text: {atk} {target} {def} … puts that symbol in the line. Look: css/card-face.css. */
 (function (root) {
   'use strict';
   const DIR = 'assets/cards/paper/', PAPERS = ['fire', 'water', 'light', 'dark', 'wind', 'ice', 'earth', 'nature', 'chaos', 'fusion'];
-  /* the pictures that show the character of the card (tools/cards/full-face.html); a card whose picture was changed in the editor keeps its own */
-  const FULL = 'assets/cards/full/', CAST = { frost: () => 'art-frost', whirl: () => 'art-whirl', flame: () => 'art-flame-' + (sister() ? 'female' : 'male') };
+  /* the pictures that show the character of the card (tools/cards/full-face.html) and the frames (tools/cards/build-frames.cjs: raised gold on leather, the material of the back); a card whose picture was changed in the editor keeps its own */
+  const FULL = 'assets/cards/full/', FRAME = 'assets/cards/frame/', RANKS = { common: 1, good: 1, rare: 1, epic: 1, legend: 1 }, CAST = { frost: () => 'art-frost', whirl: () => 'art-whirl', flame: () => 'art-flame-' + (sister() ? 'female' : 'male') };
   const sister = () => { try { return (root.HeroVariant?.get?.() || localStorage.getItem('projectA.heroVariant')) === 'female' } catch (e) { return false } };
   let LOOK = 'full'; try { const w = new URLSearchParams(root.location?.search).get('card'); if (w === 'paper' || w === 'full') LOOK = w } catch (e) { }
   const SYMBOLS = { atk: 'พลังโจมตี', target: 'ระยะ', def: 'ป้องกัน', heal: 'ฟื้นเลือด', bolt: 'ฟื้นแรง', speed: 'เดิน', push: 'ผลักถอย', pull: 'ดึงเข้าหา', behind: 'โบนัสตีจากหลัง', leap: 'กระโจนเข้าหา', evade: 'หลบ', burst: 'โดนหลายเป้า', fire: 'โอกาสติดไหม้', ice: 'โอกาสแช่แข็ง', skull: 'โอกาสติดพิษ', hp: 'พลังชีวิต' };
@@ -99,7 +99,7 @@
     const pic = src ? `<img src="${esc(shown)}" alt="" draggable="false" loading="lazy" style="object-fit:${fit};transform:translate(${num(a.x)}%,${num(a.y)}%) rotate(${num(a.rot)}deg) scale(${(a.scale || 1) * (a.flipX ? -1 : 1)},${a.scale || 1})">` : `<span class="cf-noart">${opt.noArt || 'ยังไม่มีภาพ'}</span>`;
     if (full) {
       const row = stats(c), one = ([s, v]) => `<b>${sym(s)}${esc(v)}</b>`, side = row.length > 1 ? row.slice(0, 2) : [];
-      return `<div class="cface full${opt.mini ? ' mini' : ''}${side.length ? ' sides' : ''}" data-card="${esc(c.id)}" data-el="${paper}"><div class="cf-art">${pic}</div><img class="cf-paper" src="${FULL + paper}.webp" alt="" draggable="false">${paper !== 'plain' ? `<img class="cf-seal" src="assets/cards/elements/${el}.webp" alt="" draggable="false">` : ''}
+      return `<div class="cface full${opt.mini ? ' mini' : ''}${side.length ? ' sides' : ''}" data-card="${esc(c.id)}" data-el="${paper}"><div class="cf-art">${pic}</div><img class="cf-paper" src="${FRAME + (opt.mini ? 'mini-' : '') + paper}.webp" alt="" draggable="false">${opt.mini ? '' : `<img class="cf-rank" src="${FRAME}rank-${RANKS[c.rarity] ? c.rarity : c.rarity === 'uncommon' ? 'good' : 'common'}.webp" alt="" draggable="false">`}${paper !== 'plain' ? `<img class="cf-seal" src="assets/cards/elements/${el}.webp" alt="" draggable="false">` : ''}
  <div class="cf-name"><span>${esc(c.name)}</span></div>${k === '' || k == null || opt.mini && !+k ? '' : `<div class="cf-cost" title="แรงที่ใช้">${esc(k)}</div>`}${side.map((x, i) => `<div class="cf-side s${i}"><span>${one(x)}</span></div>`).join('')}
  <div class="cf-stats"><span>${row.map(one).join('')}</span></div><div class="cf-text"><div>${L.map(x => `<p>${rich(x)}</p>`).join('')}</div></div><div class="cf-type"><span>${esc(T)}</span></div></div>`;
     }
