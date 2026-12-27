@@ -23,3 +23,6 @@ i.warn{background:#f0b13a;color:#3b2200}i.fix{background:#a5331f;color:#fff}i.ok
 kbd{font:600 12px system-ui;border:1px solid #b8943f;border-radius:4px;padding:0 5px;background:#fff8e6;color:#4a2e12}.keys{color:#6e4a1e;line-height:1.9;margin-top:auto!important}
 #stage{position:fixed;left:0;top:0;width:960px;height:720px;z-index:-1;opacity:0;pointer-events:none}#stage iframe{width:960px;height:720px;border:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b1e0e;color:#f3e6c6;border-radius:8px;padding:10px 18px}
+/* v98.1698 · ดูรวม: everybody of a group at once */
+#live>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}#live>label{font-size:14px}#live button{display:grid;gap:2px;padding:4px;white-space:normal;font-size:13px;line-height:1.35;font-weight:600}#live button:disabled{opacity:1}
+#live canvas{width:100%;height:auto;border-radius:4px;background:#5a7059}#live button.lack{border-color:#d08a12;background:#ffe3ad}#live small{font-weight:400}.alive #right :is(.mark,.note,.keys),.alive .opts>:not(#dirL){display:none}

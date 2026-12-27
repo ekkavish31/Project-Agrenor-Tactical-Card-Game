@@ -1011,7 +1011,7 @@
       arm(spec) { armed = spec || null; cv.style.cursor = armed ? 'crosshair' : ''; return !!armed },
       get armed() { return armed },
       clickCell(g) { if (!armed) return false; const at = anchorAt(g); let r = null; if (FB.free(st, at.u, at.v)) r = armed.type === 'ally' ? this.spawnAlly(armed.key, at.u, at.v) : this.spawnMon(armed.key, at.u, at.v, armed.mult); try { parent.postMessage({ type: 'sandbox-spawn', ok: !!r, u: at.u, v: at.v }, '*') } catch (e) { } refresh(); return true },
-      kinds: () => Object.entries(MON).map(([k, v]) => ({ key: k, name: v.name, hp: v.hp })),
+      kinds: () => Object.entries(MON).map(([k, v]) => ({ key: k, name: v.name, hp: v.hp, art: v.artAs || k, img: v.img, code: !!v.code })),
       allyKeys: () => Object.entries(ALLY).filter(([k]) => k !== 'sib').map(([k, v]) => ({ key: k, name: v.name })),
       cardKeys: () => ({ movement: Object.keys(TD.MOVE), combat: Object.keys(TD.COMBAT) }),
       cardList: () => [...Object.entries(TD.MOVE).map(([id, c]) => ({ id, name: c.name || id, group: 'movement' })), ...Object.entries(TD.COMBAT).map(([id, c]) => ({ id, name: c.name || id, group: 'combat' }))],
