@@ -36,7 +36,7 @@
   addEventListener('pagehide', write); addEventListener('beforeunload', write); document.addEventListener('freeze', write); document.addEventListener('visibilitychange', () => { if (document.hidden) write() });
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  /* v98.1712 · only visible time counts: a place cannot draw itself in a hidden tab, and the player was then told 'แมพย่อยโหลดไม่เสร็จ' */
+  /* v98.1713 · only visible time counts: a place cannot draw itself in a hidden tab, and the player was then told 'แมพย่อยโหลดไม่เสร็จ' */
   async function until(fn, ms = 30000) { let left = ms, at = performance.now(); while (left > 0) { try { if (fn()) return true } catch (e) { } await sleep(250); const n = performance.now(); if (!document.hidden) left -= Math.min(n - at, 1000); at = n } return false }
   async function goHome() {
     const V = T(); try { s.village.location = 'home'; save() } catch (e) { }

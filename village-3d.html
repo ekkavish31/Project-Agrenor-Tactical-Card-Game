@@ -85,7 +85,7 @@ import { roadSpeed } from './js/town3d/road-speed.js';
 import { makeCompass } from './js/town3d/compass.js?v=v98.1609';
 import { prepareCloth, buildFX } from './js/town3d/fx3d.js';
 import { makeDoorGlow } from './js/town3d/doorglow.js?v=v98.1578';
-import { breath } from './js/town3d/ease.js?v=v98.1712';
+import { breath } from './js/town3d/ease.js?v=v98.1713';
 import { makePace } from './js/town3d/pace.js?v=v98.1665';
 import { makeActors, auraMaterial, sunCard } from './js/town3d/actors3d.js?v=v98.1665';
 import { makeHud3D } from './js/town3d/hud3d.js?v=v98.1609';
@@ -687,7 +687,7 @@ function autoQuality() {
 const QUAL = () => LOW ? 'เบา (มือถือ)' : QT.name() + ' · ' + R.domElement.width + '×' + R.domElement.height;
 const FAR = LOW || Q.get('far') === '0' ? null : farModels(THREE, S, { skip: n => /^(farm-|wind-|r18-green)/.test(n) });
 // a frame that nobody sees is not drawn: behind the title and the prologue, a fight, the world map, inside a place. The first WARM frames are drawn all the same, so the shaders are ready when the town appears
-// v98.1712 · the WARM frames are drawn before the town says 'ready', also in a hidden tab (no animation frames come there): the loading screen used to say 100 % over a town that had never been drawn,
+// v98.1713 · the WARM frames are drawn before the town says 'ready', also in a hidden tab (no animation frames come there): the loading screen used to say 100 % over a town that had never been drawn,
 // and all of that work fell on the first moment of play. PEOPLE = frames after that, so the characters' pictures are on the graphics card too
 const WARM = 3, PEOPLE = 2; let warming = false, drawn = 0, shownAt = performance.now(), covered = false;
 const PACE = Q.has('bench') ? null : makePace(); let wasIdle = false;   // v98.1665 · js/town3d/pace.js (the speed check measures without it)

@@ -81,7 +81,7 @@ root.addEventListener('message',e=>{if(e.data?.source==='project-a-town'&&e.data
 const whenTown=()=>townReady?Promise.resolve():new Promise(r=>townWaiters.push(r));
 /* v98.352 · 'ready' is sent before the ground is painted; the frame's own "preparing the village" cover (village-town.html #townLoading) goes away ~1.2 s after the first full draw.
    The loading screen waits for the same moment, so that second cover never shows after it. */
-/* v98.1712 · only time the player can SEE counts: a hidden tab draws nothing and its timers are slowed down, so a limit that ran on there opened the game on a town that was not made yet.
+/* v98.1713 · only time the player can SEE counts: a hidden tab draws nothing and its timers are slowed down, so a limit that ran on there opened the game on a town that was not made yet.
    seen(ms, done) → resolves when done() is true, or after ms of visible time (one long hitch counts as half a second) */
 const seen=(ms,done)=>new Promise(r=>{let left=ms,at=performance.now();const iv=setInterval(()=>{const n=performance.now();if(!document.hidden)left-=Math.min(n-at,500);at=n;let ok=false;try{ok=!!done?.()}catch{}if(ok||left<=0){clearInterval(iv);r(ok)}},120)});
 const within=(p,ms)=>{let over=false;const end=()=>{over=true};Promise.resolve(p).then(end,end);return seen(ms,()=>over)};
