@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4669 ไฟล์ (368.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4831 ไฟล์ (375.1 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,19 +17,19 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
-| 🧑‍🎤 ตัวเอก | 1044 | 28.3 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
-| 👥 ชาวบ้าน / NPC | 537 | 11.2 MB | `assets/village-town` 536 · `assets/generated-village` 1 | 453 | 22 |
-| 🤝 เพื่อนร่วมทีม | 360 | 9.7 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
-| 👹 มอนสเตอร์ | 589 | 79.6 MB | `assets/enemies` 589 | 562 | 3 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 456 | 14.4 MB | `assets/tactics` 455 · `assets/generated-village` 1 | 357 | 2 |
-| 🃏 การ์ด | 362 | 57.1 MB | `assets/cards` 360 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 262 | 5 |
+| 🧑‍🎤 ตัวเอก | 1044 | 27.9 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
+| 👥 ชาวบ้าน / NPC | 543 | 11.1 MB | `assets/village-town` 542 · `assets/generated-village` 1 | 459 | 22 |
+| 🤝 เพื่อนร่วมทีม | 360 | 9.4 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
+| 👹 มอนสเตอร์ | 604 | 80.6 MB | `assets/enemies` 604 | 575 | 3 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 460 | 14.5 MB | `assets/tactics` 459 · `assets/generated-village` 1 | 361 | 2 |
+| 🃏 การ์ด | 491 | 62.8 MB | `assets/cards` 489 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 391 | 5 |
 | 🎛 UI · ไอคอน · เมนู | 332 | 14.3 MB | `assets/ui` 152 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 121 | 4.1 MB | `assets/interior` 121 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 79 | 7.2 MB | `assets/terrain` 39 · `assets/world` 37 · `assets/v03` 3 | 13 | 0 |
 | 🌲 ฉากสนามรบ | 10 | 6.1 MB | `assets/scenes` 7 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 10 | 0 |
 | ✨ เอฟเฟกต์ | 95 | 21.0 MB | `assets/fx` 95 | 8 | 0 |
-| 🎒 ไอเทม · อาวุธ · พืชผล | 80 | 6.8 MB | `assets/crops` 36 · `assets/weapons` 27 · `assets/action-chest.webp` 1 · `assets/action-deck.webp` 1 | 25 | 1 |
+| 🎒 ไอเทม · อาวุธ · พืชผล | 88 | 7.2 MB | `assets/crops` 36 · `assets/weapons` 35 · `assets/action-chest.webp` 1 · `assets/action-deck.webp` 1 | 33 | 1 |
 | 📖 เปิดเรื่อง · อินโทร · ฉาก | 73 | 31.5 MB | `assets/scenes` 33 · `assets/new-game-prologue` 17 · `assets/generated-village` 13 · `assets/intro` 10 | 46 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 18 | 7.7 MB | `docs/img` 6 · `docs/asset-fit` 3 · `art-production/bram` 2 · `art-production/facing-arrows-4.png` 1 | 0 | 0 |
@@ -49,7 +49,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 👥 ชาวบ้าน / NPC
-- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 536
+- ชาวบ้านในหมู่บ้าน (ท่ายืน/เดิน) — 542
 - พนักงานร้านและกิลด์ (atlas) — 1
 
 ### 🤝 เพื่อนร่วมทีม
@@ -67,17 +67,17 @@
 
 ### 👹 มอนสเตอร์
 - แอนิเมชันมอนสเตอร์ — 429
-- มอนสเตอร์ (หน้า/หลัง) — 160
+- มอนสเตอร์ (หน้า/หลัง) — 175
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
-- ท่าต่อสู้ · อาวุธในมือ — 132
+- ท่าต่อสู้ · อาวุธในมือ — 136
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
+- การ์ด item — 147
+- การ์ด skills — 133
 - กรอบ · การ์ดทั่วไป — 126
-- การ์ด skills — 86
-- การ์ด item — 65
 - ภาพการ์ดยูนิต — 60
 - การ์ด event — 12
 - การ์ด elements — 10
@@ -114,7 +114,7 @@
 
 ### 🎒 ไอเทม · อาวุธ · พืชผล
 - พืชผล — 36
-- อาวุธ — 27
+- อาวุธ — 35
 - ไอเทม · ท่า (ไอคอน) — 15
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 

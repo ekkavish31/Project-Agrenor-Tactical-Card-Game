@@ -2,7 +2,7 @@
 const RECIPES={
  sword:{name:'ดาบเหล็ก',kind:'sword',level:1,cost:{iron:2,coal:1,wood:1},sell:35,xp:20},
  hammer:{name:'ค้อนเหล็ก',kind:'hammer',level:1,cost:{iron:2,coal:1,wood:1},sell:32,xp:20},
- tempered:{name:'ดาบเหล็กชุบพิเศษ',kind:'sword',level:2,cost:{iron:3,coal:2,wood:1},sell:58,xp:30}
+ tempered:{art:1,name:'ดาบเหล็กชุบพิเศษ',kind:'sword',level:2,cost:{iron:3,coal:2,wood:1},sell:58,xp:30}
 };
 const MATERIALS={iron:{name:'แท่งเหล็ก',icon:'▰',price:6},coal:{name:'ถ่าน',icon:'◆',price:3},wood:{name:'ไม้',icon:'▤',price:2},food:{name:'เสบียง',icon:'♨',price:8}};
 const ORDERS=[{id:'guard',name:'ดาบสำหรับยามหมู่บ้าน',recipe:'sword',quality:1,reward:50,xp:15},{id:'apprentice',name:'ค้อนของช่างฝึกหัด',recipe:'hammer',quality:1,reward:48,xp:15},{id:'ranger',name:'ดาบของผู้พิทักษ์ป่า',recipe:'tempered',quality:2,reward:90,xp:25}];
