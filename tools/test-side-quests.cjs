@@ -118,7 +118,8 @@ function ctx(g, picks, o = {}) {
   for (const id of ['millYard', 'millYardAlert', 'millWheel', 'millSacks', 'millStore', 'shedSiege', 'mouthProp', 'mouthPropHard', 'railHall', 'railHallLeak', 'rootHallSoft']) ok(SP.get(id) && !SP.validate(SP.get(id)).length, id + ' is a valid scene');
   ok([Q.TUNNEL, Q.MILL, Q.LAKE, Q.LAKE_PLAN].every(m => m.length === 9 && m.every(r => r.length === 13)), 'the tunnel and the mill fit the area walker');
   const txt = require('fs').readFileSync(J('side-quests.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); ok(!/Vaelari|ก้อนหิว|เซอร์เรียน/.test(txt), 'no name is told early'); ok(!/น้องสาว|พี่ชาย|พี่สาว|น้องชาย/.test(txt), 'reads right for both leads');
-  { const T = [...new Set([...txt.matchAll(/(?:ctx\.choose\(|stretch\(g, ctx, )'([^']+)'/g)].map(m => m[1]))]; ok(T.length > 30 && T.every(t => Q.ASK[t]) && Object.keys(Q.ASK).every(t => T.includes(t)), 'every choice is asked aloud: ' + T.filter(t => !Q.ASK[t]));
+  const CARTS = require(J('cart-yard.js')).CARTS.map(k => k.name);   /* v98.1679 · asked in js/cart-yard.js */
+  { const T = [...new Set([...txt.matchAll(/(?:ctx\.choose\(|stretch\(g, ctx, )'([^']+)'/g)].map(m => m[1]))]; ok(T.length > 30 && T.every(t => Q.ASK[t]) && Object.keys(Q.ASK).every(t => T.includes(t) || CARTS.includes(t)) && CARTS.every(t => Q.ASK[t]), 'every choice is asked aloud: ' + T.filter(t => !Q.ASK[t]));
     let got; const g = game(); await Q.play(g, { play: (g2, c) => c.choose('โซ่ข้ามแม่น้ำ', 'เล่า', [{ label: 'ก', value: 1 }]) }, { choose: async (...x) => { got = x; return 1 } }); ok(got[1] === Q.ASK['โซ่ข้ามแม่น้ำ'] && got[3].who === 'sib' && got[3].lines[0].text === 'เล่า' && got[3].lines[0].who === null, 'told first, then the sibling asks') }
   console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
 })();

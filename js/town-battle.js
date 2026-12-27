@@ -2044,7 +2044,7 @@
   /* v98.1550 · a fighter's shadow comes from its own picture (js/unit-ground.js). pic = the picture being drawn; the shadows are laid down before anyone is drawn (groundPass), so nobody's shadow
      falls over somebody else's boots — they are one frame old, which cannot be seen. Side canvases (tint, status mask, ghost) get no shadow: it is not part of the body.
      No sun at night and down a mine: contact spots only. On stepped ground the thrown shadow stays on the fighter's own level (FieldShadowClip, js/field-host.js). */
-  const SUN = NIGHT || SCENE?.night || Q.get('poi') === 'mine' || SCENE?.id === 'hungerPit' ? 0 : 1;
+  const SUN = NIGHT || SCENE?.night || Q.get('poi') === 'mine' || /^hungerPit/.test(SCENE?.id || '') ? 0 : 1;
   function shadow(g, p, r, pic) {
     if (!window.UnitGround) return oval(g, p, r);
     if (!barQ || g !== barQ.g || !barU) return;
