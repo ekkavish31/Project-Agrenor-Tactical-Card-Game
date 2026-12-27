@@ -40,10 +40,10 @@
   /* ---------- what there is to check ---------- */
   const WEAPONS = { sword: 'ดาบ', axe: 'ขวาน', hammer: 'ค้อน', log: 'ท่อนไม้', staff: 'ไม้เท้า', spear: 'หอก', knife: 'มีด', rapier: 'เรเปียร์', bow: 'ธนู', tome: 'คัมภีร์' };
   const DIRS = { SW: 'ซ้ายล่าง', SE: 'ขวาล่าง', NW: 'ซ้ายบน', NE: 'ขวาบน' }, STEP = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] };
-  const MOMENTS = [['idle', 60, 'ยืน'], ['walk', 200, 'เดิน'], ['windup', 80, 'เริ่มง้าง'], ['windup', 400, 'ง้างสุด'], ['strike', 80, 'เริ่มฟาด'], ['strike', 400, 'ฟาดสุด'], ['guard', 300, 'กัน'], ['hit', 200, 'โดนตี'], ['down', 900, 'ล้ม']];
+  const MOMENTS = [['idle', 60, 'ยืน'], ['walk', 200, 'เดิน'], ['windup', 80, 'เริ่มง้าง'], ['windup', 400, 'ง้างสุด'], ['strike', 80, 'เริ่มฟาด'], ['strike', 400, 'ฟาดสุด'], ['guard', 300, 'กัน'], ['hit', 200, 'โดนตี'], ['down', 900, 'ล้ม'], ['victory', 400, 'ดีใจ']];   /* the cheer is last: monsters have none, their row ends before it */
   const TABS = { live: 'ดูรวม', loop: 'ดูทุกท่า', job: 'อาชีพ', duel: 'จัดฉากต่อสู้', scene: 'เหตุการณ์', pose: 'ท่าถืออาวุธ', skill: 'โจมตีและสกิล', monster: 'มอนสเตอร์', card: 'การ์ด', vfx: 'VFX' };
   /* v98.1700 · ดูทุกท่า: the poses in the order of a fight, and how long each is watched */
-  const CYCLE = [['idle', 1600, 'ยืน'], ['walk', 1920, 'เดิน'], ['windup', 600, 'ง้าง'], ['strike', 720, 'ฟาด'], ['guard', 720, 'กัน'], ['hit', 560, 'โดนตี'], ['down', 1400, 'ล้ม']];
+  const CYCLE = [['idle', 1600, 'ยืน'], ['walk', 1920, 'เดิน'], ['windup', 600, 'ง้าง'], ['strike', 720, 'ฟาด'], ['guard', 720, 'กัน'], ['hit', 560, 'โดนตี'], ['down', 1400, 'ล้ม'], ['victory', 1600, 'ดีใจ']];
   const JOB_ARMS = { warrior: 'axe', ranger: 'bow', mage: 'staff', cleric: 'tome', rogue: 'knife', guardian: 'sword' };
   const FXN = { sword: 'ดาบ', knife: 'มีด', blunt: 'ทุบ', spear: 'หอก', rapier: 'เรเปียร์', arrow: 'ธนู', shield: 'โล่', parry: 'ปัดป้อง', fire: 'ไฟ', ice: 'น้ำแข็ง', lightning: 'สายฟ้า', wind: 'ลม', water: 'น้ำ', earth: 'ดิน', holy: 'แสงศักดิ์สิทธิ์', dark: 'ความมืด', arcane: 'อาร์เคน', nature: 'ธรรมชาติ', chaos: 'เคออส', heal: 'รักษา', impact: 'แรงปะทะ', death: 'ล้ม' };
   const STS = { burn: 'ไหม้', poison: 'พิษ', freeze: 'แช่แข็ง', shock: 'ช็อต', weak: 'อ่อนแรง', silence: 'ใบ้', sleep: 'หลับ', bind: 'เถาวัลย์รัด' };
@@ -106,7 +106,7 @@
       const lead = id === 'lead' || id === 'job', K = sub?.split('+'); if (!lead) put(h, mid.u + 4, mid.v - 3);
       if (id === 'job') wear(h, K, +it.id.split(':')[3]); if (lead) arm(B, o.weapon || it.weapon || 'sword', o); else actor = unit((id === 'ally' ? B.spawnAlly(sub, mid.u, mid.v) : B.spawnMon(sub, mid.u, mid.v, 1)).id); if (id === 'ally' && o.weapon) actor.weapon = o.weapon;
       B.aim([actor.id], ['byrexael', 'hunger', 'shadowWolf', 'treant'].includes(sub) ? .9 : 1.45);
-      return { actor, run: async () => { for (const [p, ms] of CYCLE) { if (!live()) return 'หยุดแล้ว'; B.pose(actor.id, p, o.dir); await new Promise(r => W.setTimeout(r, ms)) } B.pose(actor.id, 'idle', o.dir) }, watch: false };
+      return { actor, run: async () => { for (const [p, ms] of CYCLE) { if (!live()) return 'หยุดแล้ว'; if (p === 'victory' && actor.side !== 'hero') continue; B.pose(actor.id, p, o.dir); await new Promise(r => W.setTimeout(r, ms)) } B.pose(actor.id, 'idle', o.dir) }, watch: false };
     }
     if (type === 'strike') { actor = ally(id); target = foe(FAR.includes(id) || ['bow', 'tome', 'staff'].includes(actor.weapon) ? 3 : 1); run = () => B.strike(actor.id, target) }
     else if (type === 'skill') { W.FlatBattle.setSignature(2, o.lead === 'female'); actor = ally(id); target = foe(FAR.includes(id) ? 3 : 1, 'wolf'); hurtAll(); run = () => B.skill(actor.id, target) }
@@ -147,9 +147,9 @@
     const armed = armedOf(u); B.aim([u.id], type === 'foe' ? 1.1 : 1.9);
     const set = (p, d) => { B.pose(u.id, p, d) };
     try {
-    for (const d in DIRS) for (const p of ['idle', 'walk', 'windup', 'strike', 'guard', 'hit', 'down']) { set(p, d); await C.step(40) } await pictures();
+    for (const d in DIRS) for (const p of ['idle', 'walk', 'windup', 'strike', 'guard', 'hit', 'victory', 'down']) { set(p, d); await C.step(40) } await pictures();
     for (const d in DIRS) for (const [p, ms, name] of MOMENTS) {
-      if (mine !== job) return; set('idle', d); await C.step(320); set(p, d); C.draw(); for (let e = ms; e > 0; e -= 80) await C.step(Math.min(80, e));
+      if (mine !== job) return; if (p === 'victory' && type === 'foe') continue; set('idle', d); await C.step(320); set(p, d); C.draw(); for (let e = ms; e > 0; e -= 80) await C.step(Math.min(80, e));
       const wp = B.look(u.id)?.wp, k = cv.width / cv.clientWidth, side = 400 * k, feet = B.screen(u.id), x = feet.x * k - side / 2, y = feet.y * k - side * .76, at = q => q && { x: (q.x - x) / side, y: (q.y - y) / side };
       cell({ dir: d, pose: p, ms, name, cv, x, y, side, bad: judgePose(p, wp, armed), wp: wp?.how === 'hand' ? { fist: at(wp.fist), tip: at(wp.tip) } : null });
     }
