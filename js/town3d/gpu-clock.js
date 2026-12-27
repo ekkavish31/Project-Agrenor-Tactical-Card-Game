@@ -1,4 +1,4 @@
-// v98.1718 · how long the graphics card works on each part of a 3D picture, for the speed report (js/speed-check.js). It costs nothing until start().
+// v98.1719 · how long the graphics card works on each part of a 3D picture, for the speed report (js/speed-check.js). It costs nothing until start().
 //   const K = gpuClock(gl);  K.go('scene') … K.go('lens') … K.go(null)     K.start() · K.stop() → { parts: { scene: ms, … } per picture, n } or null (the browser does not tell)
 export function gpuClock(gl) {
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); let on = false, now = null, sum = {}, n = 0, wait = [];

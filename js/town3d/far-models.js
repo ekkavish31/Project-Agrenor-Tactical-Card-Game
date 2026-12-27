@@ -49,7 +49,7 @@ export function merged(THREE, geo, cell, ix = geo.index?.array) {
 /** leaf cards (scene.js cardFade): four corners each, laid out in the shader from aCenter + aCorner */
 function fewerCards(THREE, geo, KEEP, cell) {
   const A = geo.attributes, C = A.aCenter.array, card = A.aCard.array, ix = geo.index.array, cor = A.aCorner.array.slice(), grow = 1 / Math.sqrt(KEEP), out = [], wood = [];
-  // sprigs of a conifer and fallen leaves keep the shape they were built with (scene.js): fewer of them too since v98.1718 (a pine 100 m away had all its 7,000 triangles), grown about their middles
+  // sprigs of a conifer and fallen leaves keep the shape they were built with (scene.js): fewer of them too since v98.1719 (a pine 100 m away had all its 7,000 triangles), grown about their middles
   const FIXED = Math.pow(KEEP, .7), wide = 1 / Math.sqrt(FIXED), at = A.position, P = new Float32Array(at.count * 3); let fixed = false;
   for (let i = 0; i < at.count; i++) { const k = card[i] === 1 ? wide : 1, x = C[i * 3], y = C[i * 3 + 1], z = C[i * 3 + 2]; if (k > 1) fixed = true; P[i * 3] = k > 1 ? x + (at.getX(i) - x) * k : at.getX(i); P[i * 3 + 1] = k > 1 ? y + (at.getY(i) - y) * k : at.getY(i); P[i * 3 + 2] = k > 1 ? z + (at.getZ(i) - z) * k : at.getZ(i) }
   const keep = v => { const h = Math.sin(C[v * 3] * 91.7 + C[v * 3 + 1] * 47.3 + C[v * 3 + 2] * 13.1) * 43758.5453; return h - Math.floor(h) < (card[v] < 1.5 ? FIXED : KEEP) };
@@ -66,7 +66,7 @@ export function lighter(THREE, geo, scale, L, material = '') {
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, more[k] || geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(index, 1)); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; g.name = geo.name; g.userData = geo.userData; return g;
 }
 
-// 27 Dec 2026 (v98.1718 · user: 17 pictures a second on a small Radeon, and the lowest quality step looked coarse). That card's time follows the number of triangles, not the number of dots:
+// 27 Dec 2026 (v98.1719 · user: 17 pictures a second on a small Radeon, and the lowest quality step looked coarse). That card's time follows the number of triangles, not the number of dots:
 // a frame had about 4 million triangles for 0.7 million dots. Solid models (houses, fences, props) now get lists made by meshoptimizer (js/vendor/meshopt_simplifier.js, MIT), which takes away
 // corners where the surface hardly changes: ERR = how far (metres) the lighter surface may lie from the full one. Every model uses the lightest list whose error stays under `tol` dots of
 // the picture where it stands (more behind the lens' blur), so also the houses beside the hero. Made in workers; without workers the old lists above are used.

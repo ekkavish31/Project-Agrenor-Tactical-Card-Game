@@ -15,7 +15,7 @@ import { loadR18, R18_DIR } from './r18.js';
 import { clayUrl, sculptPieces } from './clay-sculpt.js';
 import { makeLens } from './clay.js';
 import { stillShadow } from './still-shadow.js';
-import { farModels } from './far-models.js?v=v98.1718';
+import { farModels } from './far-models.js?v=v98.1719';
 import { get3d } from './fetch3d.js';
 import { makeActors } from './actors3d.js';
 
@@ -124,7 +124,7 @@ export async function openInside(canvas, layout, opt = {}) {
   const actors = makeActors(THREE, S, { aura: true, layer: 1 });
   let Wd = 1, Hh = 1, dpr = 1, night = -1, view = { u: 0, v: 0, ppu: 60, angle: 0 }, quarter = -9, last = 0;
   const toward = new THREE.Vector3(), right = new THREE.Vector3(), v3 = new THREE.Vector3(), at = new THREE.Vector3(), RAY = new THREE.Raycaster();
-  const LOD = farModels(THREE, S, { meshes: true, skip: n => !n }); let step = null, look = 30; LOD.start();   // v98.1718 · lighter models by what a dot of the picture can show, as in the town. The room's own things (no name: stalls, their striped cloth) stand right before the player: left in full
+  const LOD = farModels(THREE, S, { meshes: true, skip: n => !n }); let step = null, look = 30; LOD.start();   // v98.1719 · lighter models by what a dot of the picture can show, as in the town. The room's own things (no name: stalls, their striped cloth) stand right before the player: left in full
   const room = {
     R, S, C, LENS, SHADOW, LOD, MODELS, toward, floorY: top,
     /** ratio: the canvas · share: how many of its dots along each side the room is drawn with (the people stay as sharp as the canvas) */

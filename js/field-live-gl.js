@@ -6,7 +6,7 @@
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
 import { impact } from './field-live-hit.js?v=v98.1697';
 import { makeQuality } from './town3d/quality.js';
-import { farModels } from './town3d/far-models.js?v=v98.1718';
+import { farModels } from './town3d/far-models.js?v=v98.1719';
 import { gpuClock } from './town3d/gpu-clock.js';
 import { nature, shiftOf } from './field-live-air.js';
 export function live(X) {
@@ -41,7 +41,7 @@ export function live(X) {
   /* a wood round the field, so that the low view does not look out on an empty plain */
   const set = TREES[T.far]; if (set?.length) { const { rr, reseed, pick } = PR; reseed(707); const at = new Map(), all = [];
     for (let k = 0; k < 900 && all.length < 120; k++) { const a = rr(0, Math.PI * 2), d = EDGE + 8 + Math.pow(rr(0, 1), 1.5) * 46, x = Math.cos(a) * d * 1.15, z = Math.sin(a) * d * 1.15; if (Math.max(Math.abs(x), Math.abs(z)) < EDGE + 7.5 || all.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.4)) continue; const cu = Math.round(x / CELL), cv = Math.round(z / CELL); if (T.path?.(cu, cv)) continue; all.push([x, z]); const [m, s] = pick(set); wood.push({ x, z, y: 0, s, model: m }); (at.get(m) || at.set(m, []).get(m)).push([x, z, s * rr(.8, 1.2), rr(0, 6.3)]) }
-    // v98.1718 · in eighths of the ring, near and far apart: what lies behind the camera is not drawn, and what is far gets the lighter model (was all 120 trees in full, 1.4 million triangles, wherever one looked)
+    // v98.1719 · in eighths of the ring, near and far apart: what lies behind the camera is not drawn, and what is far gets the lighter model (was all 120 trees in full, 1.4 million triangles, wherever one looked)
     const parts = []; for (const [name, list] of at) { const by = new Map(); for (const q of list) { const k = Math.floor((Math.atan2(q[1], q[0]) / Math.PI + 1) * 4) % 8 + (Math.hypot(q[0], q[1]) > EDGE + 22 ? 8 : 0); (by.get(k) || by.set(k, []).get(k)).push(q) } for (const l of by.values()) parts.push([name, l]) }
     for (const [name, list] of parts) MODELS[name].traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(MODELS[name].matrixWorld).invert().multiply(o.matrixWorld), I = new THREE.InstancedMesh(o.geometry, fade(o.material), list.length); list.forEach(([x, z, s, r], i) => I.setMatrixAt(i, M.makeRotationY(r).scale(new THREE.Vector3(s, s, s)).setPosition(x, -.05, z).clone().multiply(inv))); I.castShadow = false; I.receiveShadow = false; I.computeBoundingSphere(); I.boundingSphere.radius += 2; root.add(I) }) }
 
@@ -90,7 +90,7 @@ export function live(X) {
      pace(t) is called in every animation frame, also those that draw nothing. Test browsers draw in software and are never judged */
   const QT = makeQuality(() => { ver = -1 }, { last: 'projectA.quality3dFight2' }), easy = { n: 0, at: 0, from: 0 }; let smooth = 4;
   let kept = null;
-  /* v98.1718 · a fight drew 3.7 million triangles for 0.7 million dots, everything in full: now the lighter models of the town (js/town3d/far-models.js), each by its own distance from the camera.
+  /* v98.1719 · a fight drew 3.7 million triangles for 0.7 million dots, everything in full: now the lighter models of the town (js/town3d/far-models.js), each by its own distance from the camera.
      The blur outside the field counts (photo: .42 m wide at most, from the far corner of the field on); the shadows were drawn once from the full models and stay */
   const LOD = new URLSearchParams(location.search).get('far') === '0' ? null : farModels(THREE, S, { meshes: true }), K = gpuClock(RR.getContext());
   LOD?.start(new THREE.Vector3().fromArray(L.basis?.pos || [0, 14, 20]));

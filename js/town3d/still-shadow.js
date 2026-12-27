@@ -17,7 +17,7 @@ export function stillShadow(THREE, R, S, sun, { half = 45, size = 2304, follow =
   const at = new THREE.Vector3(1e9, 0, 0), dir = new THREE.Vector3(), goal = new THREE.Vector3(), goalDir = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const box3 = new THREE.Frustum(), PV = new THREE.Matrix4(); let job = null, seen = null, clock = 0, was = R.shadowMap.enabled;
   const stats = { full: 0, slices: 0, tris: 0, copied: 0 };
-  // v98.1718 · only where a card stood in the last picture is the still map copied back (was all 5.3 million dots of it, in every frame, for a few people)
+  // v98.1719 · only where a card stood in the last picture is the still map copied back (was all 5.3 million dots of it, in every frame, for a few people)
   const CARDS = 64, rects = new Float32Array(CARDS * 4), patch = new THREE.InstancedBufferGeometry(), corner = new THREE.Vector4(); let whole = true, stood = 0;
   { const g = new THREE.PlaneGeometry(1, 1); patch.setAttribute('position', g.attributes.position); patch.setIndex(g.index); patch.setAttribute('box', new THREE.InstancedBufferAttribute(rects, 4).setUsage(THREE.DynamicDrawUsage)) }
   const back = new THREE.Mesh(patch, new THREE.ShaderMaterial({ uniforms: quad.material.uniforms, depthFunc: THREE.AlwaysDepth, blending: THREE.NoBlending, toneMapped: false,

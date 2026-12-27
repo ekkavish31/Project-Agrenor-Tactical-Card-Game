@@ -45,7 +45,7 @@ const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, se
     assert.equal(frame(folk('a', null), folk('b', 'step2')), 1, 'who shines or fades is painted by himself'); assert.deepEqual(shown(), ['a himself', 'step2']);
     for (let i = 0; i < 40; i++) frame(folk('a', 'p' + i)); assert(A.kept().bytes <= 2.5e6 && gone > 10, 'old pictures leave the graphics card'); A.forget(); assert.equal(A.kept().n, 0) }
 
-  /* v98.1718 · solid models: a flat wall loses its inner corners, a bar thinner than the error stays */
+  /* v98.1719 · solid models: a flat wall loses its inner corners, a bar thinner than the error stays */
   { const { lists } = await load('js/town3d/lod-worker.js'), { ERR } = await load('js/town3d/far-models.js'), P = [], N = [], I = [];
     const face = (o, a, b, n, k) => { const f = P.length / 3; for (let j = 0; j <= k; j++) for (let i = 0; i <= k; i++) { P.push(...[0, 1, 2].map(c => o[c] + a[c] * i / k + b[c] * j / k)); N.push(...n) } for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const q = f + j * (k + 1) + i; I.push(q, q + 1, q + k + 2, q, q + k + 2, q + k + 1) } };
     const block = (x, y, z, w, h, d, k) => { face([x, y, z + d], [w, 0, 0], [0, h, 0], [0, 0, 1], k); face([x + w, y, z], [-w, 0, 0], [0, h, 0], [0, 0, -1], k); face([x, y, z], [0, 0, d], [0, h, 0], [-1, 0, 0], k); face([x + w, y, z + d], [0, 0, -d], [0, h, 0], [1, 0, 0], k); face([x, y + h, z + d], [w, 0, 0], [0, 0, -d], [0, 1, 0], k); face([x, y, z], [w, 0, 0], [0, 0, d], [0, -1, 0], k) };
@@ -56,7 +56,7 @@ const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, se
     for (const other of [0, 1]) { const Q = [0, 0, 0, .08, 0, 0, .08, .3, 0, 0, .3, 0], two = [...Q, ...Q], nn = [...Array(4).fill([0, 0, 1]), ...Array(4).fill([0, 0, -1])].flat(), ix = other ? [0, 1, 2, 0, 2, 3, 4, 7, 5, 5, 7, 6] : [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6];
       const r = await lists({ ix: new Uint32Array(ix), n: 8, s: [1, 1, 1], p: plain(two), nor: plain(nn), err: ERR }); for (const x of r.slice(0, 4)) assert(x && [...x].some(v => v < 4) && [...x].some(v => v > 3), 'both sides of the leaf stay') } }
 
-  /* v98.1718 · a lighter step that brings no speed is taken back; one that helps stays · the canvas keeps the screen's dots */
+  /* v98.1719 · a lighter step that brings no speed is taken back; one that helps stays · the canvas keeps the screen's dots */
   { const { makeQuality } = await load('js/town3d/quality.js'), play = f => { store.q = '1'; const q = makeQuality(() => { }, { last: 'q' }); for (let i = 0; i < 60; i++) q.tick(f(q.index)); return q.index };
     assert.equal(play(() => 20), 1, 'no gain: the better picture stays'); assert.equal(play(i => 20 + i * 6), 4); assert.equal(play(i => i < 2 ? 30 : 50), 2);
     const q = makeQuality(() => { }, { last: 'q' }); assert.equal(q.canvas(1920, 945, 1), 1); assert(q.canvas(3840, 2160, 2) < 1.01) }

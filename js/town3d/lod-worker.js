@@ -1,6 +1,6 @@
-// v98.1718 · lighter lists of triangles for the solid 3D models, made away from the page (js/town3d/far-models.js). One message = one model; the answer has one list per error (metres), each made from the one before.
+// v98.1719 · lighter lists of triangles for the solid 3D models, made away from the page (js/town3d/far-models.js). One message = one model; the answer has one list per error (metres), each made from the one before.
 import { MeshoptSimplifier as Simplify } from '../vendor/meshopt_simplifier.js';
-import { pieces } from './far-models.js?v=v98.1718';
+import { pieces } from './far-models.js?v=v98.1719';
 // A bar of an iron fence or the lead of a window is thinner than the error a house beside it can take: simplified alike it would vanish. So every separate piece of a model is measured
 // (closed: 4 × volume / surface = the thickness of a bar; open: from its surface, how far a stone stands out of its wall, how wide a leaf is; two sheets that touch: left as they are) and is never moved by more than a share of its own thickness; farther off, where it is under a dot wide, by more.
 const SHARE = .33, CAPS = [0, .002, .004, .008, .016, .032, 1e9], FARTHER = [1, 1.2, 1.4, 1.6, 2.5, 4];

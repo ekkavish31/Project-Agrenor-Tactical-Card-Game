@@ -201,7 +201,7 @@
     try { const L = fightPage()?.FieldLive, g = L?.on && L.gl; if (g) o.push('สนามต่อสู้ ' + n1(g.stats.fps || 0) + ' fps · ' + Math.round((g.stats.tris || 0) / 1000) + ' พันสามเหลี่ยม · ' + g.stats.calls + ' ชิ้น · ' + g.picture().width + '×' + g.picture().height + ' จุด · คุณภาพ ' + g.quality.name()) } catch (e) { }
     return 'ฉาก 3D: ' + (o.join(' · ') || '—');
   }
-  /* v98.1718 · what the graphics card itself spends on each part of the 3D picture (js/town3d/gpu-clock.js): the browser's own frame times cannot tell */
+  /* v98.1719 · what the graphics card itself spends on each part of the 3D picture (js/town3d/gpu-clock.js): the browser's own frame times cannot tell */
   const gpuClocks = f => { const o = []; for (const w of pages()) try { for (const [name, k] of [['เมือง', w.V3D?.LENS?.clock], ['สนามต่อสู้', w.FieldLive?.gl?.clock]]) if (k) o.push([name, f(k), w]) } catch (e) { } return o };
   const PART = { shadow: 'เงา', scene: 'ฉาก', lens: 'เลนส์/เบลอ', people: 'ตัวละครและวางภาพ' };
   function gpuLine() {

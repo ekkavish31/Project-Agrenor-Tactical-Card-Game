@@ -128,7 +128,7 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
       gl_FragDepth=raw;}` }));
   quad.frustumCulled = false; const PS = new THREE.Scene(); PS.add(quad); const PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // the widest circle of blur in every 16-dot square, then the widest one within reach of it
-  /* v98.1718 · the town is photographed with fewer dots (lens.scale), but the canvas keeps the screen's own: this lays the photograph on it, a smooth curve through the dots (Catmull-Rom),
+  /* v98.1719 · the town is photographed with fewer dots (lens.scale), but the canvas keeps the screen's own: this lays the photograph on it, a smooth curve through the dots (Catmull-Rom),
      sharpened no further than the dots beside it allow (no bright rims), with its depth. The people, drawn after it, are as sharp as the screen at every quality step. */
   const up = { src: { value: null }, depth: { value: null }, size: { value: new THREE.Vector2() } };
   const fine = new THREE.Mesh(quad.geometry, new THREE.ShaderMaterial({ uniforms: up, depthFunc: THREE.AlwaysDepth, toneMapped: false, blending: THREE.NoBlending, vertexShader: quad.material.vertexShader, fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 size;
