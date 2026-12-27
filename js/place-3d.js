@@ -70,7 +70,7 @@ async function start() {
   const actor = (o, u, v, more) => { const p = project(u, v); return { x: p.x, y: p.y, u, v, ...more, draw: ctx => { g = ctx; try { o.follower ? o.draw(ctx) : o.draw() } finally { g = page } } } };
   // a computer that cannot keep up gets fewer dots, step by step, as the town does (js/town3d/quality.js); the blur, the clay tones and the shadows stay. Test browsers draw in software and are never judged
   const QT = makeQuality(q => { room.quality(q); size.r = 0 }); room.quality(QT.step);
-  const size = () => { const r = QT.ratio(W, H, devicePixelRatio || 1); if (size.w !== W || size.h !== H || size.r !== r) { size.w = W; size.h = H; size.r = r; room.size(W, H, r) } };
+  const size = () => { const r = QT.ratio(W, H, devicePixelRatio || 1), full = QT.canvas(W, H, devicePixelRatio || 1); if (size.w !== W || size.h !== H || size.r !== r) { size.w = W; size.h = H; size.r = r; room.size(W, H, full, r / full) } };
   const easy = { n: 0, at: 0, from: performance.now() };
   const keepUp = t => { easy.n++; if (t - easy.at < 500) return; const fps = easy.n * 1000 / (t - easy.at), gap = t - easy.at > 1500; easy.n = 0; easy.at = t; P3.fps = fps;
     if (gap) easy.from = t; if (navigator.webdriver || gap || t - easy.from < 6000) { QT.rest(); return } QT.tick(fps) };

@@ -15,6 +15,7 @@ import { loadR18, R18_DIR } from './r18.js';
 import { clayUrl, sculptPieces } from './clay-sculpt.js';
 import { makeLens } from './clay.js';
 import { stillShadow } from './still-shadow.js';
+import { farModels } from './far-models.js?v=v98.1719';
 import { get3d } from './fetch3d.js';
 import { makeActors } from './actors3d.js';
 
@@ -98,7 +99,7 @@ export async function openInside(canvas, layout, opt = {}) {
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
   Object.assign(sun.shadow.camera, { near: 1, far: 300 });
   // the room and the houses round it stand still: their shadow is drawn anew only when a wall rises or sinks, the view turns or the light changes
-  const SHADOW = stillShadow(THREE, R, S, sun, { half: 34, size: 4096, extra: () => [...Object.values(walls), ...corners].reduce((n, w) => n * 7 + Math.round(w.k * 40), 0) });
+  const SHADOW = stillShadow(THREE, R, S, sun, { half: 34, size: 4096, thin: o => LOD.shade(o), extra: () => [...Object.values(walls), ...corners].reduce((n, w) => n * 7 + Math.round(w.k * 40), 0) });
   // lamps: the lamp posts, plus the lanterns the models say they carry (site.fx glow)
   const glowOf = (model, x, z, rot, s = 1) => (MODELS[model].userData.site?.fx || []).filter(f => f.type === 'glow').map(f => { const c = Math.cos(rot), n = Math.sin(rot); return [x + (c * f.x - n * f.y) * s, f.z * s, z + (-n * f.x - c * f.y) * s] });
   const lampAt = [...layout.props.filter(o => o.model === 'lamp-post').map(o => [X(o.u), 2.55, Z(o.v)]), ...(layout.lights || []).map(([u, y, v]) => [X(u), y, Z(v)])];
@@ -123,11 +124,13 @@ export async function openInside(canvas, layout, opt = {}) {
   const actors = makeActors(THREE, S, { aura: true, layer: 1 });
   let Wd = 1, Hh = 1, dpr = 1, night = -1, view = { u: 0, v: 0, ppu: 60, angle: 0 }, quarter = -9, last = 0;
   const toward = new THREE.Vector3(), right = new THREE.Vector3(), v3 = new THREE.Vector3(), at = new THREE.Vector3(), RAY = new THREE.Raycaster();
+  const LOD = farModels(THREE, S, { meshes: true, skip: n => !n }); let step = null, look = 30; LOD.start();   // v98.1719 · lighter models by what a dot of the picture can show, as in the town. The room's own things (no name: stalls, their striped cloth) stand right before the player: left in full
   const room = {
-    R, S, C, LENS, SHADOW, MODELS, toward, floorY: top,
-    size(w, h, ratio = 1) { Wd = w; Hh = h; dpr = ratio; R.setPixelRatio(ratio); R.setSize(w, h, false); LENS.size(w, h, ratio) },
+    R, S, C, LENS, SHADOW, LOD, MODELS, toward, floorY: top,
+    /** ratio: the canvas · share: how many of its dots along each side the room is drawn with (the people stay as sharp as the canvas) */
+    size(w, h, ratio = 1, share = 1) { Wd = w; Hh = h; dpr = ratio; LENS.scale = share; R.setPixelRatio(ratio); R.setSize(w, h, false); LENS.size(w, h, ratio) },
     /** a step of js/town3d/quality.js: fewer dots come through size(); here the smoothing and the blur samples */
-    quality(q) { LENS.samples = q.samples; LENS.u.taps.value = q.taps; LENS.size(Wd, Hh, dpr) },
+    quality(q) { step = q; LENS.samples = q.samples; LENS.u.taps.value = q.taps; LENS.size(Wd, Hh, dpr) },
     setNight(k) {
       if (Math.abs(k - night) < .002) return; night = k; quarter = -9;
       r18.sky(k, { S, R, hemi, sun, sunDir }); for (const m of glass) m.emissiveIntensity = (m.userData.emi0 ?? .11) * (1 + 1.2 * k);
@@ -135,7 +138,7 @@ export async function openInside(canvas, layout, opt = {}) {
     },
     /** the camera stands so that the floor cell looked at is a little under the middle, as in the town */
     view(q) {
-      view = q; const a = Math.PI / 4 + q.angle * Math.PI / 2, far = Hh / 2 / q.ppu / Math.tan(HALF_FOV), x = X(q.u), z = Z(q.v);
+      view = q; const a = Math.PI / 4 + q.angle * Math.PI / 2, far = look = Hh / 2 / q.ppu / Math.tan(HALF_FOV), x = X(q.u), z = Z(q.v);
       toward.set(Math.sin(a) * Math.cos(EL), Math.sin(EL), Math.cos(a) * Math.cos(EL)); right.set(Math.cos(a), 0, -Math.sin(a));
       C.position.set(x, LOOK, z).addScaledVector(toward, far); C.up.set(0, 1, 0); C.lookAt(x, LOOK, z); C.aspect = Wd / Hh; C.updateProjectionMatrix(); C.updateMatrixWorld();
       LENS.u.focus.value = layout.blur ?? .6;   // softer than outdoors: the stalls at the far wall are still read
@@ -162,7 +165,7 @@ export async function openInside(canvas, layout, opt = {}) {
       fires.forEach((l, i) => l.intensity = (9 + 13 * night) * (1 + .10 * Math.sin(t * .011 + i) + .07 * Math.sin(t * .027 + 2 * i)));
       const go = .5 + .5 * Math.sin(t * .0042); arrow.position.x = X(E.u - DIR[0] * (1.35 - .25 * go)); arrow.position.z = Z(E.v - DIR[1] * (1.35 - .25 * go)); door.material.opacity = .32 + .05 * Math.sin(t * .0021);
       actors.draw(list, { k, ppu: view.ppu, feet: o => [X(o.u), Z(o.v), top], toward, right, size, sharp: Math.max(2, dpr * 1.5), native: 4, sun: { dir: d, k: 1 - night * .85, mapped: R.shadowMap.enabled } });
-      SHADOW.update(OX, OZ, d);
+      SHADOW.update(OX, OZ, d); if (step) LOD.update(C, look, step.far, { front: LENS.u.front.value, least: step.least, tol: step.tol, ppm: view.ppu * dpr * LENS.scale, blur: LENS.u.back.value.toArray() });
       LENS.render(S, C, view.ppu * dpr, night); room.stats = LENS.on ? LENS.stats : { calls: R.info.render.calls, tris: R.info.render.triangles };
     },
     actorCtx: () => actors.ctx(),

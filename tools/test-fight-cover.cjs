@@ -29,10 +29,10 @@ for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) { const t
   globalThis.scheduler = { yield: () => new Promise(setImmediate) }; let ticks = 0, on = true; const tick = () => { ticks++; if (on) setImmediate(tick) }; setImmediate(tick); const eased = await ease(work(), 4); on = false;
   assert.equal(eased, run(work())); assert(ticks > 1, 'other work ran between the slices');
 
-  const store = { 'projectA.quality3dStep': '3' }; globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v } }; globalThis.addEventListener ??= () => { };
+  const store = { 'projectA.quality3dStep2': '3' }; globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v } }; globalThis.addEventListener ??= () => { };
   const { makeQuality } = await import(pathToFileURL(path.join(ROOT, 'js/town3d/quality.js')));
   const fight = makeQuality(() => { }, { last: 'projectA.quality3dFight' }); assert.equal(fight.index, 0, 'a slow town says nothing about the fight');
-  for (let i = 0; i < 6; i++) fight.tick(20); assert.equal(fight.index, 1); assert.deepEqual([store['projectA.quality3dFight'], store['projectA.quality3dStep']], ['1', '3']);
+  for (let i = 0; i < 6; i++) fight.tick(20); assert.equal(fight.index, 1); assert.deepEqual([store['projectA.quality3dFight'], store['projectA.quality3dStep2']], ['1', '3']);
   console.log('✓ fight cover · slices · quality of the fight');
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1) });

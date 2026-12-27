@@ -128,6 +128,23 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
       gl_FragDepth=raw;}` }));
   quad.frustumCulled = false; const PS = new THREE.Scene(); PS.add(quad); const PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // the widest circle of blur in every 16-dot square, then the widest one within reach of it
+  /* v98.1719 · the town is photographed with fewer dots (lens.scale), but the canvas keeps the screen's own: this lays the photograph on it, a smooth curve through the dots (Catmull-Rom),
+     sharpened no further than the dots beside it allow (no bright rims), with its depth. The people, drawn after it, are as sharp as the screen at every quality step. */
+  const up = { src: { value: null }, depth: { value: null }, size: { value: new THREE.Vector2() } };
+  const fine = new THREE.Mesh(quad.geometry, new THREE.ShaderMaterial({ uniforms: up, depthFunc: THREE.AlwaysDepth, toneMapped: false, blending: THREE.NoBlending, vertexShader: quad.material.vertexShader, fragmentShader: `varying vec2 v;uniform sampler2D src,depth;uniform vec2 size;
+     vec3 t(vec2 q){return textureLod(src,q,0.).rgb;}
+     void main(){vec2 p=v*size,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,a=(c-1.)/size,b=(c+w2/w)/size,e=(c+2.)/size;
+      vec3 s=(t(vec2(b.x,a.y))*w.x*w0.y+t(vec2(a.x,b.y))*w0.x*w.y+t(b)*w.x*w.y+t(vec2(e.x,b.y))*w3.x*w.y+t(vec2(b.x,e.y))*w.x*w3.y)/(w.x*w0.y+w0.x*w.y+w.x*w.y+w3.x*w.y+w.x*w3.y);
+      vec3 n1=t(c/size),n2=t((c+vec2(1.,0.))/size),n3=t((c+vec2(0.,1.))/size),n4=t((c+1.)/size),lo=min(min(n1,n2),min(n3,n4)),hi=max(max(n1,n2),max(n3,n4)),k=1.2/size.xyx;
+      vec3 round=(t(v+vec2(k.x,0.))+t(v-vec2(k.x,0.))+t(v+vec2(0.,k.y))+t(v-vec2(0.,k.y)))*.25;s+=(s-round)*.55;
+      vec3 room=(hi-lo)*.12;gl_FragColor=vec4(clamp(s,max(lo-room,0.),min(hi+room,1.)),1.);gl_FragDepth=textureLod(depth,v,0.).r;}` }));
+  fine.frustumCulled = false; const US = new THREE.Scene(); US.add(fine);
+  // drawn into a picture of its own the photograph has to do the last steps itself (three.js does them only for the canvas): the same curve (ACES as in three.js) and sRGB
+  const paper = quad.material.clone(); paper.uniforms = { ...u, exposure: { value: 1 } }; paper.depthTest = paper.depthWrite = false;
+  paper.fragmentShader = quad.material.fragmentShader.replace('varying vec2 v;', `varying vec2 v;uniform float exposure;
+     vec3 film(vec3 c){const mat3 A=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=A*(c*exposure/.6);c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(B*c,0.,1.);}`)
+    .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb=film(gl_FragColor.rgb);').replace('#include <colorspace_fragment>', '{vec3 k=max(gl_FragColor.rgb,0.);gl_FragColor.rgb=mix(k*12.92,1.055*pow(k,vec3(1./2.4))-.055,step(.0031308,k));}').replace('gl_FragDepth=raw;', '');
+  const onPaper = new THREE.Mesh(quad.geometry, paper); onPaper.frustumCulled = false; const PP = new THREE.Scene(); PP.add(onPaper);
   const TILE = 16, tileQuad = (reach) => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { ...u, from: { value: null }, grid: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false,
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: reach
       ? `varying vec2 v;uniform sampler2D from;uniform vec2 grid;uniform float ppm,focus;void main(){float m=0.,n=ceil(.30*ppm*focus/${TILE}.);for(int y=-4;y<=4;y++)for(int x=-4;x<=4;x++){vec2 o=vec2(float(x),float(y));if(max(abs(o.x),abs(o.y))>n)continue;m=max(m,textureLod(from,v+o*grid,0.).r);}gl_FragColor=vec4(m,0.,0.,1.);}`
@@ -136,15 +153,16 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
        float coc(float z){float m=(z-focusAt)*range;return (m<0.?.30*smoothstep(front,front+5.,-m):back.x*(1.-exp(-max(m-back.y,0.)*back.z)))*ppm*focus;}
        void main(){float m=0.;for(int y=0;y<8;y++)for(int x=0;x<8;x++)m=max(m,coc(d(v+((vec2(float(x),float(y))+.5)/8.-.5)*grid)));gl_FragColor=vec4(m,0.,0.,1.);}` }));
   const TA = deep && new THREE.Scene().add(tileQuad(false)), TB = deep && new THREE.Scene().add(tileQuad(true)); let ta = null, tb = null; if (deep) for (const s of [TA, TB]) s.children[0].frustumCulled = false;
-  let rt = null, W = 0, H = 0, samples = 4;
+  let rt = null, mid = null, W = 0, H = 0, samples = 4, scale = 1, OW = 0, OH = 0;   // OW × OH = the canvas · W × H = the photograph
   const lens = {
-    on: true, u, get depth() { return rt?.depthTexture || null }, set samples(n) { if (n !== samples) { samples = n; W = H = 0 } }, get samples() { return samples }, focus: null /* deep: the point that is sharp */, late: [],   // late: lamp glow and other added light, drawn after the photograph so that it keeps its own colour
+    on: true, u, /** share of the canvas' dots along each side the town is drawn with (1 = all) */ get scale() { return scale }, set scale(k) { k = Math.max(.3, Math.min(1, k)); if (k > .97) k = 1; if (k !== scale) { scale = k; W = H = 0; if (OW) lens.size(OW, OH, 1) } }, get dots() { return [W, H] }, clock: null /* js/town3d/gpu-clock.js */, get depth() { return rt?.depthTexture || null }, set samples(n) { if (n !== samples) { samples = n; W = H = 0 } }, get samples() { return samples }, focus: null /* deep: the point that is sharp */, late: [],   // late: lamp glow and other added light, drawn after the photograph so that it keeps its own colour
     size(w, h, pr) {
-      const a = Math.round(w * pr), b = Math.round(h * pr); if (a === W && b === H) return; W = a; H = b; rt?.depthTexture.dispose(); rt?.dispose();
+      OW = Math.round(w * pr); OH = Math.round(h * pr); const a = Math.max(1, Math.round(OW * scale)), b = Math.max(1, Math.round(OH * scale)); if (a === W && b === H) return; W = a; H = b; rt?.depthTexture.dispose(); rt?.dispose();
       rt = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, samples }); if (deep) { rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter }   // wide circles read a coarser picture: smooth blur from few samples
       rt.depthTexture = new THREE.DepthTexture(a, b, THREE.UnsignedIntType);
       if (deep) { ta?.dispose(); tb?.dispose(); const w2 = Math.max(1, Math.ceil(a / TILE)), h2 = Math.max(1, Math.ceil(b / TILE)), o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false };
         ta = new THREE.WebGLRenderTarget(w2, h2, o); tb = new THREE.WebGLRenderTarget(w2, h2, o); for (const s of [TA, TB]) s.children[0].material.uniforms.grid.value.set(1 / w2, 1 / h2); TB.children[0].material.uniforms.from.value = ta.texture; u.tiles.value = tb.texture }
+      mid?.dispose(); mid = scale < 1 ? new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }) : null; if (mid) { up.src.value = mid.texture; up.depth.value = rt.depthTexture; up.size.value.set(a, b) }
       u.src.value = rt.texture; u.depth.value = rt.depthTexture; u.px.value.set(1 / a, 1 / b);
     },
     /** v98.1656 · before the first picture: the graphics card builds the shaders while the page stays awake (they used to be built inside the first frame) */
@@ -156,13 +174,13 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
     /** ppm = device px per metre */
     render(S, C, ppm, night) {
       if (!lens.on || !rt) { R.setRenderTarget(null); R.render(S, C); return }
-      if (R.domElement.width !== W || R.domElement.height !== H) lens.size(R.domElement.width, R.domElement.height, 1);   // always the canvas' own size
-      u.ppm.value = ppm; u.night.value = night; u.range.value = C.far - C.near; u.near.value = C.isPerspectiveCamera ? C.near : 0; if (lens.focus) u.focusAt.value = (lens.focus.clone().applyMatrix4(C.matrixWorldInverse).z * -1 - C.near) / (C.far - C.near); const mask = C.layers.mask, back = S.background, auto = R.autoClear, sh = R.shadowMap.autoUpdate;
-      for (const o of lens.late) o.layers.set(1);
-      C.layers.set(0); R.setRenderTarget(rt); R.autoClear = true; R.render(S, C); lens.stats = { calls: R.info.render.calls, tris: R.info.render.triangles };
-      if (deep) { R.setRenderTarget(ta); R.render(TA, PC); R.setRenderTarget(tb); R.render(TB, PC) }
-      R.setRenderTarget(null); R.render(PS, PC);
-      C.layers.set(1); S.background = null; R.autoClear = false; R.shadowMap.autoUpdate = false; R.render(S, C);
+      if (R.domElement.width !== OW || R.domElement.height !== OH) lens.size(R.domElement.width, R.domElement.height, 1);   // always the canvas' own size
+      u.ppm.value = ppm * scale; u.night.value = night; u.range.value = C.far - C.near; u.near.value = C.isPerspectiveCamera ? C.near : 0; if (lens.focus) u.focusAt.value = (lens.focus.clone().applyMatrix4(C.matrixWorldInverse).z * -1 - C.near) / (C.far - C.near); const mask = C.layers.mask, back = S.background, auto = R.autoClear, sh = R.shadowMap.autoUpdate;
+      for (const o of lens.late) o.layers.set(1); const K = lens.clock;
+      C.layers.set(0); R.setRenderTarget(rt); R.autoClear = true; K?.go('scene'); R.render(S, C); lens.stats = { calls: R.info.render.calls, tris: R.info.render.triangles };
+      K?.go('lens'); if (deep) { R.setRenderTarget(ta); R.render(TA, PC); R.setRenderTarget(tb); R.render(TB, PC) }
+      if (mid) { paper.uniforms.exposure.value = R.toneMappingExposure; R.setRenderTarget(mid); R.render(PP, PC); K?.go('people'); R.setRenderTarget(null); R.render(US, PC) } else { R.setRenderTarget(null); R.render(PS, PC); K?.go('people') }
+      C.layers.set(1); S.background = null; R.autoClear = false; R.shadowMap.autoUpdate = false; R.render(S, C); K?.go(null);
       for (const o of lens.late) o.layers.set(0);
       C.layers.mask = mask; S.background = back; R.autoClear = auto; R.shadowMap.autoUpdate = sh;
     },
