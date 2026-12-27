@@ -19,7 +19,7 @@ const settle=()=>new Promise(r=>setImmediate(()=>setImmediate(r)));
  assert.equal(e.ctx.GameCursor.kind(),'door');assert.equal(e.ctx.GameCursor.debug().seq,null,'image loading keeps OS fallback');
  e.images.find(x=>x.src.endsWith('/door-atlas.webp')).onload();await settle();
  assert(e.ctx.GameCursor.debug().seq.loop);assert(/^door\d$/.test(e.target.getAttribute('data-agcf')),'the frame is a CSS cursor of the element under the pointer');
- assert(!e.made.some(([t])=>t==='div'),'v98.1702 · nothing on the page follows the pointer: the OS draws every frame');
+ assert(!e.made.some(([t])=>t==='div'),'v98.1705 · nothing on the page follows the pointer: the OS draws every frame');
  e.tick(700);const seq=e.ctx.GameCursor.debug().seq;assert.equal(seq.frames[7],6);assert(seq.frames.includes(7),'fully open pose');
  e.target.dataset.agc='walk';e.fire('pointermove',e.target);e.tick(800);assert.equal(e.ctx.GameCursor.kind(),'walk');assert.equal(e.ctx.GameCursor.debug().seq,null);assert.equal(e.target.getAttribute('data-agcf'),null);
  e.target.dataset.agc='door';e.fire('pointermove',e.target);e.tick(900);assert(e.ctx.GameCursor.debug().seq);e.fire('blur',e.target);assert.equal(e.ctx.GameCursor.debug().seq,null);

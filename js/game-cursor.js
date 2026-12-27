@@ -1,4 +1,4 @@
-/* v98.694 · GAME CURSORS.  v98.1702 · EVERY cursor is drawn by the OS, moving ones included: nothing on the page follows the pointer any more, so all of them keep up with the mouse exactly like the plain arrow.
+/* v98.694 · GAME CURSORS.  v98.1705 · EVERY cursor is drawn by the OS, moving ones included: nothing on the page follows the pointer any more, so all of them keep up with the mouse exactly like the plain arrow.
    What the player sees (localStorage 'projectA.visual' = {cursorArrow:'gold'|'fantasy'|'system', hands:true|false}):
      • the ARROW (anything without its own cursor): gold = the artist's gold arrow · fantasy = the earlier cursor-fantasy.png · system = the OS arrow
      • anything clickable (cursor:pointer)  → the pointing hand; every click plays "finger taps down + star sparkle"
