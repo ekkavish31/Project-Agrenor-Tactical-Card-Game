@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1687';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1689';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -2494,10 +2494,13 @@
     const S = u._melt ||= {}; if (S.i !== i) { S.prev = S.i && t - S.last < 200 ? { i: S.i, flip: S.flip, size: S.size } : null; S.i = i; S.flip = flip; S.size = size; S.at = t } S.last = t;
     const k = 1 - (t - S.at) / 70; return S.prev && k > 0 && S.prev.flip === flip ? { ...S.prev, k: k * .5 } : null;
   }
+  /* a bow of its own recipe is drawn only when it has a picture with the string pulled */
+  const canDraw = (u, wk) => wk === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp'));
   function drawCompanionAttack(g, u, t, p, pose) {
     const weapon = u.weapon || ALLYW[u.key], profile = profOf(u);
     const selected = window.HeroAttacks?.pick(u.key, weapon, pose, actState(u, t).e, profile, u.dir);
     if (selected) {
+      u._drawn = pose === 'windup' && canDraw(u, weapon);
       const picture = im(selected.src), A = sprites(), artK = u._artK = window.CharScaleAdjust?.frameFactor?.(selected.src) || 1;   /* v98.1577 · like the lead: the set is drawn at the standing figure's size, the weapon keeps its length */
       const aw = anchoredAttack(u, t, A, weapon, u.key, u.dir, pose, { cur: selected.anchorKey, direct: true });
       if (!picture || !aw) return false;
@@ -2511,7 +2514,7 @@
       const melt = poseMelt(u, t, picture, !!selected.flip); if (melt) { g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) } g.drawImage(melt.i, left, top, size, size); g.restore() }
       g.save(); if (selected.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) }
       g.drawImage(picture, left, top, size, size); g.restore();
-      if (aw.an.layer === 'over') { window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top); if (weapon !== 'tome') window.WeaponAnchors.fistDraw(g, picture, !!selected.flip, aw.an, size, left, top) }
+      if (aw.an.layer === 'over') { window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top); if (weapon !== 'tome') window.WeaponAnchors.fistDraw(g, picture, !!selected.flip, u._drawn ? aw.an : { ...aw.an, f: weapon === 'bow' ? null : aw.an.f }, size, left, top) }
       if (pose === 'strike') pushTip(g, u, t, aw, size, left, top);
       g.restore();
       bar(g, p, p.y - size / artK * .8, u.shown / u.maxHp, '#7fc8a0');
@@ -2552,6 +2555,8 @@
   const READY_HOLD = {
     bram: [{ set: 'slash2:4', a: 38, of: ['hammer', 'axe', 'log'] }, { set: 'slash2:4', a: 38, of: ['hammer', 'axe', 'log'] }],
     kier: [{ set: 'thrust:1' }, { own: 'guard' }],
+    ren: [{ set: 'bowdraw', a: 0, of: ['bow'] }, { set: 'bowdraw', a: 0, of: ['bow'] }],   /* v98.1689 · at full draw, like the leads: in the wind-up picture the bow stood before his face */
+    berg: [{ set: 'bowdraw', a: 0, of: ['bow'] }, { set: 'bowdraw', a: 0, of: ['bow'] }],
     orla: [{ cell: [1, 0], x: .339, y: .521 }, null],
     sigrid: [{ cell: [1, 0], x: .3116, y: .497 }, { cell: [1, 2], x: .642, y: .508 }]
   };
@@ -2561,13 +2566,13 @@
   function readyPicture(u, wk) {   /* → { pic, flip, at (as shown), k (size of this picture) } | null */
     const WA = window.WeaponAnchors, CS = window.CharScaleAdjust, right = ['SE', 'NE'].includes(u.dir), back = ['NE', 'NW'].includes(u.dir); let H = READY_HOLD[u.key]?.[back ? 1 : 0]; if (H?.of && !H.of.includes(wk)) H = null;
     const own = H?.own || 'windup', turn = H?.a ?? (READY_TURN[wk] || READY_TURN.sword)[back ? 1 : 0], a = right ? turn : wk === 'bow' ? 180 - turn : -turn;
-    if (H?.set) { const f = window.HeroAttacks?.frameInfo(u.key, H.set, u.dir), pic = f && im(f.src), at = WA.get(u.key, H.set, u.dir); return pic && at ? { pic, flip: !!f.flip, at: { ...at, a }, k: CS?.frameFactor?.(f.src) || 1 } : null }
+    if (H?.set) { const f = window.HeroAttacks?.frameInfo(u.key, H.set, u.dir), pic = f && im(f.src), at = WA.get(u.key, f?.anchorKey || H.set, u.dir); return pic && at ? { pic, flip: !!f.flip, at: { ...at, a }, k: CS?.frameFactor?.(f.src) || 1 } : null }
     if (H?.cell) { const sheet = im(window.CompanionAttacks?.files(u.key)), flip = u.dir === 'SE' || u.dir === 'NW'; return sheet ? { pic: sheetCell(sheet, ...H.cell), flip, at: { x: flip ? 1 - H.x : H.x, y: H.y, a, layer: back ? 'under' : 'over' }, k: 1 } : null }
     const src = `assets/tactics/${u.key}_${u.dir.toLowerCase()}_${own}.webp`, pic = im(src), at = WA.get(u.key, own, u.dir, wk); return pic && at ? { pic, flip: false, at: { ...at, a }, k: (CS?.frameFactor?.(src) || 1) * (CS?.poseFactor(u.key, own, null, u.dir) || 1) } : null;
   }
   function drawReadyHold(g, u, t, p) {
     const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(); if (!wk || !WA || !A || PAINTED[u.key]) return false;
-    const R = readyPicture(u, wk); if (!R) return false; const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
+    const R = readyPicture(u, wk); if (!R) return false; u._drawn = READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
     const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * .9375, pm = poseMotion(u, t), an = WA.gripped(R.at, W);
     const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: pic, left, top, w: size, h: size, flip, x: p.x + pm.dx, lift: u.lift });
     g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .5);
@@ -2580,11 +2585,10 @@
   }
   /* v98.1643 · Olwen's own pictures have his staff PAINTED in the hand: no second weapon beside it · [SE, NE] = its head, where his spells gather (SW / NW mirrored) */
   const PAINTED = { olwen: { windup: [[.66, .21], [.68, .19]], strike: [[.82, .60], [.80, .295]], guard: [[.70, .44], [.75, .38]] } };
-  const FRONT_DOWN = new Set(['kier']);
   const VILLAGE_STAND = new Set(['ren', 'nadia', 'sigrid', 'orla', 'olwen']);   /* their standing picture is the village one */
   const standPic = u => im(VILLAGE_STAND.has(u.key) ? `assets/village-town/npc/${u.key}/${u.dir.toLowerCase()}-stand.webp` : `assets/tactics/${u.key}_${u.dir.toLowerCase()}_idle.webp`);
   function drawAlly(g, u, t) {
-    let anchoredW = null;
+    let anchoredW = null; u._drawn = false;
     if (u.key === 'sib') {   /* v98.237 · the other hero is drawn by the lead's own routine (drawHero) on the sprite table of its look, so every picture the studio saved for it is used */
       const look = (() => { try { return window.HeroVariant?.get?.() === 'female' ? 'male' : 'female' } catch (e) { return 'female' } })(), tab = window.HeroVariant?.tableFor?.(look);
       if (tab) { SPR_TABLE = tab; try { drawHero(g, u, t) } finally { SPR_TABLE = null } return }
@@ -2600,9 +2604,8 @@
       if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; VillagerDraw(g, look, p.x, p.y, t, { face: u.dir, scale: UNIT / 56 * .78 }) } g.restore(); if (u.hp > 0) bar(g, p, p.y - UNIT * 1.25, u.shown / u.maxHp, '#7fc8a0'); return }
     /* v97.65: allies with their own SW/NW pictures (ALLY_OWN) use them as they are; everyone else mirrors SE/NE */
     /* v98.254 · the pictures the editor holds for this ally: its own picture for THIS direction first (all four exist in the manifest), the mirrored one only as a fallback; while walking, the 12-frame walk saved in the editor (studioAllyWalks) */
-    /* v98.1577 · FRONT_DOWN: no rear fallen picture yet (the file shows him standing) → the front one, lying toward the same side of the screen */
-    const rear = back && !(pose === 'down' && FRONT_DOWN.has(u.key)), dirPic = rear || !back ? u.dir : flip ? 'SW' : 'SE';
-    const mirSrc = `assets/tactics/${u.key}_${rear ? 'ne' : 'se'}_${pose}.webp`;
+    const dirPic = u.dir;
+    const mirSrc = `assets/tactics/${u.key}_${back ? 'ne' : 'se'}_${pose}.webp`;
     let i = pose === 'idle' && VILLAGE_STAND.has(u.key) ? null : im(`assets/tactics/${u.key}_${dirPic.toLowerCase()}_${pose}.webp`), useFlip = false;
     if (!i && team && pose === 'idle') i = standPic(u);
     if (u.walking && u.hp > 0) { const wf = allyWalkPic(u, t); if (wf) i = wf }
@@ -2612,7 +2615,7 @@
     const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking ? Math.abs(Math.sin(t * .02)) * 3 : 0) - (u.lift || 0)); g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
     const painted = PAINTED[u.key], head = painted?.[pose]?.[back ? 1 : 0];
-    anchoredW = painted ? null : anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (rear ? 'NE' : 'SE') : dirPic, pose);
+    anchoredW = painted ? null : anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : dirPic, pose);
     notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, at: head && { x: flip && !useFlip ? 1 - head[0] : head[0], y: head[1] }, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
     const stowK = !OLDPOSE && u.hp > 0 && sprites() && (u.weapon || ALLYW[u.key]) && (u.walking || u._rdy || !FLOATPOSE.includes(actState(u, t).act)) ? (u.weapon || ALLYW[u.key]) : null, aAway = ['NE', 'NW'].includes(u.dir);   /* v98.1131 · the class weapon is stowed on the back unless the ally is really attacking */
     if (stowK && !aAway) stowWeapon(g, u, sprites(), stowK, -size / 2, -size * .94, size, i, useFlip ? (back ? 'NE' : 'SE') : u.dir, false);
@@ -2658,10 +2661,10 @@
     murk: { 'se-windup': [[.84, .48]], 'se-strike': [[.85, .62]], 'ne-windup': [[.86, .28]], 'ne-strike': [[.93, .36]] },
     golem: { 'se-windup': [[.67, .76], [.37, .48]], 'se-strike': [[.69, .64], [.63, .76]], 'ne-windup': [[.66, .62], [.63, .45]], 'ne-strike': [[.67, .48], [.64, .74]] },   /* the fist that strikes */
     soldier: { 'se-windup': [[.24, .75]], 'se-strike': [[.77, .58]], 'ne-windup': [[.76, .46]], 'ne-strike': [[.82, .15]] },   /* tip of the sword */
-    nulethSoldier: { se: [[.075, .83]], ne: [[.90, .825]] },
+    nulethSoldier: { se: [[.075, .83]], ne: [[.90, .825]], 'se-strike': [[.86, .81]], 'ne-strike': [[.985, .345]] },
     kobold: { 'se-windup': [[.86, .58], [.38, .28]], 'se-strike': [[.83, .82], [.40, .46]], 'ne-windup': [[.86, .52], [.38, .30]], 'ne-strike': [[.85, .58], [.74, .40]] },   /* head of the pick */
     snowKobold: { 'se-windup': [[.92, .56], [.30, .15]], 'se-strike': [[.30, .15], [.90, .47]], 'ne-windup': [[.90, .50], [.60, .07]], 'ne-strike': [[.60, .07], [.89, .38]] },
-    iceStag: { se: [[.83, .44]], ne: [[.81, .43]] }, gladeStag: { se: [[.92, .43]], ne: [[.88, .43]] },   /* muzzle · one still picture per side */
+    iceStag: { se: [[.83, .44]], ne: [[.81, .43]], 'se-strike': [[.69, .825]], 'ne-strike': [[.73, .63]] }, gladeStag: { se: [[.92, .43]], ne: [[.88, .43]], 'se-strike': [[.72, .55]], 'ne-strike': [[.68, .37]] },   /* muzzle · one still picture per side and the blow */
     sporeCap: { 'se-windup': [[.65, .47]], 'se-strike': [[.80, .47]], 'ne-windup': [[.70, .44]], 'ne-strike': [[.76, .45]] },   /* front edge of the cap */
     wisp: { 'se-windup': [[.55, .75]], 'se-strike': [[.72, .81]], 'ne-windup': [[.43, .75]], 'ne-strike': [[.27, .81]] },   /* the bright core */
     snowOwl: { 'se-windup': [[.59, .72]], 'se-strike': [[.61, .72]], 'ne-windup': [[.60, .62]], 'ne-strike': [[.645, .71]] },   /* beak */

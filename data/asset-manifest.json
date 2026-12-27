@@ -6030,7 +6030,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1689",
    "history": []
   },
   {
@@ -6047,7 +6047,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1689",
    "history": []
   },
   {
@@ -6098,7 +6098,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw323hyf",
+   "artRevision": "v98.1689",
    "history": []
   },
   {
@@ -9201,19 +9201,19 @@
   },
   {
    "id": "enemy-anim-bandit-se-strike",
-   "subject": "โจรป่า · โจมตีประชิด · SE",
-   "file": "assets/enemies/animations/bandit/se-strike.webp",
+   "subject": "โจรป่า · โจมตี · SE",
+   "file": "assets/enemies/new-art/bandit-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "bandit",
    "pose": "strike",
    "view": "SE",
    "size": [
-    1024,
+    1152,
     512
    ],
    "frameSize": [
-    512,
+    576,
     512
    ],
    "transparent": true,
@@ -9222,43 +9222,47 @@
     0.95
    ],
    "barHeight": 0.8112,
-   "artRevision": "v22",
+   "artRevision": "v98.1689",
    "animation": {
     "columns": 2,
     "rows": 1,
-    "frames": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      576,
+      512
+     ]
+    ],
     "timings": [
-     95,
-     175
+     270
     ],
     "loop": false,
     "impactMs": 60
    },
-   "normalization": {
-    "commonScale": 0.888414,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.95
-   },
    "reference": [
     "assets/enemies/bandit.webp",
     "assets/enemies/bandit-back.webp"
-   ]
+   ],
+   "sourceFlip": true,
+   "renderHeight": 1.0
   },
   {
    "id": "enemy-anim-bandit-ne-strike",
-   "subject": "โจรป่า · โจมตีประชิด · NE",
-   "file": "assets/enemies/animations/bandit/ne-strike.webp",
+   "subject": "โจรป่า · โจมตี · NE",
+   "file": "assets/enemies/new-art/bandit-poses.webp",
    "category": "enemy-animations",
    "status": "final",
    "enemy": "bandit",
    "pose": "strike",
    "view": "NE",
    "size": [
-    1024,
+    1152,
     512
    ],
    "frameSize": [
-    512,
+    576,
     512
    ],
    "transparent": true,
@@ -9267,27 +9271,31 @@
     0.95
    ],
    "barHeight": 0.8112,
-   "artRevision": "v22",
+   "artRevision": "v98.1689",
    "animation": {
     "columns": 2,
     "rows": 1,
-    "frames": 2,
+    "frames": 1,
+    "regions": [
+     [
+      576,
+      0,
+      576,
+      512
+     ]
+    ],
     "timings": [
-     95,
-     175
+     270
     ],
     "loop": false,
     "impactMs": 60
    },
-   "normalization": {
-    "commonScale": 0.888414,
-    "sharedAcross": "all poses and both views per species",
-    "baseline": 0.95
-   },
    "reference": [
     "assets/enemies/bandit.webp",
     "assets/enemies/bandit-back.webp"
-   ]
+   ],
+   "sourceFlip": true,
+   "renderHeight": 1.0
   },
   {
    "id": "enemy-anim-bandit-se-hit",
@@ -43917,7 +43925,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"windup\" (winding up an attack), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-windup. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1689",
    "history": []
   },
   {
@@ -43934,7 +43942,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"strike\" (mid-strike, arm fully extended), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-strike. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "v98.1632",
+   "artRevision": "v98.1689",
    "history": []
   },
   {
@@ -43985,7 +43993,7 @@
    "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: Kier, a lean young swordsman with a short cape, grid-battle sprite facing up-right (NE, back view), pose \"down\" (knocked down on the ground), empty hands (weapons are attached by the game), same size, framing and pose as the hero sheet tactics-hero-ne-down. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
    "usedIn": "เพื่อนร่วมทีม kier ในสนาม",
    "note": "ใช้ภาพฮีโร่ท่าเดียวกันเป็นภาพอ้างอิงท่าทาง (ตำแหน่งมือต้องตรง อาวุธจะติดที่มือ) · SW/NW เกมกลับภาพให้เอง",
-   "artRevision": "mw323l97",
+   "artRevision": "v98.1689",
    "history": []
   },
   {
@@ -62046,7 +62054,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-may-sw-walk1",
@@ -62088,7 +62096,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-may-ne-walk1",
@@ -62130,7 +62138,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-may-se-walk1",
@@ -62172,7 +62180,7 @@
     "name": "ป้าเมย์",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-may-nw-walk1",
@@ -62373,7 +62381,8 @@
     "id": "npc:lin",
     "name": "คุณยายลิน",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-lin-sw-walk1",
@@ -62412,7 +62421,8 @@
     "id": "npc:lin",
     "name": "คุณยายลิน",
     "group": "npcs"
-   }
+   },
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-lin-ne-walk1",
@@ -62452,7 +62462,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdh9z5"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-lin-se-walk1",
@@ -62492,7 +62502,7 @@
     "name": "คุณยายลิน",
     "group": "npcs"
    },
-   "artRevision": "mwkdhcyx"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-lin-nw-walk1",
@@ -63510,7 +63520,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-hilda-sw-walk1",
@@ -63551,7 +63561,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-hilda-ne-walk1",
@@ -63592,7 +63602,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-hilda-se-walk1",
@@ -63632,7 +63642,7 @@
     "name": "ชาวนาฮิลดา",
     "group": "npcs"
    },
-   "artRevision": "v98.1630"
+   "artRevision": "v98.1689"
   },
   {
    "id": "npc-hilda-nw-walk1",
@@ -118489,6 +118499,2989 @@
    "transparent": false,
    "artRevision": "v98.1677",
    "usedIn": "ของใช้ · ตะปูยึดพื้น"
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-se-strike",
+   "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1080,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "nulethSoldier",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    540,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      540,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-se-cast",
+   "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1080,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "nulethSoldier",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    540,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      540,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-ne-strike",
+   "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1080,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "nulethSoldier",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    540,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      540,
+      0,
+      540,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-ne-cast",
+   "file": "assets/enemies/new-art/nulethSoldier-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1080,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "nulethSoldier",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    540,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      540,
+      0,
+      540,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightWolf-se-strike",
+   "file": "assets/enemies/new-art/blightWolf-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1040,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightWolf",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    520,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      520,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightWolf-se-cast",
+   "file": "assets/enemies/new-art/blightWolf-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1040,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightWolf",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    520,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      520,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightWolf-ne-strike",
+   "file": "assets/enemies/new-art/blightWolf-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1040,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightWolf",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    520,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      520,
+      0,
+      520,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightWolf-ne-cast",
+   "file": "assets/enemies/new-art/blightWolf-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1040,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightWolf",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    520,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      520,
+      0,
+      520,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBat-se-strike",
+   "file": "assets/enemies/new-art/blightBat-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    688,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightBat",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    344,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      344,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBat-se-cast",
+   "file": "assets/enemies/new-art/blightBat-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    688,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightBat",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    344,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      344,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBat-ne-strike",
+   "file": "assets/enemies/new-art/blightBat-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    688,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightBat",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    344,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      344,
+      0,
+      344,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightBat-ne-cast",
+   "file": "assets/enemies/new-art/blightBat-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    688,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightBat",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    344,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      344,
+      0,
+      344,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightApe-se-strike",
+   "file": "assets/enemies/new-art/blightApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1096,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightApe",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    548,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      548,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightApe-se-cast",
+   "file": "assets/enemies/new-art/blightApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1096,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightApe",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    548,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      548,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightApe-ne-strike",
+   "file": "assets/enemies/new-art/blightApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1096,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightApe",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    548,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      548,
+      0,
+      548,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-blightApe-ne-cast",
+   "file": "assets/enemies/new-art/blightApe-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1096,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "blightApe",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    548,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      548,
+      0,
+      548,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-forestBear-se-strike",
+   "file": "assets/enemies/new-art/forestBear-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · โจมตี · SE",
+   "status": "final",
+   "size": [
+    896,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "forestBear",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    448,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      448,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-forestBear-se-cast",
+   "file": "assets/enemies/new-art/forestBear-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · โจมตี · SE",
+   "status": "final",
+   "size": [
+    896,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "forestBear",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    448,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      448,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-forestBear-ne-strike",
+   "file": "assets/enemies/new-art/forestBear-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · โจมตี · NE",
+   "status": "final",
+   "size": [
+    896,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "forestBear",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    448,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      448,
+      0,
+      448,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-forestBear-ne-cast",
+   "file": "assets/enemies/new-art/forestBear-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · โจมตี · NE",
+   "status": "final",
+   "size": [
+    896,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "forestBear",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    448,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      448,
+      0,
+      448,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-charger-se-strike",
+   "file": "assets/enemies/new-art/charger-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · โจมตี · SE",
+   "status": "final",
+   "size": [
+    952,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "charger",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    476,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      476,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-charger-se-cast",
+   "file": "assets/enemies/new-art/charger-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · โจมตี · SE",
+   "status": "final",
+   "size": [
+    952,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "charger",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    476,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      476,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-charger-ne-strike",
+   "file": "assets/enemies/new-art/charger-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · โจมตี · NE",
+   "status": "final",
+   "size": [
+    952,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "charger",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    476,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      476,
+      0,
+      476,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-charger-ne-cast",
+   "file": "assets/enemies/new-art/charger-poses.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · โจมตี · NE",
+   "status": "final",
+   "size": [
+    952,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "charger",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    476,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      476,
+      0,
+      476,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-iceStag-se-strike",
+   "file": "assets/enemies/new-art/iceStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1168,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "iceStag",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    584,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      584,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-iceStag-se-cast",
+   "file": "assets/enemies/new-art/iceStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1168,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "iceStag",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    584,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      584,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-iceStag-ne-strike",
+   "file": "assets/enemies/new-art/iceStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1168,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "iceStag",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    584,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      584,
+      0,
+      584,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-iceStag-ne-cast",
+   "file": "assets/enemies/new-art/iceStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1168,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "iceStag",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    584,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      584,
+      0,
+      584,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-thornHog-se-strike",
+   "file": "assets/enemies/new-art/thornHog-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · โจมตี · SE",
+   "status": "final",
+   "size": [
+    576,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "thornHog",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    288,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      288,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-thornHog-se-cast",
+   "file": "assets/enemies/new-art/thornHog-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · โจมตี · SE",
+   "status": "final",
+   "size": [
+    576,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "thornHog",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    288,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      288,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-thornHog-ne-strike",
+   "file": "assets/enemies/new-art/thornHog-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · โจมตี · NE",
+   "status": "final",
+   "size": [
+    576,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "thornHog",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    288,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      288,
+      0,
+      288,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-thornHog-ne-cast",
+   "file": "assets/enemies/new-art/thornHog-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · โจมตี · NE",
+   "status": "final",
+   "size": [
+    576,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "thornHog",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    288,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      288,
+      0,
+      288,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCrab-se-strike",
+   "file": "assets/enemies/new-art/sandCrab-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    920,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCrab",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    460,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      460,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCrab-se-cast",
+   "file": "assets/enemies/new-art/sandCrab-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    920,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCrab",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    460,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      460,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCrab-ne-strike",
+   "file": "assets/enemies/new-art/sandCrab-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    920,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCrab",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    460,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      460,
+      0,
+      460,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCrab-ne-cast",
+   "file": "assets/enemies/new-art/sandCrab-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    920,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCrab",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    460,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      460,
+      0,
+      460,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-swampCroc-se-strike",
+   "file": "assets/enemies/new-art/swampCroc-poses.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · โจมตี · SE",
+   "status": "final",
+   "size": [
+    880,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "swampCroc",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    440,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      440,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-swampCroc-se-cast",
+   "file": "assets/enemies/new-art/swampCroc-poses.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · โจมตี · SE",
+   "status": "final",
+   "size": [
+    880,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "swampCroc",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    440,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      440,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-swampCroc-ne-strike",
+   "file": "assets/enemies/new-art/swampCroc-poses.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · โจมตี · NE",
+   "status": "final",
+   "size": [
+    880,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "swampCroc",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    440,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      440,
+      0,
+      440,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-swampCroc-ne-cast",
+   "file": "assets/enemies/new-art/swampCroc-poses.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · โจมตี · NE",
+   "status": "final",
+   "size": [
+    880,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "swampCroc",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    440,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      440,
+      0,
+      440,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-leech-se-strike",
+   "file": "assets/enemies/new-art/leech-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    784,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "leech",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    392,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      392,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-leech-se-cast",
+   "file": "assets/enemies/new-art/leech-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · โจมตี · SE",
+   "status": "final",
+   "size": [
+    784,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "leech",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    392,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      392,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-leech-ne-strike",
+   "file": "assets/enemies/new-art/leech-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    784,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "leech",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    392,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      392,
+      0,
+      392,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-leech-ne-cast",
+   "file": "assets/enemies/new-art/leech-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · โจมตี · NE",
+   "status": "final",
+   "size": [
+    784,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "leech",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    392,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      392,
+      0,
+      392,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-gladeStag-se-strike",
+   "file": "assets/enemies/new-art/gladeStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เจ้าป่ากวางงาม · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1064,
+    554
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "gladeStag",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    532,
+    554
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 0.9242,
+   "renderHeight": 1.082,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      532,
+      554
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-gladeStag-se-cast",
+   "file": "assets/enemies/new-art/gladeStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เจ้าป่ากวางงาม · โจมตี · SE",
+   "status": "final",
+   "size": [
+    1064,
+    554
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "gladeStag",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    532,
+    554
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 0.9242,
+   "renderHeight": 1.082,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      532,
+      554
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-gladeStag-ne-strike",
+   "file": "assets/enemies/new-art/gladeStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เจ้าป่ากวางงาม · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1064,
+    554
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "gladeStag",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    532,
+    554
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 0.9242,
+   "renderHeight": 1.082,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      532,
+      0,
+      532,
+      554
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-gladeStag-ne-cast",
+   "file": "assets/enemies/new-art/gladeStag-poses.webp",
+   "category": "enemy-animations",
+   "subject": "เจ้าป่ากวางงาม · โจมตี · NE",
+   "status": "final",
+   "size": [
+    1064,
+    554
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "gladeStag",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    532,
+    554
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 0.9242,
+   "renderHeight": 1.082,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      532,
+      0,
+      532,
+      554
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-bogMother-se-strike",
+   "file": "assets/enemies/new-art/bogMother-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แม่ปลิงบึง · โจมตี · SE",
+   "status": "final",
+   "size": [
+    928,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "bogMother",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    464,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      464,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-bogMother-se-cast",
+   "file": "assets/enemies/new-art/bogMother-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แม่ปลิงบึง · โจมตี · SE",
+   "status": "final",
+   "size": [
+    928,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "bogMother",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    464,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      464,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-bogMother-ne-strike",
+   "file": "assets/enemies/new-art/bogMother-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แม่ปลิงบึง · โจมตี · NE",
+   "status": "final",
+   "size": [
+    928,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "bogMother",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    464,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      464,
+      0,
+      464,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-bogMother-ne-cast",
+   "file": "assets/enemies/new-art/bogMother-poses.webp",
+   "category": "enemy-animations",
+   "subject": "แม่ปลิงบึง · โจมตี · NE",
+   "status": "final",
+   "size": [
+    928,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "bogMother",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    464,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      464,
+      0,
+      464,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCentipede-se-strike",
+   "file": "assets/enemies/new-art/sandCentipede-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · โจมตี · SE",
+   "status": "final",
+   "size": [
+    648,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCentipede",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    324,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      324,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCentipede-se-cast",
+   "file": "assets/enemies/new-art/sandCentipede-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · โจมตี · SE",
+   "status": "final",
+   "size": [
+    648,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCentipede",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    324,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      324,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCentipede-ne-strike",
+   "file": "assets/enemies/new-art/sandCentipede-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · โจมตี · NE",
+   "status": "final",
+   "size": [
+    648,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCentipede",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    324,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      324,
+      0,
+      324,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-sandCentipede-ne-cast",
+   "file": "assets/enemies/new-art/sandCentipede-poses.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · โจมตี · NE",
+   "status": "final",
+   "size": [
+    648,
+    512
+   ],
+   "artRevision": "v98.1689",
+   "enemy": "sandCentipede",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    324,
+    512
+   ],
+   "transparent": true,
+   "sourceFlip": true,
+   "pivot": [
+    0.5,
+    1
+   ],
+   "barHeight": 1.0,
+   "renderHeight": 1.0,
+   "animation": {
+    "columns": 2,
+    "rows": 1,
+    "frames": 1,
+    "regions": [
+     [
+      324,
+      0,
+      324,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "npc-darren-ne-stand",
+   "file": "assets/village-town/npc/darren/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "usedIn": "NPC เซอร์ดาร์เรน · ยืน",
+   "studioOwner": {
+    "id": "npc:darren",
+    "name": "เซอร์ดาร์เรน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "npc-darren-ne-walk1",
+   "file": "assets/village-town/npc/darren/ne-walk1.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "walk",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "usedIn": "NPC เซอร์ดาร์เรน · เดิน",
+   "studioOwner": {
+    "id": "npc:darren",
+    "name": "เซอร์ดาร์เรน",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1689",
+   "frame": 1
+  },
+  {
+   "id": "npc-helga-ne-stand",
+   "file": "assets/village-town/npc/helga/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "usedIn": "NPC พี่น้องเฮลกา · ยืน",
+   "studioOwner": {
+    "id": "npc:helga",
+    "name": "พี่น้องเฮลกา",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "npc-helga-ne-walk1",
+   "file": "assets/village-town/npc/helga/ne-walk1.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "walk",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "usedIn": "NPC พี่น้องเฮลกา · เดิน",
+   "studioOwner": {
+    "id": "npc:helga",
+    "name": "พี่น้องเฮลกา",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1689",
+   "frame": 1
+  },
+  {
+   "id": "npc-ingrid-ne-stand",
+   "file": "assets/village-town/npc/ingrid/ne-stand.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "idle",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "usedIn": "NPC อิงริด · ยืน",
+   "studioOwner": {
+    "id": "npc:ingrid",
+    "name": "อิงริด",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "npc-ingrid-ne-walk1",
+   "file": "assets/village-town/npc/ingrid/ne-walk1.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "walk",
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "usedIn": "NPC อิงริด · เดิน",
+   "studioOwner": {
+    "id": "npc:ingrid",
+    "name": "อิงริด",
+    "group": "npcs"
+   },
+   "artRevision": "v98.1689",
+   "frame": 1
+  },
+  {
+   "id": "weapon-ren-bowdraw-sw-1",
+   "file": "assets/tactics/companion-attacks/ren/bowdraw.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "bowdraw",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren bowdraw",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "weapon-ren-bowdraw-ne-1",
+   "file": "assets/tactics/companion-attacks/ren/bowdraw-ne.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "bowdraw",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren bowdraw",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "weapon-berg-bowdraw-sw-1",
+   "file": "assets/tactics/companion-attacks/berg/bowdraw.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "bowdraw",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg bowdraw",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "weapon-berg-bowdraw-ne-1",
+   "file": "assets/tactics/companion-attacks/berg/bowdraw-ne.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "bowdraw",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg bowdraw",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-clothVest",
+   "file": "assets/cards/item/clothVest.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เสื้อบุผ้าช่างฝึก",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-wolfJerkin",
+   "file": "assets/cards/item/wolfJerkin.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เสื้อหนังหมาป่า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-chainMail",
+   "file": "assets/cards/item/chainMail.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เกราะโซ่ช่างตี",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-scorpionScale",
+   "file": "assets/cards/item/scorpionScale.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เกราะเกล็ดแมงป่องหิน",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-snowCloak",
+   "file": "assets/cards/item/snowCloak.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เสื้อคลุมขนหิมะ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-crystalMail",
+   "file": "assets/cards/item/crystalMail.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เกราะผลึกแร่",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-frostPlate",
+   "file": "assets/cards/item/frostPlate.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เกราะน้ำค้างแข็งหนา",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-xyrielMail",
+   "file": "assets/cards/item/xyrielMail.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เกราะผสมแร่ Xyriel",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-fangCharm",
+   "file": "assets/cards/item/fangCharm.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "จี้เขี้ยวหมาป่า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-owlPin",
+   "file": "assets/cards/item/owlPin.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เข็มกลัดขนนกเค้า",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-silkCord",
+   "file": "assets/cards/item/silkCord.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "สายรัดใยแมงมุม",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-pearlBand",
+   "file": "assets/cards/item/pearlBand.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "กำไลไข่มุก",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-glowChain",
+   "file": "assets/cards/item/glowChain.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "สร้อยผลึกเรืองแสง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-frostFang",
+   "file": "assets/cards/item/frostFang.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เขี้ยวน้ำแข็ง",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-koboldLamp",
+   "file": "assets/cards/item/koboldLamp.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "ตะเกียงโคโบลด์แตก",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
+  },
+  {
+   "id": "item-yetiHorn",
+   "file": "assets/cards/item/yetiHorn.webp",
+   "category": "items",
+   "status": "final",
+   "size": [
+    900,
+    900
+   ],
+   "transparent": false,
+   "subject": "เขาเยติ",
+   "usedIn": "ไอเทม",
+   "artRevision": "v98.1689"
   }
  ],
  "studioReviews": {

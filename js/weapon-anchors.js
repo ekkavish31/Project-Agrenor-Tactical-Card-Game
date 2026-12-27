@@ -50,6 +50,11 @@
   G('hero-female','bowdraw-ne','NE',.72,.32,0,{layer:'under'});
   DEFAULTS['hero-female'].bowdraw.SE.a = 0;
   DEFAULTS['hero-female']['bowdraw-ne'].NW.a = 180;
+  /* v98.1689 · Ren and Berg at full draw: f = the string hand, over the drawn string when seen from the front */
+  for (const [who, sw, ne] of [['ren', [.19,.31,[[.555,.297]]], [.823,.307]], ['berg', [.234,.359,[[.581,.339]]], [.786,.359]]]) {
+    G(who,'bowdraw','SW',sw[0],sw[1],180,{f:sw[2]}); G(who,'bowdraw-ne','NE',ne[0],ne[1],0,{layer:'under'});
+    DEFAULTS[who].bowdraw.SE.a = 0; DEFAULTS[who]['bowdraw-ne'].NW.a = 180;
+  }
   G('hero-female','read','SW',.421,.428,0);
   G('hero-female','read-ne','NE',.69,.33,0,{layer:'under'});
   rows('bram', 'slash', 'SW', [[0.5977,0.4468,68], [0.6054,0.1243,-8], [0.613,0.5875,-125], [0.507,0.544,-90]]);
@@ -70,7 +75,7 @@
      TURN = how a kind of weapon lies in that fist, degrees clockwise from "tip up", facing right: a long shaft and a bow are aimed at the target, a blade is swung. */
   const HOLD = {
     bram: [[[.59, .565], [.79, .365], [.62, .275], [.695, .37]], [[.6875, .375], [.823, .204], [.65, .233], [.75, .38]]],
-    kier: [[[.604, .277], [.665, .655], [.635, .406], [.656, .458]], [[.615, .25], [.667, .5875], [.604, .427], [.708, .469]]],
+    kier: [[[.604, .277], [.665, .655], [.635, .406], [.656, .458]], [[.641, .331], [.815, .357], [.604, .427], [.708, .469]]],
     mil: [[[.70, .517], [.745, .49], [.64, .44], [.677, .45]], [[.656, .44], [.767, .383], [.63, .40], [.698, .448]]],
     luna: [[[.63, .417], [.73, .412], [.583, .375], [.645, .375]], [[.70, .427], [.76, .323], [.646, .298], [.72, .417]]],
     sigrid: [[[.625, .075], [.677, .573], [.677, .30], [.72, .395]], [[.64, .15], [.78, .365], [.66, .3375], [.708, .452]]],
