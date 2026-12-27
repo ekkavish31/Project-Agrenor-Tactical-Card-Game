@@ -236,11 +236,11 @@
        mark = where they sit on the real map (the lake south-west of Fernvale, the stony north, the foot of the eastern pass, the red southern plain) */
     { id: 'lakenhold', name: 'นครหลวงชอราซา', min: 8, max: 16, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [65, 71], icon: 'city' },
     { id: 'willowshore', name: 'หมู่บ้านวิลโลว์ชอร์', min: 5, max: 14, side: 'lake', biomes: ['grass', 'swamp', 'sand'], mark: [54, 71] },
-    { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', min: 4, max: 12, side: 'north', biomes: ['stone', 'hills'], mark: [79, 35] },
+    { id: 'deepcairn', name: 'หมู่บ้านดีปแคร์น', min: 4, max: 12, side: 'north', biomes: ['stone', 'hills'], mark: [76, 32] },
     { id: 'thornwatch', name: 'ธอร์นวอตช์', min: 5, max: 14, side: 'east', biomes: ['hills', 'forest', 'stone'], mark: [81, 44] },
     { id: 'vinehollow', name: 'หมู่บ้านไวน์ฮอลโลว์', min: 4, max: 12, side: 'south', biomes: ['grass', 'hills'], mark: [74, 88] },
     /* v98.1318 · the neighbours' capitals (Canon M14/N2 · marks = js/realm-proposals.js cap_* base cells) — after the old towns so their spots stay */
-    { id: 'nirasa', name: 'นครเนียราซา', min: 10, max: 40, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [49, 76], icon: 'city' },
+    { id: 'nirasa', name: 'นครเนียราซา', min: 10, max: 40, side: 'lake', biomes: ['grass', 'forest', 'sand'], mark: [51, 80], icon: 'city' },
     { id: 'nolasa', name: 'นครโนลาซา', min: 10, max: 40, side: 'west', biomes: ['grass', 'forest'], mark: [24, 54], icon: 'city' },
     { id: 'palasa', name: 'นครฟาลาซา', min: 10, max: 40, side: 'south', biomes: ['grass', 'forest'], mark: [75, 81], icon: 'city' },
     { id: 'nulasa', name: 'นครนูลาซา', min: 10, max: 40, side: 'north', biomes: ['grass', 'snow', 'hills'], mark: [17, 28], icon: 'city' },

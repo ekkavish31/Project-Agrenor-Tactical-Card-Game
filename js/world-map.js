@@ -57,7 +57,7 @@
   function healParty(f) { for (const p of S.party) p.hp = Math.min(p.max, f >= 1 ? p.max : p.hp + Math.round(p.max * f)) }
   function fresh(seed) {
     world = G.generate(seed);
-    S = WS.bind({ placeRev: 2, worldScale: SCx, worldOrigin: window.WorldScale?.geo?.o || [0, 0], seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
+    S = WS.bind({ placeRev: 3, worldScale: SCx, worldOrigin: window.WorldScale?.geo?.o || [0, 0], seed: world.seed, map: world.real || 'random', known: {}, pos: { ...world.home }, prev: null, trail: [K(world.home.c, world.home.r)], dest: null, cleared: {}, done: {}, steps: 0, log: [] });
     reveal(); save();
   }
   /* v98.612 · a save made at another hex scale (S.worldScale, 1 when missing) is converted: position, previous hex, trail, cleared fights and the explored hexes (a new hex counts as explored when the
@@ -89,9 +89,11 @@
   /* v98.1593 · Fernvale, Deepcairn, Nirasa and the wolf den moved on the map (lore v15 · creator 23 Dec 2026). A save from before: whoever stood in one of
      them still stands in it, places already found are shown again at their new spot, and a way being walked is dropped. */
   const MOVED = { home: [154, 90], den: [135, 51], deepcairn: [132, 46], nirasa: [66, 154] };
+  /* revision 3 · Deepcairn and Nirasa moved on to their spots of the main world map (creator 27 Dec 2026) */
+  const MOVED3 = { deepcairn: [160, 54], nirasa: [98, 136] };
   function movePlaces() {
-    if (S.placeRev === 2) return; S.placeRev = 2; if (world.real !== 'norchorthal' || window.WorldScale?.geo?.k !== 2 || window.WorldScale.lore) return;
-    for (const [id, [c, r]] of Object.entries(MOVED)) {
+    if (S.placeRev === 3) return; const was = S.placeRev === 2 ? MOVED3 : MOVED; S.placeRev = 3; if (world.real !== 'norchorthal' || window.WorldScale?.geo?.k !== 2 || window.WorldScale.lore) return;
+    for (const [id, [c, r]] of Object.entries(was)) {
       const to = id === 'home' ? world.home : [...world.dests, ...world.towns].find(t => t.id === id); if (!to) continue;
       if (S.known?.[K(c, r)]) for (const [a, b] of G.within(to.c, to.r, 3 * SCx)) S.known[K(a, b)] = 1;
       if (S.pos.c === c && S.pos.r === r) { S.pos = { c: to.c, r: to.r }; S.prev = null; S.trail = [K(to.c, to.r)] }

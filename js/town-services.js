@@ -51,10 +51,10 @@
     if (o.cost) S.gold -= o.cost; if (o.daily) use(S, id, key);
     const r = ctx.rng || Math.random, out = [];
     if (key === 'bounty') return { lines: [], panel: 'bounty' };
-    if (key === 'barge') { ctx.passTime?.(12); return { lines: ['⛵ เรือของเนียร์ทาลล่องผ่านโซ่สองชั้นที่ปากน้ำ คราวนี้คุณอยู่ฝั่งที่ไม่ต้องจ่ายค่าผ่าน — สิบสองชั่วโมงถึงทะเล'], goto: 'haven' } }
-    if (key === 'caravan') { ctx.passTime?.(30); return { lines: ['🐎 คาราวานโนลูทพาอ้อมทุกด่านของทาลชอร์ — ช้ากว่าถนนหลวงแต่ไม่มีใครเรียกเก็บอะไร'], goto: 'haven' } }
+    if (key === 'barge') { ctx.passTime?.(18); return { lines: ['⛵ เรือของเนียร์ทาลล่องผ่านโซ่สองชั้นที่ปากน้ำ คราวนี้คุณอยู่ฝั่งที่ไม่ต้องจ่ายค่าผ่าน — สิบแปดชั่วโมงถึงทะเล'], goto: 'haven' } }
+    if (key === 'caravan') { ctx.passTime?.(44); return { lines: ['🐎 คาราวานโนลูทพาอ้อมทุกด่านของทาลชอร์ — เดินทางเกือบสองวันแต่ไม่มีใครเรียกเก็บอะไร'], goto: 'haven' } }
     if (key === 'granary') { S.food = (S.food || 0) + 6; F()?.add('merchants', 1, 'ซื้อข้าวจากยุ้งสมาพันธ์'); return { lines: ['🌾 ป้าเมริลตักข้าวใส่ถุงให้ "ราคาเดียวกับที่ขายให้ทุกฝ่าย"', '✦ เสบียง +6'] } }
-    if (key === 'ferry') { ctx.passTime?.(8); return { lines: ['⛵ ล่องเรือข้ามทะเลสาบแปดชั่วโมง ลมเย็นสบาย — เร็วกว่าเดินอ้อมเกือบครึ่ง'],   /* v98.1306 · the new map: the lake crossing is ~130 km (walking round ~16 h) — 3 h was too fast */ goto: id === 'willowshore' ? 'lakenhold' : 'willowshore' } }
+    if (key === 'ferry') { ctx.passTime?.(12); return { lines: ['⛵ ล่องเรือข้ามทะเลสาบสิบสองชั่วโมง ลมเย็นสบาย — เร็วกว่าเดินอ้อมราวสามเท่า'],   /* v98.1306 · the new map: the lake crossing is ~190 km on the lore scale (walking round ~36 h) */ goto: id === 'willowshore' ? 'lakenhold' : 'willowshore' } }
     if (key === 'mine') {
       ctx.passTime?.(4);  S.gold += 12; out.push('⛏ ทำงานกะหนึ่ง ได้ค่าแรง 12 💰');
       const room = () => (ST()?.cargoMax(S) || 12) - (ST()?.load(S) || 0); S.cargo ||= {};

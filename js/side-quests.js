@@ -97,7 +97,7 @@
   const PLACES = { camp1: [4, -2], camp2: [9, 3], mouth: [14, 0], track1: [3, 4], track2: [8, 6], track3: [13, 3], grove: [5, 1],
     cartTrack: [-3, -2, HOME], cartStop: [-7, 2, HOME], mill: [-10, 1, HOME], ambush: [-16, -1, HOME], hive: [-6, 6, 'brookmere'],
     /* the great lake lies between Willowshore (west shore) and Chorasa (east shore) */ pier: [5, 1, 'willowshore'], stair: [7, -1, 'willowshore'], nets: [5, 3, 'willowshore'], nest: [6, 5, 'willowshore'], quay: [0, 2, 'lakenhold'], mound: [-5, -2, 'lakenhold'],
-    /* the fort lies south of the ridge, on the Talchor side of the pass */ patrol: [5, 3, 'northgate'], fort: [8, 2, 'northgate'], beacon1: [2, 4, 'northgate'], beacon2: [-4, 6, 'northgate'], cairn: [-6, 3, 'deepcairn'], oreway: [3, -4, 'deepcairn'],
+    /* the fort lies south of the ridge, on the Talchor side of the pass */ patrol: [5, 3, 'northgate'], fort: [8, 2, 'northgate'], beacon1: [2, 4, 'northgate'], beacon2: [-4, 6, 'northgate'], cairn: [-6, 3, 'deepcairn'], oreway: [2, -7, 'deepcairn'],
     redwood: [2, -2, 'logham'], raftend: [1, 1, 'raftham'], tower1: [1, -8, HOME], tower2: [8, 0, HOME], tower3: [7, 12, HOME], tower4: [-4, 12, HOME], tower5: [-6, -5, HOME] };
   const TOWERS = ['tower1', 'tower2', 'tower3', 'tower4', 'tower5'];
   /* the hex of a town; Fernvale is the map's home, not one of world.towns */
