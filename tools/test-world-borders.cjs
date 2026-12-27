@@ -26,10 +26,7 @@ for (const k of [1, 2]) {
   const edgeStats = M => { let n = 0, good = 0; for (const t of Object.values(w.tiles)) { if (t.biome === 'water') continue; const z = M(t); for (const [c, r] of G.neighbors(t.c, t.r)) { const u = w.tiles[c + ',' + r]; if (!u || u.biome === 'water' || c + ',' + r < t.c + ',' + t.r) continue; if (M(u) !== z) { n++; if (!!t.river !== !!u.river || /mountain|highland/.test(t.biome + u.biome)) good++ } } } return good / Math.max(1, n) };
   const before = edgeStats(t => SW.realmAtCell(t.c, t.r, 2, WSc.geo.o)), after = edgeStats(t => R.get(t.c + ',' + t.r) ?? null);
   ok(after > before + .05, 'borders follow rivers/ridges more: ' + Math.round(before * 100) + '% → ' + Math.round(after * 100) + '% of border edges');
-  /* step 2: hamlets */
-  const H = RM.hamlets(w, WSc.geo, R); ok(H.length > 300 && H.every(h => !w.tiles[h.c + ',' + h.r].poi && w.tiles[h.c + ',' + h.r].biome !== 'water'), 'hamlets: ' + H.length + ', never on water or a place');
-  const near = H.filter(h => Math.hypot(h.c - w.home.c, h.r - w.home.r) < 30).length / (Math.PI * 30 * 30), far = H.filter(h => R.get(h.c + ',' + h.r) == null).length / Math.max(1, [...R.values()].filter(z => z == null).length);
-  ok(near > far * 2, 'denser near the towns than in the unclaimed land');
+  ok(!RM.hamlets && !/hamletList/.test(require('fs').readFileSync(J('world-map.js'), 'utf8')), 'no villages on the map that cannot be entered');
   /* grids: base ↔ cropped k2 round trip · travel time per hex halves */
   const [a, b] = WSc.convertCell(76, 53, 1, WSc.geo), [c1, r1] = WSc.convertCell(a, b, WSc.geo, 1); ok(c1 === 76 && r1 === 53, 'base → k2 → base round trip');
   ok(G.KM === 8.7 && Math.abs(G.stepCost({ biome: 'grass' }) - 1.45) < 1e-9, 'a hex is 8.7 km and grass takes 1.45 h (the lore scale, the walking speed stays 6 km an hour)') }

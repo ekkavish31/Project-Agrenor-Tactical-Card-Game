@@ -184,9 +184,9 @@
   function detailHtml(P, g, D) {
     const i = info(P, g, node), J = P.JOBS[sel], L = P.jobLines(g), lv = P.jobLevel(g, sel), why = P.jobWhy(g, sel), jp = P.jobsOf(g).jobs[sel]?.jp || 0, max = lv >= P.JOB_MAX, need = P.jobNeed(lv);
     const worn = same(L, i.lines), main = worn && L[0] === sel, needs = P.pathNeeds(g, i.lines);
-    const label = main ? '✓ ใช้อยู่' : worn ? 'ตั้ง' + J.name + 'เป็นสายหลัก' : !i.open ? '🔒 ยังเดินไม่ได้' : i.m ? i.known ? 'เป็น' + i.name : 'ค้นพบเส้นทางนี้' : 'เดินสาย' + J.name;
+    const label = main ? '✓ ใช้อยู่' : worn ? 'ตั้ง ' + J.name + ' เป็นสายหลัก' : !i.open ? '🔒 ยังเดินไม่ได้' : i.m ? i.known ? 'เป็น ' + i.name : 'ค้นพบเส้นทางนี้' : 'เดินสาย ' + J.name;
     const go = `<div class="go"><button class="ju-btn hot" data-wear="1" ${main || !i.open ? 'disabled' : ''}>${esc(label)}</button>${L.length ? '<button class="ju-btn" data-off="1">วางสายทั้งหมด</button>' : ''}</div>`;
-    const need1 = needs.length ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
+    const need1 = needs.length ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย ' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
     const head = (name, desc) => `<div class="tt">${orb(i.lines, i.known)}<div class="ju-grow"><b>${esc(name)}</b><div class="ju-muted">${desc}</div></div></div>${go}`;
     if (i.m) return `<div class="ju-det">${head(i.name, i.known ? esc(i.m.desc) : esc(i.lines.map(k => P.JOBS[k].name).join(' + ')) + ' · ' + (i.open ? 'พร้อมแล้ว ลองเดินดูถึงจะรู้ว่าเป็นอะไร' : 'ทำเงื่อนไขให้ครบก่อน'))}${need1}
       <div class="ju-gain two full">${i.known ? gain(art(node), D[node]?.name || node, 'การ์ดประจำอาชีพ · ' + cardText(node)) + gain(TRAIT, 'พาสซีฟ', P.traitText(i.m)) : gain(QQ, '???', 'การ์ดประจำอาชีพ', true) + gain(QQ, '???', 'พาสซีฟประจำอาชีพ', true)}</div></div>`;
@@ -198,7 +198,7 @@
   function nowHtml(P, g, L) {
     const line = (k, n) => { const lv = P.jobLevel(g, k), jp = P.jobsOf(g).jobs[k]?.jp || 0, max = lv >= P.JOB_MAX, next = [P.JOB_ADV, P.JOB_EXPERT][P.tierOf(lv)];
       return `<div class="ju-ln">${medal(k)}<div class="ju-grow"><b>${esc(P.JOBS[k].name)} Lv.${lv}</b> ${n || L.length < 2 ? '' : '<em>สายหลัก</em>'}<div class="ju-bar" style="--c:${P.JOBS[k].col}"><i style="width:${max ? 100 : Math.min(100, jp / P.jobNeed(lv) * 100)}%"></i></div><span class="ju-muted">${next ? 'อีก ' + (next - lv) + ' เลเวลถึง ' + P.TIER_TH[P.tierOf(next)] : 'ถึง Expert แล้ว'}</span></div></div>` };
-    return `<div class="ju-now"><h4>${L.length ? 'สายที่เดินอยู่' : 'ยังไม่เลือกสาย'}</h4>${L.map(line).join('')}<p class="ju-hint">${L.length ? 'ชนะแล้วแต้มอาชีพเข้า' + esc(P.JOBS[L[0]].name) + (L.length > 1 ? ' ซึ่งเป็นสายหลัก' : '') + ' · เปลี่ยนอาชีพได้ฟรีนอกการต่อสู้' : 'กดอาวุธบนแท่นเพื่อดูว่าสายนั้นไปต่อทางไหนได้ แล้วกดปุ่มเดินสายทางขวา'}</p></div>
+    return `<div class="ju-now"><h4>${L.length ? 'สายที่เดินอยู่' : 'ยังไม่เลือกสาย'}</h4>${L.map(line).join('')}<p class="ju-hint">${L.length ? 'ชนะแล้วแต้มอาชีพเข้า ' + esc(P.JOBS[L[0]].name) + (L.length > 1 ? ' ซึ่งเป็นสายหลัก' : '') + ' · เปลี่ยนอาชีพได้ฟรีนอกการต่อสู้' : 'กดอาวุธบนแท่นเพื่อดูว่าสายนั้นไปต่อทางไหนได้ แล้วกดปุ่มเดินสายทางขวา'}</p></div>
       <div class="ju-key"><span><i class="ju-orb"></i>ค้นพบแล้ว</span><span><i class="ju-orb q rd">?</i>พร้อมค้นพบ</span><span><i class="ju-orb q">?</i>เงื่อนไขยังไม่ครบ</span></div>`;
   }
   /* the tree opens on what is worn when that line is in it, else on the line itself */

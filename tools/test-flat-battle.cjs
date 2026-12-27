@@ -308,7 +308,7 @@ test('v98.1482 · §37: poison / burn remembers who put it on and the damage ste
 test('v98.1675 · job line cards: worn line needed · Expert only alone · once per battle · new rule keys', () => {
   const mk = (o, foes, al = []) => B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: () => 'normal', cards: true, rng: () => .5, hero: { u: 4, v: 4, weapon: 'sword', stamina: 100, stMax: 100, ...o }, allies: al, monsters: foes || [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }] });
   const put = (st, id) => { const h = st.deck.combat.hand; h[0] = { id, uid: 'x' + Math.random() }; return 0 };
-  let st = mk({}); assert.match(B.combatBlock(st, put(st, 'riposteCut')), /นักรบ/, 'no line worn');
+  let st = mk({}); assert.match(B.combatBlock(st, put(st, 'riposteCut')), /Warrior/, 'no line worn');
   st = mk({ lines: ['warrior'], tier: 1 }); assert.equal(B.combatBlock(st, put(st, 'riposteCut')), ''); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Expert/);
   st = mk({ lines: ['warrior', 'mage'], tier: 2 }); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Expert/, 'never in a mix');
   st = mk({ lines: ['warrior'], tier: 2 }, [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }, { u: 4, v: 5, hp: 200, maxHp: 200, atk: 5 }]);
