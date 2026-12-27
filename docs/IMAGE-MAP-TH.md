@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 4836 ไฟล์ (375.6 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 4960 ไฟล์ (377.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -16,7 +16,7 @@
 ## จำนวนต่อหมวดหมู่
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
-| 🗣 ภาพสนทนา (portrait) | 257 | 30.2 MB | `assets/portraits` 254 · `assets/generated-village` 3 | 121 | 4 |
+| 🗣 ภาพสนทนา (portrait) | 381 | 32.3 MB | `assets/portraits` 378 · `assets/generated-village` 3 | 121 | 4 |
 | 🧑‍🎤 ตัวเอก | 1044 | 27.9 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
 | 👥 ชาวบ้าน / NPC | 543 | 11.1 MB | `assets/village-town` 542 · `assets/generated-village` 1 | 459 | 22 |
 | 🤝 เพื่อนร่วมทีม | 360 | 9.4 MB | `assets/tactics` 196 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
@@ -37,7 +37,7 @@
 ## หมวดย่อยในแต่ละหมวด
 
 ### 🗣 ภาพสนทนา (portrait)
-- ตัวเอก · ชาวบ้าน — 208
+- ตัวเอก · ชาวบ้าน — 332
 - ตัวละครเนื้อเรื่อง (4 อารมณ์) — 46
 - ภาพสนทนาหมู่บ้าน — 3
 
