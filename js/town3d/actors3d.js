@@ -13,7 +13,7 @@
 //   · the party (d.follower) gets the see-through aura behind buildings, like the hero (auraMaterial).
 // v98.1665 · a character with d.key keeps his picture until it can look different: a new picture 30 times a second while d.moving, d.calm ms apart (100) while he stands, at once when d.look
 //   (where he faces, walking or not …) or his size changes. Where he stands is the quad's place, so he still glides at the full rate. Without d.key he is drawn in every frame, as before.
-// v98.1713 · d.still() → { key, bob } when his picture is one that comes back (standing, the pictures of a walk; js/villager-draw.js still): each one is painted and sent to the graphics card
+// v98.1714 · d.still() → { key, bob } when his picture is one that comes back (standing, the pictures of a walk; js/villager-draw.js still): each one is painted and sent to the graphics card
 //   ONCE and shared by everybody who shows it; only the quad moves (bob = map px off the ground). Until then every walker was painted and uploaded in every frame of a slow computer:
 //   about 20 pictures, 11 MB a frame, and that made it slower still (27 Dec 2026: 10 frames a second on a small Radeon). d.draw(g, true) paints such a picture, without the bob.
 //   const A = makeActors(THREE, scene, { aura: true });   A.draw(drawables, { k, ppu, feet, toward, sharp, native, onScreen, sun, right })

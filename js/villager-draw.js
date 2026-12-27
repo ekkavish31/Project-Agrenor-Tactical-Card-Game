@@ -142,7 +142,7 @@
     g.restore();
     fx(g, act, x, y, s, t, ph);
   }
-  /* v98.1713 · the name of the picture draw() would paint now, and `bob` = how far it stands off the ground: whoever shows the same name again can keep the picture and only move it
+  /* v98.1714 · the name of the picture draw() would paint now, and `bob` = how far it stands off the ground: whoever shows the same name again can keep the picture and only move it
      (js/town3d/actors3d.js). Paint it with o.still, without the bob. null = it changes all the time or is not loaded yet: draw it as before */
   const names = new WeakMap(); let named = 0; const nameOf = im => names.get(im) || (names.set(im, ++named), named);
   draw.still = (L, t, o = {}) => { if (!L?.sprite || o.act) return null; const q = spritePose(L, t, o); return q && !(q.proc && !q.hop) ? { key: nameOf(q.P.im) + (q.P.flip ? 'f' : '') + '|' + q.k.toFixed(4) + '|' + q.s.toFixed(4), bob: q.bob } : null };

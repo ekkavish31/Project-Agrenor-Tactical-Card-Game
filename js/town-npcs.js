@@ -64,7 +64,7 @@ function figCache(g,n,p,t,walking,face){try{const k=(window.VillageAssetEdit?.ch
  const bob=walking?0:Math.sin(t*.002+n.phase)*.6;g.drawImage(c,p.x-FIG.FX,p.y-FIG.FY+bob,FIG.W,FIG.H);return true}catch(e){return false}}
 /* v98.1600 · townspeople have their own size factor (TownFolk.LOOKS size) */
 const sizeKey=n=>'npc:'+(FOLK_LIKE[n.look?.sprite]||n.as||n.id),FOLK_LIKE=Object.fromEntries((root.TownFolk?.LOOKS||[]).map(f=>[f.id,f.size]));
-/* v98.1713 · the name of the villager's picture of this moment (js/villager-draw.js still · js/town3d/actors3d.js keeps one picture per name), null while he shines, fades or shows a plate */
+/* v98.1714 · the name of the villager's picture of this moment (js/villager-draw.js still · js/town3d/actors3d.js keeps one picture per name), null while he shines, fades or shows a plate */
 function stillOf(n,t,walking,face){if(n.alpha<.985||hover===n||talking===n||art[n.id]||art[n.id+'-back']||root.Interactables?.isActive('npc:'+n.id)||root.VillageAssetEdit?.drawChar)return null;if(walking&&n.gait!=null)t=n.gait*GAIT_MS;
  return root.VillagerDraw?.still?.(n.look,t,{walking,face,phase:n.phase,gait:walking?n.gait:null,scale:window.VillageAssetEdit?.charScale?.(sizeKey(n))||1,poseAdj:true})||null}
 function drawVillager(g,n,p,t,walking,face,still){if(walking&&n.gait!=null)t=n.gait*GAIT_MS;const sc=(n.small?.72:1)*(window.VillageAssetEdit?.charScale?.(sizeKey(n))||1),h=88*sc,bob=walking?Math.abs(Math.sin(t*.012+n.phase))*4*sc:Math.sin(t*.002+n.phase)*.8,back=face==='NE'||face==='NW',flip=face==='SW'||face==='NW';

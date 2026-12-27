@@ -4,7 +4,7 @@
 // that vanish by it are left out. Leaf cards: fewer of them, grown. Four such lists,
 // the lighter the farther.
 // 27 Dec 2026 (user: 10 frames a second in Fernvale on a small Radeon): the lists start much nearer. Behind the hero the lens softens everything by true distance (js/town3d/clay.js coc:
-// from 14 m on; a circle of 5 cm at 20 m, 11 cm at 30 m, 15 cm at 40 m since v98.1713), and a dot of the screen covers 3 to 5 cm there. Compared with the full models at 1912 x 914: no difference seen.
+// from 14 m on; a circle of 5 cm at 20 m, 11 cm at 30 m, 15 cm at 40 m since v98.1714), and a dot of the screen covers 3 to 5 cm there. Compared with the full models at 1912 x 914: no difference seen.
 // Left in full (skip): shop signs, whose painted face lies so close to the board that a coarse list mixes the two.
 // The plants never got a lighter list: their corners are stored as shares of the model's size, and the cells were not. What stands between the camera and the hero is in full
 // where it is sharp; a roof or a crown so near the camera that the lens blurs it (more than `front` metres before the hero) is drawn lighter too.
@@ -39,7 +39,7 @@ export function merged(THREE, geo, cell, ix = geo.index?.array) {
     const x = Math.round(P[i * ps + po] / cell[0]), y = Math.round(P[i * ps + po + 1] / cell[1]), z = Math.round(P[i * ps + po + 2] / cell[2]); K[i * 3] = x; K[i * 3 + 1] = y; K[i * 3 + 2] = z;
     let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0 & size - 1;
     for (; ; h = h + 1 & size - 1) { const j = T[h]; if (j < 0) { T[h] = i; box[i] = boxes++; break } if (K[j * 3] === x && K[j * 3 + 1] === y && K[j * 3 + 2] === z) { box[i] = box[j]; break } }
-    const s = side[i] = facing(i), k = box[i] * 7 + s; h = (Math.imul(k, 2654435761) ^ Math.imul(of[i], 40503)) >>> 0 & size - 1;   // a corner keeps one point per side it faces: its light stays right · and per piece (v98.1713): a window pane that borrowed a corner of its frame broke into splinters
+    const s = side[i] = facing(i), k = box[i] * 7 + s; h = (Math.imul(k, 2654435761) ^ Math.imul(of[i], 40503)) >>> 0 & size - 1;   // a corner keeps one point per side it faces: its light stays right · and per piece (v98.1714): a window pane that borrowed a corner of its frame broke into splinters
     for (; ; h = h + 1 & size - 1) { const j = T2[h]; if (j < 0) { T2[h] = rep[i] = i; break } if (box[j] === box[i] && side[j] === s && of[j] === of[i]) { rep[i] = j; break } }
   }
   const out = new ix.constructor(ix.length); let m = 0;
