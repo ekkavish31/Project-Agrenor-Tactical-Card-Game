@@ -60298,7 +60298,12 @@
    "artRevision": "v98.1696",
    "renderHeight": 1,
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-walk",
@@ -60346,7 +60351,12 @@
    "artRevision": "v98.1696",
    "renderHeight": 1,
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-windup",
@@ -60392,7 +60402,12 @@
    "usedIn": "สนามต่อสู้",
    "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
    "artRevision": "v98.1696",
-   "renderHeight": 1
+   "renderHeight": 1,
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-strike",
@@ -60440,7 +60455,12 @@
    "artRevision": "v98.1696",
    "renderHeight": 1,
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-hit",
@@ -60486,7 +60506,12 @@
    "usedIn": "สนามต่อสู้",
    "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
    "artRevision": "v98.1696",
-   "renderHeight": 1
+   "renderHeight": 1,
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-se-down",
@@ -60532,7 +60557,12 @@
    "usedIn": "สนามต่อสู้",
    "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
    "artRevision": "v98.1696",
-   "renderHeight": 1
+   "renderHeight": 1,
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-idle",
@@ -60580,7 +60610,12 @@
    "artRevision": "v98.1696",
    "renderHeight": 1,
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-walk",
@@ -60628,7 +60663,12 @@
    "artRevision": "v98.1696",
    "renderHeight": 1,
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-windup",
@@ -60674,7 +60714,12 @@
    "usedIn": "สนามต่อสู้",
    "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
    "artRevision": "v98.1696",
-   "renderHeight": 1
+   "renderHeight": 1,
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-strike",
@@ -60722,7 +60767,12 @@
    "artRevision": "v98.1696",
    "renderHeight": 1,
    "qaStatus": "reviewed-static",
-   "qaCheckedAt": "2026-11-13"
+   "qaCheckedAt": "2026-11-13",
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-hit",
@@ -60768,7 +60818,12 @@
    "usedIn": "สนามต่อสู้",
    "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
    "artRevision": "v98.1696",
-   "renderHeight": 1
+   "renderHeight": 1,
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-pest-ne-down",
@@ -60814,7 +60869,12 @@
    "usedIn": "สนามต่อสู้",
    "note": "ชีทเดียว 4 ช่อง: ยืน · เงื้อ · โจมตี · ล้ม",
    "artRevision": "v98.1696",
-   "renderHeight": 1
+   "renderHeight": 1,
+   "normalization": {
+    "commonScale": 1,
+    "sharedAcross": "all poses and both views (one sheet, 512 px cells)",
+    "baseline": 0.9375
+   }
   },
   {
    "id": "enemy-anim-goat-se-run",
