@@ -25,7 +25,7 @@
 #jobsUI .ju-body{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:16px}
 #jobsUI .ju-left{display:flex;flex-direction:column;gap:8px;min-width:0}
 #jobsUI .ju-stage{position:relative;aspect-ratio:1240/1060;border-radius:12px;overflow:hidden;border:3px solid #7a5526;box-shadow:inset 0 0 0 2px #e3bd6a,inset 0 0 60px #120a18cc,0 3px 10px #0005;background:radial-gradient(75% 60% at 50% 46%,#7f8fb0 0,#4c5a80 45%,#241f3c 100%)}
-#jobsUI .ju-stage>img.bg{position:absolute;inset:0;width:100%;height:100%}
+#jobsUI .ju-scene{position:absolute;inset:0;transform:scale(.94);transform-origin:50% 100%}#jobsUI .ju-scene>img.bg{position:absolute;inset:0;width:100%;height:100%}
 #jobsUI .ju-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #jobsUI .ju-stage svg{--k:.5}#jobsUI .ju-stage svg.p2{--k:.75}#jobsUI .ju-stage svg.p3{--k:1}
 #jobsUI .ju-stage svg :is(.spill,.fall,.wide,.mid,.plate,.pool,.ring,.col,.veil,.mote){mix-blend-mode:screen}#jobsUI .ju-stage svg .spill{filter:blur(10px);opacity:calc(var(--k)*.62)}
@@ -39,9 +39,9 @@
 #jobsUI .ju-line:hover img{filter:brightness(1.18) drop-shadow(0 0 6px #ffe9a0)}#jobsUI .ju-line.off img{filter:brightness(.72) saturate(.75)}#jobsUI .ju-line.lock img{filter:grayscale(1) brightness(.5)}
 #jobsUI .ju-line.worn img{filter:drop-shadow(0 0 7px #ffdf7a) drop-shadow(0 0 16px #ffb93a99);animation:juBob 1.6s ease-in-out infinite alternate}#jobsUI .ju-line.sel img{filter:brightness(1.1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fff)}
 #jobsUI .ju-line:focus-visible{outline:2px solid #ffe9a0;outline-offset:2px}
-#jobsUI .ju-tag{position:absolute;transform:translate(-50%,0);padding:1px 9px 2px;border-radius:999px;background:#2a1c10e6;border:1px solid #d9a441;color:#fff3d6;font-size:12.5px;line-height:1.35;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px #000}#jobsUI .ju-tag.worn{background:linear-gradient(#a8331f,#7a1f12);border-color:#ffe29a}#jobsUI .ju-tag.lock{opacity:.7}#jobsUI .ju-tag b{color:#ffe29a}
+#jobsUI .ju-tag{position:absolute;transform:translate(-50%,0);padding:1px 9px 2px;border-radius:999px;background:#2a1c10e6;border:1px solid #d9a441;color:#fff3d6;font-size:13.3px;line-height:1.35;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px #000}#jobsUI .ju-tag.worn{background:linear-gradient(#a8331f,#7a1f12);border-color:#ffe29a}#jobsUI .ju-tag.lock{opacity:.7}#jobsUI .ju-tag b{color:#ffe29a}
 #jobsUI .ju-hero{position:absolute;height:55%;transform:translate(-50%,-81.7%);pointer-events:none;filter:drop-shadow(0 5px 3px #0007)}
-#jobsUI .ju-name{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2;pointer-events:none}#jobsUI .ju-name b{display:block;min-width:270px;padding:8px 52px 13px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:24px;line-height:1.35;text-shadow:0 2px 2px #4a1208}
+#jobsUI .ju-name{position:absolute;left:50%;top:.8%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2;pointer-events:none}#jobsUI .ju-name b{display:block;min-width:270px;padding:8px 52px 13px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:24px;line-height:1.35;text-shadow:0 2px 2px #4a1208}
 #jobsUI .ju-row{display:flex;gap:10px;align-items:center}#jobsUI .ju-grow{flex:1;min-width:0}
 #jobsUI .ju-medal{flex:none;width:66px;height:66px;filter:drop-shadow(0 2px 3px #0006)}
 #jobsUI .ju-bar{height:9px;border-radius:5px;background:#5a3c1a33;border:1px solid #8b6a3a77;overflow:hidden}#jobsUI .ju-bar i{display:block;height:100%;background:var(--c,#d49a30)}
@@ -86,8 +86,8 @@
     guardian: { foot: [228, 572, 103, 53], top: [225, 531, 90, 45], disc: [225, 525, 78, 39] }, rogue: { foot: [1012, 572, 103, 53], top: [1015, 531, 90, 45], disc: [1015, 525, 78, 39] },
     mage: { foot: [397, 811, 117, 68], top: [395, 766, 102, 58], disc: [395, 759, 89, 50] }, cleric: { foot: [843, 811, 117, 68], top: [845, 766, 102, 58], disc: [845, 759, 89, 50] }, dais: { foot: [620, 574, 148, 76], top: [620, 562, 143, 73] } };
   const GLOW = { warrior: '#ff4a36', ranger: '#4fe05c', guardian: '#3fa2ff', rogue: '#a9b8f2', mage: '#a35cff', cleric: '#ffc23c' };
-  /* where each name stands: on the outer edge, clear of the beams [x, y] */
-  const TAG = { warrior: [226, 262], ranger: [1018, 262], guardian: [138, 652], rogue: [1102, 652], mage: [380, 884], cleric: [860, 884] };
+  /* where each name stands, close to its plinth and clear of the beams [x, y of its top]: over the weapon for the two at the back, just under the plate for the others */
+  const TAG = { warrior: [439, 130], ranger: [832, 130], guardian: [225, 576], rogue: [1015, 576], mage: [395, 822], cleric: [845, 822] };
   /* the light of the lines worn, in two sheets: back = under the props and the hero, front = the thin veil before the hero. The stage darkens a little so the light has something to stand out from.
      A beam runs from the plate's rim to the rim of the dais, aimed from centre to centre. power 3 / 2 / 1 = how bright: one line alone 3 as an Expert (2 Advance, 1 Basic) · two lines 2 · three lines 1.
      The dais takes the colours of the lines, each from the side of its own plinth. */
@@ -116,7 +116,7 @@
     const wall = f => f ? `M${X - D[2]} ${Y}A${D[2]} ${D[3]} 0 0 0 ${X + D[2]} ${Y}V${Y - DH}A${D[2]} ${D[3]} 0 0 1 ${X - D[2]} ${Y - DH}Z` : `M${X - D[2]} ${Y}A${D[2]} ${D[3]} 0 0 1 ${X + D[2]} ${Y}V${Y - DH}A${D[2]} ${D[3]} 0 0 0 ${X - D[2]} ${Y - DH}Z`;
     const motes = (s, w, h, c, n, seed) => Array.from({ length: n }, (_, i) => { const a = (i * 2.4 + seed) % 6.28, q = .35 + (i * .37 + seed * .1) % .6; return `<circle class="mote" cx="${R(s[0] + Math.cos(a) * w * q)}" cy="${R(s[1] + Math.sin(a) * h * q)}" r="${i % 3 ? 2.6 : 4}" fill="${c}" style="animation-delay:${-(i * .73 + seed).toFixed(2)}s"/>` }).join('');
     const svg = (c, x) => `<svg class="p${power} ${c}" viewBox="0 0 1240 1060">${x}</svg>`;
-    return { back: svg('back', `<defs>${defs}${masks}${veilG}</defs><rect class="night" width="1240" height="1060" fill="url(#juNight)"/>
+    return { back: svg('back', `<defs>${defs}${masks}${veilG}</defs><rect class="night" x="-200" y="-300" width="1640" height="1560" fill="url(#juNight)"/>
       <g class="spill">${L.map(k => { const f = SPOT[k].foot; return el([f[0], f[1] + 6, f[2] * 2.1, f[3] * 2.1], `fill="url(#juC-${k})"`) }).join('')}${L.map(k => wash(k, 1.75)).join('')}</g>
       ${L.map(beam).join('')}<g class="pool"><g clip-path="url(#juTop)">${L.map(k => wash(k)).join('')}</g></g>${el(D, 'class="ring" stroke="url(#juV)"')}${el(D, 'class="rim"')}<path class="veil" fill="url(#juV)" mask="url(#juMD)" d="${wall(false)}"/>${L.map(plate).join('')}`),
       front: svg('front', `<path class="veil" fill="url(#juV)" mask="url(#juMD)" d="${wall(true)}"/>${L.map((k, i) => motes(SPOT[k].disc, SPOT[k].disc[2], SPOT[k].disc[3], GLOW[k], 3 + power * 2, i + 1)).join('')}${L.map((k, i) => motes(D, D[2], D[3], GLOW[k], one ? 9 : 5, i + 4)).join('')}`) };
@@ -147,8 +147,8 @@
     const prop = id => { const [x, y, w] = PROP[id], why = P.jobWhy(g, id); return `<button class="ju-line ${why ? 'lock' : L.includes(id) ? 'worn' : 'off'} ${id === sel ? 'sel' : ''}" data-sel="${id}" style="left:${x}%;top:${y}%;width:${w}%" aria-label="${esc(P.JOBS[id].name)}" title="${esc(P.JOBS[id].name + (why ? ' · ' + why : ' · Lv.' + lv(id)) + ' · ดูเส้นทาง')}"><img src="assets/ui/jobs/line-${id}.webp" alt=""></button>` };
     const tag = id => { const [x, y] = TAG[id], why = P.jobWhy(g, id); return `<span class="ju-tag ${why ? 'lock' : L.includes(id) ? 'worn' : ''}" style="left:${x / 12.4}%;top:${y / 10.6}%">${why ? '🔒 ' : ''}${esc(P.JOBS[id].name)}${why ? '' : ' <b>Lv.' + lv(id) + '</b>'}</span>` };
     const all = Object.keys(PROP), light = lights(L, P.tierOf(P.jobLevel(g, L[0])));
-    return `<div class="ju-stage"><img class="bg" src="assets/ui/jobs/stage-plain.webp" alt="">${light.back}${all.filter(k => !FRONT.includes(k)).map(k => prop(k)).join('')}
-      <canvas class="ju-hero" width="${HERO_W * 2}" height="${HERO_H * 2}" style="left:50%;top:53.4%"></canvas>${light.front}${FRONT.map(prop).join('')}${all.map(tag).join('')}
+    return `<div class="ju-stage"><div class="ju-scene"><img class="bg" src="assets/ui/jobs/stage-plain.webp" alt="">${light.back}${all.filter(k => !FRONT.includes(k)).map(k => prop(k)).join('')}
+      <canvas class="ju-hero" width="${HERO_W * 2}" height="${HERO_H * 2}" style="left:50%;top:53.4%"></canvas>${light.front}${FRONT.map(prop).join('')}${all.map(tag).join('')}</div>
       <div class="ju-name"><b>${esc(P.className(g))}</b></div></div>`;
   }
   const cardText = id => (window.CardLore?.get?.('a-' + id)?.use || '');
