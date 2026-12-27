@@ -65,7 +65,7 @@ assert.equal(kierFrames.length, 16);
 for (const frame of kierFrames) {
   assert.equal(frame.reference, kierIdle.file);
   assert.equal(frame.headReferenceSha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,kierIdle.file))).digest('hex'));
-  assert.equal(frame.artRevision, 'v98.1632');
+  assert.ok(['v98.1632', 'v98.1721'].includes(frame.artRevision), frame.file);   // v98.1721: the heads look straight ahead (tools/characters/head-up.py)
 }
 for (const clip of Object.values(manifest.studioAllyWalks.kier)) for (const frame of clip.frames) {
   const src = manifest.assets.find(a => a.id === frame.assetId)?.file || frame.src;
