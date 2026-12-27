@@ -1,0 +1,6 @@
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');const T={'.html':'text/html','.js':'text/javascript','.glb':'model/gltf-binary','.webp':'image/webp'};
+const s=http.createServer((q,r)=>{const f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(8811,async()=>{
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:1240,height:1240}});p.on('console',m=>console.log(m.text().slice(0,200)));p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://127.0.0.1:8811/stage.html');await p.waitForFunction('window.DONE',null,{timeout:90000});const save=async(n,f)=>fs.writeFileSync(__dirname+'/'+n+'.png',Buffer.from((await p.evaluate(f)).split(',')[1],'base64'));
+for(const w of process.argv.slice(2)){w.startsWith('m-')?await save(w,`medal('${w.slice(2)}')`):await save(w,`snap('${w}')`)}
+fs.writeFileSync(__dirname+'/info.json',await p.evaluate('JSON.stringify(INFO)'));await b.close();s.close()});
