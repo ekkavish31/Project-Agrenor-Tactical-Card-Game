@@ -134,7 +134,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   }
   const put = (g, comp) => { g.globalCompositeOperation = comp; g.drawImage(RR.domElement, 0, 0, g.canvas.width, g.canvas.height) }, MANY = 4;
   /* one spell: drawn, then the pixels where the ground stops it get back what was there before */
-  let drawn = 0;   /* v98.1696 · how often a cut used the shared canvas (RR.domElement): the pieces kept there by fronts() (js/field-live-gl.js) are gone after it */
+  let drawn = 0;   /* v98.1697 · how often a cut used the shared canvas (RR.domElement): the pieces kept there by fronts() (js/field-live-gl.js) are gone after it */
   function cutOne(g, c, draw) {
     const cv = g.canvas; if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height }
     sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0); window.FieldImpact.dim = 0; draw(); aim(c);
