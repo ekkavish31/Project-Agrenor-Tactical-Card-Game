@@ -90,7 +90,7 @@ function drawVillager(g,n,p,t,walking,face){if(walking&&n.gait!=null)t=n.gait*GA
 /* ---------- movement ---------- */
 let npcs=null,last=0,talking=null,hover=null;
 function target(stop){const v=V();if(stop in EXIT_IDX){const e=v.getExits()[EXIT_IDX[stop]];return e?{u:e.u,v:e.v}:null}const L=v.getLocations(),o=L.find(o=>o.id===stop)||(LIFE?.placeKind?L.find(o=>LIFE.placeKind(o.id,o.name||'')===stop):null);return o?v.door(o):null}   /* v97.40 · a schedule may name a kind of place (e.g. 'guild') built in the editor under its own id */
-function init(){const v=V();if(!v)return false;npcs=ROSTER.map((n,i)=>{let start;if(n.fixed){const e=v.getExits()[EXIT_IDX[n.home]];start={u:e.u-1.5,v:e.v+1.5};const s=snap(start);if(s)start=s}else start=n.folk&&folkSpot({u:1e6,v:1e6})||target(n.home)||target('square');const asleep=n.folk&&(h=>h>=21||h<6)(clockHour())&&folkSleeps(n);return {...n,inside:asleep?n.home:null,enter:null,alpha:1,u:start.u,v:start.v,path:[],wait:1+i*.6,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}});return true}
+function init(){const v=V();if(!v)return false;npcs=ROSTER.map((n,i)=>{let start;if(n.fixed){const e=v.getExits()[EXIT_IDX[n.home]];start={u:e.u-1.5,v:e.v+1.5};const s=snap(start);if(s)start=s}else start=target(n.home)||target('square');if(n.folk)return folkStart(n,i,clockHour());return {...n,inside:null,enter:null,alpha:1,u:start.u,v:start.v,path:[],wait:1+i*.6,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}});return true}
 function snap(p){const v=V();for(let r=0;r<=6;r+=.5)for(let a=0;a<8;a++){const q={u:p.u+Math.cos(a/8*Math.PI*2)*r,v:p.v+Math.sin(a/8*Math.PI*2)*r};if(!v.blocked(q.u,q.v))return q}return null}
 function update(dt){if(!npcs&&!init())return;const v=V(),h=v.getHero(),fs0=performance.now();   /* v98.620 · fs0: villagers that want to plan a walk stop asking once this frame has used 10 ms — the rest try again a moment later (no pile-up of searches in one frame) */
  for(const n of npcs){n.alpha+=((n.inside?0:1)-n.alpha)*Math.min(1,dt*5);
@@ -116,33 +116,45 @@ function desire(n,hour){const p=n.life,S=lifeSave;
  for(const [a,b,at] of p.sched||[])if(hour>=a&&hour<b)return at==='home'?(LIFE.homeOf(p)||'inn'):at;
  return LIFE.homeOf(p)||'inn'}
 function nearSquare(){const v=V(),c=target('square');if(!c)return null;let any=null;for(let i=0;i<16;i++){const q={u:c.u+(Math.random()-.5)*8,v:c.v+(Math.random()-.5)*8};if(v.blocked(q.u,q.v))continue;any=any||q;if(!root.CrowdSep||CrowdSep.free(q.u,q.v,.5))return q}return any||c}   /* v98.1187 · prefers a spot nobody is standing on */
-function lifeGo(n,want){const v=V();n.goal=want;n.enter=null;n.leaveTown=false;
+function lifeGo(n,want){const v=V();n.spot=null;routine()?.leave(n);n.goal=want;n.enter=null;n.leaveTown=false;
  if(want===null){n.hidden=true;n.inside=null;n.path=[];return}
  if(n.hidden&&want!=='gone'){const h=(n.life?.visit?target(n.life.gate||'east'):null)||target(n.home)||target('square');if(h){n.u=h.u;n.v=h.v}}   // v94: visitors walk in through their gate
  n.hidden=false;
  if(n.inside){const d=target(n.inside);if(d){n.u=d.u;n.v=d.v}n.inside=null}
- const room=want!=='square'&&want!=='gone',tgt=want==='gone'?target(n.life?.gate||'east'):want==='square'?nearSquare():target(want);
+ const room=want!=='square'&&want!=='gone',tgt=want==='gone'?target(n.life?.gate||'east'):want==='square'?(n.spot=routine()?.square(n)||null)||nearSquare():target(want);
  if(!tgt){n.inside=room?want:null;n.hidden=!room;return}
  n.path=v.findPath({u:n.u,v:n.v},tgt);
  if(!n.path.length){if(room)n.inside=want;else if(want==='gone')n.hidden=true;else{n.u=tgt.u;n.v=tgt.v}return}
  n.enter=room?want:null;n.leaveTown=want==='gone'}
-/* v98.1600 · the unnamed townspeople of Fernvale: from door to door and across the square, mostly around where the hero is (so the street he is in is busy), at night most of them are at home */
-const FOLK_NEAR=15,folkSleeps=n=>+/\d+$/.exec(n.id)[0]%5!==0;   /* four of five are at home at night */
-function folkSpot(n){const v=V(),h=v.getHero();if(Math.random()<.35){const L=v.getLocations().filter(o=>!(o.id in EXIT_IDX)),o=L[Math.floor(Math.random()*L.length)],d=o&&target(o.id);if(d&&Math.hypot(d.u-h.u,d.v-h.v)<FOLK_NEAR*2)return{...d,room:o.id!=='square'&&Math.random()<.5?o.id:null}}
- const c=!n.lost&&Math.random()<.75?h:target('square')||h;for(let i=0;i<14;i++){const q={u:c.u+(Math.random()-.5)*FOLK_NEAR*2,v:c.v+(Math.random()-.5)*FOLK_NEAR*2};if(v.blocked(q.u,q.v)||Math.hypot(q.u-n.u,q.v-n.v)<6||root.CrowdSep&&!CrowdSep.free(q.u,q.v,.6))continue;return q}return null}
-function folkStep(n,dt,hour,fs0){const night=hour>=21||hour<6,home=night&&folkSleeps(n);
- if(n.inside){n.wait-=dt;if(home){n.wait=Math.max(n.wait,2+Math.random()*8);return}if(n.wait<=0){const d=target(n.inside);if(d){n.u=d.u;n.v=d.v}n.inside=null;n.wait=.3}return}
- if(n.path.length){walkStep(n,dt);if(!n.path.length){if(n.enter){n.inside=n.enter;n.enter=null;n.wait=4+Math.random()*10}else n.wait=Math.random()<.6?.2+Math.random()*.8:2+Math.random()*5}return}
- n.wait-=dt;if(n.wait>0)return;if(performance.now()-fs0>10){n.wait=.04;return}   /* same limit as the villagers: one frame never plans many walks */
- const q=folkSpot(n);if(!q){n.wait=1;return}n.path=V().findPath({u:n.u,v:n.v},q);n.enter=n.path.length&&(q.room||home)?q.room||null:null;n.lost=!n.path.length;if(n.lost)n.wait=2+Math.random()*2}   /* no way there (the hero is outside the wall, on another bank …): next time around the square, and not at once — a failed search is the dear one */
+/* v98.1701 · the unnamed townspeople live by the hour (js/town-routine.js): every walk ends at a door or at a thing he has to do there, he faces it and stays a while. Before, they walked to random patches of ground round the hero. */
+let ROUTINE=null,hourWas=null;
+function routine(){if(ROUTINE||!root.TownRoutine)return ROUTINE;const v=V(),S=root.TownSpots,heart=S?.heart||target('square')||{u:0,v:0};
+ return ROUTINE=TownRoutine.create({spots:S?.spots?.length?S.spots:TownRoutine.fromPlaces(v.getLocations(),v.door,heart,v.blocked,(id,name)=>root.VillageLife?.placeKind?.(id,name||'')||id),heart,cell:root.V3DShim?.CELL||.57,hero:()=>v.getHero(),blocked:(u,q)=>!!v.blocked(u,q),rain:()=>{try{return root.Weather?.on?root.Weather.town(root.TownMaps?.on?root.TownMaps.id:'fernvale').rain:0}catch(e){return 0}}})}
+/* put him where he is at this hour (the town opens, or the clock jumps): in a house, or at his work with part of it done */
+function folkPut(n,hour){const R=routine(),g=R.next(n,hour);n.path=[];n.enter=null;n.spot=null;n.inside=null;n.wait=1;if(!g)return n;n.u=g.u;n.v=g.v;n.wait=g.stay*Math.random();if(g.room){n.inside=g.room;n.out={u:g.u,v:g.v}}else{n.spot=g;R.arrive(n);if(Math.random()<.45)n.wait=Math.random()*3}return n}
+function folkStart(n,i,hour){return folkPut({...n,hidden:false,alpha:0,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9,u:0,v:0},hour)}
+/* two-way traffic: everybody keeps a little to the right of the way, so people who meet pass each other instead of walking in one file */
+function keepRight(n,P){if(P.length<2)return P;const v=V(),m=root.V3DShim?.CELL||.57,off=(.25+(n.phase*.37%1)*.35)/m,clear=(a,b)=>{const l=Math.hypot(b.u-a.u,b.v-a.v),k=Math.max(1,Math.ceil(l*m/.5));for(let i=1;i<=k;i++)if(v.blocked(a.u+(b.u-a.u)*i/k,a.v+(b.v-a.v)*i/k))return false;return true};
+ let a={u:n.u,v:n.v};const out=[];for(let i=0;i<P.length-1;i++){const b=P[i],c=P[i+1],du=c.u-a.u,dv=c.v-a.v,l=Math.hypot(du,dv)||1,q={u:b.u-dv/l*off,v:b.v+du/l*off},use=clear(a,q)&&clear(q,c)?q:b;out.push(use);a=use}out.push(P[P.length-1]);return out}
+const standFace=(n,s)=>{if(!s||s.fu==null)return;const du=s.fu-n.u,dv=s.fv-n.v;if(Math.hypot(du,dv)>.05)n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv)};
+function folkStep(n,dt,hour,fs0){const R=routine();if(!R||n.stay&&!n.path.length)return;
+ if(n.path.length){walkStep(n,dt,R.fast(n));if(!n.path.length){n.late=false;n.wait=n.spot?.stay??2;if(n.enter){n.inside=n.enter;n.out={u:n.u,v:n.v};n.enter=null}else R.arrive(n)}return}
+ if(!n.inside)standFace(n,n.spot);
+ n.wait-=dt;if(!n.late&&R.due(n,hour)){n.late=true;n.wait=Math.min(n.wait,Math.random()*14)}   /* the hour of the next thing: people leave one by one, not all in the same second */
+ if(n.wait>0)return;if(performance.now()-fs0>10){n.wait=.04;return}   /* one frame never plans many walks */
+ const g=R.next(n,hour);n.late=false;if(!g){n.wait=3;return}if(n.inside){if(g.room===n.inside){n.wait=g.stay;return}if(n.out){n.u=n.out.u;n.v=n.out.v}n.inside=null}
+ n.spot=g;const p=V().findPath({u:n.u,v:n.v},g);if(!p.length){R.leave(n);n.spot=null;n.wait=2+Math.random()*3;return}   /* no way there: something else a moment later (a failed search is the dear one) */
+ n.enter=g.room||null;n.path=keepRight(n,p)}
 /* v98.1644 · legs follow the ground: a walker's step cycle (two steps) covers STRIDE metres, however fast he goes. n.gait = cycles walked so far; drawVillager turns it into the time the walk pictures ask for. */
 const STRIDE=1.25,GAIT_MS=Math.PI*2/.012;
 function gaits(dt){const m=root.V3DShim?.CELL||.57;for(const n of npcs||[]){const d=n._gu==null?0:Math.hypot(n.u-n._gu,n.v-n._gv)*m;n._gu=n.u;n._gv=n.v;if(n.path.length&&d<dt*8+.05)n.gait=(n.gait||0)+d/(STRIDE*(n.small?.7:1))}}
-function walkStep(n,dt){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells({id:n.id,speed:1.9})*n.speed/1.9:n.speed)*(root.Village25D?.speedAt?.(n.u,n.v)||1);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);if(len<=st){n.u=b.u;n.v=b.v;n.path.shift()}else{n.u+=du/len*st;n.v+=dv/len*st}}
+/* v98.1701 · he is there: people coming and going at one door pushed each other off the exact spot and stood there in a heap for hours. A step short of the door is enough to go in; no nearer to the next point for 4 s → he goes past it */
+function reached(n,len,st,dt){if(len<=st)return true;const m=root.V3DShim?.CELL||.57,last=n.path.length===1;if(len*m<(last?n.enter||n.leaveTown?1.2:.12:.4))return true;if(n._b!==n.path[0]||len<n._bl-.05/m){n._b=n.path[0];n._bl=len;n._bt=0}else if((n._bt+=dt)>4&&(!last||len*m<2.5))return true;return false}
+function walkStep(n,dt,fast=1){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells({id:n.id,speed:1.9})*n.speed/1.9:n.speed)*fast*(root.Village25D?.speedAt?.(n.u,n.v)||1);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);if(reached(n,len,st,dt)){if(len<=st){n.u=b.u;n.v=b.v}n.path.shift()}else{n.u+=du/len*st;n.v+=dv/len*st}}
 function lifeInit(){const v=V();if(!v)return false;const hour=clockHour();lifeSave=LIFE.save();
- npcs=ROSTER.map((n,i)=>{if(n.folk){const night=hour>=21||hour<6,s=folkSpot({u:1e6,v:1e6})||target('square')||{u:0,v:0};return {...n,inside:night&&folkSleeps(n)?'square':null,hidden:false,enter:null,alpha:0,u:s.u,v:s.v,path:[],wait:Math.random()*2.5,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}}
-  const want=desire(n,hour),d=want&&want!=='gone'?(want==='square'?nearSquare():target(want)):null,s=d||target(n.home)||target('square')||{u:0,v:0};
-  return {...n,goal:want,inside:want&&want!=='square'&&want!=='gone'&&d?want:null,hidden:!want||want==='gone'||!d,enter:null,alpha:0,u:s.u,v:s.v,path:[],wait:2+Math.random()*6,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}});return true}
+ npcs=ROSTER.map((n,i)=>{if(n.folk)return folkStart(n,i,hour);
+  const want=desire(n,hour),sq=want==='square'?routine()?.square(n)||null:null,d=want&&want!=='gone'?(want==='square'?sq||nearSquare():target(want)):null,s=d||target(n.home)||target('square')||{u:0,v:0};
+  if(sq)routine().arrive(n);return {...n,spot:sq,goal:want,inside:want&&want!=='square'&&want!=='gone'&&d?want:null,hidden:!want||want==='gone'||!d,enter:null,alpha:0,u:s.u,v:s.v,path:[],wait:sq?sq.stay*Math.random():2+Math.random()*6,stop:-1,face:'SE',phase:i*1.7,speed:(n.speed||1)*1.9}});return true}
 function lifeUpdate(dt){if(!npcs&&!lifeInit())return;const v=V(),h=v.getHero(),hour=clockHour(),now=performance.now(),fs0=now;
  if(now>lifeSaveAt){lifeSaveAt=now+2000;lifeSave=LIFE.save();const done=MIND()?.tick?.(lifeSave);if(done?.length){LIFE.writeSave(lifeSave)}}
  for(const n of npcs){n.alpha+=((n.inside||n.hidden?0:1)-n.alpha)*Math.min(1,dt*5);
@@ -151,8 +163,8 @@ function lifeUpdate(dt){if(!npcs&&!lifeInit())return;const v=V(),h=v.getHero(),h
   if(n===talking){const du=h.u-n.u,dv=h.v-n.v;n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);continue}
   const want=desire(n,hour);if(want!==n.goal){lifeGo(n,want);continue}
   if(n.path.length){const b=n.path[0],du=b.u-n.u,dv=b.v-n.v,len=Math.hypot(du,dv),st=dt*(root.WalkSpeed?WalkSpeed.npcCells(n):n.speed)*(root.Village25D?.speedAt?.(n.u,n.v)||1);n.face=root.WalkSpeed?WalkSpeed.dir.face(n,du,dv):faceOf(du,dv);
-   if(len<=st){n.u=b.u;n.v=b.v;n.path.shift();if(!n.path.length){if(n.enter){n.inside=n.enter;n.enter=null}else if(n.leaveTown)n.hidden=true;n.wait=3+Math.random()*6}}else{n.u+=du/len*st;n.v+=dv/len*st}continue}
-  if(n.goal==='square'&&!n.inside&&!n.hidden){n.wait-=dt;if(n.wait<=0&&performance.now()-now>10)n.wait=.04;if(n.wait<=0){const q=nearSquare();if(q)n.path=v.findPath({u:n.u,v:n.v},q);n.wait=4+Math.random()*8}}}
+   if(reached(n,len,st,dt)){if(len<=st){n.u=b.u;n.v=b.v}n.path.shift();if(!n.path.length){if(n.enter){n.inside=n.enter;n.enter=null}else if(n.leaveTown)n.hidden=true;n.wait=n.spot?.stay??3+Math.random()*6;if(n.spot)routine().arrive(n)}}else{n.u+=du/len*st;n.v+=dv/len*st}continue}
+  if(n.goal==='square'&&!n.inside&&!n.hidden){standFace(n,n.spot);n.wait-=dt;if(n.wait<=0&&performance.now()-now>10)n.wait=.04;if(n.wait<=0){const q=(n.spot=routine()?.square(n)||null)||nearSquare();if(q)n.path=v.findPath({u:n.u,v:n.v},q);n.wait=4+Math.random()*8}}}
  /* v94.03 · two villagers standing close together near the hero now and then talk to each other out loud (same scenes as indoors) */
  if(now>sceneAt&&MIND()&&!scenePlaying){sceneAt=now+20000+Math.random()*15000;const per=root.VillageClock?.period(hour)||'day',idle=npcs.filter(n=>!n.folk&&!n.inside&&!n.hidden&&!n.path?.length&&n!==talking&&Math.hypot(n.u-h.u,n.v-h.v)<16);
   let pair=null;for(const a of idle){const b=idle.find(x=>x!==a&&Math.hypot(x.u-a.u,x.v-a.v)<3);if(b){pair=[a,b];break}}
@@ -171,11 +183,12 @@ function sayBubble(g,n,p,placed){const top=p.y-HEAD(n)-LIFT,E=root.NpcEmote;if(E
 let folkSayAt=0;
 function folkSay(now){const F=root.TownFolk;if(!F||now<folkSayAt)return;folkSayAt=now+2200+Math.random()*2600;const h=V().getHero(),near=npcs.filter(n=>n.crowd&&!n.quiet&&!n.inside&&!n.hidden&&n.alpha>.5&&Math.hypot(n.u-h.u,n.v-h.v)<12);
  if(near.filter(n=>n.say&&now<n.say.until).length>=3)return;const idle=near.filter(n=>!(n.say&&now<n.say.until+9000)),n=idle[Math.floor(Math.random()*idle.length)];if(!n)return;
- const said=near.map(x=>x.say?.txt),txt=F.line(root.VillageClock?.period(clockHour())||'day',Math.random(),TOWN_REALM);if(!said.includes(txt)){n.say={txt,until:now+3200};n.emote=null}}
+ const R=ROUTINE,m=R?.mates(n)||[],o=m.length&&npcs.find(x=>x.id===m[Math.floor(Math.random()*m.length)]&&x.crowd);if(o){const c=TownRoutine.CHAT[Math.floor(Math.random()*TownRoutine.CHAT.length)];n.say={txt:c[0],until:now+2600};n.emote=null;setTimeout(()=>{if(R.mates(o).includes(n.id)&&!o.inside){o.say={txt:c[1],until:performance.now()+2800};o.emote=null}},2400);folkSayAt+=2400;return}   /* v98.1701 · two who met: one asks, the other answers */
+ const said=near.map(x=>x.say?.txt),per=root.VillageClock?.period(clockHour())||'day',txt=Math.random()<.7&&R?.line(n,Math.random(),per)||F.line(root.VillageClock?.period(clockHour())||'day',Math.random(),TOWN_REALM);if(!said.includes(txt)){n.say={txt,until:now+3200};n.emote=null}}
 /* a villager who is not speaking now and then shows a small emoji (hums, thinks, waves at the hero) */
 let emoteAt=0;
 function emoteTick(now){if(now<emoteAt||!npcs||!root.NpcEmote)return;folkSay(now);emoteAt=now+(npcs.some(n=>n.folk||n.crowd)?1100+Math.random()*1300:2600+Math.random()*2600);const h=V().getHero(),per=root.VillageClock?.period(clockHour())||'day';const near=npcs.filter(n=>!n.quiet&&!n.inside&&!n.hidden&&n!==talking&&n.alpha>.5&&!(n.say&&now<n.say.until)&&!(n.emote&&now<n.emote.until)&&Math.hypot(n.u-h.u,n.v-h.v)<13);const n=near[Math.floor(Math.random()*near.length)];if(!n)return;
- n.emote={e:NpcEmote.idle({walking:n.path.length>0,period:per,near:Math.hypot(n.u-h.u,n.v-h.v)<2.6}),t0:now,until:now+2300}}
+ n.emote={e:n.crowd&&!n.path.length&&Math.random()<.6&&ROUTINE?.emo(n)||NpcEmote.idle({walking:n.path.length>0,period:per,near:Math.hypot(n.u-h.u,n.v-h.v)<2.6}),t0:now,until:now+2300}}
 function emotePop(g,n,p){const now=performance.now();NpcEmote.pop(g,p.x,p.y-HEAD(n)-LIFT,n.emote.e,{k:zoomK(g),age:now-n.emote.t0})}
 function faceOf(du,dv){const x=(du-dv)*28,y=(du+dv)*14;return y>=0?(x>=0?'SE':'SW'):(x>=0?'NE':'NW')}
 /* v98.1187 · every character has a body (js/crowd-sep.js): villagers and goats are pushed apart when they overlap, the hero / the follower / whoever is talking never move for it */
@@ -184,10 +197,10 @@ function crowd(dt){const C=root.CrowdSep,vv=V();if(!C||!npcs||!vv)return;
  /* v98.1189 · the hero has a body too: villagers step aside more than the hero is pushed (w .35) · the party (hero · follower · Mip) never pushes itself · not while editing / in a fight */
  if(h){const busy=(vv.isEditing?.()||root.TownBattle?.active?.());const hb={id:'hero',u:h.u,v:h.v,kind:'hero',group:'party',w:.35,set:(u,v)=>{try{vv.nudgeHero?.(u,v)}catch(e){}}};if(busy||!vv.nudgeHero){hb.pin=true;pins.push(hb)}else mv.push(hb)}
  try{const f=root.HeroFollower?.pos?.();if(f)pins.push({id:'follower',u:f.u,v:f.v,kind:'follower',group:'party',pin:true});const m=root.MipFollower?.visible?.()&&root.MipFollower?.pos?.();if(m)pins.push({id:'mip',u:m.u,v:m.v,kind:'mip',group:'party',pin:true})}catch(e){}
- for(const n of npcs){if(n.inside||n.hidden||n.alpha<.3)continue;const b={id:n.id,u:n.u,v:n.v,kind:n.small?'small':'adult',set:(u,v)=>{n.u=u;n.v=v}};if(n===talking||n.drill){b.pin=true;pins.push(b)}else mv.push(b)}
+ for(const n of npcs){if(n.inside||n.hidden||n.alpha<.3)continue;const b={id:n.id,u:n.u,v:n.v,kind:n.small?'small':'adult',r:Math.min(C.R[n.small?'small':'adult'],(n.small?.36:.5)/(root.V3DShim?.CELL||.57)),/* v98.1701 · never wider than a person: a cell of the other towns is 2.6 m and kept people over 2 m apart */set:(u,v)=>{n.u=u;n.v=v}};if(n===talking||n.drill){b.pin=true;pins.push(b)}else mv.push(b)}
  try{for(const g of root.TownQuest?.bodies?.()||[])mv.push(g)}catch(e){}
  C.run(dt,{movers:mv,pins,blocked:(u,v)=>{try{return !!vv.blocked(u,v)}catch(e){return false}}})}
-function objects(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(root.VillageAssetEdit?.frozen?.()){if(!npcs)(LIFE?lifeInit:init)()}else{(LIFE?lifeUpdate:update)(dt);crowd(dt);gaits(dt)}chase(performance.now());emoteTick(performance.now());if(!npcs)return[];const v=V();
+function objects(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(root.VillageAssetEdit?.frozen?.()){if(!npcs)(LIFE?lifeInit:init)()}else{{const h=clockHour(),d=hourWas==null?0:(h-hourWas+24)%24;hourWas=h;if(npcs&&d>1.5&&d<23)for(const n of npcs)if(n.folk&&!n.stay&&!n.drill&&n!==talking){folkPut(n,h);n.alpha=0}}(LIFE?lifeUpdate:update)(dt);crowd(dt);gaits(dt)}chase(performance.now());emoteTick(performance.now());if(!npcs)return[];const v=V();
  return npcs.filter(n=>n.alpha>.02).map(n=>{const p=v.project(n.u,n.v);return {x:p.x,y:p.y,z:root.VillageAssetEdit?.heroLayer?.(n.u,n.v)||0,npc:n,key:'npc:'+n.id,moving:n.path.length>0&&n!==talking,look:[root.V3DShim?.api()?.viewFace?.(n.face,n)||n.face,n.path.length>0&&n!==talking,n.alpha.toFixed(2),!!root.Interactables?.isActive('npc:'+n.id),hover===n,talking===n,!!(n.say&&performance.now()<n.say.until)].join()/* v98.1665 · key, look: js/town3d/actors3d.js paints him again only when he can look different */,draw:g=>{g.save();g.globalAlpha=Math.max(0,Math.min(1,n.alpha));if(root.Interactables?.isActive('npc:'+n.id)&&'filter' in g)g.filter=OUTLINE_FX;drawVillager(g,n,p,t,n.path.length>0&&n!==talking,root.V3DShim?.api()?.viewFace?.(n.face,n) || n.face);if('filter' in g)g.filter='none';/* v98.606 · the outline glow filter used to wash the name plate out too */if((hover===n||talking===n)&&!(n.say&&performance.now()<n.say.until))tag(g,n,p);/* v98.1093 · a speaking villager's bubble already carries the name: no second plate under it */g.restore()}}})}
 /* v98.1600 · the people of the story near the hero carry their name, so they are found in a crowd (the unnamed never do); the quest's gold ◆ stays the sign of who to talk to */
 const NAME_NEAR=11;
@@ -268,5 +281,5 @@ function guest(d,at){if(!npcs)return false;npcs.push({role:'',home:'square',stop
 function drillStep(n,dt){const S=root.V3DShim,p=n.drill(n.t=(n.t||0)+dt);n.u=S.toU(p.x);n.v=S.toV(p.z);if(p.dx||p.dz)n.face=root.WalkSpeed?WalkSpeed.dir.face(n,p.dx,p.dz):faceOf(p.dx,p.dz);n.path=p.walk?[{u:n.u,v:n.v}]:[];if(p.say!==n.said){n.said=p.say;if(p.say){n.say={txt:p.say,until:performance.now()+3600};n.emote=null}}}
 function unguest(ids){if(npcs)npcs=npcs.filter(n=>!n.guest||ids&&!ids.includes(n.id))}
 function own(on,skip=[]){if(!npcs)return;const all=[...sentAway,...npcs],out=n=>n.guest||on&&!skip.includes(n.id);npcs=all.filter(out);sentAway=all.filter(n=>!out(n));if(talking&&!npcs.includes(talking))close()}
-root.TownNPC={guest,unguest,own,cancel:()=>{approach=null},drawTop,hoverAt:e=>{try{return at(e)}catch(x){return null}},objects,talk:id=>{const n=npcs?.find(n=>n.id===id);if(n)goTalk(n)},list:()=>npcs?.map(n=>({guest:!!n.guest,id:n.id,name:n.name,role:n.role,u:n.u,v:n.v,walking:n.path.length>0,inside:n.inside,hidden:!!n.hidden,goal:n.goal,mute:!!n.mute,crowd:!!n.crowd,local:n.local?n.local.name:null,home:n.home})),town:!!TP,roster:ROSTER,getRoutes,setRoutes,routeKey:ROUTE_KEY};
+root.TownNPC={guest,unguest,own,cancel:()=>{approach=null},drawTop,hoverAt:e=>{try{return at(e)}catch(x){return null}},objects,talk:id=>{const n=npcs?.find(n=>n.id===id);if(n)goTalk(n)},list:()=>npcs?.map(n=>({guest:!!n.guest,id:n.id,name:n.name,role:n.role,u:n.u,v:n.v,walking:n.path.length>0,inside:n.inside,hidden:!!n.hidden,goal:n.goal,mute:!!n.mute,crowd:!!n.crowd,local:n.local?n.local.name:null,home:n.home,act:ROUTINE?.person(n.id)?.act||null,job:ROUTINE?.person(n.id)?.job||null,at:n.path.length?null:ROUTINE?.person(n.id)?.kind||null})),town:!!TP,roster:ROSTER,getRoutes,setRoutes,routeKey:ROUTE_KEY};
 })(globalThis);
