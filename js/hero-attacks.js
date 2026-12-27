@@ -32,6 +32,8 @@
      so the part of the weapon in front of the body is drawn over it. A picture that is not there (or not loaded yet) → the old front picture mirrored, as before. */
   for (const name of ['slash', 'thrust', 'slash2', 'thrust2']) Object.assign(SETS.male[name], { backSrcs: sequence(BASE, name + '-ne'), backKey: name + '-ne', checkBack: true });
   for (const name of ['bowdraw', 'read']) Object.assign(SETS.male[name], { backSrcs: [BASE + name + '-ne.webp'], backKey: name + '-ne', checkBack: true });
+  /* v98.1689 · the two archers of the team draw the bow like the leads: one picture, front and rear */
+  for (const who of ['ren', 'berg']) { const at = `assets/tactics/companion-attacks/${who}/bowdraw`; SETS[who] = { bowdraw: { srcs: [at + '.webp'], backSrcs: [at + '-ne.webp'], backKey: 'bowdraw-ne' } } }
   const gripOf = src => src.replace(/\.webp$/, '-grip.webp');
   const backState = new Map();   // src → true (loaded) / false (missing or loading)
   function probe(src) {

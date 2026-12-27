@@ -33,12 +33,12 @@
   const KIND_ATK = { knife: 0, hammer: 1, sword: 2, axe: 2, spear: 2, rapier: 1, bow: 1, staff: 1, tome: 1 };
   /* zone recipes: added to the forge's RECIPES by the game page; `goods` are bag items (world-map drops) */
   const ZONE_RECIPES = {
-    fangBlade: { name: 'ดาบเขี้ยวหมาป่า', kind: 'sword', level: 2, cost: { iron: 2, coal: 1, wood: 1 }, goods: { wolfFang: 2 }, sell: 70, xp: 30, star: 2, zone: 'ป่า · ทุ่งหญ้า (หมาป่า)' },
-    crystalHammer: { name: 'ค้อนผลึกแร่', kind: 'hammer', level: 3, cost: { iron: 3, coal: 2 }, goods: { crystalShard: 2 }, sell: 95, xp: 40, star: 2, zone: 'เนินเขา · บึง (โคโบลด์ สไลม์ โกเล็ม)' },
+    fangBlade: { art: 1, name: 'ดาบเขี้ยวหมาป่า', kind: 'sword', level: 2, cost: { iron: 2, coal: 1, wood: 1 }, goods: { wolfFang: 2 }, sell: 70, xp: 30, star: 2, zone: 'ป่า · ทุ่งหญ้า (หมาป่า)' },
+    crystalHammer: { art: 1, name: 'ค้อนผลึกแร่', kind: 'hammer', level: 3, cost: { iron: 3, coal: 2 }, goods: { crystalShard: 2 }, sell: 95, xp: 40, star: 2, zone: 'เนินเขา · บึง (โคโบลด์ สไลม์ โกเล็ม)' },
     /* v98.66 · chaos weapons: they need several chaos items from EVOLVED monsters (js/chaos.js) */
-    chaosFang: { chaos: 'dark', name: 'เขี้ยวโกลาหล', kind: 'sword', level: 3, cost: { iron: 3, coal: 2 }, goods: { chaosShardDark: 4, wolfFang: 2 }, sell: 190, xp: 70, star: 3, zone: 'ได้จากมอนวิวัฒน์สายราตรี (หมาป่าเงา)' },
-    chaosMaul: { chaos: 'earth', name: 'ค้อนแก่นโกลาหล', kind: 'hammer', level: 4, cost: { iron: 4, coal: 3 }, goods: { chaosCoreEarth: 2, chaosShardEarth: 3, crystalShard: 2 }, sell: 260, xp: 90, star: 3, zone: 'ได้จากมอนวิวัฒน์สายผืนดิน (โกเล็ม)' },
-    rimeChaosBlade: { chaos: 'ice', name: 'ดาบน้ำค้างโกลาหล', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { chaosCoreIce: 2, chaosShardIce: 3, frostFur: 1 }, sell: 250, xp: 90, star: 3, zone: 'ได้จากมอนวิวัฒน์สายน้ำแข็ง (เยติ)' },
+    chaosFang: { art: 1, chaos: 'dark', name: 'เขี้ยวโกลาหล', kind: 'sword', level: 3, cost: { iron: 3, coal: 2 }, goods: { chaosShardDark: 4, wolfFang: 2 }, sell: 190, xp: 70, star: 3, zone: 'ได้จากมอนวิวัฒน์สายราตรี (หมาป่าเงา)' },
+    chaosMaul: { art: 1, chaos: 'earth', name: 'ค้อนแก่นโกลาหล', kind: 'hammer', level: 4, cost: { iron: 4, coal: 3 }, goods: { chaosCoreEarth: 2, chaosShardEarth: 3, crystalShard: 2 }, sell: 260, xp: 90, star: 3, zone: 'ได้จากมอนวิวัฒน์สายผืนดิน (โกเล็ม)' },
+    rimeChaosBlade: { art: 1, chaos: 'ice', name: 'ดาบน้ำค้างโกลาหล', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { chaosCoreIce: 2, chaosShardIce: 3, frostFur: 1 }, sell: 250, xp: 90, star: 3, zone: 'ได้จากมอนวิวัฒน์สายน้ำแข็ง (เยติ)' },
     /* v98.1426 · เกราะเฟส 1 (TODO §60 U5 · docs/PROPOSAL-EQUIPMENT-SLOTS-TH.md) — ช่องเดียว g.equippedArmor · armor/ahp = ค่าที่ให้ · ไม่เข้าออร์เดอร์รายวัน (kind 'armor') */
     clothVest: { name: 'เสื้อบุผ้าช่างฝึก', kind: 'armor', armor: 1, ahp: 0, level: 1, cost: { iron: 1, wood: 2 }, sell: 30, xp: 15, zone: 'ช่างตี (เริ่มต้น)' },
     wolfJerkin: { name: 'เสื้อหนังหมาป่า', kind: 'armor', armor: 1, ahp: 6, level: 2, cost: { iron: 1, wood: 1 }, goods: { wolfFang: 2 }, sell: 55, xp: 25, zone: 'ป่า · ทุ่งหญ้า (หมาป่า)' },
@@ -100,11 +100,11 @@
     iceOrb: { name: 'ลูกแก้วแก่นน้ำแข็ง', kind: 'offhand', hold: 'orb', art: 1, tspell: 3, level: 4, cost: { coal: 2 }, goods: { iceCore: 2, pearl: 1 }, sell: 170, xp: 60, zone: 'ทุ่งหิมะ + หาดทราย' },
     gladeChain: { name: 'สร้อยแก่นป่า', kind: 'trinket', ahp: 6, tst: 6, level: 3, cost: { iron: 1 }, goods: { gladeCore: 1 }, sell: 100, xp: 40, zone: 'ป่า (เจ้าป่ากวางงาม)' },
     rotRing: { name: 'แหวนแก่นหนอง', kind: 'trinket', armor: 1, tcrit: .02, level: 3, cost: { iron: 1 }, goods: { bogCore: 1 }, sell: 100, xp: 40, zone: 'บึง (แม่ปลิงบึง)' },
-    frostBlade: { name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' },
+    frostBlade: { art: 1, name: 'ดาบน้ำค้างแข็ง', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { frostFur: 1, pearl: 1 }, sell: 130, xp: 55, star: 3, zone: 'ทุ่งหิมะ + หาดทราย' },
     /* v98.1466 · เฟส D R2 (ผู้สร้างสั่ง "เปิด" 14 ธ.ค. 2026): สูตรผสมแร่ Xyriel ที่กัสได้มาจากคำสั่งกองทัพ — เปิดเมื่อช่วยกัสที่โรงตีหรือขอดูวิธีผสม (ทางแยก gusOrders · ธง r2Gus help/learn)
        ค่าเทียบของเดิม: เกราะ = เกราะผลึกแร่ (armor 3 · Lv.3) + HP 6 (เบากว่า · น้อยกว่าเกราะน้ำค้าง Lv.4 ที่ HP 10) · ดาบ = ระดับเดียวกับดาบน้ำค้างแข็ง (★3 · Lv.4) */
     xyrielMail: { story: 'xyriel', name: 'เกราะผสมแร่ Xyriel', kind: 'armor', armor: 3, ahp: 6, level: 3, cost: { iron: 3, coal: 2 }, goods: { crystalShard: 2 }, sell: 140, xp: 50, zone: 'สูตรของกัส (คำสั่งเกราะกองทัพ) · ผลึกแร่จากเนินเขา/บึง' },
-    xyrielBlade: { story: 'xyriel', name: 'ดาบผสมแร่ Xyriel', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { crystalShard: 3 }, sell: 150, xp: 55, star: 3, zone: 'สูตรของกัส (คำสั่งเกราะกองทัพ) · ผลึกแร่จากเนินเขา/บึง' }
+    xyrielBlade: { art: 1, story: 'xyriel', name: 'ดาบผสมแร่ Xyriel', kind: 'sword', level: 4, cost: { iron: 3, coal: 2, wood: 1 }, goods: { crystalShard: 3 }, sell: 150, xp: 55, star: 3, zone: 'สูตรของกัส (คำสั่งเกราะกองทัพ) · ผลึกแร่จากเนินเขา/บึง' }
   };
   /* v98.1466 · a story recipe shows / can be chosen only after the story opened it (no story field = always open) */
   const STORY_RECIPE = { xyriel: g => { try { return ['help', 'learn'].includes(root.MainStory?.flag(g, 'r2Gus')) } catch (e) { return false } }, root: g => !!g?.village?.bossGear?.oldHeart };
