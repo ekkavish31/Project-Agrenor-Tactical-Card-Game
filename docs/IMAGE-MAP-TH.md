@@ -20,7 +20,7 @@
 | 🧑‍🎤 ตัวเอก | 1044 | 27.9 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
 | 👥 ชาวบ้าน / NPC | 557 | 11.3 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.9 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
-| 👹 มอนสเตอร์ | 607 | 81.5 MB | `assets/enemies` 607 | 563 | 0 |
+| 👹 มอนสเตอร์ | 607 | 81.5 MB | `assets/enemies` 607 | 566 | 0 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 470 | 14.7 MB | `assets/tactics` 469 · `assets/generated-village` 1 | 361 | 2 |
 | 🃏 การ์ด | 491 | 64.2 MB | `assets/cards` 489 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 391 | 2 |
 | 🎛 UI · ไอคอน · เมนู | 352 | 19.5 MB | `assets/ui` 172 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
