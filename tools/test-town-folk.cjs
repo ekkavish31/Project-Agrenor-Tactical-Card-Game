@@ -13,8 +13,9 @@ ok(F.PAIRS.length === CROWD_HEADS.size && new Set(F.PAIRS.map(p => p.head)).size
 /* a big or round face on a slim body: the game scales the head to the body, and a pair that is still too much is refused */
 for (const [id, h] of Object.entries(K.heads)) ok(h.face > 0, id + ': no face size, run tools/characters/townsfolk/fit.py');
 for (const [id, b] of Object.entries(K.bodies)) ok(b.build > 0, id + ': no build, run tools/characters/townsfolk/fit.py');
-for (const p of F.PAIRS) { const f = Kit.fit(p.body, p.head, K); ok(f.size >= .86 && f.size <= 1.04 && f.over <= Kit.OVER_MAX, `${p.head} is too big for ${p.body} (${f.over.toFixed(2)}): give it a sturdier body`) }
-ok(Kit.fit('tailor', 'updo', K).size < Kit.fit('potter', 'updo', K).size && Kit.fit('tailor', 'updo', K).over > Kit.OVER_MAX, 'a round face gets smaller on a slim body, and that pair is refused');
+for (const p of F.PAIRS) { const f = Kit.fit(p.body, p.head, K); ok(f.size >= .8 && f.size <= 1.04 && f.over <= Kit.OVER_MAX, `${p.head} is too big for ${p.body} (${f.over.toFixed(2)}): give it a sturdier body`) }
+ok(Kit.fit('tailor', 'updo', K).size < Kit.fit('potter', 'updo', K).size && Kit.fit('tailor', 'updo', K).wide > Kit.fit('potter', 'updo', K).wide && Kit.fit('tailor', 'beanie', K).over > Kit.OVER_MAX, 'a big head gets smaller and its slim body a little wider, and a pair that is still top-heavy is refused');
+for (const [id, h] of Object.entries(K.heads)) ok(h.mass > 0, id + ': the whole head with hair and hat is not measured, run tools/characters/townsfolk/fit.py');
 /* the parts: every recipe uses a body, a head and colours that exist, and the sheets are there */
 for (const [k, list] of [['body', K.bodies], ['head', K.heads]]) for (const id of Object.keys(list)) for (const m of ['', '-mask']) ok(fs.existsSync(R(`assets/village-town/folk-kit/${k}-${id}${m}.webp`)), `${k}-${id}${m} is missing`);
 for (const L of F.LOOKS) { const r = L.recipe; ok(K.bodies[r.body] && K.heads[r.head], L.id + ': parts'); ok(K.cloth[r.dress] && (!r.hair || K.hair[r.hair]) && (!r.scarf || K.cloth[r.scarf]) && (!r.tone || K.tone[r.tone]) && (!r.stripe || K.cloth[r.stripe]), L.id + ': colours'); ok(CROWD_HEADS.has(r.head), L.id + ': never the face of a named person'); ok([0, 1, 12].includes(Kit.walks(r.body, 'sw')) && Kit.walks(r.body, 'ne') >= 1, L.id + ': walk') }

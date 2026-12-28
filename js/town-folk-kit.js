@@ -59,21 +59,26 @@
   /* HEAD AND BODY (Arze, 26 Dec 2026): a big or round face on a slim body looks wrong, so the head is fitted when the person is put together.
      face and build are measured by tools/characters/townsfolk/fit.py. want = the face this body asks for: the middle face × √(build ÷ middle build). size = how much the head is scaled, evenly in both directions, never past SIZE_MIN and SIZE_MAX.
      over = how much too big the face still is after that; a pair above OVER_MAX does not go in the game (tools/test-town-folk.cjs): give that head a sturdier body. */
-  const SIZE_MIN = .86, SIZE_MAX = 1.04, OVER_MAX = 1.08, CHIN = 20;   /* CHIN: a man's head is placed by his ear, this far above the chin; it is scaled from the chin so that the neck does not grow */
+  /* v98.1733 · THE WHOLE HEAD (Arze, 28 Dec 2026: "หัวโตกว่าตัว"): the face alone let big hair and hats through, and many crowd bodies are narrower than the named people. So
+     wide = a slim body is drawn a little wider (sideways only, never past WIDE_MAX) towards the build of the named people (WIDE_TO), and
+     mass (fit.py: the square root of the whole head above the chin, hair and hat too) ÷ build may not pass MASS_TO, or the head gets smaller still. */
+  const WIDE_MAX = 1.12, WIDE_TO = { f: 98, m: 106 }, MASS_TO = { f: .61, m: .57 };
+  const SIZE_MIN = .8, SIZE_MAX = 1.04, OVER_MAX = 1.08, CHIN = 20;   /* CHIN: a man's head is placed by his ear, this far above the chin; it is scaled from the chin so that the neck does not grow */
   function fit(body, head, D = data()) {
-    const b = D?.bodies[body], h = D?.heads[head], mid = D?.fit?.[h?.tone ? 'm' : 'f']; if (!b?.build || !h?.face || !mid) return { size: 1, over: 1 };
-    const want = mid[0] * Math.sqrt(b.build / mid[1]), size = Math.min(SIZE_MAX, Math.max(SIZE_MIN, (want / h.face) ** .75));
-    return { size, over: h.face * size / want };
+    const b = D?.bodies[body], h = D?.heads[head], sex = h?.tone ? 'm' : 'f', mid = D?.fit?.[sex]; if (!b?.build || !h?.face || !mid) return { size: 1, over: 1, wide: 1 };
+    const want = mid[0] * Math.sqrt(b.build / mid[1]), face = Math.min(SIZE_MAX, (want / h.face) ** .75), wide = Math.min(WIDE_MAX, Math.max(1, (WIDE_TO[sex] / b.build) ** .6));
+    const mass = h.mass ? h.mass * face / (b.build * wide) : 0, size = Math.max(SIZE_MIN, face * Math.min(1, (MASS_TO[sex] / mass) ** .7));
+    return { size, over: h.face * size / want, wide };
   }
   function pictures(R) {
     const D = data(), b = D?.bodies[R.body], h = D?.heads[R.head]; if (!b || !h) return {};
-    const cloth = n => n && D.cloth[n] ? table(D.cloth[n]) : null, dress = cloth(R.dress), scarf = cloth(R.scarf), bands = cloth(R.stripe), hair = R.hair && D.hair[R.hair] ? table(D.hair[R.hair]) : null, tone = h.tone && R.tone && D.tone?.[R.tone] ? table(D.tone[R.tone]) : null, skin = tone || table(h.skin), heads = {}, out = {}, seam = R.seam || [0, 0], size = fit(R.body, R.head, D).size, chin = h.tone ? CHIN : 0;
+    const cloth = n => n && D.cloth[n] ? table(D.cloth[n]) : null, dress = cloth(R.dress), scarf = cloth(R.scarf), bands = cloth(R.stripe), hair = R.hair && D.hair[R.hair] ? table(D.hair[R.hair]) : null, tone = h.tone && R.tone && D.tone?.[R.tone] ? table(D.tone[R.tone]) : null, skin = tone || table(h.skin), heads = {}, out = {}, seam = R.seam || [0, 0], { size, wide } = fit(R.body, R.head, D), chin = h.tone ? CHIN : 0;
     const bn = 'body-' + R.body, hn = 'head-' + R.head; sheet(bn); sheet(hn);
     const make = (dir, i) => {
       if (!sheet(bn).ok || !sheet(hn).ok) return null;
       const row = dir === 'sw' ? 0 : 1, H = heads[dir] ||= part(hn, 0, row, 2, h.box, hair, scarf, true, h.tone ? { from: table(h.skin), to: tone } : null), P = part(bn, i, row, 2, b.box, dress, skin, false, null, bands), cv = canvas(SIZE, SIZE), g = cv.getContext('2d');
       const k = i || row ? .6 : 1, at = b.neck[dir][i], x = at[0] + (h.box[0] - h.neck[dir][0]) * size + seam[0] * k * (i || row ? 0 : 1), y = at[1] + chin + (h.box[1] - h.neck[dir][1] - chin) * size + seam[1] * k, w = h.box[2] * size, t = h.box[3] * size;
-      g.imageSmoothingQuality = 'high'; g.drawImage(P.cv, b.box[0], b.box[1]); g.globalCompositeOperation = 'source-atop'; g.drawImage(H.sh, x, y, w, t); g.globalCompositeOperation = 'source-over'; g.drawImage(H.cv, x, y, w, t);
+      g.imageSmoothingQuality = 'high'; g.drawImage(P.cv, at[0] + (b.box[0] - at[0]) * wide, b.box[1], P.cv.width * wide, P.cv.height); g.globalCompositeOperation = 'source-atop'; g.drawImage(H.sh, x, y, w, t); g.globalCompositeOperation = 'source-over'; g.drawImage(H.cv, x, y, w, t);
       cv.complete = true; cv.naturalWidth = cv.naturalHeight = SIZE; return cv;   /* read like a loaded picture (js/villager-draw.js) */
     };
     for (const dir of ['sw', 'ne']) for (let i = 0; i <= walks(R.body, dir); i++) { let kept = null; Object.defineProperty(out, dir + '-' + (i ? 'walk' + i : 'stand'), { enumerable: true, get: () => kept ||= make(dir, i) }) }
