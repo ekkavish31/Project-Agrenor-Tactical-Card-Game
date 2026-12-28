@@ -265,7 +265,9 @@ def wear(commit):
         if 'e' in e:                                                                  # y -60 is the upper edge of the canvas
             e['e'] = [[v for i in range(0, len(q), 2) for v in (go(q[i], q[i + 1]) if q[i + 1] > -60 else (q[i], q[i + 1]))] for q in e['e']]
         if 's' in e:
-            e['s'] = list(go(*e['s']))
+            cx = float(size - s.centre[0] if flip else s.centre[0])                       # the Expert symbol floats over the head: it goes as far as the head does, not round the neck
+            hx, hy = go(cx, float(s.centre[1]))
+            e['s'] = [round(e['s'][0] + hx - cx, 1), round(e['s'][1] + hy - float(s.centre[1]), 1)]
         if 'q' in e:
             x0, x1, y, k = e['q']
             ax, ay = go(x0, y)

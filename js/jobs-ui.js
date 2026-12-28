@@ -124,9 +124,9 @@
   const FRONT = ['mage', 'cleric'], medal = (id, c = '') => `<img class="ju-medal ${c}" src="assets/ui/jobs/medal-${id}.webp" alt="">`;
   /* v98.1677 · the lead in the battle-ready stance with the weapon in hand now: the battle's own pictures and grips (js/hero-stances.js · js/weapon-anchors.js, loaded when the page opens).
      The canvas is wider and taller than the 384 frame so a spear or a raised sword is not cut; the feet are at (320, 523) of 640 × 640. */
-  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1685', PIC = {};
+  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1740', PIC = {};
   const need = src => { const i = PIC[src] ||= Object.assign(new Image(), { src }); return i.complete ? i : null };
-  const kit = () => ['js/weapon-anchors.js', 'js/hero-stances.js', 'js/offhand.js'].forEach((src, n) => { if (window[['WeaponAnchors', 'HeroStances', 'OffHand'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
+  const kit = () => ['js/grip-hands.js', 'js/weapon-anchors.js', 'js/hero-stances.js', 'js/offhand.js'].forEach((src, n) => { if (window[['GripHands', 'WeaponAnchors', 'HeroStances', 'OffHand'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
   function paintHero(cv, P, g, tries = 0) {
     if (!cv?.isConnected) return; const again = () => { if (tries < 80) setTimeout(() => paintHero(cv, P, g, tries + 1), 100) }, HS = window.HeroStances, WA = window.WeaponAnchors; if (!HS || !WA) return again();
     const b = P.battleHero(g, P.recipes), look = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male', wk = b.weapon || 'knife', OH = b.offhand && window.OffHand, O = OH?.valid(b.offhand) ? b.offhand : null; if (b.offhand && !OH) return again();
@@ -139,7 +139,7 @@
       wi = need(def.src); if (!wi) return again(); if (!wi.naturalWidth) wi = null }
     const c = cv.getContext('2d'), k = cv.width / HERO_W, S = FRAME * k, x = HX * k, y = HY * k, flat = (i, dx = 0, dy = 0) => { c.save(); if (st.flip) { c.translate(2 * x + S, 0); c.scale(-1, 1) } c.drawImage(i, x + dx * S, y + dy * S, S, S); c.restore() };
     const body = window.JobLook?.busy && st.src ? JobLook.pic(st.body, st.src, b.look) : st.body; if (body === st.body && window.JobLook?.busy?.(st.src, b.look)) again();   /* v98.1696 · the job's worn pieces; the plain lead until they arrive */
-    c.clearRect(0, 0, cv.width, cv.height); if (wi && !st.over) HS.drawUnder(c, st, wi, def, S, x, y); flat(body); if (window.JobLook?.over) { c.save(); if (st.flip) { c.translate(2 * x + S, 0); c.scale(-1, 1) } JobLook.over(c, body, x, y, S); c.restore() } if (wi) HS.drawOver(c, st, wi, def, S, x, y); if (st.held) flat(st.held, ...(st.heldOffset || [0, 0])); if (off) OH.draw(c, O, off, { size: S, left: x, top: y, img: body, flip: false, mirror: false, k: 1, own: !od && oi && oi.naturalWidth ? oi : null, blade: od && oi.naturalWidth ? { def: od, img: oi } : null });
+    c.clearRect(0, 0, cv.width, cv.height); if (wi && !st.over) HS.drawUnder(c, st, wi, def, S, x, y); flat(body); if (window.JobLook?.over) { c.save(); if (st.flip) { c.translate(2 * x + S, 0); c.scale(-1, 1) } JobLook.over(c, body, x, y, S); c.restore() } if (wi && st.over) { const an = WA.gripped(st.anchor, def); WA.draw(c, wi, def, an, S, x, y); WA.fistDraw(c, body, !!st.flip, an, S, x, y); if (an.hands && tries < 6) again() } else if (wi) HS.drawOver(c, st, wi, def, S, x, y); if (st.held) flat(st.held, ...(st.heldOffset || [0, 0])); if (off) OH.draw(c, O, off, { size: S, left: x, top: y, img: body, flip: false, mirror: false, k: 1, own: !od && oi && oi.naturalWidth ? oi : null, blade: od && oi.naturalWidth ? { def: od, img: oi } : null });
     cv.dataset.ready = wk;
   }
   function stageHtml(P, g, L) {

@@ -42,7 +42,7 @@
     mixed.set(key, e); return e;
   }
   function data() { if (root.JOB_WEAR) return root.JOB_WEAR;
-    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1724'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
+    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1740'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
   const linesOf = L => ORDER.filter(k => L.lines.includes(k)), expert = L => L.lines.length === 1 && L.tier >= 2;
   /* one line: the main piece, the second one from Advance · two lines: both pieces of each · three lines: the main piece of each */
   const rowsOf = L => L.lines.length === 2 || (L.lines.length === 1 && L.tier >= 1) ? [0, 1] : [0];
@@ -84,15 +84,36 @@
     const path = q => { const p = new Path2D(); for (let i = 0; i < q.length; i += 2) p.lineTo(q[i], q[i + 1] + HEAD); p.closePath(); return p };
     x.save(); for (const q of keep) { const p = new Path2D(); p.rect(0, 0, S, S + HEAD); p.addPath(path(q)); x.clip(p, 'evenodd') } x.globalCompositeOperation = 'destination-out'; x.fill(path(line)); x.restore();
   }
-  /* what rises above the picture: call it in the same transform as the picture, after it (pic = what pic() gave, x y size = where it was drawn) */
-  function over(g, pic, x, y, size, t = 0) {
-    const T = pic && TOP.get(pic); if (!T) return; const k = size / S;
-    if (T.head) g.drawImage(T.head, x, y - HEAD * k, size, HEAD * k + .5);
+  /* ---------- companions (v98.1734): their own job's pieces on their own pictures, places in js/companion-wear-data.js (tools/characters/companion-wear.py) ----------
+     ally(img, src, tier) → the dressed picture, same size, or the plain one while files are on their way · tier 0 first piece, 1 (level 4) both, 2 (level 7) with the Expert symbol, like the leads */
+  const ATLAS = DIR + 'companions.webp', RISE = 100, allyPics = new Map(); let allyTag = null;
+  const tierOf = level => level >= 7 ? 2 : level >= 4 ? 1 : 0;
+  function allyData() { if (root.COMPANION_WEAR) return root.COMPANION_WEAR;
+    if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1740'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
+  function preloadAlly(key, tier = 0) { allyData(); file(ATLAS); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
+  const allyKey = src => { const a = norm(src), n = a.indexOf('assets/'); return n > 0 ? a.slice(n) : a };
+  function ally(img, src, who, tier = 0) {
+    if (!img || !img.complete || !img.naturalWidth) return img; const D = allyData(), at = file(ATLAS); if (!D) return img;
+    const key = allyKey(src), k = key + '|' + tier; let c = allyPics.get(k); if (c) return c;
+    const e = D.pics[key]; if (!e || !at.complete) return img; if (failed(at)) return img;
+    const N = img.naturalWidth, up = Math.round(RISE * N / S), full = canvas(N, N + up), x = full.getContext('2d'), [mir, sx, sy, list] = e, on = list.filter(q => q[1] <= tier);
+    x.drawImage(img, 0, up); if (mir) { x.translate(N, 0); x.scale(-1, 1) }
+    const lay = ([n, , , cx, cy, r, s]) => { const [ax, ay, w, h] = D.at[n]; x.save(); x.translate(cx, cy + up); x.rotate(r * Math.PI / 180); x.scale(s, s); x.drawImage(at, ax, ay, w, h, -w / 2, -h / 2, w, h); x.restore() };
+    for (const q of on) if (q[2]) { x.save(); x.globalCompositeOperation = 'source-atop'; x.shadowColor = 'rgba(24,12,6,.6)'; x.shadowBlur = 4; x.shadowOffsetY = 2; lay(q); x.restore(); lay(q) }   /* its shadow falls on the body only */
+    x.globalCompositeOperation = 'destination-over'; for (const q of on) if (!q[2]) lay(q);
+    c = canvas(N, N); c.getContext('2d').drawImage(full, 0, -up); c.src = key; const line = D.line[who], hat = list.some(q => q[4] - D.at[q[0]][3] / 2 * q[6] < 0);
+    const T = { S: N, rise: D.rise[who]?.[tier >= 2 ? 1 : 0] || 0, sym: tier >= 2 && line ? { id: line, x: mir ? N - sx : sx, y: sy } : null }; if (hat) { T.up = up; T.head = canvas(N, up); T.head.getContext('2d').drawImage(full, 0, 0) }
+    TOP.set(c, T); allyPics.set(k, c); return c;
+  }
+  /* what rises above the picture: call it in the same transform as the picture, after it (pic = what pic() gave, x y size = where it was drawn) · flip = the picture was drawn mirrored about its middle: the symbol keeps its right way round */
+  function over(g, pic, x, y, size, t = 0, flip = false) {
+    const T = pic && TOP.get(pic); if (!T) return; const k = size / (T.S || S), up = (T.up || HEAD) * k;
+    if (T.head) { g.save(); if (flip) { g.translate(2 * x + size, 0); g.scale(-1, 1) } g.drawImage(T.head, x, y - up, size, up + .5); g.restore() }
     const i = T.sym && file(DIR + 'symbol-' + T.sym.id + '.webp'); if (i && loaded(i)) { const w = (T.sym.id === 'mage' ? 73 : 69) * k, h = w * i.naturalHeight / i.naturalWidth;
-      g.save(); g.shadowColor = GLOW[T.sym.id][0]; g.shadowBlur = 7 * k; g.drawImage(i, x + T.sym.x * k - w / 2, y + (T.sym.y + Math.sin(t / 1000 * 1.8) * 2.3) * k - h, w, h); g.restore() }
+      g.save(); g.shadowColor = GLOW[T.sym.id][0]; g.shadowBlur = 7 * k; g.drawImage(i, x + (flip ? (T.S || S) - T.sym.x : T.sym.x) * k - w / 2, y + (T.sym.y + Math.sin(t / 1000 * 1.8) * 2.3) * k - h, w, h); g.restore() }
   }
   /* how far the name bars move up for it, as a share of the drawn height */
-  const rise = pic => { const T = pic && TOP.get(pic); return T?.head ? .27 : T?.sym ? .21 : 0 };
+  const rise = pic => { const T = pic && TOP.get(pic); return T?.rise != null ? T.rise : T?.head ? .27 : T?.sym ? .21 : 0 };
   /* ---------- the light of a job card: a thin ring with the line's small marks behind the shoulders and a seal on the ground ---------- */
   const TAU = Math.PI * 2, lights = {};
   const poly = (x, p) => { x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath() };
@@ -151,5 +172,5 @@
     x.putImageData(d, 0, 0); per.set(k, c); return c;
   }
   const VARIANT = { fierce: { hue: 220, light: .78, sat: 1.15, name: 'ดุร้าย' }, elite: { hue: -25, light: 1.05, sat: 1.35, name: 'ยอดฝีมือ' } };
-  root.JobLook = { pic, over, rise, busy, preload, cast, aura, mine, tint, VARIANT };
+  root.JobLook = { pic, ally, tierOf, preloadAlly, over, rise, busy, preload, cast, aura, mine, tint, VARIANT };
 })(typeof window !== 'undefined' ? window : globalThis);

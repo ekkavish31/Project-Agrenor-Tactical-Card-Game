@@ -74,6 +74,8 @@
       }
     }
     if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, ...(anchor.f ? { f: anchor.f.map(([x, y]) => [1 - x, y]) } : {}), a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
+    /* v98.1730 · facing the camera both hands close round the shaft (js/grip-hands.js): weapon over the body, hands over the weapon */
+    const e = two && anchor && root.GripHands?.elbows('hero-' + look, 'stance:' + g, dir); if (e) return { group: g, src: rev(src), body, grip: null, flip, over: true, anchor: { ...anchor, layer: 'over', who: 'hero-' + look, e } };
     return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor };
   }
   /* the weapon OVER the body, clipped to the grip layer (drawn into a scratch canvas, then 'destination-in' the grip picture) */
