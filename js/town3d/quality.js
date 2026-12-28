@@ -8,8 +8,8 @@ export const STEPS = [
   { px: 3.7e6, samples: 4, taps: 80, far: 18, tol: .8 },
   { px: 2.3e6, samples: 4, taps: 80, far: 17, tol: 1 },
   { px: 1.5e6, samples: 4, sharp: 4, taps: 56, far: 14, tol: 1.2 },
-  { px: 1.0e6, samples: 2, sharp: 2, taps: 40, shades: 9, far: 11, tol: 1.7 },
-  { px: .7e6, samples: 2, sharp: 2, taps: 28, shades: 7, far: 8, least: 1, tol: 2.4 },
+  { px: .75e6, samples: 0, sharp: 2, taps: 32, shades: 8, far: 10, tol: 2 },
+  { px: .5e6, samples: 0, sharp: 1, taps: 24, shades: 7, far: 8, least: 1, tol: 2.6 },
 ];
 const FIXED = { high: 0, mid: 2, low: 3 }, KEY = 'projectA.quality3d', LAST = 'projectA.quality3dStep2';   // …2: v98.1719 is much lighter, so every computer is measured anew
 const read = k => { try { return localStorage.getItem(k) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, v) } catch { } };

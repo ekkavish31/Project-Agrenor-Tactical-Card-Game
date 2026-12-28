@@ -153,5 +153,5 @@ void main(){
     const pad = kind === 'shield' ? [.95, 1.0, .85] : kind === 'parry' ? [1.15, .95, 1.0] : [.95, 1.35, .9];
     return pr.draw(g, { t: clamp(t01) * TIME[kind][0] / 1000, s, caster: c, target: T, feet: p, pad: { l: H * pad[0], r: H * pad[0], t: H * pad[1], b: H * pad[2] }, mask: e.maskCv, res: low ? .75 : 1.4, vec4: PAL[kind], u: { u_h: H, u_h1: H, u_seed: seedOf(e) } });
   }
-  root.AidGL = { draw, death: (g, e, t, p, a, cw) => draw(g, e, t, p, p, cw, 'death'), timing: k => TIME[k] ? { life: TIME[k][0], hit: TIME[k][1], cast: 0 } : null, ready: () => !!prog('shield')?.ready() };
+  root.AidGL = { draw, death: (g, e, t, p, a, cw) => draw(g, e, t, p, p, cw, 'death'), timing: k => TIME[k] ? { life: TIME[k][0], hit: TIME[k][1], cast: 0 } : null, ready: (k = 'shield') => !!SRC[k] && !!prog(k)?.ready() };
 })(globalThis);

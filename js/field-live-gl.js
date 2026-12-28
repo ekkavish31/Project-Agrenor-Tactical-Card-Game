@@ -69,7 +69,9 @@ export function live(X) {
   /* above the floor of its own cell (or outside the field) */
   const cover = quad(WAVE + `void main(){vec3 w=place(shift(v));vec2 c=floor(w.xz/${CELL}+.5);vec4 q=texture2D(lvl,(c+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});float a=q.g>.5?smoothstep(.10,.19,abs(w.y-q.r-dot(q.ba,w.xz-c*${CELL}))):0.;if(a<.01)discard;gl_FragColor=vec4(texture2D(fin,v).rgb*a,a);}`, 1);
   /* at = foot of the fighter (xyz) + height of the body · box = its rectangle in the big picture */
-  const front = quad(WAVE + `void main(){vec2 q=box.xy+v*box.zw;vec3 w=place(shift(q));float a=step(.34,dot(w.xz-at.xz,side))*smoothstep(.10,.20,w.y-at.y);if(a<.01)discard;vec2 e=(v-vec2(.5,.52))*vec2(2.3,2.05),fc=floor(w.xz/${CELL}+.5);vec4 fl=texture2D(lvl,(fc+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});a*=1.-(1.-smoothstep(.10,.19,abs(w.y-fl.r-dot(fl.ba,w.xz-fc*${CELL}))))*smoothstep(.55,.95,length(e));   // bare ground only right over the body, or the patch shows its edge\n      a*=mix(.30,1.,smoothstep(.45,1.05,length(e)));gl_FragColor=vec4(texture2D(fin,q).rgb*a,a);}`, 1);
+  const front = quad(WAVE + `void main(){vec2 q=box.xy+v*box.zw;vec3 w=place(shift(q));float a=step(.34,dot(w.xz-at.xz,side))*smoothstep(.10,.20,w.y-at.y);if(a<.01)discard;vec2 body=(v-vec2(.5,1.))*at.w+vec2(.5,1.);
+      vec2 e=(body-vec2(.5,.52))*vec2(2.3,2.05),fc=floor(w.xz/${CELL}+.5);vec4 fl=texture2D(lvl,(fc+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});a*=1.-(1.-smoothstep(.10,.19,abs(w.y-fl.r-dot(fl.ba,w.xz-fc*${CELL}))))*smoothstep(.55,.95,length(e));   // bare ground only right over the body, or the patch shows its edge\n      float fade=mix(.30,1.,smoothstep(.45,1.05,length(e)));
+      a*=at.w>1.?mix(1.,fade,smoothstep(.14,.40,body.y)):fade;gl_FragColor=vec4(texture2D(fin,q).rgb*a,a);}`, 1);
 
   const mk = () => document.createElement('canvas'), pic = mk(), cov = mk(); let w = 0, h = 0, ver = -1, pr = 1;
   const show = (s, target = null) => { RR.setRenderTarget(target); RR.setScissorTest(false); if (!target) RR.setViewport(0, 0, w, h); RR.clear(); RR.render(s, PC) };
@@ -122,11 +124,13 @@ export function live(X) {
     /* list: { x, y, w, h (css px on the screen), foot: [x, y, z] } → where each piece lies in RR.domElement */
     fronts(list) {
       // v98.1665 · nobody moved, the camera rests, no spell on the stones and none cut by the ground (IM.drawn): the pieces are still on the canvas from the last frame
-      const same = laid + '|' + IM.drawn + '|' + L.ver + '|' + list.map(q => [q.x, q.y, q.w, q.h, ...q.foot].map(n => n.toFixed(2)).join()).join(';'); if (kept?.same === same) return kept; api.stats.fronts = (api.stats.fronts || 0) + 1;
+      const same = laid + '|' + IM.drawn + '|' + L.ver + '|' + list.map(q => [q.x, q.y, q.w, q.h, q.halo || 1, ...q.foot].map(n => n.toFixed(2)).join()).join(';'); if (kept?.same === same) return kept; api.stats.fronts = (api.stats.fronts || 0) + 1;
       RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, w, h); RR.clear(); RR.setScissorTest(true); let X0 = 0, Y0 = 0, row = 0; const out = [];
       for (const q of list) {
-        const a = Math.max(8, Math.round(q.w * pr)), b = Math.max(8, Math.round(q.h * pr)); if (X0 + a > w) { X0 = 0; Y0 += row + 2; row = 0 } if (Y0 + b > h || a > w) { out.push(null); continue }
-        u.box.value.set(q.x * pr / w, 1 - (q.y * pr + b) / h, a / w, b / h); u.at.value.set(q.foot[0], q.foot[1], q.foot[2], 1); RR.setViewport(X0, h - Y0 - b, a, b); RR.setScissor(X0, h - Y0 - b, a, b); RR.render(front, PC); out.push({ x: X0, y: Y0, w: a, h: b }); X0 += a + 2; row = Math.max(row, b) }
+        // Keep the packed atlas footprint unchanged even when the aura is wider.
+        const halo = q.halo || 1, sw = Math.round(q.w * pr), sh = Math.round(q.h * pr);
+        const a = Math.max(8, Math.round(sw / halo)), b = Math.max(8, Math.round(sh / halo)); if (X0 + a > w) { X0 = 0; Y0 += row + 2; row = 0 } if (Y0 + b > h || a > w) { out.push(null); continue }
+        u.box.value.set(q.x * pr / w, 1 - (q.y * pr + sh) / h, sw / w, sh / h); u.at.value.set(q.foot[0], q.foot[1], q.foot[2], halo); RR.setViewport(X0, h - Y0 - b, a, b); RR.setScissor(X0, h - Y0 - b, a, b); RR.render(front, PC); out.push({ x: X0, y: Y0, w: a, h: b }); X0 += a + 2; row = Math.max(row, b) }
       RR.setScissorTest(false); return kept = { pic: RR.domElement, out, same };
     },
     /* v98.1665 · the first fight on this computer: two pictures of the place are timed, and the quality starts where they say (js/town3d/quality.js) */

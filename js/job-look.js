@@ -33,7 +33,7 @@
   const loaded = i => i.complete && i.naturalWidth > 0, failed = i => i.complete && !i.naturalWidth;
   const norm = src => String(src).split('?')[0];
   function data() { if (root.JOB_WEAR) return root.JOB_WEAR;
-    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1730'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
+    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1733'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
   const linesOf = L => ORDER.filter(k => L.lines.includes(k)), expert = L => L.lines.length === 1 && L.tier >= 2;
   /* one line: the main piece, the second one from Advance · two lines: both pieces of each · three lines: the main piece of each */
   const rowsOf = L => L.lines.length === 2 || (L.lines.length === 1 && L.tier >= 1) ? [0, 1] : [0];
@@ -79,7 +79,7 @@
   const ATLAS = DIR + 'companions.webp', RISE = 100, allyPics = new Map(); let allyTag = null;
   const tierOf = level => level >= 7 ? 2 : level >= 4 ? 1 : 0;
   function allyData() { if (root.COMPANION_WEAR) return root.COMPANION_WEAR;
-    if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1730'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
+    if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1733'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
   function preloadAlly(key, tier = 0) { allyData(); file(ATLAS); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
   const allyKey = src => { const a = norm(src), n = a.indexOf('assets/'); return n > 0 ? a.slice(n) : a };
   function ally(img, src, who, tier = 0) {

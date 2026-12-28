@@ -89,4 +89,5 @@ NUDGE = {
     ('sigrid', 'fur-pauldron-back'): {'ne_victory': (-16, 3, 0)},
     ('bram', 'steel-pauldron'): {'slash2-3': (0, -72, 0), 'slash-1': (8, 16, 0), 'slash-3': (5, 13, 0)},
     ('bram', 'steel-pauldron-back'): {'ne_victory': (-16, 13, 0), 'slash-ne-2': (-5, 10, 0), 'cast-ready-ne': (-5, 10, 0), 'ne_hit': (-8, 5, 0)},
+    ('orla', 'pin'): {'sw_victory': (35, -26, -20)}, ('orla', 'brooch'): {'sw_victory': (52, -46, 16)},
 }
