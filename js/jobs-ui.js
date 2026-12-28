@@ -124,7 +124,7 @@
   const FRONT = ['mage', 'cleric'], medal = (id, c = '') => `<img class="ju-medal ${c}" src="assets/ui/jobs/medal-${id}.webp" alt="">`;
   /* v98.1677 · the lead in the battle-ready stance with the weapon in hand now: the battle's own pictures and grips (js/hero-stances.js · js/weapon-anchors.js, loaded when the page opens).
      The canvas is wider and taller than the 384 frame so a spear or a raised sword is not cut; the feet are at (320, 523) of 640 × 640. */
-  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1740', PIC = {};
+  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1745', PIC = {};
   const need = src => { const i = PIC[src] ||= Object.assign(new Image(), { src }); return i.complete ? i : null };
   const kit = () => ['js/grip-hands.js', 'js/weapon-anchors.js', 'js/hero-stances.js', 'js/offhand.js'].forEach((src, n) => { if (window[['GripHands', 'WeaponAnchors', 'HeroStances', 'OffHand'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
   function paintHero(cv, P, g, tries = 0) {
@@ -181,13 +181,24 @@
       <span class="ju-cap" style="left:10%;top:92px">ผสม 2 สาย <small>เพิ่มอีกหนึ่งสาย</small></span><span class="ju-cap" style="left:60%;top:122px">ผสม 3 สาย <small>ต่อจาก ${esc(open2.known ? open2.name : open2.lines.map(k => P.JOBS[k].name).join(' + '))}</small></span>${h}</div>`;
   }
   /* what the chosen node is, what it takes and what it gives; a path never walked keeps its name, card and passive to itself */
+  const sampleNames = { mixWRS: 'เคียร์', mixMCS: 'ลูน่า', mixWRG: 'เบิร์ก' };
+  function paintSample(cv, id, tries = 0) {
+    if (!cv?.isConnected) return;
+    const body = window.JobLook?.sample?.(id);
+    if (!body) { if (tries < 60) setTimeout(() => paintSample(cv, id, tries + 1), 120); return }
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(body, -48, 64, 384, 384);
+    JobLook.over(ctx, body, -48, 64, 384);
+    cv.hidden = false;
+  }
   function detailHtml(P, g, D) {
     const i = info(P, g, node), J = P.JOBS[sel], L = P.jobLines(g), lv = P.jobLevel(g, sel), why = P.jobWhy(g, sel), jp = P.jobsOf(g).jobs[sel]?.jp || 0, max = lv >= P.JOB_MAX, need = P.jobNeed(lv);
     const worn = same(L, i.lines), main = worn && L[0] === sel, needs = P.pathNeeds(g, i.lines);
     const label = main ? '✓ ใช้อยู่' : worn ? 'ตั้ง ' + J.name + ' เป็นสายหลัก' : !i.open ? '🔒 ยังเดินไม่ได้' : i.m ? i.known ? 'เป็น ' + i.name : 'ค้นพบเส้นทางนี้' : 'เดินสาย ' + J.name;
     const go = `<div class="go"><button class="ju-btn hot" data-wear="1" ${main || !i.open ? 'disabled' : ''}>${esc(label)}</button>${L.length ? '<button class="ju-btn" data-off="1">วางสายทั้งหมด</button>' : ''}</div>`;
     const need1 = needs.length ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย ' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
-    const head = (name, desc) => `<div class="tt">${orb(i.lines, i.known)}<div class="ju-grow"><b>${esc(name)}</b><div class="ju-muted">${desc}</div></div></div>${go}`;
+    const sample = i.known && sampleNames[node] ? `<canvas hidden class="ju-sample" width="288" height="448" style="width:72px;height:112px;flex:none" title="ตัวอย่างชุดบน${sampleNames[node]} · แสดงภาพเท่านั้น" aria-label="ตัวอย่างชุดบน${sampleNames[node]}"></canvas>` : '';
+    const head = (name, desc) => `<div class="tt">${orb(i.lines, i.known)}${sample}<div class="ju-grow"><b>${esc(name)}</b><div class="ju-muted">${desc}</div></div></div>${go}`;
     if (i.m) return `<div class="ju-det">${head(i.name, i.known ? esc(i.m.desc) : esc(i.lines.map(k => P.JOBS[k].name).join(' + ')) + ' · ' + (i.open ? 'พร้อมแล้ว ลองเดินดูถึงจะรู้ว่าเป็นอะไร' : 'ทำเงื่อนไขให้ครบก่อน'))}${need1}
       <div class="ju-gain two full">${i.known ? gain(art(node), D[node]?.name || node, 'การ์ดประจำอาชีพ · ' + cardText(node)) + gain(TRAIT, 'พาสซีฟ', P.traitText(i.m)) : gain(QQ, '???', 'การ์ดประจำอาชีพ', true) + gain(QQ, '???', 'พาสซีฟประจำอาชีพ', true)}</div></div>`;
     const cards = J.cards.map((k, n) => lv >= P.CARD_LV[n] ? gain(art(k), D[k]?.name || k, 'ได้แล้ว · Lv.' + P.CARD_LV[n]) : gain(QQ, '???', 'การ์ด Lv.' + P.CARD_LV[n], true)).join('');
@@ -212,7 +223,7 @@
     const D = window.TacticsDecks?.COMBAT || {}, L = P.jobLines(g), n = P.foundCount(g), d = document.createElement('div'); d.id = 'jobsUI';
     d.innerHTML = `<div class="ju-pn" role="dialog" aria-label="อาชีพ"><button class="ju-x" data-x="1" title="ปิด (Esc)" aria-label="ปิด">✕</button><div class="ju-rib"><b>เส้นทางอาชีพ</b></div><div class="ju-count">ค้นพบ <b>${n.n} / ${n.all}</b><div class="ju-bar"><i style="width:${n.n / n.all * 100}%"></i></div></div>
       <div class="ju-body"><div class="ju-left">${stageHtml(P, g, L)}${nowHtml(P, g, L)}</div><div>${treeHtml(P, g)}${detailHtml(P, g, D)}</div></div></div>`;
-    old?.remove(); document.body.append(d); fresh = ''; kit(); paintHero(d.querySelector('.ju-hero'), P, g); d.querySelector('.ju-pn').scrollTop = was; d.querySelector(back)?.focus({ preventScroll: true });
+    old?.remove(); document.body.append(d); fresh = ''; kit(); paintSample(d.querySelector('.ju-sample'), node); paintHero(d.querySelector('.ju-hero'), P, g); d.querySelector('.ju-pn').scrollTop = was; d.querySelector(back)?.focus({ preventScroll: true });
     if (!key) addEventListener('keydown', key = e => { if (!document.getElementById('jobsUI')) return close(); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }, true);
     const keep = () => { try { save() } catch (er) { window.WorldState?.commit?.() } };
     d.onclick = e => { const t = e.target; if (t === d || t.closest('[data-x]')) return close();

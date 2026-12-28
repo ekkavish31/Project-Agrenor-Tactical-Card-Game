@@ -9,7 +9,7 @@ import { makeQuality } from './town3d/quality.js';
 import { farModels } from './town3d/far-models.js?v=v98.1729';
 import { gpuClock } from './town3d/gpu-clock.js';
 import { nature, shiftOf } from './field-live-air.js?v=v98.1738';
-import { lowSide } from './field-live-low.js?v=v98.1742';
+import { lowSide } from './field-live-low.js?v=v98.1748';
 import { skyOf, SIDE } from './field-grand.js?v=v98.1738';
 export function live(X) {
   const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP } = X, SKY = T.grand ? skyOf(THREE, T) : null, L = window.FieldLive;

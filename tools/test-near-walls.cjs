@@ -1,4 +1,4 @@
-/* v98.1742 · the walls round a battle field sink on the camera's side only (js/field-live-low.js). Run: node tools/test-near-walls.cjs */
+/* v98.1748 · the walls round a battle field sink on the camera's side only (js/field-live-low.js). Run: node tools/test-near-walls.cjs */
 const fs = require('fs'), path = require('path'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..'), src = fs.readFileSync(path.join(root, 'js/field-live-low.js'), 'utf8');
 (async () => {

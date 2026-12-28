@@ -1,4 +1,4 @@
-/* v98.1742 · the walls round a field never stand between the player and the fight (user, 28 Dec 2026).
+/* v98.1748 · the walls round a field never stand between the player and the fight (user, 28 Dec 2026).
    A wall is a closed cell that rises above the floor beside it and has no open cell between itself and the camera, or the land beyond the field that goes on at that height.
    While it is on the camera's side it is drawn as a low kerb; what stands on top of it thins out. Turned away it is as tall as ever.
    Only the look: cells, heights and rules do not change. A cliff in the middle of the field stays, it is cover. */
