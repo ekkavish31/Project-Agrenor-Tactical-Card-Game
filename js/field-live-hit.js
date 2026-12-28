@@ -177,7 +177,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   function ahead(e, t, reach) {
     if (!e.to) return []; const T = window.VfxKit?.timingOf?.(e.kind, e.level), P = o => { const x = (o.x - .5) * CELL, z = (o.y - .5) * CELL; return { n: nearOf(x, z), s: sideOf(x, z) } }, b = P(e.to), a = e.from ? P(e.from) : b, k = e.from && T?.hit ? clamp((t - e.start - (T.cast || 0)) / Math.max(1, T.hit - (T.cast || 0))) : 1;
     const flying = k < 1, own = e.by && (flying || OWN[e.kind] || TOUCH.test(e.kind) || !T);
-    return fighters().filter(f => { if (own && f.q === e.by) return false; let m = b; if (flying) { const w = b.s - a.s, x = Math.abs(w) < .3 ? k : Math.min(k, clamp((f.s - a.s) / w)); m = { n: a.n + (b.n - a.n) * x, s: a.s + w * x } } return f.n > m.n + .25 && Math.abs(f.s - m.s) < reach });
+    return fighters().filter(f => { if (own && f.q === e.by) return false; let m = b; if (flying) { const w = b.s - a.s, x = Math.abs(w) < .3 ? k : Math.min(k, clamp((f.s - a.s) / w)); m = { n: a.n + (b.n - a.n) * x, s: a.s + w * x } } if (Math.hypot(f.x - (e.to.x - .5) * CELL, f.z - (e.to.y - .5) * CELL) < .5) return false; return f.n > m.n + (flying ? .25 : -.3) && Math.abs(f.s - m.s) < reach });   // beside the target, at the same distance from the camera: stays clear too
   }
   /* cut them out of the picture `from` into nm → how many there are */
   function cutout(from, list) {
