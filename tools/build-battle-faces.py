@@ -32,7 +32,7 @@ CARD = {  # assets/cards/portraits/en-<name>.webp
     'cultist': (32, 1, 72, 38), 'dummy': (24, 1, 78, 32), 'foreman': (34, 10, 86, 52), 'frostQueen': (42, 3, 72, 36), 'frostSlime': (12, 2, 78, 78),
     'frostWolf': (10, 16, 46, 58), 'gargoyle': (24, 24, 64, 66), 'ghostKnight': (56, 8, 80, 38), 'goat': (28, 0, 92, 48), 'golem': (42, 6, 78, 40),
     'gull': (18, 26, 54, 62), 'hunger': (12, 8, 84, 72), 'hungerRoot': (16, 14, 82, 68), 'iceWolf': (13, 24, 52, 68), 'kobold': (26, 1, 82, 44),
-    'mipDark': (8, 18, 48, 70), 'mireBat': (32, 28, 68, 70), 'mudTroll': (28, 18, 62, 52), 'murk': (16, 10, 54, 60), 'pest': (16, 10, 90, 66),
+    'mipDark': (9, 11, 54, 64), 'mireBat': (32, 28, 68, 70), 'mudTroll': (28, 18, 62, 52), 'murk': (16, 10, 54, 60), 'pest': (16, 10, 90, 66),
     'pirate': (22, 0, 70, 36), 'poacher': (32, 2, 76, 44), 'pumpkin': (16, 8, 88, 82), 'pumpkinBoss': (16, 2, 82, 70), 'rockApe': (42, 1, 74, 42),
     'seaSlime': (10, 8, 88, 86), 'shadowWolf': (12, 14, 54, 70), 'skeleton': (32, 0, 62, 36), 'slime': (12, 12, 84, 78), 'snowKobold': (32, 3, 80, 42),
     'snowOwl': (22, 34, 50, 66), 'soldier': (34, 2, 62, 34), 'soulCore': (10, 4, 90, 90), 'sporeCap': (8, 2, 94, 66), 'stoneScorpion': (2, 2, 98, 96),

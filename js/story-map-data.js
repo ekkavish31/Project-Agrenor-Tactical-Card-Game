@@ -172,7 +172,7 @@
     helga: { n: 'พี่น้องเฮลกา', r: 'นิกายรอรุ่งอรุณ · ด่านเมียร์นูล', src: 'assets/portraits/story/helga-neutral.webp', pos: '50% 4%', size: '200%' }, darren: { n: 'เซอร์ดาร์เรน', r: 'อัศวินเฝ้าเหมือง · ดีปแคร์น', src: 'assets/portraits/story/darren-neutral.webp', pos: '50% 4%', size: '200%' },
     irene: { n: 'หมอหญิงไอรีน', r: 'เรือนพยาบาลผู้ลี้ภัย · วิลโลว์ชอร์', src: 'assets/portraits/story/irene-neutral.webp', pos: '50% 4%', size: '200%' }, vik: { n: 'วิก', r: 'นายหน้าตลาดมืด · ฟาลเฟรน', src: 'assets/portraits/story/vik-neutral.webp', pos: '50% 4%', size: '200%' },
     hero: { n: 'ตัวเอก', r: 'ผู้เล่น', src: 'assets/portraits/hero-male-neutral.webp', pos: '50% 4%', size: '230%' },
-    mip: { n: 'Mip', r: 'จิ้งจอกตัวเล็ก (ไม่กินช่องปาร์ตี้)', src: 'assets/ui/mip-sheet.webp?v=2', pos: '0% 50%', size: '1200% auto', bg: '#2a2140' },
+    mip: { n: 'Mip', r: 'จิ้งจอกตัวเล็ก (ไม่กินช่องปาร์ตี้)', src: 'assets/portraits/mip-neutral.webp', pos: '18% 22%', size: '165%', bg: '#2a2140' },
     lin: { n: 'คุณยายลิน', r: 'คนเฒ่าเล่านิทาน', src: 'assets/portraits/lin-neutral.webp', pos: '50% 12%', size: '190%' },
     pip: { ...npc('pip', 'ปิ๊บ', 'เด็กเลี้ยงแพะ'), pos: '50% 40%', size: '210%' }, gus: npc('gus', 'กัส', 'ช่างตีเหล็ก'), graven: npc('graven', 'เกรเวน', 'พ่อค้าจากเมือง'),
     sigrid: npc('sigrid', 'ซิกริด', 'ทหารรับจ้าง · หญิงเผ่าคนยักษ์จากชายแดนเหนือ'), hugo: npc('hugo', 'ฮิวโก้', 'ผู้แสวงบุญ'), orla: npc('orla', 'ซิสเตอร์ออร์ลา', 'นักบวชวิหารธาตุดิน'),

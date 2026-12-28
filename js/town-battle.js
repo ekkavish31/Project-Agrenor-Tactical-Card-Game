@@ -51,7 +51,7 @@
     pest: { name: 'ด้วงกินใบ', hp: 9, iq: 0, move: 3, atk: 2, scale: .5, fx: 'knife', img: 'pest', el: 'wind' },
     /* v98.488 · mine of Deepcairn (docs/lore/MAIN-STORY-CANON.md · §H): murk = สัตว์ทมิฬ (infected beast) · hunger = ก้อนหิว (boss) — real pictures exist (assets/enemies/*); js/code-monsters.js is a spare only */
     murk: { name: 'สัตว์ทมิฬ', hp: 38, iq: 1, move: 4, atk: 9, scale: .95, fx: 'knife', img: 'murk', el: 'dark' },
-    mipDark: { name: 'Mip (ติดรอยทมิฬ)', hp: 38, iq: 1, move: 4, atk: 9, fx: 'knife', el: 'dark', scale: .95, img: 'mipDark' },
+    mipDark: { name: 'Mip (ติดรอยทมิฬ)', hp: 38, iq: 1, move: 4, atk: 9, fx: 'knife', el: 'dark', scale: 1.4, img: 'mipDark' },
     alarmHorn: { name: 'แตรสัญญาณ', hp: 30, iq: 0, move: 0, atk: 0, scale: .85, fx: 'blunt', img: 'alarmHorn', passive: true, el: 'earth' },
     byrexael: { name: 'มังกรดำจ้าววิญญาณ', hp: 170, iq: 2, move: 1, atk: 13, scale: 2.3, fx: 'fire', img: 'byrexael', range: 3, shove: true, el: 'fire' },
     soulCore: { name: 'แก่นตะกอนวิญญาณ', hp: 46, iq: 0, move: 0, atk: 0, scale: .95, fx: 'blunt', img: 'soulCore', passive: true, el: 'dark' },
@@ -2744,7 +2744,7 @@
     webSpinner: { 'se-windup': [[0.571, 0.855]], 'se-strike': [[0.588, 0.821]], 'ne-windup': [[0.599, 0.613]], 'ne-strike': [[0.58, 0.596]] },
     stoneScorpion: { 'se-windup': [[0.482, 0.579]], 'se-strike': [[0.729, 0.774]], 'ne-windup': [[0.511, 0.494]], 'ne-strike': [[0.723, 0.641]] },
     blightBeetle: { 'se-windup': [[0.574, 0.77]], 'se-strike': [[0.637, 0.86]], 'ne-windup': [[0.63, 0.591]], 'ne-strike': [[0.661, 0.604]] },
-    mipDark: { 'se-windup': [[0.734, 0.809]], 'se-strike': [[0.725, 0.801]], 'ne-windup': [[0.791, 0.599]], 'ne-strike': [[0.793, 0.54]] },
+    mipDark: { 'se-windup': [[.77, .75]], 'se-strike': [[.71, .64]], 'ne-windup': [[.91, .53]], 'ne-strike': [[.86, .38]] },   /* mouth · v98.1727 the big shadow form */
     byrexael: { 'se-windup': [[0.758, 0.28]], 'se-strike': [[0.857, 0.538]], 'ne-windup': [[0.749, 0.244]], 'ne-strike': [[0.875, 0.437]] },   /* mouth */
     hunger: { 'se-windup': [[0.755, 0.546]], 'se-strike': [[0.702, 0.588]], 'ne-windup': [[0.811, 0.515]], 'ne-strike': [[0.879, 0.411]] },   /* the maw */
     frostQueen: { 'se-windup': [[.66, .32], [.23, .28]], 'se-strike': [[.875, .53]], 'se-cast': [[.61, .415]], 'se-guard': [[.675, .36]], 'se-special': [[.23, .28], [.69, .16], [.61, .415]], 'ne-windup': [[.69, .31], [.31, .27]], 'ne-strike': [[.86, .40]], 'ne-cast': [[.75, .35]], 'ne-guard': [[.73, .31]], 'ne-special': [[.31, .27], [.71, .16], [.75, .35]] },   /* head of the staff · the open hand when she casts */

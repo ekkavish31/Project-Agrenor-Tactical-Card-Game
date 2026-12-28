@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   const MS = () => root.MainStory, fl = (g, k) => MS()?.flag(g, k), set = (g, k, v) => MS()?.set(g, k, v), num = v => +v || 0;
-  const tell = text => ({ who: null, text }), say = (who, text, face) => ({ who, text, ...(face ? { face } : {}) });
+  const tell = text => ({ who: null, text }), say = (who, text, face, pose) => ({ who, text, ...(face ? { face } : {}), ...(pose ? { pose } : {}) });
   const LATIN = "Mier'Illyr'Paelas", THAI = 'เมียร์-อิลลีร์-เพลัส';
   const WORDS = [{ id: 'mier', from: 'n9Mine', th: 'เมียร์', mean: 'ปกป้อง' }, { id: 'illyr', from: 'n9Shrine', th: 'อิลลีร์', mean: 'บ้าน' }, { id: 'paelas', from: 'n9Swamp', th: 'เพลัส', mean: 'ป่า' }];
   /* what a rubbing shows besides the circuit (js/crossroads.js adds it to every way of taking it) */
@@ -32,17 +32,17 @@
     const SHOW = [WORDS[1], WORDS[2], WORDS[0]];
     for (let miss = 0; miss < 2; miss++) {
       const said = []; while (said.length < WORDS.length) {
-        const v = await ctx.ask('ชื่อก่อนชื่อ', { who: 'mip', text: said.length ? '"' + said.map(i => WORDS[i].th).join('… ') + '…"' : 'Mip มองคุณโดยไม่รู้จักคุณ', options: SHOW.filter(w => !said.includes(WORDS.indexOf(w))).map(w => ({ label: w.th, desc: 'คำที่แปลว่า "' + w.mean + '"', value: WORDS.indexOf(w) })) });
+        const v = await ctx.ask('ชื่อก่อนชื่อ', { who: 'mip', pose: said.length ? 'waver' : 'dark', text: said.length ? '"' + said.map(i => WORDS[i].th).join('… ') + '…"' : 'Mip มองคุณโดยไม่รู้จักคุณ', options: SHOW.filter(w => !said.includes(WORDS.indexOf(w))).map(w => ({ label: w.th, desc: 'คำที่แปลว่า "' + w.mean + '"', value: WORDS.indexOf(w) })) });
         said.push(v == null ? SHOW.map(w => WORDS.indexOf(w)).find(i => !said.includes(i)) : v) }
       if (said.every((v, i) => v === i)) { set(g, 'mipNamed', true); return true }
-      await ctx.scene('ชื่อก่อนชื่อ', [say('mip', miss ? 'Mip ถอยไปหนึ่งก้าว เสียงของคุณสั่นเกินกว่าจะเรียกอีก' : 'หูของ Mip กระดิก แล้วตกลง เกือบใช่ แต่ไม่ใช่'), ...(miss ? [] : [say('sib', 'ในฝันมันพูดว่าอะไรก่อนนะ… ม แล้วก็ อิ…', 'worry')])]);
+      await ctx.scene('ชื่อก่อนชื่อ', [say('mip', miss ? 'Mip ถอยไปหนึ่งก้าว เสียงของคุณสั่นเกินกว่าจะเรียกอีก' : 'หูของ Mip กระดิก แล้วตกลง เกือบใช่ แต่ไม่ใช่', '', miss ? 'dark' : 'waver'), ...(miss ? [] : [say('sib', 'ในฝันมันพูดว่าอะไรก่อนนะ… ม แล้วก็ อิ…', 'worry')])]);
     }
     return false;
   }
   const NAMED = [
-    { who: 'mip', text: '"เมียร์… อิลลีร์… เพลัส" ชื่อที่ไม่มีใครเรียกมาหลายร้อยปี Mip หยุดนิ่ง เงามืดลอกออกจากขนเป็นแผ่นบางๆ แล้วมันก็ตัวเล็กลง ตาสว่างเป็นสีฟ้า' },
+    { who: 'mip', text: '"เมียร์… อิลลีร์… เพลัส" ชื่อที่ไม่มีใครเรียกมาหลายร้อยปี Mip หยุดนิ่ง เงามืดลอกออกจากขนเป็นแผ่นบางๆ แล้วมันก็ตัวเล็กลง ตากลับเป็นสีอำพัน' },
     { who: 'sib', face: 'surprised', text: '"ม… อิ… พ" มือที่นับนิ้วค้างอยู่กลางอากาศ "เราเรียกมันถูกมาตั้งแต่แรกเลยเหรอ"' },
-    { who: 'mip', face: 'sad', text: 'วันรุ่งขึ้น มันเดินออกจากค่ายตอนรุ่งสาง เหลือผลึกใสชิ้นเล็กวางอยู่บนกองฟาง ที่ชายป่าคุณเรียกมันอีกครั้ง ครบทั้งสามคำ มันจำคุณไม่ได้ แต่มันหันกลับมา' },
+    { who: 'mip', face: 'sad', pose: 'sad', text: 'วันรุ่งขึ้น มันเดินออกจากค่ายตอนรุ่งสาง เหลือผลึกใสชิ้นเล็กวางอยู่บนกองฟาง ที่ชายป่าคุณเรียกมันอีกครั้ง ครบทั้งสามคำ มันจำคุณไม่ได้ แต่มันหันกลับมา' },
     { who: 'sib', face: 'sad', text: '"ป่าที่เป็นบ้าน… งั้นมันก็แค่กลับบ้านสินะ" มือที่โบกส่งยังไม่ยอมลด' }
   ];
 
