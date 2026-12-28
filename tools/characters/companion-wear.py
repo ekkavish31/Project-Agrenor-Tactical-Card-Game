@@ -17,6 +17,7 @@ cv2.setNumThreads(0)                                                 # its threa
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/'
 sys.path.insert(0, G + 'tools/characters')
 from companion_wear_spec import *
+from shoulder_armor import armor
 A = G + 'assets/'; W = A + 'ui/jobs/wear/'
 FR = json.loads(re.search(r'"frame"\s*:\s*(\{[^}]*\})', open(G + 'js/character-scale-adjust-data.js').read()).group(1))
 J = json.loads(open(G + 'js/job-wear-data.js').read().split('window.JOB_WEAR=')[1].strip().rstrip(';'))
@@ -25,14 +26,7 @@ WALK = {k: {d: [x['src'] if isinstance(x, dict) else x for x in v['frames']] for
 VILLAGE = {'ren', 'nadia', 'sigrid', 'orla', 'olwen'}                  # they stand in their village picture
 ref = lambda k, s: A + (f'village-town/npc/{k}/{s}-stand.webp' if k in VILLAGE else f'tactics/{k}_{s}_idle.webp')
 
-def on_back(n):
-  src, h, ang, down = ON_BACK[n]; im = Image.open(A + f'tactics/{src}.webp').convert('RGBA'); im = im.crop(im.getbbox()); im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
-  if ang is None: return im
-  S = Image.new('RGBA', (h * 2, h * 2))
-  for t in (-ang, ang): q = im.rotate(t + (180 if down else 0), Image.BICUBIC, expand=True); S.alpha_composite(q, (h - q.width // 2, h - q.height // 2))
-  return S.crop(S.getbbox())
 def piece(n):
-  if n in ON_BACK: return on_back(n)
   if n in FROM_STANCE:
     l, r, i = FROM_STANCE[n]; q = STANCE['w'][l][r][i]; src = ('male-' + l, *q[1:5])
   else: src = PIECES[n]
@@ -120,6 +114,33 @@ def steady(M):
         q=M[f]['p'];lim=4;dx,dy=[float(np.clip(o[i]-m[i],-lim,lim)) for i in(0,1)]
         q[p]=[round(q['head'][0]+m[0]+dx,1),round(q['head'][1]+m[1]+dy,1),float(np.clip(o[2],m[2]-2,m[2]+2)),q[p][3],q[p][4]]
 
+# ---------- shoulder armour: one drawing per marked picture ----------
+SPOT = {}                                                             # (who, mark) -> [(piece name, centre x, y)]
+def draw_shoulders():
+  for k, pics in SHOULDER.items():
+    for n, arms in pics.items():
+      for i, (side_, x, y, ex, ey, w) in enumerate(arms):
+        im, (l, t) = armor((x, y), (ex, ey), w, ARMOR[k], side_); name = f'~{k}-{n}-{i}'; P[name] = im
+        SPOT.setdefault((k, n), []).append((name, l + im.width / 2, t + im.height / 2))
+def edge(f, e, side_, y0, y1):
+  """x of the outline of the figure at the height of the shoulder"""
+  a = np.array(Image.open(A + f).convert('RGBA'))[..., 3] > 128
+  if e['flip']: a = a[:, ::-1]
+  a = a[max(0, round(y0)):round(y1)]; a = a[a.any(1)]
+  return float(np.median(a.shape[1] - 1 - np.argmax(a[:, ::-1], 1) if side_ > 0 else np.argmax(a, 1)))
+def shoulders(f, e, out):
+  k, s = e['who'], e['side']
+  if k not in SHOULDER: return []
+  n = os.path.basename(f)[:-5].replace(k + '_', '')
+  if 'imported' in f:
+    # walking: up and down with the chest, sideways with the outline, because the shoulders swing
+    f0 = next(q for q in WALK[k][s.upper()] if 'frame-01' in q).replace('assets/', ''); n = 'walk-' + s; dy = e['p']['chest'][1] - out[f0]['p']['chest'][1]; L = []
+    for (m, x, y), (side_, _, sy, _, ey, _) in zip(SPOT[k, n], SHOULDER[k][n]):
+      a, b = sy + .2 * (ey - sy), sy + .8 * (ey - sy); L.append((m, 0, x + edge(f, e, side_, a + dy, b + dy) - edge(f0, out[f0], side_, a, b), y + dy, 0, 1, 1))
+    return L[::-1]
+  if e['flip']: n = re.sub('se', 'sw', n) if s == 'sw' else re.sub('nw', 'ne', n)
+  return [(m, 0, x, y, 0, 1, 1) for m, x, y in reversed(SPOT[k, n])]
+
 # ---------- where each piece goes ----------
 def place(f, e, FIX):
   k, s = e['who'], e['side']; w = WHO[k][s]; o = []; X = FIX.get(f, {}); name = os.path.basename(f)[:-5].replace(k + '_', '')
@@ -178,12 +199,18 @@ if __name__ == '__main__':
     items = place(f, e, FIX); hats = [i[3] - P[i[0]].height / 2 * i[5] for i in items if i[0].startswith('hat')]; at = lambda top: max(0, round(float(.14 - (top - 8) / e['N']), 3)); r = rise.setdefault(e['who'], [0, 0])
     if hats: r[0] = max(r[0], at(min(hats)))
     r[1] = max(r[1], at(symbol(e, items)[1] - 58))
-  names = sorted(P); x = 0; H = max(p.height for p in P.values()); sheet = Image.new('RGBA', (sum(p.width + 2 for p in P.values()), H)); at = []
-  for n in names: sheet.paste(P[n], (x, 0)); at.append([x, 0, *P[n].size]); x += P[n].width + 2
+  draw_shoulders()
+  names = sorted(P); x = y = row = 0; at = []                          # rows of at most 2048 px
+  for n in names:
+    p = P[n]
+    if x + p.width > 2048: x, y, row = 0, y + row + 2, 0
+    at.append([x, y, *p.size]); x += p.width + 2; row = max(row, p.height)
+  sheet = Image.new('RGBA', (2048, y + row))
+  for n, a in zip(names, at): sheet.paste(P[n], (a[0], a[1]))
   sheet.save(W + 'companions.webp', quality=92, method=6)
   D = {}
   for f, e in sorted(out.items()):
-    items = place(f, e, FIX); sx, sy = symbol(e, items); n1 = lambda v: round(float(v), 1)
+    items = shoulders(f, e, out) + place(f, e, FIX); sx, sy = symbol(e, items); n1 = lambda v: round(float(v), 1)
     D['assets/' + f] = [int(e['flip']), n1(sx), n1(sy), [[names.index(n), t, over, n1(x), n1(y), n1(r), round(float(s), 2)] for n, t, x, y, r, s, over in items]]
   open(G + 'js/companion-wear-data.js', 'w').write(
     "/* written by tools/characters/companion-wear.py · do not edit by hand\n   at = piece → x, y, w, h on assets/ui/jobs/wear/companions.webp · line = job line of each companion · rise = how far the life bar moves up [for the hat, with the Expert symbol]\n   pics = picture → [1 when the numbers are for its mirror image, foot of the Expert symbol x, y, [[piece, from tier, 1 over / 0 under the body, centre x, y, degrees, scale] ...]], in px of the picture */\n"
