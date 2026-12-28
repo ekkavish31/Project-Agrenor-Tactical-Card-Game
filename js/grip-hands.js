@@ -1,4 +1,4 @@
-/* v98.1728 · GRIP HANDS — a hand that really closes round the shaft (user, 28 Dec 2026: "กำหมัดและมือทับอาวุธ ไม่ได้กำจริง").
+/* v98.1730 · GRIP HANDS — a hand that really closes round the shaft (user, 28 Dec 2026: "กำหมัดและมือทับอาวุธ ไม่ได้กำจริง").
    The front attack pictures were drawn as fists without a weapon: knuckles toward the viewer, so the weapon only lay behind a fist. Here the old fingers become glove,
    the weapon goes over them and a painted hand with four fingers across the shaft (assets/tactics/grip-hands/<who>.webp, tools/characters/grip-hands.py) closes on it. It turns with the shaft.
    ELBOW = the way from each fist to its elbow in the picture facing SW, degrees, 0 = right, 90 = up · [the anchor's own point, ...its f] · null = that point is not a hand (the middle of two) · stance:* = the lead's waiting pictures (js/hero-stances.js).
@@ -19,14 +19,14 @@
     mil: { guard: [-80], 'thrust:1': [30], 'thrust:2': [45], 'thrust:3': [0], 'thrust:4': [60] },
     nadia: { guard: [-85], 'thrust:1': [-30], 'thrust:2': [20], 'thrust:3': [0], 'thrust:4': [25] }
   };
-  /* v98.1728 · WHICH hand, in the picture facing SW: the arm on the viewer's left is the right one, so a pair is R, L · here the pictures with crossed arms.
+  /* v98.1730 · WHICH hand, in the picture facing SW: the arm on the viewer's left is the right one, so a pair is R, L · here the pictures with crossed arms.
      Both thumbs point to the weapon's head, so hand + the side its wrist is on decide what the camera sees: a right hand with its wrist on the right of the shaft (head up) shows the palm side,
      fingertips over the shaft; the left hand there shows its back, the shaft behind it. The user (28 Dec): "ดูแนวแขน มุมกล้อง ก่อนเลือกใช้มือ และทิศมือ" */
   const HAND = { 'hero-male|slash2:1': 'LR', 'hero-female|slash2:1': 'LR', 'bram|guard': 'LR' };
   const GLOVE = { 'hero-male': [104, 75, 63], 'hero-female': [110, 78, 68], 'bram': [107, 69, 48], 'sigrid': [104, 72, 55], 'luna': [107, 72, 58], 'olwen': [92, 59, 44], 'orla': [110, 63, 44], 'kier': [116, 82, 71], 'mil': [111, 69, 47], 'nadia': [90, 61, 52] };   /* printed by the tool */
   const KINDS = new Set(['sword', 'knife', 'oldKnife', 'rapier', 'axe', 'hammer', 'log', 'spear', 'staff']);
   const OUT = .013, SIZE = 1.12, RAD = Math.PI / 180;   /* OUT: the shaft lies under the fingers, not in the middle of the fist */
-  const pics = {}, pic = who => pics[who] || (pics[who] = Object.assign(new Image(), { src: `assets/tactics/grip-hands/${who}.webp?v=v98.1728` }));
+  const pics = {}, pic = who => pics[who] || (pics[who] = Object.assign(new Image(), { src: `assets/tactics/grip-hands/${who}.webp?v=v98.1730` }));
   const elbows = (who, key, dir) => { const e = ELBOW[who]?.[key]; if (!e || dir === 'NE' || dir === 'NW') return null; pic(who); pic(who + '-back'); const m = dir === 'SE' ? -1 : 1, r = e.map(v => v == null || m > 0 ? v : 180 - v), h = [...(HAND[who + '|' + key] || 'RL')]; r.m = m; r.hand = e.map(v => v == null ? null : h.shift()); return r };
   /* the unit vector from the shaft toward the wrist · an arm in line with the shaft: the side this camera sees of a weapon held forward */
   function side(e, a, m) {

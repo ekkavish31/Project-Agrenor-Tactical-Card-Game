@@ -138,7 +138,7 @@
   const PLACED = (c, p) => /^thrust2:/.test(p) || (c === 'hero-male' && /^(slash2?|thrust):|^(bowdraw|read)(-ne)?$|^(slash|slash2|thrust)-ne:/.test(p));
   const oldPlace = (c, p, a) => a && !a.v2 && PLACED(c, p);
   function lookup(c, p, d) { let a = find(user(), c, p, d); if (oldPlace(c, p, a)) a = undefined; return a !== undefined ? a : find(DEFAULTS, c, p, d) }
-  /* v98.1728 · a front attack picture whose fists have a closing hand (js/grip-hands.js): the weapon goes over the body and the hand over the weapon */
+  /* v98.1730 · a front attack picture whose fists have a closing hand (js/grip-hands.js): the weapon goes over the body and the hand over the weapon */
   function get(char, pose, dir, wk) { const a = place(char, pose, dir, wk), e = a && root.GripHands?.elbows(char, pose, dir); return e ? { ...a, e, who: char, layer: 'over' } : a }
   function place(char, pose, dir, wk) {   /* wk (optional): the weapon in the hand — the companions' own pictures turn each kind its own way */
     const own = wk && HOLD[char] && HAND_POSES.includes(pose) && !find(user(), char, pose, dir) && !find(user(), char, pose, MIR[dir]) && hold(char, pose, dir, wk); if (own) return own;

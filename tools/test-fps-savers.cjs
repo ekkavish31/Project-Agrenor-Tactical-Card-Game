@@ -76,5 +76,19 @@ const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, se
   const live = fs.readFileSync(path.join(ROOT, 'js/field-live-gl.js'), 'utf8'); assert(/kept\?\.same === same\) return kept/.test(live) && /QT\.mode !== 'high' && !IM\.on/.test(live), 'the fight: pieces kept, light only while the camera moves');
   /* v98.1696 · a spell cut by the ground draws on the canvas that keeps the pieces: without this the fighters stood behind white blocks until the camera moved */
   const hit = fs.readFileSync(path.join(ROOT, 'js/field-live-hit.js'), 'utf8'); assert(/drawn\+\+; show\(mask\)/.test(hit) && /get drawn\(\)/.test(hit) && /const same = laid \+ '\|' \+ IM\.drawn/.test(live), 'the fight: pieces are drawn again after a spell used their canvas');
-  console.log('✓ pace · first quality step · people painted when they change · shared pictures · far lists');
+  /* v98.1729 · the still shadow: a step of the hero moves the map on and draws only the new edges; every caster drawn there is one that reaches them */
+  { const src = fs.readFileSync(path.join(ROOT, 'js/town3d/still-shadow.js'), 'utf8'), { thriftyShadow } = await load('js/town3d/still-shadow.js'), three = fs.readFileSync(path.join(ROOT, 'js/vendor/three-glb.js'), 'utf8');
+    const between = (x, y) => { const i = three.indexOf(x); assert(i > 0, x); return three.slice(i, three.indexOf(y, i) + y.length) };   // the shader text of the three.js the game ships
+    const C = { shadowmap_pars_fragment: between('float getShadow( sampler2D', 'vec2 cubeToUV'), lights_fragment_begin: between('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )', '#pragma unroll_loop_end') };
+    assert.equal(thriftyShadow({ ShaderChunk: C }), true, 'the look-ups of this three.js are known'); const once = { ...C }; assert(/few < 0\.5 \|\| few > 4\.5/.test(C.shadowmap_pars_fragment) && /dot\( geometryNormal, directLight\.direction \) > 0\.0/.test(C.lights_fragment_begin));
+    thriftyShadow({ ShaderChunk: C }); assert.deepEqual(C, once, 'only once'); const warn = console.warn; console.warn = () => { }; assert.equal(thriftyShadow({ ShaderChunk: { shadowmap_pars_fragment: '', lights_fragment_begin: '' } }), false, 'another three.js is left alone'); console.warn = warn;
+    assert(/rects\.push\(dx > 0/.test(src) && /seen = null; begin\(x, z, d, mark\(\)\)/.test(src)) }
+  /* v98.1729 · heavy models are drawn one by one (what stands outside the picture is not drawn), light ones share a cell */
+  { const { cellAt } = await load('js/town3d/scene.js'), root = n => ({ traverse: f => f({ isMesh: true, geometry: { index: { count: n * 3 } } }) }), big = root(5000), mid = root(900), small = root(40);
+    assert.notEqual(cellAt(big, 1, 1), cellAt(big, 1.5, 1)); assert.equal(cellAt(mid, 1, 1), cellAt(mid, 11, 11)); assert.notEqual(cellAt(mid, 1, 1), cellAt(mid, 13, 1)); assert.equal(cellAt(small, 1, 1), cellAt(small, 23, 23)) }
+  /* v98.1729 · light steps read slanting pictures less often, and a better step brings it back */
+  { const { keep, sharpness } = await load('js/town3d/sharp.js'), T = { LinearMipmapLinearFilter: 1008, LinearMipmapNearestFilter: 1007 }, R = { getContext: () => ({}), extensions: { get: () => null }, capabilities: { getMaxAnisotropy: () => 16 }, properties: { get: () => ({}) } }, tx = () => ({ anisotropy: 8, minFilter: 1008 });
+    const a = keep(tx()), b = keep(tx(), 'form'); sharpness(T, R, 2); assert.deepEqual([a.anisotropy, a.minFilter, b.anisotropy, b.minFilter], [2, 1008, 1, 1007]); const late = keep(tx(), 'form'); assert.equal(late.anisotropy, 1, 'one that comes later too'); sharpness(T, R, 8); assert.deepEqual([a, b, late].map(t => [t.anisotropy, t.minFilter]), [[8, 1008], [8, 1008], [8, 1008]]) }
+
+  console.log('✓ pace · first quality step · people painted when they change · shared pictures · far lists · still shadow · cells · sharpness');
 })().catch(e => { console.error(e); process.exit(1) });

@@ -71,7 +71,7 @@ export function lighter(THREE, geo, scale, L, material = '') {
 // corners where the surface hardly changes: ERR = how far (metres) the lighter surface may lie from the full one. Every model uses the lightest list whose error stays under `tol` dots of
 // the picture where it stands (more behind the lens' blur), so also the houses beside the hero. Made in workers; without workers the old lists above are used.
 export const ERR = [.012, .024, .034, .048, .09, .18];
-const SHADE = .02;   // the shadow map has a dot every 4 cm: its models may be this far off
+const SHADE = .048;   // the shadow map has a dot every 4 cm: its models may be this far off
 
 export function farModels(THREE, S, { skip = () => false, meshes = false, flat = null, few = null } = {}) {   // flat: names of merged meshes without a list of triangles (paving) that take part too · few: names of scattered small things (pebbles), fewer of them where the lens blurs
   const small = [], list = [], light = new Map(), fine = new Set(), M = new THREE.Matrix4(), V = new THREE.Vector3(), stats = { made: 0, todo: 0, saved: 0 }; S.updateMatrixWorld(true);
@@ -115,7 +115,7 @@ export function farModels(THREE, S, { skip = () => false, meshes = false, flat =
   return {
     list, stats, /** p = where the camera stands: what weighs most near it is made first */ start(p) { idle(work); if (p) for (const j of away) j.w = list.reduce((n, e) => e.full === j.g ? Math.max(n, j.n * (e.o.count || 1) / (20 + e.box.distanceToPoint(p)) ** 2) : n, 0); away.sort((a, b) => (b.w || 0) - (a.w || 0)); hire() }, /** everything ready now (tests, pictures) */ async finish() { if (!crew.length && away.length) hire(); while (todo.length) work({ timeRemaining: () => 0 }); await settled; while (todo.length) work({ timeRemaining: () => 0 }) },
     /** the geometry that throws o's shadow (js/town3d/still-shadow.js), or null: its own */
-    shade(o) { const e = by.get(o), l = e?.solid && light.get(e.full); return l && fine.has(e.full) ? l[shade - 1] : null },
+    shade(o) { const e = by.get(o), l = e?.solid && light.get(e.full); if (!l || !fine.has(e.full)) return null; const s = l[shade - 1]; return s.index.count < e.o.geometry.index.count ? s : null },
     /** base = metres from the camera to the hero · least: the lightest quality step draws no plant heavier than this list (0 = in full)
         tol = dots a solid model may be off · ppm = dots of the picture per metre at the hero · blur = [widest circle (m), metres that stay sharp, growth] behind the hero */
     update(C, base, from, { front = 1e9, least = 0, tol = .7, ppm = 60, blur = null } = {}) {

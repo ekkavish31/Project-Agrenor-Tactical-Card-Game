@@ -6,7 +6,7 @@
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
 import { impact } from './field-live-hit.js?v=v98.1697';
 import { makeQuality } from './town3d/quality.js';
-import { farModels } from './town3d/far-models.js?v=v98.1719';
+import { farModels } from './town3d/far-models.js?v=v98.1729';
 import { gpuClock } from './town3d/gpu-clock.js';
 import { nature, shiftOf } from './field-live-air.js';
 export function live(X) {

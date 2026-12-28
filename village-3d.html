@@ -65,10 +65,10 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/town-orbit.js?v=v98.1609"></script>
 <script src="js/shift-walk.js?v=v98.1721"></script>
 <script src="js/map-scale.js?v=v98.380"></script>
-<script src="js/character-scale-adjust-data.js?v=v98.1728"></script>
+<script src="js/character-scale-adjust-data.js?v=v98.1730"></script>
 <script src="js/character-scale-adjust.js?v=v98.1568"></script>
-<script src="js/sfx.js?v=v98.1658"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1727"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1728"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1715"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=v98.1721"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1728"></script>
-<script src="js/weapon-anchors.js?v=v98.1728"></script>
+<script src="js/sfx.js?v=v98.1658"></script><script src="js/key-layout.js?v=1"></script><script src="js/toast.js?v=v98.1359"></script><script src="js/char-size.js?v=v98.1487"></script><script src="js/touch.js?v=v98.1397"></script><script src="js/asset-manifest-play.js?v=v98.1727"></script><script src="js/tactics-sprites.js?v=v98.1583"></script><script src="js/hero-variant.js?v=v98.1583"></script><script src="js/arz-living-data.js?v=v98.1453"></script><script src="js/arz-living.js?v=v98.1730"></script><script src="js/hero-motion.js"></script><script src="js/progression.js?v=v98.1715"></script><script src="js/chaos.js?v=98.68"></script><script src="js/titles.js?v=v98.1482"></script><script src="js/job-look.js?v=v98.1721"></script><script src="js/head-arrow.js?v=v98.894"></script><script src="js/hero-stances.js?v=v98.1730"></script>
+<script src="js/weapon-anchors.js?v=v98.1730"></script>
 <script src="js/door-glow.js?v=v98.1578"></script><script src="js/sharp-pic.js?v=v98.1656"></script><script src="js/town-art.js?v=v98.1680"></script><script src="js/hero-follower.js?v=v98.1665"></script><script src="js/main-story.js?v=v98.1685"></script><script src="js/mip-name.js?v=v98.1727"></script><script src="js/mip-follower.js?v=v98.1686"></script><script src="js/interactables.js?v=v98.1097"></script><script src="js/touch-controls.js?v=v98.1721"></script><script src="js/elements.js?v=v98.1106"></script><script src="js/name-plate.js?v=v98.606"></script><script src="js/town-cast-art.js?v=v98.1698"></script><script src="js/unit-ground.js?v=v98.1662"></script><script src="js/town-folk-kit-data.js?v=v98.1674"></script><script src="js/town-folk-kit.js?v=v98.1664"></script><script src="js/town-folk.js?v=v98.1711"></script><script src="js/villager-draw.js?v=v98.1714"></script><script src="js/village-life.js?v=v98.1608"></script><script src="js/village-lines.js?v=v98.1725"></script><script src="js/village-mind.js?v=v98.1646"></script><script src="js/depth-style.js?v=v98.1067"></script><script src="js/walk-speed.js?v=v98.1549"></script><script src="js/dialogue-fx.js?v=v98.1182"></script><script src="js/npc-emote.js?v=v98.1602"></script><script src="js/local-faces.js?v=v98.1697"></script><script src="js/story-actors.js?v=v98.1727"></script><script src="js/crowd-sep.js?v=v98.1189"></script><script src="js/town-people.js?v=v98.1664"></script><script src="js/town-routine.js?v=v98.1711"></script><script src="js/town-npcs.js?v=v98.1721"></script><script src="js/monster-animation.js?v=v98.1687"></script><script src="js/village-painted-art.js?v=v98.1583"></script><script src="js/code-figure-gl.js?v=v98.1398"></script><script src="js/town-quest.js?v=v98.1721"></script><script src="js/proc-motion.js?v=v98.1700"></script>
 <script src="js/asset-catalog-3d.js?v=v98.1663"></script>
 <script src="js/vendor/three-glb.js"></script>
@@ -78,7 +78,7 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/console-ui.js?v=v98.1550"></script>
 <script type="module">
 import { generate, themeFor, themeModels, loadLayout, FENCE_TYPES } from './js/town3d/towngen.js';
-import { loadModels, buildTownEased, townBlocks } from './js/town3d/scene.js?v=v98.1688';
+import { loadModels, buildTownEased, townBlocks } from './js/town3d/scene.js?v=v98.1729';
 import { townSpots } from './js/town3d/spots.js?v=v98.1711';
 import { walkGrid } from './js/town3d/nav.js?v=v98.1570';
 import { roadSpeed } from './js/town3d/road-speed.js';
@@ -100,8 +100,9 @@ import { loadR18, R18_DIR } from './js/town3d/r18.js';
 import { sculptPieces, clayUrl, PIECES } from './js/town3d/clay-sculpt.js';
 import { makeLens, seeThrough } from './js/town3d/clay.js';
 import { makeQuality } from './js/town3d/quality.js';
+import { sharpness } from './js/town3d/sharp.js';
 import { stillShadow } from './js/town3d/still-shadow.js';
-import { farModels } from './js/town3d/far-models.js?v=v98.1719';
+import { farModels } from './js/town3d/far-models.js?v=v98.1729';
 import { makeScape } from './js/town3d/scape.js';
 import { winterPlan, realmLook } from './js/town3d/realm-ground.js';
 import { realmFences } from './js/town3d/realm-fences.js';
@@ -221,7 +222,7 @@ const DEEP = R18 && Q.get('lens') !== '0' && Q.get('dof') !== '0', MACRO = DEEP 
 const LENS = R18 && Q.get('lens') !== '0' ? makeLens(THREE, R, { low: LOW, deep: DEEP }) : null;   // the miniature photograph (js/town3d/clay.js)
 const fitLens = () => QT && LENS ? QT.ratio(innerWidth, innerHeight, devicePixelRatio) / PR : 1;
 let PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
-function applyQuality() { PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); if (LENS && QT) { LENS.scale = fitLens(); LENS.samples = QT.step.samples; LENS.u.taps.value = QT.step.taps } LENS?.size(innerWidth, innerHeight, PR) }
+function applyQuality() { PR = fitPR(); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight); if (LENS && QT) { LENS.scale = fitLens(); LENS.samples = QT.step.samples; LENS.u.taps.value = QT.step.taps; LENS.u.shades.value = QT.step.shades || 14; sharpness(THREE, R, QT.step.sharp || 8) } LENS?.size(innerWidth, innerHeight, PR) }
 if (QT) applyQuality();
 const S = new THREE.Scene(); S.background = new THREE.Color(0x4f6a35);
 r18?.materials(MODELS); if (SCULPT) sculptPieces(THREE, MODELS);
@@ -273,13 +274,15 @@ const heroSp = new THREE.Sprite(heroMat), ghost = new THREE.Sprite(ghostMat);
 heroSp.renderOrder = 2;   // the same order as the other characters (js/town3d/actors3d.js): three.js sorts them back to front, so a follower behind the hero is drawn behind him
 ghost.renderOrder = 10;
 for (const sp of [heroSp,ghost]) { sp.center.set(.5, .125); sp.layers.set(1); S.add(sp) }   // layer 1 = characters: the town's own pictures (place card, town map) leave them out
-let heroLook = '', heroAt = 0;   // v98.1665 · the lead's picture: 30 a second are enough (his steps are 14 pictures a second), at once when he turns, starts or stops
+let heroLook = '', heroAt = 0, heroFine = 1;   // v98.1665 · the lead's picture: 30 a second are enough (his steps are 14 pictures a second), at once when he turns, starts or stops
 function paintHero(t) {
   const size = CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero');
   const px = 384 / size, p = {x:0,y:0};
   const now = performance.now(), look = H.dir + H.walking + size; if (look !== heroLook || now - heroAt >= 32) { heroLook = look; heroAt = now;
+  // 28 Dec 2026 · on the town's view the lead is some 100 dots tall, his picture had 384: a quarter of it is sent to the graphics card while more could not be seen
+  const seen = scale * zoom / px * PR, fine = seen > (heroFine < 1 ? .42 : .38) ? 1 : .5; if (fine !== heroFine) { heroFine = fine; heroCanvas.width = 576 * fine; heroCanvas.height = 672 * fine; skin.dispose(); ghostMat.userData.aura.auraStep.value.set(1 / 576 / fine, 1 / 672 / fine) }
   heroCtx.resetTransform(); heroCtx.clearRect(0,0,576,672);
-  heroCtx.setTransform(px,0,0,px,288,588);
+  heroCtx.setTransform(px*fine,0,0,px*fine,288*fine,588*fine);
   TownArt.begin(heroCtx,p);
   TownArt.hero(heroCtx,p,H.dir,t,H.walking,size,H.dir);
   skin.needsUpdate = true; }
@@ -350,22 +353,23 @@ const SKY = AIR && (() => {
     /** under clouds the sun is weaker and cooler and the shadows softer; the sky gives a little more */
     light() { const c = AIR.U.aCloud.value, o = Math.max(0, c - .5) * 2, w = AIR.U.aRain.value; sun.intensity *= 1 - .52 * o - .12 * w; sun.color.lerp(GREY, .45 * o); hemi.intensity *= 1 + .10 * o - .10 * w; hemi.color.lerp(GREY, .30 * o) } };
 })(), GREY = new THREE.Color(0xc4cfdc);
-const eyeFar = () => MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300;   // metres from the camera to the hero
+let VW = innerWidth, VH = innerHeight; const seeSize = () => { VW = innerWidth; VH = innerHeight }; addEventListener('resize', seeSize);   // asking the browser makes it lay out the page again: once in a while, not in every frame
+const eyeFar = () => MACRO ? VH / 2 / ppu / Math.tan(Math.PI / 12) : 300;   // metres from the camera to the hero
 function camera() {
   const a = Math.PI / 4 + yawShow; TOWARD.copy(camDir(yawShow, tiltShow));
   // a quad leans back with the camera: the steeper the view, the further it comes forward, or the head would sink into the wall behind
   PULL = Math.max(.5, .5 + 1.35 * (tiltShow - MAP_TILT) / (TILT_MAX - MAP_TILT) * .56);
   C.position.set(H.x, H.y, H.z).addScaledVector(TOWARD, 300); C.up.set(0, 1, 0); C.lookAt(H.x, H.y, H.z);
   if (DEEP && LENS) { LENS.focus = new THREE.Vector3(H.x, 1 + H.y, H.z); LENS.u.focus.value = +Q.get('blur') || 1; LENS.u.back.value.fromArray((Q.get('back') || '.20,14,.05').split(',').map(Number)) }
-  if (MACRO) { const e = tiltShow, far = innerHeight / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5 + H.y, H.z).addScaledVector(TOWARD, far); C.lookAt(H.x, 1.5 + H.y, H.z); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.updateMatrixWorld();
+  if (MACRO) { const e = tiltShow, far = VH / 2 / ppu / Math.tan(Math.PI / 12); C.position.set(H.x, 1.5 + H.y, H.z).addScaledVector(TOWARD, far); C.lookAt(H.x, 1.5 + H.y, H.z); C.aspect = VW / VH; C.updateProjectionMatrix(); C.updateMatrixWorld();
     const top = C.position.y, low = e + Math.PI / 12; LENS.u.front.value = far - top / Math.sin(low) * Math.cos(Math.PI / 12);   // metres from the hero to the ground at the bottom edge, along the view
     HERO_VIEW.value.set(H.x, 1 + H.y, H.z).applyMatrix4(C.matrixWorldInverse) }
-  const w = innerWidth, h = innerHeight; if (!MACRO) { C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix() }
+  const w = VW, h = VH; if (!MACRO) { C.left = -w / 2 / ppu; C.right = w / 2 / ppu; C.top = h / 2 / ppu; C.bottom = -h / 2 / ppu; C.updateProjectionMatrix() }
   RIGHT.set(Math.cos(a), 0, -Math.sin(a)); DOWN.set(Math.sin(a), 0, Math.cos(a));
   if (!SHADOW) { sun.target.position.set(H.x, 0, H.z); sun.position.set(H.x, 0, H.z).addScaledVector(sunDir, 120) }
 }
 const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z); if (MACRO && v.clone().applyMatrix4(C.matrixWorldInverse).z > -C.near) return [-9999, -9999];   // behind the camera
-  v.project(C); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
+  v.project(C); return [(v.x + 1) / 2 * VW, (1 - v.y) / 2 * VH] };
 
 // ---- walking: keys move in screen directions; a click walks a path (A* on the walk grid)
 const keys = new Set(); let pending = null, suppressed = null, townActive = true;
@@ -462,7 +466,7 @@ $('arrivalClose').onclick = () => $('arrival').close();
 const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
 // v98.1564 · the ground under a screen point, door steps and porches included: down the ray from 1.6 m until it meets what is stood on there
 function groundAt(cx, cy) {
-  ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), C); const r = ray.ray; if (!r.intersectPlane(ground, hitP)) return null;
+  ray.setFromCamera(new THREE.Vector2(cx / VW * 2 - 1, -(cy / VH) * 2 + 1), C); const r = ray.ray; if (!r.intersectPlane(ground, hitP)) return null;
   const { x, z } = hitP, sx = r.direction.x / r.direction.y, sz = r.direction.z / r.direction.y, over = y => W.ground(x + sx * y, z + sz * y) >= y;
   for (let y = 1.6; y > 0.01; y -= 0.05) if (over(y)) { let a = y, b = y + 0.05; for (let i = 0; i < 10; i++) { const m = (a + b) / 2; if (over(m)) a = m; else b = m } return { x: x + sx * a, z: z + sz * a } }
   return { x, z };
@@ -486,7 +490,7 @@ function behindHouse(x, z, own = null, y = 1, eave = .5, tall = .65) {
 // v98.1721 · a place is chosen at the triangle of LIGHT in front of its door only (user, 28 Dec 2026). A house itself is not there for a click: the hero goes
 // to the ground under the pointer. A light behind a house is not clicked through it.
 function placeAt(cx, cy) {
-  ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), C);
+  ray.setFromCamera(new THREE.Vector2(cx / VW * 2 - 1, -(cy / VH) * 2 + 1), C);
   return DOORS?.pick(ray.ray, (P, x, z) => !(P.b && P.face[0] * TOWARD.x + P.face[1] * TOWARD.z < -.05) && !behindHouse(x, z, P.b, .3, 1.2, .5)) || null;   // a light seen past the edge of a roof can be clicked
 }
 // v98.1721 · a click on the ground: the hero stops exactly there (the walk grid alone ends in the middle of a half-metre cell).
@@ -612,7 +616,7 @@ function actors(t, dt) {
   return list.filter(d => d && d.draw && d.x != null && d.y != null && d.y < 1e8).sort((a, b) => Math.hypot(a.x - WORLD_W / 2, a.y - WORLD_H / 2) - Math.hypot(b.x - WORLD_W / 2, b.y - WORLD_H / 2));
 }
 // a character more than ~250 px off the screen is not drawn (nor uploaded) this frame
-const onScreen = ([x, z]) => { const q = toScreen(x, 1, z); return q[0] > -250 && q[0] < innerWidth + 250 && q[1] > -250 && q[1] < innerHeight + 400 };
+const onScreen = ([x, z]) => { const q = toScreen(x, 1, z); return q[0] > -250 && q[0] < VW + 250 && q[1] > -250 && q[1] < VH + 400 };
 const feetOf = d => { const [x, z] = feetAt(d); return [x, z, W.ground(x, z)] }, feetAt = d => { if (d.npc && d.npc.u != null) return [SH.toX(d.npc.u), SH.toZ(d.npc.v)]; const q = inv(d.x, d.y); return [SH.toX(q.u), SH.toZ(q.v)] };
 function overlay(t) {
   og.setTransform(DPR, 0, 0, DPR, 0, 0); og.clearRect(0, 0, innerWidth, innerHeight);
@@ -726,6 +730,8 @@ function autoQuality() {
 if (LENS) LENS.clock = gpuClock(R.getContext());   // speed report only
 const QUAL = () => LOW ? 'เบา (มือถือ)' : QT.name() + ' · ' + (LENS?.dots || [R.domElement.width, R.domElement.height]).join('×');
 const FAR = LOW || Q.get('far') === '0' ? null : farModels(THREE, S, { skip: n => /^(farm-(soil|worn|chips|falling)|wind-|r18-green|kit-sign-)/.test(n), flat: /^r18-paving$/, few: /^r18-pebbles$/ });
+// the town stands still: three.js need not work out anew in every frame where each of its few thousand pieces is
+S.updateMatrixWorld(true); for (const o of S.children) if (o.isInstancedMesh && o.receiveShadow && !o.position.lengthSq() && !o.rotation.x && !o.rotation.y && !o.rotation.z) o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false;
 // a frame that nobody sees is not drawn: behind the title and the prologue, a fight, the world map, inside a place. The first WARM frames are drawn all the same, so the shaders are ready when the town appears
 // v98.1713 · the WARM frames are drawn before the town says 'ready', also in a hidden tab (no animation frames come there): the loading screen used to say 100 % over a town that had never been drawn,
 // and all of that work fell on the first moment of play. PEOPLE = frames after that, so the characters' pictures are on the graphics card too
@@ -744,7 +750,7 @@ function frame(t) {
     last = t; covered = true; next(); return }
   if (PACE && !SHOTQ.length && drawn >= WARM + PEOPLE && PACE.skip(t, last, H.walking || path.length > 0 || MARK.live() || Math.abs(yaw - yawShow) + Math.abs(tilt - tiltShow) > .002)) { next(); return }
   if (PACE && PACE.idle !== wasIdle) { wasIdle = PACE.idle; frames = acc = 0 }
-  if (covered) { covered = false; shownAt = performance.now(); frames = acc = 0; if (R.domElement.clientWidth !== innerWidth || R.domElement.clientHeight !== innerHeight) dispatchEvent(new Event('resize')) }
+  if (covered) { covered = false; seeSize(); shownAt = performance.now(); frames = acc = 0; if (R.domElement.clientWidth !== innerWidth || R.domElement.clientHeight !== innerHeight) dispatchEvent(new Event('resize')) }
   drawn++;
   const raw = Math.max(0, (t - last) / 1000), dt = Math.min(0.1, raw); last = t;
   if (live) {
@@ -770,12 +776,12 @@ function frame(t) {
   if (live) paintHero(t);
   if (live) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, pull: PULL, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
   LENS?.clock?.go('shadow'); SHADOW?.update(H.x, H.z, sunDir); LENS?.clock?.go(null, 1); SKY?.update(t / 1000, dt);
-  if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? innerHeight / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far, { front: DEEP && LENS ? LENS.u.front.value : undefined, least: QT.step.least, tol: QT.step.tol, ppm: ppu * PR * (LENS?.scale || 1), blur: DEEP && LENS ? LENS.u.back.value.toArray() : null });
+  if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? VH / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far, { front: DEEP && LENS ? LENS.u.front.value : undefined, least: QT.step.least, tol: QT.step.tol, ppm: ppu * PR * (LENS?.scale || 1), blur: DEEP && LENS ? LENS.u.back.value.toArray() : null });
   if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
   if (drawn >= WARM && !document.hidden && QT?.fresh && !navigator.webdriver) trial();
   overlay(t);
   HUD.tick();
-  frames++; acc += raw; if (acc >= 0.5) { fps = frames / acc; frames = 0; acc = 0; autoQuality() }
+  frames++; acc += raw; if (acc >= 0.5) { seeSize(); fps = frames / acc; frames = 0; acc = 0; autoQuality() }
   if (SHOWFPS) $('status').textContent = `fps ${fps.toFixed(0)} · ${(LENS?.on && LENS.stats || R.info.render).triangles ?? LENS.stats.tris} สามเหลี่ยม · ${(LENS?.on && LENS.stats || R.info.render).calls} draw · ${QUAL()}`;
   next();
 }

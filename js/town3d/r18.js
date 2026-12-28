@@ -6,12 +6,14 @@
 //   r18.sky(k)                                            light and colour for night share k (0 day … 1 night)
 // Layouts: js/town3d/layouts/fernvale-r18-*.json · models: assets/village-town/3d-r18 (tools/buildings/fernvale-r18d/publish.py).
 // Everything is laid from a fixed seed, so the town looks the same at every visit.
-import { thinFoliage } from './scene.js';
+import { thinFoliage, cellAt } from './scene.js';
 import { run, ease } from './ease.js';
 import { texture3d } from './fetch3d.js';
 import { clayWalls, clayGround, clayLeaves } from './clay.js';
 import { realmLook, groundShader, lotMasks, layYards,layStreets, plantWild, isWorn, courtDist } from './realm-ground.js';   // the other towns' own ground and plants
 import { isFlora, floraMaterial, gardener } from './flora3d.js';   // the modelled plants
+import { keep } from './sharp.js';
+import { noise2, noise3, NOISE2, NOISE3 } from './noise.js';
 import { makeBlobs } from './clay-sculpt.js';   // R20: clay grass and flowers round the item shop
 
 import { makeSky } from './sky.js';
@@ -21,8 +23,8 @@ const FOLIAGE = 'Agrenor | foliage atlas';
 export async function loadR18(THREE, { sculpt = false, load = null, town = null } = {}) {   // town: the baked plan · a drawn town gets the ground of its land (realm-ground.js)
  const LOOK = realmLook(town);
    // load: another way to fetch a picture (js/town3d/inside.js)
-const TL={loadAsync:load||(url=>texture3d(THREE,url))},aniso=t=>{t.anisotropy=8;return t};
-const atlasTex=async(n,color)=>{const t=aniso(await TL.loadAsync(R18_DIR+'r18-atlas/'+n+'.webp'));t.flipY=false;if(color)t.colorSpace=THREE.SRGBColorSpace;return t};
+const TL={loadAsync:load||(url=>texture3d(THREE,url))},aniso=(t,kind)=>{t.anisotropy=8;return keep(t,kind)};
+const atlasTex=async(n,color)=>{const t=aniso(await TL.loadAsync(R18_DIR+'r18-atlas/'+n+'.webp'),/^(relief|roughness|glow)$/.test(n)?'form':'paint');t.flipY=false;if(color)t.colorSpace=THREE.SRGBColorSpace;return t};
 const groundTex=async n=>{const t=aniso(await TL.loadAsync('assets/terrain/ground/'+n+'.webp'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t};
 const [paint,relief,rough,glow,leaves,grass,clover,moss,worn,dirt,flag]=await Promise.all([atlasTex('paint',1),atlasTex('relief'),atlasTex('roughness'),atlasTex('glow',1),atlasTex('foliage',1),...['grass-lush','grass-clover','moss','grass-worn','dirt','stone-path'].map(groundTex)]),own=LOOK?await Promise.all(LOOK.tex.map(groundTex)):null;
 
@@ -30,7 +32,7 @@ const [paint,relief,rough,glow,leaves,grass,clover,moss,worn,dirt,flag]=await Pr
 function weatherHouse(m){
  const prior=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey();
  m.onBeforeCompile=sh=>{
-  prior(sh);sh.uniforms.weatherMoss={value:moss};
+  prior(sh);sh.uniforms.weatherMoss={value:moss};sh.uniforms.noise3=noise3(THREE);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPatina;varying vec3 vPatinaN;').replace('#include <begin_vertex>',`#include <begin_vertex>
 vPatinaN=normal;
 #ifdef USE_INSTANCING
@@ -40,10 +42,8 @@ vPatinaN=normal;
 #endif`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
   varying vec3 vPatina,vPatinaN;uniform sampler2D weatherMoss;
-  float patHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-  float patNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-   return mix(mix(mix(patHash(i),patHash(i+vec3(1,0,0)),f.x),mix(patHash(i+vec3(0,1,0)),patHash(i+vec3(1,1,0)),f.x),f.y),
-   mix(mix(patHash(i+vec3(0,0,1)),patHash(i+vec3(1,0,1)),f.x),mix(patHash(i+vec3(0,1,1)),patHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  ${NOISE3}
+  #define patNoise noiseAt
   `).replace('#include <color_fragment>',`#include <color_fragment>
    float part=floor(vMapUv.x*4.)+4.*floor(vMapUv.y*2.);
    vec3 p=vPatina;float macro=patNoise(p*.72+vec3(3.7,6.1,21.3)),mid=patNoise(p*2.6+5.1),grain=patNoise(p*14.0);
@@ -123,12 +123,12 @@ const REALM=LOOK?groundShader(LOOK):{head:'',body:'',yard:()=>''};
 const ff=L.fields.find(f=>f.fallow&&!f.tiles),fallow=ff?new THREE.Vector4(ff.c[0],ff.c[1],Math.abs(ff.ax[0][0])*ff.h[0]+Math.abs(ff.ax[1][0])*ff.h[1]+.6,Math.abs(ff.ax[0][1])*ff.h[0]+Math.abs(ff.ax[1][1])*ff.h[1]+.6):new THREE.Vector4(0,0,-1,-1);
 const gmat=ground.material;
 gmat.onBeforeCompile=sh=>{
- Object.assign(sh.uniforms,{g1:{value:grass},g2:{value:clover},g3:{value:moss},g4:{value:worn},g5:{value:dirt},g6:{value:flag},masks:{value:masks},maskSpan:{value:SPAN},fallow:{value:fallow}},LOOK&&{gA:{value:own[0]},gB:{value:own[1]},lots2:{value:lots2}});
+ Object.assign(sh.uniforms,{g1:{value:grass},g2:{value:clover},g3:{value:moss},g4:{value:worn},g5:{value:dirt},g6:{value:flag},noise2:noise2(THREE),masks:{value:masks},maskSpan:{value:SPAN},fallow:{value:fallow}},LOOK&&{gA:{value:own[0]},gB:{value:own[1]},lots2:{value:lots2}});
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 wp;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=(modelMatrix*vec4(position,1.)).xz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
  varying vec2 wp;uniform sampler2D g1,g2,g3,g4,g5,g6,masks;uniform float maskSpan;uniform vec4 fallow;${REALM.head}
- float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
- float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+ ${NOISE2}
+ #define nn noiseAt
  `).replace('#include <map_fragment>',`#include <map_fragment>
  vec4 D=texture2D(masks,wp/maskSpan+.5)*2.55-1.6;vec3 orig=diffuseColor.rgb;float isGrass=smoothstep(-.003,.064,orig.g-orig.r)*smoothstep(.025,.1,orig.g-orig.b);
  vec2 q=mat2(.8,-.6,.6,.8)*wp;float broad=nn(wp*.23),med=nn(wp*.75);
@@ -399,7 +399,7 @@ const wildArgs={THREE,S,L,garden,blockers,roadDist,inField,rnd,choose,leaf,tuft,
 const grown=LOOK?plantWild({...wildArgs,look:LOOK}):garden.on?plantWild({...wildArgs,only:true,look:{id:'fernvale',land:'grass',leaf:greenPal,petal:petalPal,wild:[],drifts:L.half*L.half*.07}}):null;
 // phones: shrubs keep a share of their leaf cards, as the trees do in buildTown
 {const groups=new Map();
- for(const p of [...decorBushes,...garden.put]){const k=[p[4],Math.floor(p[0]/24),Math.floor(p[1]/24)].join('|');(groups.get(k)||groups.set(k,[]).get(k)).push(p)}
+ for(const p of [...decorBushes,...garden.put]){const k=p[4]+'|'+(MODELS[p[4]]?cellAt(MODELS[p[4]],p[0],p[1]):'');(groups.get(k)||groups.set(k,[]).get(k)).push(p)}
  const q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),scale=new THREE.Vector3(),mx=new THREE.Matrix4();
  for(const [k,group] of groups){const type=k.split('|')[0],model=MODELS[type];if(!model)continue;
   model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;

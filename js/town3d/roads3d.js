@@ -8,6 +8,7 @@
 // Every texture is drawn here on a canvas (no files), so the layer works for any generated town.
 // buildRoads(THREE, S, L, { size }) → { draws, meshes }. Called by fernvale-3d.html and tools/town/render.html after buildTown.
 
+import { keep } from './sharp.js';
 function rng(seed) { let s = seed * 9301 + 49297; return () => ((s = (s * 16807) % 2147483647) / 2147483647) }
 
 // height (0..255 grey) → tangent-space normal map; wrap = the texture tiles
@@ -192,7 +193,7 @@ function squareTextures(THREE, W, D, seed, maxPx, look = {}) {
   return [ca, cn];
 }
 
-const tex = (THREE, c, srgb, aniso = 8) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t };
+const tex = (THREE, c, srgb, aniso = 8) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return keep(t, srgb ? 'paint' : 'form') };
 
 // smooth side offsets of a polyline (x, z) at distance k (left +)
 function offsets(pts) {

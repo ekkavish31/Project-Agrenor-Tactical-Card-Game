@@ -5,6 +5,7 @@
 //     lens.size(w, h, pr) · lens.render(S, C, ppu, night) draws the town (camera layer 0), then the 2D characters (layer 1) sharp on top
 // Phones get the same surface and a lighter lens (fewer samples).
 
+import { keep } from './sharp.js';
 let lumps = null;
 /** a small tiling picture of smooth random directions: one look-up gives the push of a thumb in clay */
 export function lumpTexture(THREE) {
@@ -17,7 +18,7 @@ export function lumpTexture(THREE) {
   }
   for (let i = 3; i < d.length; i += 4) d[i] = 255;
   lumps = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); lumps.wrapS = lumps.wrapT = THREE.RepeatWrapping; lumps.magFilter = THREE.LinearFilter; lumps.minFilter = THREE.LinearMipmapLinearFilter; lumps.generateMipmaps = true; lumps.needsUpdate = true;
-  return lumps;
+  return keep(lumps, 'form');
 }
 
 const LUMP = (k, where = 'vClay') => `{vec3 L=texture2D(clayLumps,${where}.xz*.42+${where}.y*vec2(.31,.53)).rgb+texture2D(clayLumps,${where}.zx*1.27+${where}.y*vec2(1.13,.71)).rgb*.6-.8;normal=normalize(normal+mat3(viewMatrix)*L*${k});}`;
@@ -93,7 +94,7 @@ export function seeThrough(m, at) {
 
 /** deep: blur by true distance from the hero, as a real macro lens does (trial, 23 Dec 2026, user's model: Elden Ring as a miniature); without it the blur follows the height on the screen */
 export function makeLens(THREE, R, { low = false, deep = false } = {}) {
-  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 }, front: { value: 9 }, back: { value: new THREE.Vector3(.30, 3, .075) /* behind the focus: widest circle in metres (at most .30), metres that stay sharp, how fast it grows */ }, tiles: { value: null }, taps: { value: low ? 28 : 80 } };
+  const u = { src: { value: null }, depth: { value: null }, px: { value: new THREE.Vector2() }, range: { value: 2000 }, ppm: { value: 60 }, night: { value: 0 }, focus: { value: 1 }, shade: { value: 1 }, near: { value: 0 }, focusAt: { value: 0 }, front: { value: 9 }, back: { value: new THREE.Vector3(.30, 3, .075) /* behind the focus: widest circle in metres (at most .30), metres that stay sharp, how fast it grows */ }, tiles: { value: null }, taps: { value: low ? 28 : 80 }, shades: { value: low ? 7 : 14 } /* looks for the soft shade in the corners */ };
   const N = low ? 7 : 14, B = low ? 14 : 36;
   // each neighbour spreads over its own circle: what lies in front spills over sharp things, what lies behind never does
   // 25 Dec 2026 · the same blur for a fraction of the work: `tiles` knows the widest circle in reach of each 16-dot square. Where everything is sharp nothing is looked up;
@@ -104,7 +105,7 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
        c=sum/n;}}`;
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, depthFunc: THREE.AlwaysDepth, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `varying vec2 v;uniform sampler2D src,depth,tiles;uniform vec2 px;uniform vec3 back;uniform float range,ppm,night,focus,shade,near,focusAt,front,taps;
+    fragmentShader: `varying vec2 v;uniform sampler2D src,depth,tiles;uniform vec2 px;uniform vec3 back;uniform float range,ppm,night,focus,shade,near,focusAt,front,taps,shades;
      float d(vec2 q){float z=textureLod(depth,q,0.).r;return near>0.?near*z/(near+range*(1.-z)):z;}   // 0 to 1 in metres, also for a perspective camera
      float coc(float z){float m=(z-focusAt)*range;return (m<0.?.30*smoothstep(front,front+5.,-m):back.x*(1.-exp(-max(m-back.y,0.)*back.z)))*ppm*focus;}   // behind the hero (back): sharp for some metres, then slowly softer; in front: only what stands nearer than the ground at the bottom of the screen (a roof, a crown that gets in the way), so all ground one can walk on stays sharp (user, 23 Dec 2026: "else it is too blurred to play"); never more than about 1 % of the picture's width (user, 23 Dec 2026: the first trial was too heavy next to the model)
      float blurOf(float y){float e=smoothstep(.22,.56,abs(y-.47));return e*e*ppm*.20*focus;}
@@ -115,10 +116,10 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
       ${deep ? DEEP : ''}
       if(shade>0.${deep ? '&&coc(z)<5.' : ''}){float dx=clamp((d(v+vec2(px.x,0.))-d(v-vec2(px.x,0.)))*.5,-.0002,.0002),dy=clamp((d(v+vec2(0.,px.y))-d(v-vec2(0.,px.y)))*.5,-.0002,.0002),near=0.,wide=0.;
        float turn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
-       for(int i=0;i<${N};i++){float a=float(i)*2.39996323+turn,t=sqrt((float(i)+.5)/${N}.);vec2 o=vec2(cos(a),sin(a)),p=o*(1.5+ppm*.22*t),q=o*(3.+ppm*1.1*t);
+       for(int i=0;i<${N};i++){if(float(i)>=shades)break;float a=float(i)*2.39996323+turn,t=sqrt((float(i)+.5)/shades);vec2 o=vec2(cos(a),sin(a)),p=o*(1.5+ppm*.22*t),q=o*(3.+ppm*1.1*t);
         float s=(z+dx*p.x+dy*p.y-d(v+p*px))*range,w=(z+dx*q.x+dy*q.y-d(v+q*px))*range;
         near+=smoothstep(.02,.25,s)*(1.-smoothstep(.7,1.6,s));wide+=smoothstep(.12,1.2,w)*(1.-smoothstep(3.,6.,w));}
-       float k=shade/${N}.${deep ? '*(1.-smoothstep(.8,5.,coc(z)))' : ''};c*=mix(vec3(1.),vec3(.52,.40,.34),clamp(near*k*1.3,0.,1.)*.42);c*=mix(vec3(1.),vec3(.55,.47,.47),clamp(wide*k*1.4,0.,1.)*.42);}
+       float k=shade/shades${deep ? '*(1.-smoothstep(.8,5.,coc(z)))' : ''};c*=mix(vec3(1.),vec3(.52,.40,.34),clamp(near*k*1.3,0.,1.)*.42);c*=mix(vec3(1.),vec3(.55,.47,.47),clamp(wide*k*1.4,0.,1.)*.42);}
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       vec3 q=gl_FragColor.rgb;float l=dot(q,vec3(.2126,.7152,.0722));q=mix(vec3(l),q,mix(.97,.95,night));
