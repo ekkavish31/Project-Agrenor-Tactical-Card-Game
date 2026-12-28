@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 from PIL import Image
 sys.dont_write_bytecode = True
+cv2.setNumThreads(0)                                                 # its threads do not survive the fork of the search
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/'
 sys.path.insert(0, G + 'tools/characters')
 from companion_wear_spec import *
@@ -29,7 +30,10 @@ def piece(n):
     l, r, i = FROM_STANCE[n]; q = STANCE['w'][l][r][i]; src = ('male-' + l, *q[1:5])
   else: src = PIECES[n]
   im = Image.open(W + src[0] + '.webp').convert('RGBA').crop((src[1], src[2], src[1] + src[3], src[2] + src[4]))
-  a = np.array(im); v = a[..., 3].astype(float); a[..., 3] = np.clip((v - 140) / 90, 0, 1) * 255; return Image.fromarray(a)   # without the soft shadow of the sheet
+  a = np.array(im); v = a[..., 3].astype(float); a[..., 3] = np.clip((v - 140) / 90, 0, 1) * 255
+  c, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 0).astype(np.uint8), connectivity=8)                  # nor its loose specks
+  if c > 2: a[np.isin(lab, [i for i in range(1, c) if st[i, 4] < .04 * st[1:, 4].max()])] = 0
+  return Image.fromarray(a)   # without the soft shadow of the sheet
 P = {n: piece(n) for n in PIECES if n != 'gem'}; P['gem'] = P['collar'].crop(GEM)
 
 # ---------- where the head, chest and hip are on a picture ----------
@@ -66,10 +70,10 @@ def find(img,al,ref,box,k0,rots,scs,near=None):
       if v>best[0]:best=(v,l[0]+W/2-p,l[1]+W/2-p,r,s)
   return best
 def one(a):
-  k,f=a;cv2.setNumThreads(1);d=side(f);flip=d in('se','nw');s='ne' if d in('ne','nw') else 'sw'
+  k,f=a;d=side(f);flip=d in('se','nw');s='ne' if d in('ne','nw') else 'sw'
   im=Image.open(A+f).convert('RGBA')
   if flip:im=im.transpose(Image.FLIP_LEFT_RIGHT)
-  N=im.size[0];lab,al=prep(im);rf=prep(Image.open(ref(k,s)).convert('RGBA'));k0=1/FR.get(f[:-5],1)
+  N=im.size[0];lab,al=prep(im);rf=prep(Image.open(ref(k,s)).convert('RGBA'));k0=N/384/FR.get(f[:-5],1)                                    # a 480 canvas shown 1.25 times larger holds the figure at its usual size
   calm='walk' in f or 'stand' in f or 'idle' in f
   rots=range(-10,11,5) if calm else range(-40,41,8);scs=(1,) if calm else(.94,1,1.06)
   o={};E=WHO[k][s];hd=E['head'];hc=(hd[0]+hd[2]/2,hd[1]+hd[3]/2);H=None
@@ -99,6 +103,7 @@ def manual(M):
   fx('sigrid','sw_guard',P,75,112,0);fx('sigrid','sw_strike',P,72,133,-15)
   fx('orla','sw_windup','brooch',116,152);fx('orla','sw_guard','brooch');fx('orla','sw_hit','brooch',113,150,10);fx('orla','heal-sw-2','brooch',112,138)
   for n,x,y in[(1,153,96),(2,156,96),(3,148,94),(4,148,99)]:fx('orla',f'thrust2-ne-{n}','pin-back',x,y)
+  fx('mil','slash-3','knives');fx('nadia','ne_victory','mask-back')
   fx('ren','ne_windup','quiver-back',118,165,5)
   return F
 
@@ -116,7 +121,7 @@ def steady(M):
 
 # ---------- where each piece goes ----------
 def place(f, e, FIX):
-  k, s = e['who'], e['side']; w = WHO[k][s]; o = []; X = FIX.get(f, {}); shift = WALKSHIFT.get(k + s, {}) if 'imported' in f else {}
+  k, s = e['who'], e['side']; w = WHO[k][s]; o = []; X = FIX.get(f, {}); name = os.path.basename(f)[:-5].replace(k + '_', ''); shift = WALKSHIFT.get(k + s, {}) if 'imported' in f else {}
   for t, step in enumerate(w['wear']):
     for n, p, x, y, r, sc, over in step:
       q = e['p'][p]
@@ -127,6 +132,8 @@ def place(f, e, FIX):
         b = w[p]; dx, dy = x - (b[0] + b[2] / 2) + shift.get(n, (0, 0))[0], y - (b[1] + b[3] / 2) + shift.get(n, (0, 0))[1]
         c, sn = np.cos(np.deg2rad(q[2])), np.sin(np.deg2rad(q[2])); cx, cy, rot = q[0] + (dx * c - dy * sn) * q[3], q[1] + (dx * sn + dy * c) * q[3], r + q[2]
       sc *= q[3]
+      if 'imported' not in f:
+        nx, ny, nr = NUDGE.get((k, n), {}).get(name, (0, 0, 0)); cx, cy, rot = cx + nx, cy + ny, rot + nr
       if n == 'hat':                                                  # its brim lies behind the head, 66 px below the top of the hat
         (hw, hh), (bw, bh) = P['hat'].size, P['brim'].size; bx, by = (bw - hw) / 2 * sc, (66 + (bh - hh) / 2) * sc; c, sn = np.cos(np.deg2rad(rot)), np.sin(np.deg2rad(rot))
         o.append(('brim', t, cx + bx * c - by * sn, cy + bx * sn + by * c, rot, sc, 0))

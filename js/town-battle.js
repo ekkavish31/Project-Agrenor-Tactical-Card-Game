@@ -2664,7 +2664,7 @@
   function cheerPicture(u, wk) { const pic = im(cheerSrc(u.key, ['NE', 'NW'].includes(u.dir))), at = window.WeaponAnchors?.get(u.key, 'victory', u.dir, wk); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: CHEER_K } : null }
   /* v98.1720 · a healing: the prayer, then the release (healPose starts it; only who has the pictures: Orla) */
   const HEALERS = new Set(['orla']), PRAY = 420, healSrc = (key, d, n) => `assets/tactics/companion-attacks/${key}/heal-${d}-${n}.webp`;
-  function healPicture(u, t) { const back = ['NE', 'NW'].includes(u.dir), n = t - u._act.at < PRAY ? 1 : 2, pic = im(healSrc(u.key, back ? 'ne' : 'sw', n)), at = window.WeaponAnchors?.get(u.key, 'heal:' + n, u.dir); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: 1 } : null }
+  function healPicture(u, t) { const back = ['NE', 'NW'].includes(u.dir), n = t - u._act.at < PRAY ? 1 : 2, src = healSrc(u.key, back ? 'ne' : 'sw', n), pic = im(src), at = window.WeaponAnchors?.get(u.key, 'heal:' + n, u.dir); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: window.CharScaleAdjust?.frameFactor?.(src) || 1 } : null }
   function healPose(u) { if (!HEALERS.has(u.key) || !['staff', undefined].includes(u.weapon)) return 0; u._act = { kind: 'heal', at: now() }; u.pose = 'guard'; return PRAY }   /* → how long the prayer takes before the light comes */
   function drawReadyHold(g, u, t, p, special) {
     const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(), cheer = special === 'victory'; if (!wk || !WA || !A) return false;
