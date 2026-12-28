@@ -2728,7 +2728,7 @@
     webSpinner: { 'se-windup': [[0.571, 0.855]], 'se-strike': [[0.588, 0.821]], 'ne-windup': [[0.599, 0.613]], 'ne-strike': [[0.58, 0.596]] },
     stoneScorpion: { 'se-windup': [[0.482, 0.579]], 'se-strike': [[0.729, 0.774]], 'ne-windup': [[0.511, 0.494]], 'ne-strike': [[0.723, 0.641]] },
     blightBeetle: { 'se-windup': [[0.574, 0.77]], 'se-strike': [[0.637, 0.86]], 'ne-windup': [[0.63, 0.591]], 'ne-strike': [[0.661, 0.604]] },
-    mipDark: { 'se-windup': [[.77, .75]], 'se-strike': [[.71, .64]], 'ne-windup': [[.91, .53]], 'ne-strike': [[.86, .38]] },   /* mouth · v98.1725 the big shadow form */
+    mipDark: { 'se-windup': [[.77, .75]], 'se-strike': [[.71, .64]], 'ne-windup': [[.91, .53]], 'ne-strike': [[.86, .38]] },   /* mouth · v98.1726 the big shadow form */
     byrexael: { 'se-windup': [[0.758, 0.28]], 'se-strike': [[0.857, 0.538]], 'ne-windup': [[0.749, 0.244]], 'ne-strike': [[0.875, 0.437]] },   /* mouth */
     hunger: { 'se-windup': [[0.755, 0.546]], 'se-strike': [[0.702, 0.588]], 'ne-windup': [[0.811, 0.515]], 'ne-strike': [[0.879, 0.411]] },   /* the maw */
     frostQueen: { 'se-windup': [[.66, .32], [.23, .28]], 'se-strike': [[.875, .53]], 'se-cast': [[.61, .415]], 'se-guard': [[.675, .36]], 'se-special': [[.23, .28], [.69, .16], [.61, .415]], 'ne-windup': [[.69, .31], [.31, .27]], 'ne-strike': [[.86, .40]], 'ne-cast': [[.75, .35]], 'ne-guard': [[.73, .31]], 'ne-special': [[.31, .27], [.71, .16], [.75, .35]] },   /* head of the staff · the open hand when she casts */

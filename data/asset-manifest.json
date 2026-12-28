@@ -102498,7 +102498,7 @@
     512,
     512
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "transparent": true,
    "pivot": [
     0.5,
@@ -102515,7 +102515,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "idle",
@@ -102558,7 +102558,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "walk",
@@ -102601,7 +102601,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "windup",
@@ -102644,7 +102644,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "strike",
@@ -102687,7 +102687,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "cast",
@@ -102730,7 +102730,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "hit",
@@ -102773,7 +102773,7 @@
     512,
     512
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "transparent": true,
    "pivot": [
     0.5,
@@ -102790,7 +102790,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "idle",
@@ -102833,7 +102833,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "walk",
@@ -102876,7 +102876,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "windup",
@@ -102919,7 +102919,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "strike",
@@ -102962,7 +102962,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "cast",
@@ -103005,7 +103005,7 @@
     2560,
     1280
    ],
-   "artRevision": "v98.1725",
+   "artRevision": "v98.1726",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "hit",
@@ -103048,7 +103048,7 @@
     512,
     512
    ],
-   "artRevision": "v98.1725"
+   "artRevision": "v98.1726"
   },
   {
    "id": "enemy-stoneScorpion",
