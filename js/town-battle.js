@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1717';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1720';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -827,11 +827,12 @@
   }
   async function useItemCard(i) {
     if (!st || st.turn !== 'hero' || busy) return; const why = FB.itemBlock(st, i); if (why) { flash(why); return }
-    const k = st.itemHand[i], r = FB.useItem(st, i); if (!r.ok) { flash(r.reason); return }
+    const k = st.itemHand[i], before = FB.look(st), r = FB.useItem(st, i); if (!r.ok) { flash(r.reason); return } cover(before, r);
     hidePreview(); const pop = document.createElement('div'); pop.className = 'fb-show play'; pop.style.setProperty('--tone', r.self ? TONE.self : TONE.attack);
     pop.innerHTML = `<div class="face">${window.CardStudio?.renderCard('c-' + k, { mini: false, fallbackArt: 'assets/cards/item/' + k + '.webp' }) || ''}</div><div class="say"><b>${esc(r.name)}</b><br>${esc(itemLine(k))}</div>`; document.body.append(pop); { const s = sideSpot(210, 340); pop.style.left = s.x + 'px'; pop.style.top = s.y + 'px' } pop._shownAt = performance.now();
     busy = true; hudSync(); if (!r.self) walks = []; pend = null; markAuto();
-    try { await heroAction(r); if (window.BattleLeather?.on) await BattleLeather.read(pop, SPD()) } finally { pop.remove(); busy = false }   /* v98.1426 · Master Audit ข้อ 16 R2: an error inside the action must not leave the battle "busy" for good */
+    if (window.BattleLeather?.on) { BattleLeather.hurry(); BattleLeather.read(pop, SPD()).then(() => pop.remove()) } else wait(1600).then(() => pop.remove());
+    try { await heroAction(r) } finally { uncover(); busy = false }   /* v98.1426 · Master Audit ข้อ 16 R2: an error inside the action must not leave the battle "busy" for good */
     refresh(); if (st.outcome) finish();
   }
   /* v98.494 · persistent portrait panel (left): the acting fighter and the one on the receiving end for the whole turn; the face follows the beat — attack · hurt · guard · heal · down.
@@ -946,23 +947,24 @@
   function hidePreview() { if (pv) { window.BattleLeather?.cost(null); window.BattleLeather?.low() } pv?.remove(); pv = pvOf = null; rangeShow = 0; pushShow = null; dmgShow = null }
   let rangeShow = 0, pushShow = null, dmgShow = null;
   const TONE = { movement: '#6fc3ff', attack: '#ff7a5c', self: '#7fe08a', magic: '#c39bff' };
-  /* the played card pops up full size beside the fight, stays while the action plays, then flies into the discard pile */
-  function showPlay(group, id, text, fromEl) {
+  /* the played card pops up full size beside the fight, then flies into the discard pile. v98.1720 · the fight starts the moment the card opens and never waits for it (user 28 Dec 2026): nobody awaits done().
+     at = its place when two cards are played together: they stand open side by side */
+  function showPlay(group, id, text, fromEl, at = 0) {
     const big = pv && window.BattleLeather?.on ? pv.querySelector('.face').getBoundingClientRect() : null; hidePreview(); try { window.Sfx?.play('page', { vol: .9, rate: 1.1 }); setTimeout(() => window.Sfx?.play('card-slide', { vol: .5 }), 120) } catch (e) { }   /* v98.1165 · playing a card = a paper flip + a soft slide (was a table thud) */
     const r = FB.cardRule(id), tone = group === 'movement' ? TONE.movement : r?.self ? TONE.self : r?.range > 1 ? TONE.magic : TONE.attack;
     const el = document.createElement('div'); el.className = 'fb-show play'; el.style.setProperty('--tone', tone);
     el.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${text ? '<br>' + esc(text) : ''}</div>`;
     document.body.append(el); window.CardStudio?.fit(el); const BL = window.BattleLeather?.on ? window.BattleLeather : null;
     /* a combat card plays as a cut-scene: the card stands at about one third from the left and the camera keeps the pair to its right */
-    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; /* v98.1680 · an attack: the name band (portrait, name of the move, card) slams in and stays until the blow lands · other cards rest beside the hero panel as before */
-    const band = BL && fromEl && group === 'combat' && !r?.self; if (band) { fromEl.style.visibility = 'hidden'; BL.band(el, big || fromEl.getBoundingClientRect(), cardName(group, id), faceFor(FB.hero(st)).full); return { el, done: () => BL.bandEnd(hand.querySelector('#fbDiscard')) } }
-    if (BL) BL.rest(el);   /* v98.1622 · beside the hero panel, never over the fighters */
+    const s = CINE && group === 'combat' && !r?.self ? { x: cardX(), y: Math.max(70, H / 2 - 190) } : sideSpot(210, 340); el.style.left = s.x + at * 222 + 'px'; el.style.top = s.y + 'px'; /* v98.1680 · an attack: the name band (portrait, name of the move, card) slams in and stays until the blow lands · other cards rest beside the hero panel as before */
+    const band = BL && fromEl && group === 'combat' && !r?.self; if (band) { fromEl.style.visibility = 'hidden'; BL.band(el, big || fromEl.getBoundingClientRect(), cardName(group, id), faceFor(FB.hero(st)).full); return { el, done: () => BL.bandOut(SPD()) } }
+    if (BL) BL.rest(el, at);   /* v98.1622 · at the left edge, never over the fighters */
     if (fromEl) { const a = fromEl.getBoundingClientRect(), fc = fromEl.querySelector('.face'), reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; fromEl.style.visibility = 'hidden';
       /* v98.1078 · the card flies up out of the hand row to where it is shown big (it used to just appear there: hard to see which hand card was used) */
       if (fc && a.width && !reduced) { el.style.visibility = 'hidden'; el.classList.remove('play'); void el.offsetWidth; const tgt = el.querySelector('.face').getBoundingClientRect(), f = document.createElement('div'); f.className = 'fb-fly fb-fly-up'; f.innerHTML = fc.outerHTML; f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; f.style.width = a.width + 'px'; f.querySelector('.face').style.width = '100%'; f.style.transformOrigin = '0 0'; f.style.transition = 'transform .34s cubic-bezier(.2,.8,.3,1)'; document.body.append(f);
         requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${tgt.left - a.left}px,${tgt.top - a.top}px) scale(${tgt.width / a.width}) rotate(0deg)` }));
         setTimeout(() => { f.remove(); el.style.visibility = ''; el.classList.add('play') }, 350) } }
-    return { el, done: async () => { if (BL) return BL.throwAway(el, hand.querySelector('#fbDiscard'), SPD()); const pile = hand.querySelector('#fbDiscard').getBoundingClientRect(), me = el.getBoundingClientRect(); el.style.setProperty('--tx', (pile.left + pile.width / 2 - me.left - me.width / 2) + 'px'); el.style.setProperty('--ty', (pile.top + pile.height / 2 - me.top - me.height / 2) + 'px'); el.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg'); el.classList.remove('play'); el.classList.add('out'); await wait(460); el.remove() } };
+    return { el, done: async () => { if (BL) return BL.throwAway(el, hand.querySelector('#fbDiscard'), SPD()); await wait(900); if (!el.isConnected) return; const pile = hand.querySelector('#fbDiscard').getBoundingClientRect(), me = el.getBoundingClientRect(); el.style.setProperty('--tx', (pile.left + pile.width / 2 - me.left - me.width / 2) + 'px'); el.style.setProperty('--ty', (pile.top + pile.height / 2 - me.top - me.height / 2) + 'px'); el.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg'); el.classList.remove('play'); el.classList.add('out'); await wait(460); el.remove() } };
   }
   /* small copies of hand cards flying somewhere (discard pile) */
   async function flyTo(els, target) {
@@ -1043,19 +1045,21 @@
       spawnAlly(key, u, v) { const A = ALLY[key], at = A && place(u, v); if (!at) return null;
         return finish({ id: 'sba' + (++n), side: 'hero', ai: true, key, kind: 'ally', name: A.name, hp: A.hp, maxHp: A.hp, atk: A.atk, level: 1, def: A.def || 0, armor: A.def || 0, move: A.move, range: A.range, fx: A.fx, healer: !!A.healer, order: 'charge', weapon: ALLYW[key] || NPCW[window.VillageLife?.P?.[key]?.look?.weapon], speed: { bram: 6, luna: 7, kier: 8, mil: 9 }[key] || 8, ...at }) },
       /* v98.1539 · bot / recording: play one combat card at a target (the same path as a click: FB.playCombat → heroAction) · let a unit attack another (unitAttack) */
-      async play(id, targetId) { if (busy) return 'busy'; const h = FB.hero(st); h.stamina = Math.max(h.stamina, 100); if (targetId) st.target = targetId; this.giveCard(id, 'hand'); const i = st.deck.combat.hand.findIndex(c => c.id === id && /-sb/.test(c.uid)); const r = FB.playCombat(st, i); if (!r.ok) return r.reason; busy = true; try { await heroAction(r) } finally { busy = false } refresh(); return 'ok' },
+      async play(id, targetId) { if (busy) return 'busy'; const h = FB.hero(st); h.stamina = Math.max(h.stamina, 100); if (targetId) st.target = targetId; this.giveCard(id, 'hand'); const i = st.deck.combat.hand.findIndex(c => c.id === id && /-sb/.test(c.uid)); const before = FB.look(st), r = FB.playCombat(st, i); if (!r.ok) return r.reason; cover(before, r); busy = true; try { await heroAction(r) } finally { uncover(); busy = false } refresh(); return 'ok' },
       async strike(aId, tId, dmg = 6) { const a = st.units.find(u => u.id === aId), t = st.units.find(u => u.id === tId); if (!a || !t || busy) return 'no'; const d = Math.min(t.hp, dmg); t.hp -= d; busy = true; try { await unitAttack(a, t, { damage: d, notes: [], crit: false }) } finally { busy = false; a.pose = 'idle'; t.pose = 'idle' } refresh(); return 'ok' },
       /* v98.1547 · make a monster change into its next form now (recording / checks): the same path as in a fight (FB.evolveNow → playSteps) */
-      async evolve(id) { const u = st.units.find(x => x.id === id), E = u && EVOLVE[u.kind], N = E && MON[E[0]]; if (!N || busy) return 'no'; u.evo = { kind: E[0], tier: E[1], line: N.el, name: N.name, hp: N.hp, atk: N.atk, move: N.move, iq: N.iq || 0, shove: !!N.shove, el: N.el, fly: !!N.fly, passive: !!N.passive, range: N.range || 1 }; const steps = []; FB.evolveNow(st, u, steps); busy = true; try { await playSteps0(steps) } finally { busy = false } refresh(); return 'ok' },
+      async evolve(id) { const u = st.units.find(x => x.id === id), E = u && EVOLVE[u.kind], N = E && MON[E[0]]; if (!N || busy) return 'no'; u.evo = { kind: E[0], tier: E[1], line: N.el, name: N.name, hp: N.hp, atk: N.atk, move: N.move, iq: N.iq || 0, shove: !!N.shove, el: N.el, fly: !!N.fly, passive: !!N.passive, range: N.range || 1 }; const steps = FB.stepList(st), before = FB.look(st); FB.evolveNow(st, u, steps); cover(before); busy = true; try { await playSteps0(steps) } finally { busy = false } refresh(); return 'ok' },
       /* v98.1548 · one effect on a unit, as the battle plays it (recording / checks) */
       fx(kind, toId, fromId, o = {}) { const t = st.units.find(u => u.id === toId), a = st.units.find(u => u.id === fromId) || t; if (!t) return false; if (o.pose) a.pose = o.pose; fx(kind, t, a, o); if (kind !== 'heal' || a === t) impact(t, kind, kind === 'heal' || kind === 'shield' ? false : { from: a }); return true },
       /* v98.1655 · the ready-made events of the check (js/battle-presets.js): walk(id, u, v, speed) = straight to a cell, no rule asked · clash([[from, to, damage], …], gap) = blows that fall together, gap ms apart · fell(id) */
       async walk(id, u, v, speed = 2.4) { const x = st.units.find(q => q.id === id); if (!x || x.hp <= 0) return 'no'; const from = { u: x.u, v: x.v }; x.u = u; x.v = v; x.pose = 'idle'; await walkAnim(x, [from, { u, v }], speed); x.walking = false; x.face = x.frontDir = x.dir; return 'ok' },
       async clash(list, gap = 100) { if (busy) return 'busy'; busy = true; try { await Promise.all(list.map(async ([aId, tId, dmg = 6], i) => { await wait(i * gap); const a = st.units.find(q => q.id === aId), t = st.units.find(q => q.id === tId); if (!a || !t || a.hp <= 0 || t.hp <= 0) return; const d = Math.min(t.hp, dmg); t.hp -= d; await unitAttack(a, t, { damage: Math.min(d, 12), notes: [], crit: false }); if (a.hp > 0) a.pose = 'idle'; if (t.hp > 0) t.pose = 'idle' })) } finally { busy = false } refresh(); return 'ok' },
+      /* v98.1720 · what the SCREEN shows of a unit right now, and what the rules already know (tools/e2e-battle-timing.cjs) */
+      seen(id) { const u = st.units.find(q => q.id === id), look = () => ({ hp: u.hp, stamina: u.stamina, guard: u.guard | 0, sts: Object.keys(u.sts || {}).concat(u.stun ? 'stun' : [], u.slowed ? 'shock' : []).sort().join() }); return u && { real: look(), shown: withHeld(look), pose: u.pose, walking: !!u.walking, flash: u.flashUntil || 0, t: now() } },
       fell(id) { const x = st.units.find(q => q.id === id); if (x && x.hp > 0) { x.hp = x.shown = 0; x.pose = 'hit'; x.deadAt = now(); refresh() } return !!x },
       /* v98.1562 · a companion's own skill, and a boss's great skill, through the real turn code (recording / checks) */
       async skill(id, targetId) { const a = st.units.find(u => u.id === id); if (!a || busy) return 'no'; a.cd = 0; st.spent = 0; st.turn = 'hero'; if (targetId) st.target = targetId; const why = FB.skillBlock(st, a); if (why) return why; await allySkillAct(id); return 'ok' },
-      async boss(id, turn = 0) { const u = st.units.find(x => x.id === id); if (!u || busy) return 'no'; u.bossT = 2 + 3 * turn; /* v98.1643 · turn: which of its specials */ const steps = []; if (!FB.bossTurn(st, u, steps)) return 'no skill fits'; busy = true; try { await playSteps(steps) } finally { busy = false } refresh(); return steps.map(s => s.type + ':' + (s.fx || '')).join() },
+      async boss(id, turn = 0) { const u = st.units.find(x => x.id === id); if (!u || busy) return 'no'; u.bossT = 2 + 3 * turn; /* v98.1643 · turn: which of its specials */ const steps = FB.stepList(st), before = FB.look(st); if (!FB.bossTurn(st, u, steps)) return 'no skill fits'; cover(before); busy = true; try { await playSteps(steps) } finally { busy = false } refresh(); return steps.map(s => s.type + ':' + (s.fx || '')).join() },
       /* v98.1643 · a unit gathers its blow (the light at the hand / tip / mouth), no strike follows (recording / checks) */
       async charge(id, ms = 900) { const u = st.units.find(x => x.id === id); if (!u) return 'no'; await (u.side === 'monster' ? monsterCharge : chargeAttack)(u, ms); u.pose = 'idle'; return 'ok' },
       /* v98.1643 · the battle animation check (js/battle-check.js) — probe(on): note how every weapon is drawn · look(id): that note + what the unit is doing · aim(ids, z): keep the camera on these units · pose(id, pose, dir) */
@@ -1179,23 +1183,27 @@
   /* v98.1007 · the companion (sib) scolds the first wrong-element card, then refuses every later one (pumpkin quest only: loan.noBad) */
   const SCOLD_FIRST = [{ who: 'sib', emo: 'angry', text: '{callhero}! ฮิลด้าสอนแล้วไม่ใช่เหรอ ธาตุแพ้ทางตีไปก็เสียแรงเปล่า ๆ' }, { who: 'sib', emo: 'worry', text: 'ครั้งนี้ผ่านไป แต่คราวหน้าข้าไม่ให้ใช้ไพ่แพ้ทางอีกแล้วนะ' }];
   const SCOLD_NO = [{ who: 'sib', emo: 'angry', text: 'หยุดก่อน! ไพ่ใบนั้นแพ้ทางมัน ฮิลด้าสอนแล้วนะ — เลือกไพ่ธาตุที่ชนะทางสิ' }];
+  /* one or two move cards at once: they open side by side and the walking points are there at once → true when all of them were played */
+  function playMoves(uids) {
+    const h = FB.hero(st), cards = uids.map(uid => st.deck.movement.hand.find(c => c.uid === uid)); if (!cards.length || cards.includes(undefined)) return false;
+    const shows = cards.map((c, n) => showPlay('movement', c.id, cardLine('movement', c.id), handBtn('movement', c.uid), n)); let move = 0, why = '';
+    cards.forEach((c, n) => { const r = why ? null : FB.playMove(st, st.deck.movement.hand.findIndex(x => x.uid === c.uid)); if (r?.ok) { move += r.move; shows[n].done() } else { why ||= r.reason; shows[n].el.remove() } });
+    if (move) { h.pose = 'idle'; sfx('cast', .35); floatText(h, 'MOVE +' + move, '#9fd4ff', true) }
+    if (why) flash(why); refresh(); return !why;
+  }
   async function cardClick(b) {
     if (!st || st.turn !== 'hero') return;
     const group = b.dataset.group, i = +b.dataset.i, id = b.dataset.id, why = cardBlock(group, i);
     if (why) { flash(why); return }
-    if (group === 'movement') {
-      const show = showPlay(group, id, cardLine(group, id), b), r = FB.playMove(st, i);
-      if (!r.ok) { show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; flash(r.reason); return }
-      busy = true; hudSync(); FB.hero(st).pose = 'idle'; sfx('cast', .35); floatText(FB.hero(st), 'MOVE +' + r.move, '#9fd4ff', true);
-      try { await wait(650); await show.done() } finally { busy = false } refresh(); return;
-    }
-    const show = showPlay(group, id, cardLine(group, id), b), r = FB.playCombat(st, i);
+    if (group === 'movement') { playMoves([b.dataset.uid]); return }
+    const show = showPlay(group, id, cardLine(group, id), b), before = FB.look(st), r = FB.playCombat(st, i); cover(before, r);
     if (!r.ok && r.scold) {   /* v98.1007 · wrong-element card after the first time: the companion refuses, nothing is spent */
-      show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; busy = true; hudSync(); try { await runTalk(SCOLD_NO, FB.hero(st)) } finally { busy = false } refresh(); flash(r.reason); return }
-    if (!r.ok) { show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; flash(r.reason); return }
+      uncover(); show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; busy = true; hudSync(); try { await runTalk(SCOLD_NO, FB.hero(st)) } finally { busy = false } refresh(); flash(r.reason); return }
+    if (!r.ok) { uncover(); show.el.remove(); window.BattleLeather?.clear(); b.style.visibility = ''; flash(r.reason); return }
     STAT.cards[id] = (STAT.cards[id] || 0) + 1;
     busy = true; hudSync(); if (!r.self) walks = []; pend = null; markAuto();
-    try { await heroAction(r); await show.done(); if (r.scoldFirst) await runTalk(SCOLD_FIRST, FB.hero(st)) } finally { busy = false }
+    show.done();   /* runs by itself: the card is read, or the name band leaves, while the action plays */
+    try { await heroAction(r); if (r.scoldFirst) await runTalk(SCOLD_FIRST, FB.hero(st)) } finally { uncover(); busy = false }
     refresh();
     if (st.outcome) finish();
   }
@@ -1223,23 +1231,37 @@
     if (!reduced) { u._chg = { t0: now(), dur: duration }; glows.push({ by: u, u: u.vu, v: u.vv, col: isBlackFire(u) ? '150,80,255' : '255,190,90', r: UNIT * 1.2, charge: true, t0: now(), dur: duration }) }
     try { await wait(reduced ? Math.min(220, duration) : duration) } finally { u._chg = null }
   }
+  /* v98.1720 · wait on the GAME clock (it stands still during a hit stop, as the effects do) */
+  async function until(t) { while (now() < t) await wait(Math.max(8, t - now())) }
+  /* the others a blow reaches: each one's effect leaves early enough to touch at first + n × gap → [game time each one is hit] */
+  function spread(kind, list, from, first, gap, o) {
+    return list.map((u, n) => { if (!u) return first + n * gap; const lead = fxHit(kind, u, from, o), at = Math.max(now() + lead, first + n * gap); until(at - lead).then(() => fx(kind, u, from, o)); return at });
+  }
   async function heroAction(r) {
     const h = FB.hero(st), m = r.target || FB.monster(st), jl = !r.item && jobOfCard(h, r.card); if (jl) h._crest = { id: jl, t0: now(), last: now() + 500 }; h._far = !r.leap && !!m && m !== h && FB.dist(h, m) > (h.weapon === 'spear' ? 2 : 1); h.atkStyle = TD?.STYLE?.[r.card] || null;   /* v98.1330 · slash / thrust pose from the card */
     if (r.self) { camBack();
       const drink = r.item && ['potion','bigPotion','elixir','tonic'].includes(r.card);
       if(drink) h._act={kind:'drink'};
       try {
-      h.pose = r.guard ? 'guard' : 'idle'; fx(r.fx, h, h, { color: r.heal ? '#7fe08a' : '#f4d36a' }); if (r.card === 'climb') fx('climbUp', h); if (r.card === 'perch') fx('perchFlag', h); impact(h, r.fx, false); h.flashUntil = 0;
-      await wait(260); if (r.heal) { STAT.healed.hero = (STAT.healed.hero || 0) + r.heal; floatText(h, '+' + r.heal, '#7fe08a') } if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff'); if (r.restore) floatText(h, 'STAMINA +' + r.restore, '#ffe08a'); if (r.cured?.length) floatText(h, 'CURED', '#c8f0ff'); if (r.evade) floatText(h, 'EVADE READY', '#bfe8ff'); if (r.counter) floatText(h, 'COUNTER READY', '#ffd9a0'); if (r.ambush) floatText(h, 'AMBUSH ×1.6', '#d9b8ff'); if (r.warded) for (const u of r.warded) floatText(u, 'EVADE READY', '#bfe8ff'); if (r.mirror) floatText(h, 'MIRROR', '#d8e8ff'); if (r.focus) floatText(h, 'FOCUS ×' + r.focus, '#ffe9a0'); if (r.baton) { floatText(r.baton.unit, 'GUARD 8 · ×1.3', '#9cc8ff'); fx('shield', r.baton.unit, r.baton.unit, {}) }
-      if (r.aura) for (const u of r.aura) if (u !== h) { fx(r.fx, u, u, { color: '#7fe08a' }); u.shown = u.hp } for (const u of r.doused || []) floatText(u, 'DOUSED', '#9fe0ff', true); if (r.switched) floatText(h, 'STAMINA +' + r.switched, '#ffe08a'); if (r.trait) floatText(h, r.trait.join(' · '), '#fff0b8', true);
+      h.pose = r.guard ? 'guard' : 'idle'; const T0 = now(), got = fx(r.fx, h, h, { color: r.heal ? '#7fe08a' : '#f4d36a' }) || 0; if (r.card === 'climb') fx('climbUp', h); if (r.card === 'perch') fx('perchFlag', h);
+      for (const u of r.aura || []) if (u !== h) fx(r.fx, u, u, { color: '#7fe08a' }); if (r.baton) fx('shield', r.baton.unit, r.baton.unit, {});
+      await until(T0 + Math.max(260, got)); impact(h, r.fx, false); h.flashUntil = 0; uncover();   /* v98.1720 · the light has reached him: now the HP, the guard and the signs change */
+      if (r.heal) { STAT.healed.hero = (STAT.healed.hero || 0) + r.heal; floatText(h, '+' + r.heal, '#7fe08a') } if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff'); if (r.restore) floatText(h, 'STAMINA +' + r.restore, '#ffe08a'); if (r.cured?.length) floatText(h, 'CURED', '#c8f0ff'); if (r.evade) floatText(h, 'EVADE READY', '#bfe8ff'); if (r.counter) floatText(h, 'COUNTER READY', '#ffd9a0'); if (r.ambush) floatText(h, 'AMBUSH ×1.6', '#d9b8ff'); if (r.warded) for (const u of r.warded) floatText(u, 'EVADE READY', '#bfe8ff'); if (r.mirror) floatText(h, 'MIRROR', '#d8e8ff'); if (r.focus) floatText(h, 'FOCUS ×' + r.focus, '#ffe9a0'); if (r.baton) { floatText(r.baton.unit, 'GUARD 8 · ×1.3', '#9cc8ff') }
+      if (r.aura) for (const u of r.aura) if (u !== h) u.shown = u.hp; for (const u of r.doused || []) floatText(u, 'DOUSED', '#9fe0ff', true); if (r.switched) floatText(h, 'STAMINA +' + r.switched, '#ffe08a'); if (r.trait) floatText(h, r.trait.join(' · '), '#fff0b8', true);
       h.shown = h.hp; hudSync(); await wait(520); h.pose = 'idle'; return;
       } finally { if(drink && h._act?.kind==='drink')h._act=null }
     }
     const last = !FB.monsters(st).some(u => u.hp > 0), kill = last, heavy = r.big > 1 || r.hits.reduce((a, x) => a + x.damage, 0) >= 20;
-    holdHp(r.hits.map(x => x.target || m)); holdSts(r);   /* v98.1539 · the rules already took the HP: the targets LOOK unhurt (and standing) until the blow lands */
+    /* v98.1539 / v98.1720 · the rules already took the HP: the targets LOOK unhurt until the blow lands (cover). What comes AFTER the blow (a crash, a fall, a throw) is counted apart, so the bar loses it — and the one it kills drops — only then */
+    const late = new Map(), owe = u => late.get(u) || 0, add = (u, d) => { if (u && d) late.set(u, owe(u) + d) }, bu = r.bump && (r.bump.unit || m);
+    if (r.bump) add(bu, r.bump.damage); if (r.fall) add(m, r.fall.damage); if (r.thrown) add(m, r.thrown.fall);
+    const hits = r.hits.filter(x => !(r.bounce && x.target === r.bounce.unit && x.notes?.[0] === 'โดนชนกระดอน')), crash = r.hits.find(x => !hits.includes(x)); if (crash) add(crash.target, crash.damage);
+    const pay = (u, d) => { late.set(u, Math.max(0, owe(u) - d)); u.shown = u.hp + owe(u); reveal(u); if (u.hp <= 0 && !owe(u) && !u.deadAt && u.side === 'monster') u.deadAt = now() + 380; hudSync() };
+    if (!CV) holdHp(r.hits.map(x => x.target || m));
+    h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null;   /* v98.1720 · he draws back the moment the card opens, while the camera closes in */
     await cinemaIf(heavy || last || r.hits.some(x => x.crit || x.down || x.dead || (x.hp ?? 1) <= 0), h, m, async () => {
       if (r.leap) { const from = { vu: h.vu, vv: h.vv }; h.pose = 'windup'; await wait(160); const at = { vu: r.leap.to.u + OF(h), vv: r.leap.to.v + OF(h), _mh: h._mh }; if (window.SigGL?.ready('diveTrail')) { fx('diveTrail', at, from); await leapAnim(h, r.leap.to) } else { await leapAnim(h, r.leap.to); fx('diveTrail', m, from) } shake(9, 260) }
-      h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null; if (cine) { cine.z += .18; cine.speed = 4 } const band = !!window.BattleLeather?.banded?.(); if (heavy) await chargeAttack(h, band ? 900 : 560); else await wait(band ? 760 : 280);   /* v98.1680 · with the name band the wind-up lasts long enough to read the name */
+      h.dir = dirTo(h, m); h.pose = 'windup'; h._act = FB.isSpell?.(r.card) ? { kind: 'cast', frame: 1, card: r.card } : null; if (cine) { cine.z += .18; cine.speed = 4 } if (heavy) await chargeAttack(h, 560); else await wait(280);
       const PH = profOf(h); { h.pose = 'strike'; if (h._act) h._act.frame = 2; sfx(PH?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(h, m) * (heavy ? 2.2 : 1.3) * (PH ? PH.roll / 1.4 : 1)); if (PH?.shake) shake(PH.shake, 140) }
       /* v98.1539 · ONE contact moment: a weapon blow lands when the swing / thrust reaches the target (profile strikeMs, the moment the strike picture shows the blade out),
          so its effect starts early enough to touch on that same ms; a spell / item lands when its own picture arrives. The flash, the number, the HP bar and the fall all wait for it —
@@ -1247,38 +1269,38 @@
       const lv = FB.spellLevel?.(r.card, r.item), fxo = { scale: r.big, level: lv, color: r.fx === 'arcane' ? '#b49ae8' : '#7cc5db' }, blade = !h._act && !r.item && PH && KFX_MELEE.has(r.fx) && r.card !== 'rockfall';
       if (blade) await wait(Math.max(0, PH.strikeMs - fxHit(r.fx, m, h, fxo)));
       const hitIn = r.card === 'rockfall' && !window.VfxKit?.timingOf?.('earth', 3)?.shake ? fx('rockfall', m) : fx(r.fx, m, h, r.card === 'rockfall' ? { ...fxo, drop: true } : fxo);
-      if (band) { const OUT = 220; await wait(Math.max(0, hitIn - OUT)); BattleLeather.bandOut(); await wait(Math.min(OUT, hitIn)) } else await wait(hitIn);
-      for (const [n, x] of r.hits.entries()) {
-        const tu = x.target || m, lastHit = n === r.hits.length - 1, fin = kill && lastHit, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
-        if (x.splash) fx(r.fx, tu, h, { scale: .8, level: 1 });
-        tally(h, tu, x, down); if (r.item) { const A0 = statId(h); STAT.itemDmg[A0] = (STAT.itemDmg[A0] || 0) + Math.max(0, x.damage | 0) }   /* v98.1467 · §37: attack-item damage counted per fighter */
+      const T0 = now(), GAP = hits.length > 1 ? 260 : 220, land = spread(r.fx, hits.map(x => x.splash ? x.target : null), h, T0 + hitIn, GAP, { scale: .8, level: 1 });
+      for (const [n, x] of hits.entries()) {
+        const tu = x.target || m, lastHit = n === hits.length - 1, done = !hits.slice(n + 1).some(y => (y.target || m) === tu), down = done && tu.hp + owe(tu) <= 0, fin = kill && lastHit && down;
+        if (x.by) { x.by.dir = dirTo(x.by, tu); x.by.pose = 'strike'; sfx('swing'); until(Math.max(now(), land[n]) + 420).then(() => { if (x.by.pose === 'strike') settle(x.by) }) }   /* a friend who joins in strikes first, then the number */
+        await until(x.by ? Math.max(land[n], now() + 110) : land[n]);
+        tally(h, tu, x, done && tu.hp <= 0); if (r.item) { const A0 = statId(h); STAT.itemDmg[A0] = (STAT.itemDmg[A0] || 0) + Math.max(0, x.damage | 0) }   /* v98.1467 · §37: attack-item damage counted per fighter */
         impact(tu, r.fx, { big: heavy, crit: x.crit, kill: fin || down, from: h, great: lv >= 5 }); tu.hitUntil = now() + 460;
         if (fin) { hitStop(380); if (cine) cine.z = 2.3; shake(20, 600) } else if (down) { hitStop(240); shake(14, 420) } else if (x.crit) { hitStop(210); shake(17, 460) } else { hitStop(heavy ? 140 : 100); shake(heavy ? 13 : 8, heavy ? 380 : 280) }
         if (down) tu.deadAt = now() + 380;
         floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : heavy ? '#ffd27a' : '#ff9a8a', false, heavy || x.crit, { crit: x.crit }); floatNotes(tu, x.notes);
-        tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 260 : 220);
+        tu.shown = Math.max(tu.hp + owe(tu), tu.shown - x.damage); revealGround(); if (done) { reveal(tu); if (tu === bu && CV) CV.units.get(tu).stun = 0 } if (fin && CV) CV.outcome = st.outcome; hudSync(); if (lastHit) await wait(220);
       }
-      for (const x of r.hits) { (x.target || m).shown = (x.target || m).hp; (x.target || m)._hold = 0 } for (const x of [r.status, ...(r.statuses || [])]) if (x?.unit) x.unit._holdSts = null; hudSync(); if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff', true);
+      for (const x of hits) (x.target || m).shown = (x.target || m).hp + owe(x.target || m); h.shown = h.hp + (r.thorns || 0); reveal(h); hudSync(); if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff', true);
       if (r.moved) { const from = { u: m.vu - .5, v: m.vv - .5 }; shake(6, 200); await walkAnim(m, [from, { u: m.u, v: m.v }], 5, r.bump ? 'bump' : r.fall ? 'fall' : true) }
       if (r.status) floatText(r.status.unit, (FB.STATUS[r.status.kind]?.icon || '') + ' ' + (FB.STATUS[r.status.kind]?.name || ''), '#ffe08a', true);
       for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
-      if (r.bump) { const bu = r.bump.unit || m; shake(11, 320); fx('fallDust', bu); floatText(bu, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(bu, '💫 สตันท์', '#ffe08a', true); bu.shown = bu.hp; hudSync() }   /* v98.1166 · pushed into an obstacle */
-      if (r.fall) { shake(12, 380); fx('fallDust', m); floatText(m, 'FALL −' + r.fall.damage, '#ffb08a', false, true); m.shown = m.hp; hudSync() }
+      if (r.bump) { shake(11, 320); fx('fallDust', bu); floatText(bu, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(bu, '💫 สตันท์', '#ffe08a', true); pay(bu, r.bump.damage) }   /* v98.1166 · pushed into an obstacle */
+      if (r.fall) { shake(12, 380); fx('fallDust', m); floatText(m, 'FALL −' + r.fall.damage, '#ffb08a', false, true); pay(m, r.fall.damage) }
       /* v98.1321 · the new card effects (rounds B–E): who else got moved / hit, and the hero's own repositioning */
       const slide = (u, from, to) => walkAnim(u, [{ u: from.u + OFF - .5, v: from.v + OFF - .5 }, { u: to.u, v: to.v }], 5, true);
-      if (r.bounce) { fx('fallDust', r.bounce.unit); floatText(r.bounce.unit, 'BOUNCE −' + r.bounce.damage, '#ffb08a', false, true); r.bounce.unit.shown = r.bounce.unit.hp; hudSync() }
+      if (r.bounce) { fx('fallDust', r.bounce.unit); tally(h, r.bounce.unit, crash || r.bounce, r.bounce.unit.hp <= 0); r.bounce.unit.hitUntil = now() + 460; floatText(r.bounce.unit, 'BOUNCE −' + r.bounce.damage, '#ffb08a', false, true); pay(r.bounce.unit, r.bounce.damage) }
       if (r.pulled?.length) { shake(5, 240); await Promise.all(r.pulled.map(p => slide(p.unit, p.from, p.unit))) }
-      for (const u of r.doused || []) floatText(u, 'DOUSED', '#9fe0ff', true);
+      for (const u of r.doused || []) { reveal(u); floatText(u, 'DOUSED', '#9fe0ff', true) }
       if (r.swap) { shake(6, 220); await Promise.all([slide(h, r.swap.hero.from, r.swap.hero.to), slide(m, r.swap.target.from, r.swap.target.to)]); floatText(m, 'SWAP', '#cfe4ff', true) }
-      if (r.thrown) { shake(10, 320); await slide(m, r.thrown.from, r.thrown.to); fx('fallDust', m); if (r.thrown.fall) floatText(m, 'FALL −' + r.thrown.fall, '#ffb08a', false, true); m.shown = m.hp; hudSync() }
+      if (r.thrown) { shake(10, 320); await slide(m, r.thrown.from, r.thrown.to); fx('fallDust', m); if (r.thrown.fall) floatText(m, 'FALL −' + r.thrown.fall, '#ffb08a', false, true); pay(m, r.thrown.fall || 0) }
       if (r.counter) floatText(h, 'COUNTER READY', '#ffd9a0'); if (r.focus) floatText(h, 'FOCUS ×' + r.focus, '#ffe9a0'); if (r.evade) floatText(h, 'EVADE READY', '#bfe8ff'); if (r.switched) floatText(h, 'STAMINA +' + r.switched, '#ffe08a'); if (r.trait) floatText(h, r.trait.join(' · '), '#fff0b8', true);
       if (r.retreat) await slide(h, r.retreat.from, r.retreat.to);
       if (r.marked) floatText(r.marked.unit, '✦ MARK ×' + r.marked.n, '#ffe9a0', true);
       if (r.rooted) floatText(m, 'ROOTED', '#c8f5a0', true);
       if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
-      if (r.team?.length) for (const al of r.team) { al.pose = 'strike'; setTimeout(() => { if (al.pose === 'strike') settle(al) }, 420) }
       if (kill) { h.pose = 'idle'; h._act = { kind: 'victory' }; victoryView(); banner('VICTORY!', 'win'); setTimeout(() => sfx('victory'), 400); await wait(1100) } else { await wait(260); settle(h); h._act = null } h.pose = 'idle';   /* v98.1544 · the casting pose stays to the end: clearing it first showed the old strike picture for a quarter second */
-    }, { z: heavy ? 1.95 : 1.75 });
+    }, { z: heavy ? 1.95 : 1.75, lead: r.leap || !heavy ? 160 : 60 });
   }
   /* effect text is English; the log keeps the Thai notes */
   /* dive: an arc through the air to the cell next to the target */
@@ -1342,56 +1364,58 @@
     a._far = FB.dist(a, t) > ((a.weapon || ALLYW[a.key]) === 'spear' ? 2 : 1); a.dir = dirTo(a, t); const M = window.MonsterArt, isMon = a.side === 'monster', fxk = isMon ? (MON[a.kind]?.fx || 'sword') : (a.fx || 'sword');
     const strikePose = isMon && a.kind === 'pumpkinBoss' && FB.dist(a, t) > 1 ? 'cast' : 'strike';
     const tw = isMon ? M?.timing?.(a.kind, a.dir, 'windup') : null, ts = isMon ? M?.timing?.(a.kind, a.dir, strikePose) : null;
-    const isHero = t === FB.hero(st), down = t.hp <= 0, guarded = s.notes.some(n => n.startsWith('ป้องกัน')), full = isHero || s.crit || down || a.boss; tally(a, t, s, down); holdHp(s.counter ? [t, a] : [t]);
+    const S = s.after, late = (s.knock?.bump || 0) + (s.fall?.damage || 0), hpT = hpAfter(t, S), hpA = hpAfter(a, S), lose = Math.max(0, hpT) + late, isHero = t === FB.hero(st), down = lose <= 0, wins = down && (S ? S.outcome : st.outcome) === 'win', guarded = s.notes.some(n => n.startsWith('ป้องกัน')), full = isHero || s.crit || down || a.boss; tally(a, t, s, hpT <= 0); if (!CV) holdHp(s.counter ? [t, a] : [t]);
     await cinemaIf(s.crit || s.damage >= 20 || a.boss || (down && isHero), a, t, async () => {
       a.pose = 'windup'; if (cine) { cine.z += .12; cine.speed = 4 } if (isMon) await monsterCharge(a, Math.max(a.boss || s.damage >= 20 ? 900 : full ? 800 : 650, tw?.duration || 0)); else if (a.boss || s.damage >= 20) await chargeAttack(a, Math.max(560, Math.min(900, tw?.duration || 0))); else await wait(full ? 300 : 200);
       const PA = profOf(a); { a._hitAt = isMon ? Math.min(600, ts?.impactMs ?? 160) : 0; a.pose = strikePose; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; if (full) { roll(dirSign(a, t) * (PA ? PA.roll : 1.4)); if (PA?.shake) shake(PA.shake, 140) } }
       /* v98.1539 · contact = the monster clip's impact frame / the companion's swing reaching out (profile strikeMs) · the effect starts early enough to touch on that ms, the hit lands with it */
       const contact = isMon ? Math.min(600, ts?.impactMs ?? 160) : (PA?.strikeMs ?? 110), fxKind = guarded ? 'parry' : fxk, fxo = { color: isMon ? '#ffb36a' : '#9fd4ff', level: a.boss ? 4 : s.damage >= 14 ? 3 : a.maxHp <= 26 ? 1 : 2 }, lead = s.evaded ? 0 : fxHit(fxKind, t, a, fxo);
       await wait(Math.max(0, contact - lead - (s.evaded ? 90 : 0)));   /* v98.1566 · the dodge starts just before the blow arrives */
-      if (s.evaded) { const len = Math.hypot(t.vu - a.vu, t.vv - a.vv) || 1, away = dodgeAnim(t, (t.vu - a.vu) / len * .38, (t.vv - a.vv) / len * .38); fx('wind', t, a, { level: 1 }); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await away; settle(a); return }
-      fx(fxKind, t, a, fxo); await wait(lead); impact(t, fxKind, { big: s.crit || s.damage >= 12, crit: s.crit, kill: down && (isHero || !FB.monsters(st).some(u => u.hp > 0)), from: a });
+      if (s.evaded) { const len = Math.hypot(t.vu - a.vu, t.vv - a.vv) || 1, away = dodgeAnim(t, (t.vu - a.vu) / len * .38, (t.vv - a.vv) / len * .38); fx('wind', t, a, { level: 1 }); sfx('swing'); floatText(t, 'MISS', '#bfe8ff', false, true); await away; reveal(t, S); if (s.reflected) { floatText(a, '−' + s.reflected, '#ffd27a', false, true); a.hitUntil = now() + 420; a.shown = hpA; reveal(a, S); hudSync(); if (hpA <= 0) a.deadAt = now() + 300; await wait(260) } settle(a); return }
+      fx(fxKind, t, a, fxo); await wait(lead); impact(t, fxKind, { big: s.crit || s.damage >= 12, crit: s.crit, kill: down && (isHero || wins), from: a });
       if (isHero && s.damage && CINE) screenFlash('255,30,20', s.crit || down ? .38 : .22, 320);
       t.pose = guarded ? 'guard' : 'hit'; t.hitUntil = now() + 420;
       if (down) { hitStop(isHero ? 380 : 240); shake(isHero ? 20 : 13, 500); if (t.side === 'monster') t.deadAt = now() + 380 } else if (s.crit) { hitStop(200); shake(16, 440) } else { hitStop(s.damage ? (full ? 110 : 80) : 60); shake(s.damage ? (full ? 10 : 6) : 4, 260) }
-      floatText(t, s.damage ? '−' + s.damage : 'BLOCKED', s.damage ? (isMon ? '#ff9a8a' : '#ffe0a0') : '#9cc8ff', false, s.damage >= 12, { crit: s.crit }); floatNotes(t, s.notes);
+      floatText(t, s.damage ? '−' + s.damage : 'BLOCKED', s.damage ? (isMon ? '#ff9a8a' : '#ffe0a0') : '#9cc8ff', false, s.damage >= 12, { crit: s.crit }); floatNotes(t, late ? s.notes.filter(x => !/^(ผลักตก|กระเด็นชน)/.test(x)) : s.notes);
       if (down && t.side === 'hero' && !isHero) floatText(t, 'DOWN', '#ff8a7a', true);
-      t.shown = t.hp; hudSync();
+      t.shown = lose; reveal(t, S); if (s.knock?.bump && CV) CV.units.get(t).stun = 0; revealGround(S); a.shown = hpA + (s.counter || 0); if (down && CV && S) CV.outcome = S.outcome; hudSync();
       await wait(full ? Math.max(300, Math.min(900, (ts?.duration || 500) - (ts?.impactMs ?? 160))) : 260);
-      if (s.counter) { tally(t, a, { damage: s.counter, notes: [] }, a.hp <= 0); t._far = a._far; t._hitAt = 60; t.pose = 'windup'; await wait(150); t.pose = 'strike'; sfx('swing'); fx('sword', a, t, {}); impact(a, 'sword', { from: t, big: true }); a.hitUntil = now() + 420; hitStop(120); shake(10, 300); floatText(a, '−' + s.counter, '#ffd27a', false, true); floatText(a, 'COUNTER', '#ffd9a0', true); a.shown = a.hp; hudSync(); if (a.hp <= 0) a.deadAt = now() + 300; await wait(420) }
-      if (s.knock && t.hp > 0) { shake(s.knock.bump ? 11 : 6, 260); await walkAnim(t, [{ u: s.knock.from.u + OFF - .5, v: s.knock.from.v + OFF - .5 }, { u: t.u, v: t.v }], 6, s.knock.bump ? 'bump' : true); if (s.knock.bump) { fx('fallDust', t); floatText(t, 'ชน −' + s.knock.bump, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true) } t.shown = t.hp; hudSync() }   /* v98.1323 */
-      if (s.fall) { shake(12, 380); await walkAnim(t, [s.fall.from, { u: t.u, v: t.v }], 6, 'fall'); fx('fallDust', t); floatText(t, 'FALL −' + s.fall.damage, '#ff9a8a', false, true); t.shown = t.hp; hudSync() }   /* v94: knocked off a ledge */
-      settle(a); if (t.hp > 0) { if (s.counter) settle(t); t.pose = 'idle' }
+      if (s.counter) { tally(t, a, { damage: s.counter, notes: [] }, hpA <= 0); t._far = a._far; t._hitAt = 60; t.dir = dirTo(t, a); t.pose = 'windup'; await wait(150); t.pose = 'strike'; sfx('swing'); await wait(Math.max(0, (profOf(t)?.strikeMs ?? 110) - fxHit('sword', a, t, {}))); await wait(fx('sword', a, t, {})); impact(a, 'sword', { from: t, big: true }); a.hitUntil = now() + 420; hitStop(120); shake(10, 300); floatText(a, '−' + s.counter, '#ffd27a', false, true); floatText(a, 'COUNTER', '#ffd9a0', true); a.shown = hpA; reveal(a, S); hudSync(); if (hpA <= 0) a.deadAt = now() + 300; await wait(420) }
+      const land = d => { t.shown = Math.max(0, t.shown - d); reveal(t, S); if (t.shown <= 0 && t.side === 'monster') t.deadAt = now() + 380; hudSync() };
+      if (s.knock && lose > 0) { shake(s.knock.bump ? 11 : 6, 260); await walkAnim(t, [{ u: s.knock.from.u + OFF - .5, v: s.knock.from.v + OFF - .5 }, { u: t.u, v: t.v }], 6, s.knock.bump ? 'bump' : true); if (s.knock.bump) { fx('fallDust', t); floatText(t, 'ชน −' + s.knock.bump, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true) } land(s.knock.bump || 0) }   /* v98.1323 */
+      if (s.fall) { shake(12, 380); await walkAnim(t, [s.fall.from, { u: t.u, v: t.v }], 6, 'fall'); fx('fallDust', t); floatText(t, 'FALL −' + s.fall.damage, '#ff9a8a', false, true); land(s.fall.damage) }   /* v94: knocked off a ledge */
+      settle(a); if (hpT > 0) { if (s.counter) settle(t); t.pose = 'idle' }
     }, full ? { z: 1.7 } : { z: 1.4, bars: false, lead: 170, tail: 90 });
     await mysteryCheck();
   }
   /* companion signature skill, ordered by the player */
   async function allySkillAct(id) {
     if (busy || !st || st.turn !== 'hero') return;
-    const r = FB.allySkill(st, id); if (!r.ok) { flash(r.reason); return }
-    busy = true; hudSync(); handSync(); try { await playSkill(r) } finally { busy = false }
+    const before = FB.look(st), r = FB.allySkill(st, id); if (!r.ok) { flash(r.reason); return }
+    cover(before); busy = true; hudSync(); handSync(); try { await playSkill(r) } finally { uncover(); busy = false }
     refresh(); if (st.outcome) finish();
   }
   /* the signature-skill cut-scene (ordered from the hero's turn for a crystal, or on a controlled companion's own turn) */
   async function playSkill(r) {
     const a = r.ally; sfx('cast', .5); toast(a.name + ' · ' + r.name);
+    const each = (list, kind, o, show) => Promise.all(list.map(async (x, n) => { await wait(n * 140); await wait(fx(kind, x.unit, x.unit, o)); impact(x.unit, kind, false); x.unit.flashUntil = 0; show(x); x.unit.shown = x.unit.hp; reveal(x.unit); hudSync() }));   /* v98.1720 · the number and the guard come when the light has reached that person */
     if (r.heals) {
-      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); for (const x of r.heals) { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); fx('heal', x.unit, x.unit, { color: '#7fe08a' }); impact(x.unit, 'heal', false); x.unit.flashUntil = 0; floatText(x.unit, '+' + x.heal, '#7fe08a'); x.unit.shown = x.unit.hp; hudSync(); await wait(140) } await wait(500); settle(a, t0) }, { z: 1.4, bars: false, lead: 220, tail: 120 });
+      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); await each(r.heals, 'heal', { color: '#7fe08a' }, x => { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); floatText(x.unit, '+' + x.heal, '#7fe08a') }); await wait(400); settle(a, t0) }, { z: 1.4, bars: false, lead: 220, tail: 120 });
     } else if (r.shielded.length) {
-      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); for (const x of r.shielded) { fx('shield', x.unit, x.unit, {}); impact(x.unit, 'shield', false); floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true); await wait(140) } shake(6, 220); await wait(500); settle(a, t0) }, { z: 1.5, bars: false, lead: 220, tail: 120 });
+      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); await each(r.shielded, 'shield', {}, x => floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true)); shake(6, 220); await wait(400); settle(a, t0) }, { z: 1.5, bars: false, lead: 220, tail: 120 });
     } else {
-      const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0); holdHp(r.hits.map(x => x.target)); holdSts({ status: r.stun && { unit: r.stun, kind: 'freeze' }, statuses: r.statuses });   /* v98.1562 · the ice or the bonds appear with the blow, not before it */
+      const t = r.target, last = !FB.monsters(st).some(u => u.hp > 0), owe = u => (r.bump && u === t ? r.bump.damage : 0) + (r.bounce && u === r.bounce.unit ? r.bounce.damage : 0); if (!CV) holdHp(r.hits.map(x => x.target));
       await cinematic(a, t, async () => {
         a.dir = dirTo(a, t); a.pose = 'windup'; if (cine) { cine.z += .15; cine.speed = 4 } await chargeAttack(a); const PA = profOf(a); { a.pose = 'strike'; sfx(PA?.sfx || 'swing'); if (cine) cine.speed = 9; roll(dirSign(a, t) * 1.6 * (PA ? PA.roll / 1.4 : 1)); if (PA?.shake) shake(PA.shake, 140) }
-        { const fxo = { scale: 1.2, level: 5, color: '#9fd4ff' }, look = r.look && window.SigGL?.ready(r.look) ? r.look : r.fx, lead = fxHit(look, t, a, fxo); if (PA && KFX_MELEE.has(r.fx)) await wait(Math.max(0, PA.strikeMs - lead)); fx(look, t, a, fxo); await wait(lead) }   /* v98.1539 · the hit lands on the effect's contact */
+        let land; { const fxo = { scale: 1.2, level: 5, color: '#9fd4ff' }, look = r.look && window.SigGL?.ready(r.look) ? r.look : r.fx, lead = fxHit(look, t, a, fxo); if (PA && KFX_MELEE.has(r.fx)) await wait(Math.max(0, PA.strikeMs - lead)); fx(look, t, a, fxo); land = spread(r.fx, r.hits.map(x => x.target === t ? null : x.target), a, now() + lead, 240, { level: 1 }) }   /* v98.1539 · the hit lands on the effect's contact */
         for (const [n, x] of r.hits.entries()) {
-          const tu = x.target, down = tu.hp <= 0 && !r.hits.slice(n + 1).some(y => y.target === tu);
-          if (tu !== t) fx(r.fx, tu, a, { level: 1 }); impact(tu, r.fx, { big: true, crit: x.crit, kill: down && last, from: a, great: true }); tu.hitUntil = now() + 440;
+          const tu = x.target, done = !r.hits.slice(n + 1).some(y => y.target === tu), down = done && tu.hp + owe(tu) <= 0;
+          await until(land[n]); impact(tu, r.fx, { big: true, crit: x.crit, kill: down && last, from: a, great: true }); tu.hitUntil = now() + 440;
           if (down) { tu.deadAt = now() + 380; hitStop(240); shake(14, 420) } else { hitStop(120); shake(10, 320) }
-          floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : '#ffe0a0', false, true, { crit: x.crit }); tu.shown = Math.max(tu.hp, tu.shown - x.damage); tu._holdSts = null; hudSync(); await wait(r.hits.length > 1 ? 240 : 200);
+          floatText(tu, '−' + x.damage, x.crit ? '#ffe14d' : '#ffe0a0', false, true, { crit: x.crit }); tu.shown = Math.max(tu.hp + owe(tu), tu.shown - x.damage); revealGround(); if (done) { reveal(tu); if (r.bump && tu === t && CV) CV.units.get(tu).stun = 0 } if (down && last && CV) CV.outcome = st.outcome; hudSync(); if (n === r.hits.length - 1) await wait(200);
         }
         if (r.moved && t.hp > 0) { const from = { u: t.vu - .5, v: t.vv - .5 }; shake(6, 200); await walkAnim(t, [from, { u: t.u, v: t.v }], 5, r.bump ? 'bump' : true) }
-        if (r.bump) { shake(11, 320); fx('fallDust', t); floatText(t, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true); t.shown = t.hp; hudSync() }   /* v98.1163 */
+        if (r.bump) { shake(11, 320); fx('fallDust', t); floatText(t, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(t, '💫 สตันท์', '#ffe08a', true); t.shown = t.hp; reveal(t); if (t.hp <= 0 && !t.deadAt) t.deadAt = now() + 380; hudSync() }   /* v98.1163 */
         if (r.bounce) { fx('fallDust', r.bounce.unit); floatText(r.bounce.unit, 'กระดอน −' + r.bounce.damage, '#ffb08a', false, true); r.bounce.unit.shown = r.bounce.unit.hp; hudSync() }   /* v98.1306 · round B */
         if (r.pulled?.length) { shake(5, 240); await Promise.all(r.pulled.map(p => walkAnim(p.unit, [{ u: p.from.u + OFF - .5, v: p.from.v + OFF - .5 }, { u: p.unit.u, v: p.unit.v }], 5, true))) }
         for (const u of r.doused || []) floatText(u, '💧 ดับไฟ', '#9fe0ff', true);
@@ -1461,7 +1485,7 @@
     effects.push({ kind: 'evolve', unit: u, to: { x: u.vu, y: u.vv }, start: t0, duration: G.LIFE, h0: evoH(u), el: u.el, seed: h % 997 / 997 });
     sfx('cast', .7); for (let i = 0; i < 6; i++) { await until(i * 230); shake(2 + i * 1.6, 240); if (i === 3) sfx('cast', .5) }
     await until(G.SWAP);
-    u.evoShow = null; u.evoSwap = now(); u.shown = u.hp; shake(24, 520); sfx('critical', 1); hudSync();
+    u.evoShow = null; u.evoSwap = now(); u.shown = hpAfter(u, s.after); reveal(u, s.after); shake(24, 520); sfx('critical', 1); hudSync();
     await until(G.SWAP + 420); banner('วิวัฒน์!  ' + s.to.name, 'crit');
     await until(G.SWAP + 1450); floatText(u, 'ATK ' + s.to.atk, '#ffd25a', false, true);   /* after the banner: the two names used to lie over each other */
     hint('⚠ ' + s.to.name + ' วิวัฒน์แล้ว! พลังเพิ่มขึ้นมาก');
@@ -1486,7 +1510,7 @@
     screenFlash('255,248,210', 1, 700); shake(30, 700); sfx('swing', 1);
     evoSparks(u, 70, { r: 1.1, up: 480, rocks: 14 }); evoBolts(u, 9);
     for (const r of [1.6, 2.6, 3.8]) glows.push({ u: u.vu, v: u.vv, col: '255,220,100', r: UNIT * r, t0: now(), dur: 900 });
-    u.evoShow = null; u.shown = u.hp; u.flashUntil = now() + 500; hudSync();
+    u.evoShow = null; u.shown = hpAfter(u, s.after); reveal(u, s.after); u.flashUntil = now() + 500; hudSync();
     await wait(260);
     banner('วิวัฒน์!  ' + s.to.name, 'crit');
     floatText(u, s.to.name + ' ATK ' + s.to.atk, '#ffd25a', false, true);
@@ -1495,12 +1519,13 @@
     await wait(500);
   }
   async function playSteps(steps) { try { await playSteps0(steps); await mysteryCheck() } finally { talkCheck() } }
-  async function playSteps0(steps) { try { await playSteps1(steps) } finally { lookU = null } }
+  async function playSteps0(steps) { try { await playSteps1(steps) } finally { lookU = null; uncover() } }
   const LOOK = new Set(['move', 'attack', 'stun', 'dot', 'sleep', 'heal', 'charge', 'bossSkill', 'phase', 'evolve']);   /* steps a unit does or suffers in its own turn */
   async function playSteps1(steps) {
+    const later = new Set(steps.filter(s => s.type === 'spawn').map(s => s.unit)), show = s => { revealAll(s.after); if (CV) for (const u of later) CV.units.delete(u) };   /* those who have not come in yet stay out of the picture */
     for (const s of steps) if (s.type === 'evolve') s.unit.evoShow = s.from.kind;   /* v98.58: keep showing the old form until the flash */
     for (const s of steps) {
-      if (st.outcome && s.type !== 'attack') continue;
+      if ((s.after ? s.after.outcome : st.outcome) && s.type !== 'attack') continue;   /* v98.1720 · the outcome AS OF this step: the walk before the last blow is seen too */
       if (s.type === 'control') continue;
       if (s.type === 'turn') { actUnit = s.unit; hudSync(); if (s.unit !== FB.hero(st)) await camTo(s.unit, 260); else { camBack(); lookU = null } continue }
       if (LOOK.has(s.type) && s.unit && s.unit !== lookU) await camTo(s.unit);   /* fights without a turn queue, and what bites before the turn begins */
@@ -1508,25 +1533,27 @@
       if (s.type === 'move') await walkAnim(s.unit, s.path);
       else if (s.type === 'attack') await unitAttack(s.unit, s.target, s);
       else if (s.type === 'stun') { floatText(s.unit, 'FROZEN — SKIP', '#bfe8ff', true); await wait(420) }
-      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0; const by = s.by != null && st.units.find(x => x.id === s.by); if (by && by.side !== 'monster') { const kb = statId(by); STAT.dotBy[kb] = (STAT.dotBy[kb] || 0) + d0 } } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a', false, false, { dot: s.kind }); s.unit.shown = s.unit.hp; hudSync(); if (s.unit.hp <= 0) s.unit.deadAt = now() + 300; await wait(420) }
+      else if (s.type === 'dot') { { const d0 = s.damage | 0; if (s.unit.side === 'monster') { STAT.dotFoe += d0; foeRec(s.unit).dot += d0; const by = s.by != null && st.units.find(x => x.id === s.by); if (by && by.side !== 'monster') { const kb = statId(by); STAT.dotBy[kb] = (STAT.dotBy[kb] || 0) + d0 } } else { STAT.dotUs += d0; const k0 = statId(s.unit); STAT.taken[k0] = (STAT.taken[k0] || 0) + d0 } } const S = FB.STATUS[s.kind] || {};   /* v98.1019 · poison / burn damage counted for the report */ if (s.kind === 'burn') smokeUp(s.unit, 250); if (s.kind === 'burn' || s.kind === 'poison') window.Sfx?.recording?.('assets/audio/sfx/vfx/t-' + s.kind + '.mp3', SPD(), .9); s.unit.hitUntil = now() + 300; floatText(s.unit, (S.icon || '') + ' −' + s.damage, s.kind === 'burn' ? '#ffb070' : '#b6e07a', false, false, { dot: s.kind }); show(s); s.unit.shown = hpAfter(s.unit, s.after); hudSync(); if (s.unit.shown <= 0) s.unit.deadAt = now() + 300; await wait(420) }
+      else if (s.type === 'tile') { if (s.damage) { impact(s.unit, 'spear', false); s.unit.hitUntil = now() + 300; floatText(s.unit, '−' + s.damage, '#ffb08a') } show(s); if (hpAfter(s.unit, s.after) <= 0) s.unit.deadAt = now() + 300; hudSync(); await wait(320) }   /* a spike trap or burning ground under his feet */
       else if (s.type === 'evolve') await formShot(s.unit, evoH({ ...s.unit, _mh: 0, evoShow: null }), () => playEvolve(s))
       else if (s.type === 'phase') { actUnit = s.unit; await formShot(s.unit, evoH(s.unit), async () => { banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await monsterCharge(s.unit, 900); s.unit.pose = 'idle' }
-      else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit'); if (s.fx === 'fire') holdSts({ statuses: s.hits.filter(x => x.target.sts?.burn).map(x => ({ unit: x.target, kind: 'burn' })) });   /* v98.1603 · the burning starts with the blow, not before it */
+      else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit');
         await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
-          for (const f of s.revive || []) { f.deadAt = 0; f.shown = f.hp; f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
-          if (s.heal) { a.shown = a.hp; floatText(a, '+' + s.heal, '#c9a0ff', false, true); hudSync() }
+          for (const f of s.revive || []) { f.deadAt = 0; f.shown = hpAfter(f, s.after); reveal(f, s.after); f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
           const look = window.VfxKit?.timingOf?.(s.fx) ? s.fx : 'earth';   /* v98.1560 · a boss's great skill = level 5 on the first target, its wave reaches the others; the blows land with it */
-          if (s.hits[0]) await wait(fx(look, s.hits[0].target, a, { scale: 1.2, level: 5 }));
-          for (const [n, h] of s.hits.entries()) { if (n) fx(look, h.target, a, { level: 1 }); impact(h.target, s.fx === 'ice' ? 'ice' : s.fx === 'fire' && isBlackFire(a) ? 'dark' : 'blunt', { big: true, from: a, great: true }); h.target._holdSts = null; h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = h.target.hp; if (h.target.hp <= 0) h.target.deadAt = now() + 380; hudSync(); await wait(180) }
+          const first = s.hits[0] ? now() + fx(look, s.hits[0].target, a, { scale: 1.2, level: 5 }) : 0, land = spread(look, s.hits.map((h, n) => n ? h.target : null), a, first, 180, { level: 1 });
+          for (const [n, h] of s.hits.entries()) { await until(land[n]); impact(h.target, s.fx === 'ice' ? 'ice' : s.fx === 'fire' && isBlackFire(a) ? 'dark' : 'blunt', { big: true, from: a, great: true }); reveal(h.target, s.after); revealGround(s.after); h.target.hitUntil = now() + 440; floatText(h.target, '−' + h.damage, '#ffd27a', false, true); h.target.shown = hpAfter(h.target, s.after); if (h.target.shown <= 0) h.target.deadAt = now() + 380; hudSync() }
+          if (s.heal) { await wait(180); a.shown = hpAfter(a, s.after); floatText(a, '+' + s.heal, '#c9a0ff', false, true); hudSync() }   /* it feeds on what it has bitten */
           await wait(380); a.pose = 'idle' }, { z: 1.5 }) }
       else if (s.type === 'talk') await runTalk(s.lines, s.unit)
-      else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } if (s.heal && s.unit) { s.unit.shown = s.unit.hp; floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync() } await wait(s.big ? 1100 : 650) }
+      else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } show(s); if (s.heal && s.unit) floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync(); await wait(s.big ? 1100 : 650) }
       else if (s.type === 'blown') { hint(s.text); windFx = { dir: s.dir, t0: now() }; await Promise.all(s.moves.map(m => walkAnim(m.unit, m.path, 6.5, true))) }
-      else if (s.type === 'spawn') { const nu = s.unit; nu.shown = nu.hp; nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
+      else if (s.type === 'spawn') { const nu = s.unit; later.delete(nu); reveal(nu, s.after); nu.shown = hpAfter(nu, s.after); nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
       else if (s.type === 'sleep') { floatText(s.unit, '💤 SLEEP — SKIP', '#c8c0ff', true); await wait(420) }
-      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); settle(s.unit) }
+      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; await wait(fx('heal', s.target, s.unit, { color: '#7fe08a' })); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = hpAfter(s.target, s.after); reveal(s.target, s.after); hudSync(); await wait(650); settle(s.unit) }
       else if (s.type === 'hold') { s.unit.pose = 'guard'; setTimeout(() => { if (s.unit.pose === 'guard') s.unit.pose = 'idle' }, 700) }
+      show(s);
     }
     for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); if (u.face && u.hp > 0) u.dir = u.face }   /* v97.14: a unit that turned at the end (clever monsters) shows it */
   }
@@ -1538,11 +1565,11 @@
     /* v98.1426 · Master Audit ข้อ 16 R2: the party / enemy phases run in try/finally — an error in one animation step no longer leaves the whole battle "busy" (no button answered) */
     let next = 'start';
     try {
-      if (st.ct) { const r = FB.endTurnCT(st); await playSteps(r.steps); actUnit = null; next = 'ai' }
+      if (st.ct) { const before = FB.look(st), r = FB.endTurnCT(st); cover(before); await playSteps(r.steps); actUnit = null; next = 'ai' }
       else {
-        const allySteps = FB.alliesTurn(st);
-        if (allySteps.length) { toast('PARTY PHASE'); await wait(400); await playSteps(allySteps) }
-        if (!st.outcome) { FB.endTurn(st); refresh(); toast('ENEMY PHASE'); await wait(550); await playSteps(FB.monsterTurn(st)) }
+        const before = FB.look(st), allySteps = FB.alliesTurn(st); cover(before);
+        if (allySteps.length) { toast('PARTY PHASE'); await wait(400); await playSteps(allySteps) } else uncover();
+        if (!st.outcome) { FB.endTurn(st); refresh(); toast('ENEMY PHASE'); await wait(550); const b2 = FB.look(st), foeSteps = FB.monsterTurn(st); cover(b2); await playSteps(foeSteps) }
       }
     } finally { busy = false }
     if (st.outcome) { refresh(); finish(); return }
@@ -1711,14 +1738,14 @@
   }
   async function allyEnemy(m) {
     if (pendAlly && pendAlly.id === m.id) { const p = pendAlly; pendAlly = null; if (p.to) { await heroMove(p.to); const u = st.cur; if (u.u !== p.to.u || u.v !== p.to.v) return }
-      const u = st.cur, r = FB.allyHit(st, m.id); if (!r.ok) { flash(r.reason); return } walks = []; busy = true; hudSync(); try { await unitAttack(u, m, r) } finally { busy = false } refresh(); if (st.outcome) finish(); return }
+      const u = st.cur, before = FB.look(st), r = FB.allyHit(st, m.id); if (!r.ok) { flash(r.reason); return } cover(before); walks = []; busy = true; hudSync(); try { await unitAttack(u, m, r) } finally { uncover(); busy = false } refresh(); if (st.outcome) finish(); return }
     FB.setTarget(st, m.id); const p = FB.allyPlan(st, m.id); if (p.reason) { pendAlly = null; flash(p.reason); return }
     pendAlly = { id: m.id, ...p }; floatText(m, '≈ −' + p.est + (p.kill ? ' ☠' : ''), p.kill ? '#ffe14d' : '#ffd0a0', true); hint((p.to ? 'เดินเข้าไปแล้วตี' : 'ตี') + ' ' + m.name + ' · คลิกอีกครั้งเพื่อยืนยัน'); hudSync();
   }
-  async function allySkillCtl() { const u = st.cur, r = FB.allySkillNow(st); if (!r.ok) { flash(r.reason); return } walks = []; busy = true; hudSync(); try { await playSkill(r) } finally { busy = false } refresh(); if (st.outcome) finish() }
-  async function allyAutoCtl() { if (noAuto()) { flash('บทฝึกต่อสู้ · ยังใช้ Auto ไม่ได้'); return } const u = st.cur; u.autoCtl = true; busy = true; try { await playSteps(FB.allyAuto(st)) } finally { busy = false } await finishAlly(false) }
+  async function allySkillCtl() { const u = st.cur, before = FB.look(st), r = FB.allySkillNow(st); if (!r.ok) { flash(r.reason); return } cover(before); walks = []; busy = true; hudSync(); try { await playSkill(r) } finally { uncover(); busy = false } refresh(); if (st.outcome) finish() }
+  async function allyAutoCtl() { if (noAuto()) { flash('บทฝึกต่อสู้ · ยังใช้ Auto ไม่ได้'); return } const u = st.cur; u.autoCtl = true; busy = true; try { const before = FB.look(st), steps = FB.allyAuto(st); cover(before); await playSteps(steps) } finally { busy = false } await finishAlly(false) }
   async function endAllyTurn() { if (busy || st.turn !== 'ally' || facing) return; if (!(await pickFacing(st.cur))) return; await finishAlly(true) }
-  async function finishAlly() { pendAlly = null; walks = []; busy = true; document.body.classList.remove('fb-ally'); try { const r = FB.endAllyTurn(st); refresh(); await playSteps(r.steps) } finally { actUnit = null; busy = false } await afterAI() }
+  async function finishAlly() { pendAlly = null; walks = []; busy = true; document.body.classList.remove('fb-ally'); try { const before = FB.look(st), r = FB.endAllyTurn(st); cover(before); refresh(); await playSteps(r.steps) } finally { actUnit = null; busy = false } await afterAI() }
   /* ---------- v97.08 · pause menu (Esc / ☰): restart, flee, element chart, controls — kept off the main HUD so they can't be hit by mistake ---------- */
   let pauseEl = null;
   function pauseMenu() {
@@ -1824,10 +1851,8 @@
   /* plays the walking steps of a plan in order: move cards (they fly up from the hand) and/or the emergency step → false when one fails */
   /* v98.1100 · renamed (was a second `playSteps`, which silently REPLACED the enemy/ally turn animator above: ending the turn threw `o.steps is not iterable` and left the battle stuck with every button greyed) */
   async function playWalkSteps(o) {
-    for (const s of o.steps) {
-      if (s.emergency) { const e = FB.playEmergency(st); if (!e.ok) { flash(e.reason); return false } floatText(FB.hero(st), 'เดินฉุกเฉิน +1', '#ffd25a', true); hint('เดินฉุกเฉิน: ไม่มีไพ่เดินที่ใช้ได้ — เดินฟรี 1 ช่อง (ไม่เสียคริสตัล)'); hudSync(); continue }
-      const b = handBtn('movement', s.uid); if (!b) return false; const before = st.mp; await cardClick(b); if (st.mp <= before) return false;
-    }
+    if (busy) return false; const uids = o.steps.filter(x => !x.emergency).map(x => x.uid); if (uids.length && !playMoves(uids)) return false;
+    if (o.steps.some(x => x.emergency)) { const e = FB.playEmergency(st); if (!e.ok) { flash(e.reason); return false } floatText(FB.hero(st), 'เดินฉุกเฉิน +1', '#ffd25a', true); hint('เดินฉุกเฉิน: ไม่มีไพ่เดินที่ใช้ได้ — เดินฟรี 1 ช่อง (ไม่เสียคริสตัล)'); hudSync() }
     return true;
   }
   function hint(text) { let d = document.getElementById('fbHint'); if (!d) { d = document.createElement('div'); d.id = 'fbHint'; document.body.append(d) } d.textContent = text; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(hint.t); hint.t = setTimeout(() => d.classList.remove('on'), 4200) }
@@ -2821,17 +2846,24 @@
   /* v98.1539 · HP HOLD: FB settles a blow (HP, death) before it is shown. A held unit is drawn and listed with the HP it SHOWS (u.shown) — no fall pose, no grey,
      no lower number — until the animation's contact moment lowers u.shown. The swap lives only inside one draw / HUD pass, so the rules never see it; a hold ends by itself after 8 s. */
   function holdHp(units) { const until = now() + 8000; for (const u of units) if (u) { if (u.shown == null) u.shown = u.hp; u._hold = until } }
-  /* statuses the same blow put on (burn, freeze …) are hidden the same way: holdSts(r) before the animation · their icon / flames / ice appear when the hit lands (u._holdSts = null) */
-  function holdSts(r) { const until = now() + 8000; for (const x of [r.status, ...(r.statuses || [])]) if (x?.unit && x.kind) { (x.unit._holdSts ||= []).push(x.kind); x.unit._holdStsUntil = until } }
-  const STS_FLAG = { freeze: 'stun', shock: 'slowed' };
+  /* v98.1720 · THE COVER: nothing about anyone changes on the screen before the blow that causes it has landed (user 28 Dec 2026) — HP, fall, statuses, guard, burning ground, the log.
+     cover(look before the rules ran) → every draw and HUD pass shows that look (HP = u.shown) · reveal(unit, step.after) at the contact = this one now shows what the blow left · revealAll(step.after) at the end of a step · uncover() = the truth.
+     Someone who is not in the look yet (a reinforcement) is not drawn before his own step. js/flat-battle.js look / stepList */
+  let CV = null;
+  function cover(before, r) { CV = before; const h0 = r?.ok && before.units.get(FB.hero(st)); if (h0) h0.stamina = FB.hero(st).stamina - (r.restore || 0) - (r.switched || 0);   /* what the card cost goes at once, what it gives comes with its effect */ for (const u of st.units) { const o = before.units.get(u); u._hold = 0; if (o) u.shown = o.hp } }
+  function reveal(u, after) { if (CV && u) CV.units.set(u, after ? after.units.get(u) || FB.lookOf(u) : FB.lookOf(u)) }
+  const revealGround = after => { if (CV) { CV.tiles = after ? after.tiles : st.tiles; CV.log = after ? after.log : st.log } };
+  const hpAfter = (u, after) => after?.units.get(u)?.hp ?? u.hp;
+  function revealAll(after) { if (!CV || !after) return; CV = { ...after, units: new Map(after.units) }; for (const [u, o] of after.units) u.shown = o.hp }
+  function uncover() { if (!CV) return; CV = null; for (const u of st.units) { u.shown = u.hp; u._hold = 0; if (u.hp <= 0 && !u.deadAt && u.side === 'monster') u.deadAt = now() } }
   function withHeld(fn) {
-    const t = now(), held = st ? st.units.filter(u => u._hold > t && u.shown > u.hp) : [], real = held.map(u => u.hp);
-    const hid = st ? st.units.filter(u => u._holdSts?.length && u._holdStsUntil > t) : [], saved = hid.map(u => ({ sts: u.sts, flags: Object.fromEntries(Object.values(STS_FLAG).map(f => [f, u[f]])) }));
+    const t = now(), C = CV, held = st ? st.units.filter(u => u._hold > t && u.shown > u.hp && !C?.units.has(u)) : [], real = held.map(u => u.hp), put = (o, k, v) => { if (v === undefined) delete o[k]; else o[k] = v };
+    const all = st && { units: st.units, tiles: st.tiles, log: st.log, outcome: st.outcome }, was = C ? st.units.filter(u => C.units.has(u)).map(u => [u, FB.lookOf(u)]) : [];
     held.forEach(u => { u.hp = u.shown });
-    hid.forEach(u => { const s2 = { ...(u.sts || {}) }; for (const k of u._holdSts) { delete s2[k]; if (STS_FLAG[k]) u[STS_FLAG[k]] = 0 } u.sts = s2 });
+    if (C) { for (const [u] of was) { const o = C.units.get(u); for (const k in o) put(u, k, o[k]); u.hp = u.shown ?? o.hp } st.units = was.map(x => x[0]); put(st, 'tiles', C.tiles); st.log = C.log; st.outcome = C.outcome }
     try { return fn() } finally {
       held.forEach((u, i) => { if (u.hp === u.shown) u.hp = real[i] });
-      hid.forEach((u, i) => { u.sts = saved[i].sts; Object.assign(u, saved[i].flags) });
+      if (C) { for (const [u, o] of was) for (const k in o) put(u, k, o[k]); st.units = all.units; put(st, 'tiles', all.tiles); st.log = all.log; st.outcome = all.outcome }
     }
   }
   function draw(g, t0, mode) { return withHeld(() => drawField(g, t0, mode)) }
@@ -3198,5 +3230,5 @@
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') padOn = false }, true);
   window.TownBattle = { floatText, dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, userCam: zoomed => { userCam = true; if (zoomed) wheeled = true }, refocus: () => { cam.set = false; userCam = wheeled = false; userZ = 1 }, camera: () => ({ on: held ? inspectU : cine ? cine.b : shot ? shot.b : lookU || FB.actor(st), user: userCam, close: !!cine, zoom: cam.z / baseZoom() }), tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && Math.abs(vel.x) + Math.abs(vel.y) < 6 && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
-    act: { undo: undoWalk, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
+    act: { undo: undoWalk, walkTo, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
 })();
