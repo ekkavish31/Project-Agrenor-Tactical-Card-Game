@@ -14,8 +14,9 @@ import { loadModels, buildTownEased, townBlocks } from './scene.js';
 import { loadR18, R18_DIR } from './r18.js';
 import { clayUrl, sculptPieces } from './clay-sculpt.js';
 import { makeLens } from './clay.js';
+import { sharpness } from './sharp.js';
 import { stillShadow } from './still-shadow.js';
-import { farModels } from './far-models.js?v=v98.1719';
+import { farModels } from './far-models.js?v=v98.1729';
 import { get3d } from './fetch3d.js';
 import { makeClickMark } from './clickmark.js?v=v98.1720';
 import { makeActors } from './actors3d.js';
@@ -132,7 +133,7 @@ export async function openInside(canvas, layout, opt = {}) {
     /** ratio: the canvas · share: how many of its dots along each side the room is drawn with (the people stay as sharp as the canvas) */
     size(w, h, ratio = 1, share = 1) { Wd = w; Hh = h; dpr = ratio; LENS.scale = share; R.setPixelRatio(ratio); R.setSize(w, h, false); LENS.size(w, h, ratio) },
     /** a step of js/town3d/quality.js: fewer dots come through size(); here the smoothing and the blur samples */
-    quality(q) { step = q; LENS.samples = q.samples; LENS.u.taps.value = q.taps; LENS.size(Wd, Hh, dpr) },
+    quality(q) { step = q; LENS.samples = q.samples; LENS.u.taps.value = q.taps; LENS.u.shades.value = q.shades || 14; sharpness(THREE, R, q.sharp || 8); LENS.size(Wd, Hh, dpr) },
     setNight(k) {
       if (Math.abs(k - night) < .002) return; night = k; quarter = -9;
       r18.sky(k, { S, R, hemi, sun, sunDir }); for (const m of glass) m.emissiveIntensity = (m.userData.emi0 ?? .11) * (1 + 1.2 * k);
