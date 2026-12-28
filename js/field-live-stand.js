@@ -1,4 +1,4 @@
-/* v98.1732 · WHAT A SPELL SETS UP IN THE PLACE ITSELF: ice crystals and lightning are real things of the 3D field (js/field-live-gl.js), not pictures laid over it.
+/* v98.1733 · WHAT A SPELL SETS UP IN THE PLACE ITSELF: ice crystals and lightning are real things of the 3D field (js/field-live-gl.js), not pictures laid over it.
    The user's rule (28 Dec 2026): ice and lightning must not float. They stand on the ground they hit, follow its slopes, are hidden by stones, logs and people that stand before them,
    and the ground answers (shadow and frost round the crystals, light and running currents where a bolt lands: the flat-ground part of the surface pass in js/field-live-hit.js).
      stand({…}) → plant(c)            once for each spell: where its crystals or bolts stand

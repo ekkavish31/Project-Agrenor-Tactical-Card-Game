@@ -7,7 +7,7 @@
        .tick()                true while the surface has to be painted again (js/field-live-gl.js scene())
        .surf                  the pass that paints light, heat and flames on the finished picture of the place; people are drawn over it later
    The damage and the cells of a spell are the rules' business and do not change here. */
-import { stand, ROOTS } from './field-live-stand.js?v=v98.1732';
+import { stand, ROOTS } from './field-live-stand.js?v=v98.1733';
 export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R, size, rock }) {
   const N = 2 * R + 3, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k) };
   const LEVEL = { 1: { reach: 1.9, k: .45, high: .8, wide: .6, end: .35, big: .7 }, 2: { reach: 2.5, k: .7, high: 1, wide: .7, end: .5, big: .85 }, 3: { reach: 3.4, k: 1, high: 1.2, wide: .8, end: .75, big: 1 }, 4: { reach: 4.2, k: 1.25, high: 1.8, wide: 1.2, end: 1.2, big: 1.25 }, 5: { reach: 5.2, k: 1.5, high: 2.3, wide: 1.5, end: 1.5, big: 1.55 } };
@@ -54,7 +54,7 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
       float fall=1./(1.+pow(dl/(reach*.72),2.4))*(1.-smoothstep(reach*1.3,reach*2.2,r));
       float raised=smoothstep(.12,.34,to.y)*tall(w),lit=I*fall*face*mix(vis,1.,.12);
       vec3 c=c0*c0;c*=1.+lc*lit;c+=lc*.042*lit*(.35+.65*raised);
-      /* v98.1732 · ice and lightning on level ground too: the ground (and what lies on it) answers where the crystals stand and the bolts land (js/field-live-stand.js) */
+      /* v98.1733 · ice and lightning on level ground too: the ground (and what lies on it) answers where the crystals stand and the bolts land (js/field-live-stand.js) */
       if(own>.5&&raised<.99){float lev0=(1.-raised)*smoothstep(-.9,-.45,to.y);
         if(how<1.5){float sh=0.,rim=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz,s=vec2(${(26 / 62).toFixed(4)},${(-34 / 62).toFixed(4)})*q.w;float k=clamp(dot(e,s)/dot(s,s),0.,1.),d0=length(e-s*k),d1=length(e),wd=.10+.13*q.w*(1.-.75*k);sh=max(sh,(1.-smoothstep(wd*.45,wd*1.25,d0))*(1.-.45*k));sh=max(sh,.85*exp(-d1*d1/(.02+.05*q.w)));rim=max(rim,smoothstep(0.,.25,q.w)*exp(-d1*d1/(.10+.35*q.w*q.w)));}
           float gone=1.-smoothstep(lev.z+.7,lev.z+1.5,a),Rf=reach*.74*(1.-exp(-a*5.)),k=fbm(w*2.2),g=fbm(w*8.5),f=smoothstep(.16,-.10,(r-Rf)/reach+(k-.5)*.62)*gone*mix(vis,1.,.25);f=max(f*.72,rim*gone*(.55+.6*g));
@@ -87,7 +87,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
       float up=smoothstep(.10,.24,to.y),front=up*smoothstep(.22,.42,nearer);
       float shut=(1.-open(w+vec3(0.,.08,0.),.55,0.))*smoothstep(1.1,1.5,r);
       float col_=smoothstep(col.x,col.x*1.35,off+(n3(w*3.)-.5)*.25),back=max(up*tall(w)*smoothstep(.75,1.,r),shut)*col_;
-      front=max(front,own*spread*smoothstep(.25,.55,-to.y)*smoothstep(.15,.6,nearer));   // v98.1732 · beyond the edge of a ledge there is no ground for ice or currents to lie on
+      front=max(front,own*spread*smoothstep(.25,.55,-to.y)*smoothstep(.15,.6,nearer));   // v98.1733 · beyond the edge of a ledge there is no ground for ice or currents to lie on
       if(own>.5){float over=1.-smoothstep(1.3,2.3,to.y);over*=1.-smoothstep(lev.y*1.2,lev.y*1.5,r);back*=over;}   // a tree or hill far behind does not cut the light in front of it
       float a=max(front,max(shut*smoothstep(.0,.4,nearer),back*spread));if(a<.01)discard;gl_FragColor=vec4(a);}`, 1);
 
@@ -120,7 +120,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     }
     return { C: C.slice(0, MAXC), S: S.slice(0, MAXS), E };
   }
-  /* v98.1732 · crystals and bolts that stand in the place itself */
+  /* v98.1733 · crystals and bolts that stand in the place itself */
   const ST = stand({ THREE, u, HEADV, L, flat, one }), standing = new THREE.Scene(); standing.add(ST.group); let last = [];
   function pose(e, a) {
     const { C, S, E } = e._bits, [s0, s1] = E.spark; let n = 0, m = 0;
