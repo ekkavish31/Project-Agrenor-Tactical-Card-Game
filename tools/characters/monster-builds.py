@@ -6,7 +6,7 @@ ASSETS must hold the untouched pictures (asset repo commit ebef206). Writes the 
 soldier        head x1.20, body width x.92 · height kept
 nulethSoldier  head x1.08, body width x.92 · height kept
 bandit         walk x.91 (it was drawn bigger than the stand) · loose bits of other frames removed
-frostQueen     sheet cells moved apart, so that a cell no longer shows the feet or hair of its neighbours (rear special x1.18 is `renderHeights` in the manifest)
+frostQueen     (replaced in v98.1724 by frost-queen-sheets.py) sheet cells moved apart, so that a cell no longer shows the feet or hair of its neighbours (rear special x1.18 is `renderHeights` in the manifest)
 """
 import json, os, sys
 import cv2, numpy as np

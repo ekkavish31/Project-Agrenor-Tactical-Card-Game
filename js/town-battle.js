@@ -142,7 +142,7 @@
     window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); window.BattleText?.preload();
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
     for (const { key } of PARTY) if (window.WeaponAnchors?.get(key, 'victory', 'SW')) { im(cheerSrc(key)); im(cheerSrc(key, true)) }
-    window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'hit', 'down', 'loot']);
+    window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'special', 'hit', 'down', 'loot']);
   }
   /* embedded (world map): a black veil until the arena is ready, then tell the parent */
   let veil0 = null;
@@ -1539,7 +1539,7 @@
       else if (s.type === 'phase') { actUnit = s.unit; await formShot(s.unit, evoH(s.unit), async () => { banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await monsterCharge(s.unit, 900); s.unit.pose = 'idle' }
       else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit');
-        await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = 'strike'; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
+        await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = a.kind === 'frostQueen' ? 'special' : 'strike'; /* v98.1724 · she has a drawn great spell */ sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
           for (const f of s.revive || []) { f.deadAt = 0; f.shown = hpAfter(f, s.after); reveal(f, s.after); f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
           const look = window.VfxKit?.timingOf?.(s.fx) ? s.fx : 'earth';   /* v98.1560 · a boss's great skill = level 5 on the first target, its wave reaches the others; the blows land with it */
           const first = s.hits[0] ? now() + fx(look, s.hits[0].target, a, { scale: 1.2, level: 5 }) : 0, land = spread(look, s.hits.map((h, n) => n ? h.target : null), a, first, 180, { level: 1 });
@@ -2731,7 +2731,7 @@
     mipDark: { 'se-windup': [[0.734, 0.809]], 'se-strike': [[0.725, 0.801]], 'ne-windup': [[0.791, 0.599]], 'ne-strike': [[0.793, 0.54]] },
     byrexael: { 'se-windup': [[0.758, 0.28]], 'se-strike': [[0.857, 0.538]], 'ne-windup': [[0.749, 0.244]], 'ne-strike': [[0.875, 0.437]] },   /* mouth */
     hunger: { 'se-windup': [[0.755, 0.546]], 'se-strike': [[0.702, 0.588]], 'ne-windup': [[0.811, 0.515]], 'ne-strike': [[0.879, 0.411]] },   /* the maw */
-    frostQueen: { 'se-windup': [[.40, .165], [.39, .16]], 'se-strike': [[.865, .69]], 'ne-windup': [[.86, .185], [.82, .13]], 'ne-strike': [[.82, .13], [.875, .285]] },   /* head of the staff */
+    frostQueen: { 'se-windup': [[.66, .32], [.23, .28]], 'se-strike': [[.875, .53]], 'se-cast': [[.61, .415]], 'se-guard': [[.675, .36]], 'se-special': [[.23, .28], [.69, .16], [.61, .415]], 'ne-windup': [[.69, .31], [.31, .27]], 'ne-strike': [[.86, .40]], 'ne-cast': [[.75, .35]], 'ne-guard': [[.73, .31]], 'ne-special': [[.31, .27], [.71, .16], [.75, .35]] },   /* head of the staff · the open hand when she casts */
     treant: { 'se-windup': [[.67, .55], [.70, .40]], 'se-strike': [[.76, .55], [.72, .64]], 'ne-windup': [[.69, .62], [.71, .61]], 'ne-strike': [[.75, .29], [.73, .61]] },   /* the reaching hand */
     frostWolf: { 'se-windup': [[.90, .655], [.84, .87]], 'se-strike': [[.84, .87], [.92, .605]], 'ne-windup': [[.98, .29], [.885, .325]], 'ne-strike': [[.885, .325], [.90, .42]] },   /* muzzle */
     /* v98.1643 · the common ones too: the farthest point of a wolf was its brow or its nape, of a soldier the shield */
@@ -2751,7 +2751,7 @@
   };
   /* f = { img, sx, sy, sw, sh (the frame in its sheet), flip (drawn mirrored), left, top, w, h (from the ground point), pose, frame } */
   function noteCast(u, kind, f) {
-    if (u.hp <= 0 || !['windup', 'strike', 'cast', 'guard'].includes(u.pose)) { u._palm = null; return }
+    if (u.hp <= 0 || !['windup', 'strike', 'cast', 'guard', 'special'].includes(u.pose)) { u._palm = null; return }
     const view = ['NE', 'NW'].includes(u.dir) ? 'ne' : 'se', left = ['SW', 'NW'].includes(u.dir), R = CAST_AT[kind], row = R && (R[view + '-' + f.pose] || R[view]); let q = null;
     if (row) { const [x, y] = row[Math.min(f.frame || 0, row.length - 1)]; q = { x: left ? 1 - x : x, y } }
     else { const h = reachOf(f.img, left !== !!f.flip, f).hand; if (h) q = { x: f.flip ? 1 - h.x : h.x, y: h.y } }
