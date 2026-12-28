@@ -22,7 +22,7 @@
      or A would press twice and B would open-and-close the pause menu. */
   const menuUp = () => !!doc.querySelector('dialog[open],#cuMenu,#fbPause') || (adapter?.menuOpen?.() ?? false);
   const owns = () => visible() && !menuUp();
-  const blocked = () => !visible() || !!doc.querySelector('dialog[open]') || (adapter?.paused?.() ?? false);
+  const blocked = () => !visible() || !!doc.querySelector('dialog[open]:not([data-passing])') || (adapter?.paused?.() ?? false);
 
   /* ---- direction ---- */
   /* The game is drawn in 2:1 isometric: its floor axes run at ±26.57° on screen, not ±45°. So "up-right" must travel along the up-right floor axis.
