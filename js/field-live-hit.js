@@ -7,6 +7,7 @@
        .tick()                true while the surface has to be painted again (js/field-live-gl.js scene())
        .surf                  the pass that paints light, heat and flames on the finished picture of the place; people are drawn over it later
    The damage and the cells of a spell are the rules' business and do not change here. */
+import { stand, ROOTS } from './field-live-stand.js?v=v98.1732';
 export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R, size, rock }) {
   const N = 2 * R + 3, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k) };
   const LEVEL = { 1: { reach: 1.9, k: .45, high: .8, wide: .6, end: .35, big: .7 }, 2: { reach: 2.5, k: .7, high: 1, wide: .7, end: .5, big: .85 }, 3: { reach: 3.4, k: 1, high: 1.2, wide: .8, end: .75, big: 1 }, 4: { reach: 4.2, k: 1.25, high: 1.8, wide: 1.2, end: 1.2, big: 1.25 }, 5: { reach: 5.2, k: 1.5, high: 2.3, wide: 1.5, end: 1.5, big: 1.55 } };
@@ -30,7 +31,7 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
   /* the people's own moves: [element, level of the answer] (js/vfx-sig-gl.js, js/vfx-ally-gl.js) */
   const OWN = { sigLightM: ['steel', 2], sigHeavyM: ['steel', 4], sigLightF: ['holy', 2], sigHeavyF: ['holy', 4], allyTwin: ['steel', 1], allyAxe: ['earth', 3], allyAim: ['steel', 2], allyShade: ['dark', 2], allySnare: ['nature', 2] };
   const kindOf = e => { const o = OWN[e.kind], el = ELEMENT[o ? o[0] : e.black ? 'blackfire' : e.kind]; return el && { el, F: LEVEL[o ? o[1] : e.level || 2] || LEVEL[2] } };
-  Object.assign(u, { hit: { value: new THREE.Vector4() }, lev: { value: new THREE.Vector4(1, 3, 1, 1.2) }, col: { value: new THREE.Vector4() }, spread: { value: 0 }, how: { value: 0 }, lc: { value: new THREE.Vector3() }, p0: { value: new THREE.Vector3() }, p1: { value: new THREE.Vector3() }, p2: { value: new THREE.Vector3() } });
+  Object.assign(u, { hit: { value: new THREE.Vector4() }, lev: { value: new THREE.Vector4(1, 3, 1, 1.2) }, col: { value: new THREE.Vector4() }, spread: { value: 0 }, how: { value: 0 }, lc: { value: new THREE.Vector3() }, p0: { value: new THREE.Vector3() }, p1: { value: new THREE.Vector3() }, p2: { value: new THREE.Vector3() }, rt: { value: Array.from({ length: ROOTS }, () => new THREE.Vector4()) }, rn: { value: 0 }, own: { value: 0 } });
   const COMMON = `uniform vec4 hit,lev,col;uniform float spread,how;uniform vec3 lc,p0,p1,p2;
     float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
     float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -40,6 +41,7 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
     float open(vec3 w,float h,float soft){vec3 a=vec3(hit.x,hit.y+h,hit.z),d=w-a;float m=-9.;for(int i=1;i<14;i++){float k=float(i)/14.;vec3 p=a+d*k;if(length((w-p).xz)<.75)break;m=max(m,fl(p.xz)-p.y);}return 1.-smoothstep(-.02-soft*.3,.22+soft,m);}
     /* this is higher ground or a stone that belongs to it, not grass or a thing on the same level */
     float tall(vec3 w){float m=max(fl(w.xz),max(max(fl(w.xz+vec2(.5,0.)),fl(w.xz-vec2(.5,0.))),max(fl(w.xz+vec2(0.,.5)),fl(w.xz-vec2(0.,.5)))));return smoothstep(.15,.3,m-hit.y);}
+    uniform vec4 rt[${ROOTS}];uniform int rn;uniform float own;
     vec3 pal(float k){return k<.45?mix(p0,p1,k/.45):mix(p1,p2,(k-.45)/.55);}`;
   /* the picture of the place with the light of the spell on it */
   const surf = quad(COMMON + `
@@ -52,6 +54,15 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
       float fall=1./(1.+pow(dl/(reach*.72),2.4))*(1.-smoothstep(reach*1.3,reach*2.2,r));
       float raised=smoothstep(.12,.34,to.y)*tall(w),lit=I*fall*face*mix(vis,1.,.12);
       vec3 c=c0*c0;c*=1.+lc*lit;c+=lc*.042*lit*(.35+.65*raised);
+      /* v98.1732 · ice and lightning on level ground too: the ground (and what lies on it) answers where the crystals stand and the bolts land (js/field-live-stand.js) */
+      if(own>.5&&raised<.99){float lev0=(1.-raised)*smoothstep(-.9,-.45,to.y);
+        if(how<1.5){float sh=0.,rim=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz,s=vec2(${(26 / 62).toFixed(4)},${(-34 / 62).toFixed(4)})*q.w;float k=clamp(dot(e,s)/dot(s,s),0.,1.),d0=length(e-s*k),d1=length(e),wd=.10+.13*q.w*(1.-.75*k);sh=max(sh,(1.-smoothstep(wd*.45,wd*1.25,d0))*(1.-.45*k));sh=max(sh,.85*exp(-d1*d1/(.02+.05*q.w)));rim=max(rim,smoothstep(0.,.25,q.w)*exp(-d1*d1/(.10+.35*q.w*q.w)));}
+          float gone=1.-smoothstep(lev.z+.7,lev.z+1.5,a),Rf=reach*.74*(1.-exp(-a*5.)),k=fbm(w*2.2),g=fbm(w*8.5),f=smoothstep(.16,-.10,(r-Rf)/reach+(k-.5)*.62)*gone*mix(vis,1.,.25);f=max(f*.72,rim*gone*(.55+.6*g));
+          float vein=smoothstep(.050,.0,abs(fbm(w*3.1+hit.x)-.5))+.6*smoothstep(.040,.0,abs(fbm(w*7.3+4.)-.5)),l=dot(c,vec3(.3,.6,.1));
+          c=mix(c,(l*.62+.20+.20*g)*vec3(.68,.89,1.12),clamp(f,0.,1.)*.74*lev0);c+=p1*vein*f*lev0*(.05+.75*exp(-a*3.))*.6;c*=1.-.52*sh*lev0*vec3(1.,.90,.74);}
+        else if(how>2.5){float glow=0.,burnt=0.,cur=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz;float d=length(e)+.12,m=max(0.,1.-abs(w.y-q.y)*.8);glow+=q.w*q.w*q.w*m*exp(-d*2.1);burnt=max(burnt,smoothstep(.0,.35,q.w)*exp(-d*d*2.6));
+            float an=atan(e.y,e.x),run=.45+2.3*(1.-exp(-4.*(1.-q.w))),br=abs(fbm(vec3(e*1.5+float(i)*7.,floor(a*18.)*.31))-.5)+.05*smoothstep(run*.5,run,d);cur=max(cur,(1.-smoothstep(.0,.014+.005/d,br))*q.w*m*(1.-smoothstep(run*.75,run,d)));}
+          c*=1.-.55*burnt*lev0*(.6+.6*fbm(w*5.));glow=min(glow,1.1);c=c*(1.+lc*glow*.13*lev0);c+=(p2*cur*cur*.8+p1*cur*cur*.45)*lev0*mix(vis,1.,.2);}}
       /* what reached this surface, each element in its own way */
       float came=a-(-log(max(.03,1.-r/(reach*1.32)))/4.2),h=max(0.,to.y);
       if(raised>.01&&came>0.&&r<reach*1.25){
@@ -76,6 +87,8 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
       float up=smoothstep(.10,.24,to.y),front=up*smoothstep(.22,.42,nearer);
       float shut=(1.-open(w+vec3(0.,.08,0.),.55,0.))*smoothstep(1.1,1.5,r);
       float col_=smoothstep(col.x,col.x*1.35,off+(n3(w*3.)-.5)*.25),back=max(up*tall(w)*smoothstep(.75,1.,r),shut)*col_;
+      front=max(front,own*spread*smoothstep(.25,.55,-to.y)*smoothstep(.15,.6,nearer));   // v98.1732 · beyond the edge of a ledge there is no ground for ice or currents to lie on
+      if(own>.5){float over=1.-smoothstep(1.3,2.3,to.y);over*=1.-smoothstep(lev.y*1.2,lev.y*1.5,r);back*=over;}   // a tree or hill far behind does not cut the light in front of it
       float a=max(front,max(shut*smoothstep(.0,.4,nearer),back*spread));if(a<.01)discard;gl_FragColor=vec4(a);}`, 1);
 
   /* ---------- sparks, chips, dust ---------- */
@@ -107,6 +120,8 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     }
     return { C: C.slice(0, MAXC), S: S.slice(0, MAXS), E };
   }
+  /* v98.1732 · crystals and bolts that stand in the place itself */
+  const ST = stand({ THREE, u, HEADV, L, flat, one }), standing = new THREE.Scene(); standing.add(ST.group); let last = [];
   function pose(e, a) {
     const { C, S, E } = e._bits, [s0, s1] = E.spark; let n = 0, m = 0;
     for (const b of C) { const t = a - b.t0; if (t <= 0 || t > b.life) continue; const T = (b.v[1] + Math.sqrt(b.v[1] ** 2 + 19.6 * Math.max(0, b.p[1] - b.g - b.s * .5))) / 9.8, down = t > T, q = Math.min(t, T), roll = down ? (1 - Math.exp(-(t - T) * 7)) / 7 * .45 : 0, x = b.p[0] + b.v[0] * (q + roll), z = b.p[2] + b.v[2] * (q + roll);
@@ -125,13 +140,15 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   function read(e, t) {
     const K = e.to && kindOf(e), T = K && window.VfxKit?.timingOf?.(e.kind, e.level); if (!T?.hit) return null;
     const from = e.from || e.to, { el, F } = K, a = (t - e.start - T.hit) / 1000, k = a < 0 ? clamp((t - e.start - T.cast) / Math.max(1, T.hit - T.cast)) : 1;
-    if (!e._place) { e._place = { x: (e.to.x - .5) * CELL, y: yAt(e.to.x, e.to.y), z: (e.to.y - .5) * CELL }; e._bits = throwUp(e, F, el) }
+    if (!e._place) { e._place = { x: (e.to.x - .5) * CELL, y: yAt(e.to.x, e.to.y), z: (e.to.y - .5) * CELL }; e._bits = throwUp(e, F, el); ST.plant({ e }); e._bits.C = e._bits.C.concat(ST.shards({ e })).slice(0, MAXC); }
+    e.own = !!e._stand.kind;
     return { e, a, F, el, X: from.x + (e.to.x - from.x) * k, Y: from.y + (e.to.y - from.y) * k, gather: t - e.start < T.cast };
   }
   function aim(c) {
     const { F, el, a } = c; u.hit.value.set((c.X - .5) * CELL, yAt(c.X, c.Y), (c.Y - .5) * CELL, a); u.lev.value.set(F.k, F.reach, F.end, F.high); u.col.value.set(F.wide, 0, 0, 0); u.spread.value = ease(.02, .20, a);
-    u.how.value = el.how; u.lc.value.set(...el.light); [u.p0, u.p1, u.p2].forEach((x, i) => x.value.set(...el.p[i]));
+    ST.roots(c); u.how.value = el.how; u.lc.value.set(...el.light); [u.p0, u.p1, u.p2].forEach((x, i) => x.value.set(...el.p[i]));
   }
+  const things = (g, list, behind) => { if (!list.length || !ST.draw(list, behind)) return; drawn++; RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, ...size()); RR.clear(); RR.render(standing, cam); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; put(g, 'source-over'); g.restore() };
   const put = (g, comp) => { g.globalCompositeOperation = comp; g.drawImage(RR.domElement, 0, 0, g.canvas.width, g.canvas.height) }, MANY = 4;
   /* one spell: drawn, then the pixels where the ground stops it get back what was there before */
   let drawn = 0;   /* v98.1700 · how often a cut used the shared canvas (RR.domElement): the pieces kept there by fronts() (js/field-live-gl.js) are gone after it */
@@ -139,16 +156,19 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     const cv = g.canvas; if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height }
     sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0); window.FieldImpact.dim = 0; draw(); aim(c);
     const dim = u.col.value.y = window.FieldImpact.dim; if (dim) { sg.globalCompositeOperation = 'source-atop'; sg.globalAlpha = dim; sg.fillStyle = '#0b0610'; sg.fillRect(0, 0, cv.width, cv.height); sg.globalAlpha = 1 }   // the darkness of a great spell lies on the rocks too
-    drawn++; show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0);
+    drawn++; show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0); things(g, [c], false);
     if (c.a > 0 && pose(c.e, c.a)) { RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, ...size()); RR.clear(); RR.render(scene, cam); put(g, 'source-over') }
     g.restore();
   }
   return {
     surf, get drawn() { return drawn }, get on() { return !!cur && cur.a >= 0 && cur.a < cur.F.end + 1.4 },
     tick() { const on = this.on, was = dirty; dirty = on; if (on) aim(cur); return on || was },
+    /* the pieces that stand behind a fighter: js/field-host.js calls it after the place, before the people */
+    stand(g, t) { last = last.filter(e => t < e.start + e.duration); if (!last.length || L.bird() > .5) return; const list = []; for (const e of last) { const c = read(e, t); if (c && c.a >= 0) list.push(c) } things(g, list, true) },
     /* a spell on many targets: the first MANY are cut one by one, the light on the place comes from the one that hit last */
     wrap(g, effects, t, draw, rest) {
       cur = null; const cut = [], plain = []; for (const e of effects) { const c = L.bird() > .5 ? null : read(e, t); if (c && !c.gather && cut.length < MANY) cut.push(c); else plain.push(e); if (c && c.a >= 0 && c.a < c.F.end + 1.4 && (!cur || c.a < cur.a)) cur = c }
+      last = cut.map(c => c.e).filter(e => e.own); for (const e of plain) e.own = false;
       if (plain.length || !cut.length) draw(plain); for (const c of cut) cutOne(g, c, () => draw([c.e])); rest();
     }
   };
