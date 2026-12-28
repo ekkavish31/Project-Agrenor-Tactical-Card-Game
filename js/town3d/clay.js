@@ -173,14 +173,22 @@ export function makeLens(THREE, R, { low = false, deep = false } = {}) {
       await Promise.race([done, new Promise(r => setTimeout(r, 8000))]);
     },
     /** ppm = device px per metre */
-    render(S, C, ppm, night) {
+    render(S, C, ppm, night, reuse = false) {
       if (!lens.on || !rt) { R.setRenderTarget(null); R.render(S, C); return }
-      if (R.domElement.width !== OW || R.domElement.height !== OH) lens.size(R.domElement.width, R.domElement.height, 1);   // always the canvas' own size
+      if (R.domElement.width !== OW || R.domElement.height !== OH) { lens.size(R.domElement.width, R.domElement.height, 1); reuse = false }   // always the canvas' own size
       u.ppm.value = ppm * scale; u.night.value = night; u.range.value = C.far - C.near; u.near.value = C.isPerspectiveCamera ? C.near : 0; if (lens.focus) u.focusAt.value = (lens.focus.clone().applyMatrix4(C.matrixWorldInverse).z * -1 - C.near) / (C.far - C.near); const mask = C.layers.mask, back = S.background, auto = R.autoClear, sh = R.shadowMap.autoUpdate;
       for (const o of lens.late) o.layers.set(1); const K = lens.clock;
-      C.layers.set(0); R.setRenderTarget(rt); R.autoClear = true; K?.go('scene'); R.render(S, C); lens.stats = { calls: R.info.render.calls, tris: R.info.render.triangles };
-      K?.go('lens'); if (deep) { R.setRenderTarget(ta); R.render(TA, PC); R.setRenderTarget(tb); R.render(TB, PC) }
-      if (mid) { paper.uniforms.exposure.value = R.toneMappingExposure; R.setRenderTarget(mid); R.render(PP, PC); K?.go('people'); R.setRenderTarget(null); R.render(US, PC) } else { R.setRenderTarget(null); R.render(PS, PC); K?.go('people') }
+      C.layers.set(0); R.autoClear = true; K?.go('scene');
+      if (!reuse) {
+        R.setRenderTarget(rt); R.render(S, C);
+        lens.stats = { calls: R.info.render.calls, tris: R.info.render.triangles };
+      }
+      K?.go('lens');
+      if (!reuse && deep) { R.setRenderTarget(ta); R.render(TA, PC); R.setRenderTarget(tb); R.render(TB, PC) }
+      if (mid) {
+        if (!reuse) { paper.uniforms.exposure.value = R.toneMappingExposure; R.setRenderTarget(mid); R.render(PP, PC) }
+        K?.go('people'); R.setRenderTarget(null); R.render(US, PC);
+      } else { R.setRenderTarget(null); R.render(PS, PC); K?.go('people') }
       C.layers.set(1); S.background = null; R.autoClear = false; R.shadowMap.autoUpdate = false; R.render(S, C); K?.go(null);
       for (const o of lens.late) o.layers.set(0);
       C.layers.mask = mask; S.background = back; R.autoClear = auto; R.shadowMap.autoUpdate = sh;

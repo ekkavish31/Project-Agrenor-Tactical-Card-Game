@@ -54,7 +54,22 @@
     const things = k => { for (let i = 0; k && i < 5; i++, k = ELSE[k]) if (by[k]?.length) return by[k]; return by.square || by.door || [] };
     /* nearest-ish free spot of a list: near him, a little rather near the hero */
     function choose(L, n, { min = 0, near = 1, bias = .6, jitter = 22, not } = {}) { let best = null, bs = 1e9; const h = hero(); for (const s of L) { if (s === not || !free(s, n.id)) continue; const d = dist(s, n); if (d < min) continue; const v = d * near + dist(s, h) * bias + rnd() * jitter; if (v < bs) { bs = v; best = s } } return best }
-    const far = (L, r, id) => { if (!L.length) return null; const near = [...L].sort((a, b) => dist(a, heart) - dist(b, heart)), m = Math.max(1, Math.ceil(near.length * .5)); return near[Math.floor(hash(id, r) * m)] };   /* a fixed place of his own, rather in the middle of the town than at its edge */
+    // Stable work sites across the whole map. Never discard the outer half of town.
+    const far = (L, r, id) => L.length ? L[Math.floor(hash(id, r) * L.length)] : null;
+    // A chat needs a second person, but a full group should not attract a crowd.
+    const central = s => dist(s, heart) < 14;
+    function gatheringPlaces(L, n) {
+      const available = L.filter(s => free(s, n.id));
+      let downtown = 0;
+      for (const g of groups.values()) if (central(g.spot)) downtown++;
+      const local = available.filter(s => downtown < 2 || !central(s));
+      const options = local.length ? local : available;
+      const apart = options.filter(s => {
+        for (const g of groups.values()) if (dist(s, g.spot) < 8) return false;
+        return true;
+      });
+      return apart.length ? apart : options;
+    }
 
     function add(n) {
       const L = root.TownFolk?.LOOKS.find(l => l.id === n.look?.sprite), job = ROLE[n.role] || BODY[L?.recipe?.body] || BODY[n.look?.sprite] || ['house', 'sell', 'carry', 'garden'][Math.floor(hash(n.id, 9) * 4)];
@@ -72,7 +87,7 @@
     function slots(s) { if (s.slots) return s.slots; const r = Math.max(.62, .47 * 1.15) / M, out = [], c = { u: s.u, v: s.v }; for (let a0 = 0; a0 < 6 && out.length < 3; a0++) { out.length = 0; for (let k = 0; k < 3; k++) { const a = a0 * .35 + k * Math.PI * 2 / 3, q = { u: c.u + Math.cos(a) * r, v: c.v + Math.sin(a) * r, fu: c.u, fv: c.v }; if (!blocked(q.u, q.v)) out.push(q) } } return s.slots = out }
     function meet(n, p, { within = null, stay = [20, 45], max = 3 } = {}) {
       let g = null, bd = 1e9; for (const x of groups.values()) { if (x.ids.length >= Math.min(x.size, max) || within && !within(x.spot)) continue; const d = dist(x.spot, n) + (x.ids.length === 1 ? 0 : 14); if (d < 45 && d < bd) { bd = d; g = x } }
-      if (!g) { const L = [...(by.seat || []), ...(by.square || []), ...(by.water || [])].filter(s => (!within || within(s)) && slots(s).length >= 2), s = choose(L, n, { bias: 1, jitter: 26 }); if (!s) return null;
+      if (!g) { const L = [...(by.seat || []), ...(by.square || []), ...(by.water || [])].filter(s => (!within || within(s)) && slots(s).length >= 2), s = choose(within ? L : gatheringPlaces(L, n), n, { bias: within ? 1 : .06, jitter: 26 }); if (!s) return null;
         g = { key: s.i, spot: s, size: slots(s).length < 3 || rnd() < .6 ? 2 : 3, ids: [], use: [] }; groups.set(g.key, g); taken.set(s, g) }
       const S = slots(g.spot), used = new Set(g.ids.map(i => P.get(i)?.slot)), i = S.findIndex((q, k) => !used.has(k)); p.slot = i; p.group = g; g.ids.push(n.id); p.kind = 'meet'; const q = S[i]; return { ...q, kind: 'meet', stay: span(stay) };
     }
@@ -94,6 +109,9 @@
     /* where he goes next, and how long he stays there · null = nothing to do just now (he waits where he is) */
     function next(n, hour) {
       const p = of(n), was = p.then; leave(n); p.then = null; const [, end, act0] = actAt(p, hour), night = hour >= 20.5 || hour < 5.5, wet = (o.rain?.() || 0) > .3; let act = act0;
+      // On first placement the caller supplies (0, 0) for everyone. Route from
+      // each person's own home instead. Later walks start from their actual feet.
+      if (!p.act && p.homeSpot) n = { id: n.id, u: p.homeSpot.u, v: p.homeSpot.v };
       p.act = act; p.until = end;
       if (was) return enter(n, p, was, span([8, 18]));
       if (wet && (act === 'meet' || act === 'shop') && rnd() < .7) act = rnd() < .5 ? 'eat' : 'home';   /* rain: the talk goes on under a roof */

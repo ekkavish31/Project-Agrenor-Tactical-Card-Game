@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1726';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1732';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -153,21 +153,61 @@
   if (EMBED) { veil0 = document.createElement('div'); veil0.style.cssText = 'position:fixed;inset:0;z-index:100;background:#07080c;display:flex;align-items:center;justify-content:center;color:#ffe2a8;font:italic 800 22px AgThai,system-ui,sans-serif;letter-spacing:3px;transition:opacity .4s'; veil0.textContent = 'PREPARING BATTLE…'; addEventListener('DOMContentLoaded', () => document.body.append(veil0)) }
   /* v98.576 · WARM-UP: the arena is not announced as ready (the cover stays) until every animation clip of the monsters in this fight and every prop picture of the field has been
      downloaded and decoded (at most ~3.5 s) — the first strike / first walk / first hit of each creature used to be a stall in the middle of the fight */
+  async function warmEffects() {
+    if (!window.VfxGL?.warm || EDIT || Q.get('warm') === '1') return;
+    for (const name of ['MeleeGL', 'ImpactGL', 'StatusGL', 'BlastGL']) window[name]?.ready?.();
+    for (const name of ['shield', 'death', 'parry']) window.AidGL?.ready?.(name);
+    const prepare = (kind, level) => {
+      if (!kind) return;
+      window.VfxKit?.timingOf?.(kind, level);
+      if (level && level !== 2) {
+        if (kind === 'fire') window.FireBigGL?.ready();
+        else if (window.GreatGL?.EL?.[kind]) window.GreatGL.ready(kind);
+      }
+    };
+    const deck = st.deck?.combat;
+    for (const card of [...(deck?.hand || []), ...(deck?.draw || []), ...(deck?.discard || [])]) {
+      prepare(FB.CARD?.[card.id]?.fx, FB.spellLevel?.(card.id));
+    }
+    for (const u of st.units) {
+      prepare(u.fx || MON[u.kind]?.fx, 1);
+      if (u.boss || u.evolved || EVOLVE[u.kind]) {
+        window.EvolveGL?.ready?.(); window.EvolveGL?.prepareAura?.();
+      }
+    }
+    await window.VfxGL.warm();
+  }
   async function warmThen(fn) {
     prog(.55);
     try {
+      const effects = warmEffects().catch(e => console.warn('[battle warm]', e.message));
       const kinds = [...new Set((st?.units || []).filter(u => u.side === 'monster').map(u => u.artKind || u.kind))], jobs = kinds.map(k => window.MonsterArt?.prepare?.(k)).filter(Boolean);
       const props = (async () => { for (let i = 0; i < 35; i++) { try { if (Object.values(PIMG).every(x => x.ok || x.complete)) break } catch (e) { break } await wait(100) } })();
-      await Promise.race([Promise.all([...jobs, props]), wait(3500)]);
+      await Promise.race([Promise.all([...jobs, props, effects]), wait(3500)]);
     } catch (e) { }
     prog(.85); fn();
   }
   /* v98.1219 · the battle HUD pictures (buttons · bars · portrait frames · compass · icons) are started by js/ui-preload.js — the cover stays until they have decoded (at most ~3 s), so the HUD never pops in after the arena (v98.1220: no short cap — the HUD must be complete before the fight is shown) */
+  // The loading screen and the arena have separate lifetimes. Do not run the
+  // first turn, dialogue or cinematic while either cover is still visible.
+  let revealArena;
+  const arenaVisible = new Promise(resolve => { revealArena = resolve });
+  function revealAfterCover() {
+    try {
+      if (EMBED && parent !== window && parent.document.getElementById('qbCut')) {
+        requestAnimationFrame(revealAfterCover);
+        return;
+      }
+    } catch { /* An external host cannot expose its overlay. */ }
+    requestAnimationFrame(revealArena);
+  }
   function arenaReady() { if (window.UIPreload && !window.UIPreload.done) { if (!arenaReady._w) { arenaReady._w = 1; window.UIPreload.ready().then(arenaReady) } return }
     if (window.FieldR18 && !FieldR18.settled) { if (!arenaReady._r) { arenaReady._r = 1; let had = 0; const beat = setInterval(() => { const k = FieldR18.progress || 0; prog(.85 + .14 * k); if (k > had) { had = k; window.Only3D?.moved() } if (veil0) veil0.textContent = 'กำลังโหลดสนามรบ 3D ' + Math.round(k * 100) + '%' }, 1000); FieldR18.done.then(() => { clearInterval(beat); FieldR18.settled = true; arenaReady() }) } return }   /* v98.1595 · the cover stays until the 3D place is ready, however long that takes; what cannot be made is told by js/only-3d.js · the beat keeps the cover of the page around it waiting too */
     prog(1); if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-ready', warm: Q.get('warm') === '1' }, '*') } catch (e) { }
     /* v98.1331 · the veil fades AFTER the parent's cover has started to lift (it used to fade at the same moment: "PREPARING BATTLE…" flashed through the opening shards) */
-    if (veil0) setTimeout(() => { if (!veil0) return; veil0.textContent = ''; veil0.style.opacity = '0'; setTimeout(() => veil0?.remove(), 450) }, Q.get('warm') === '1' ? 0 : 700) }
+    if (veil0) setTimeout(() => { if (!veil0) return; veil0.textContent = ''; veil0.style.opacity = '0'; setTimeout(() => { veil0?.remove(); revealAfterCover() }, 450) }, Q.get('warm') === '1' ? 0 : 700);
+    else revealAfterCover();
+  }
   const prog = p => { if (EMBED) try { parent.postMessage({ type: 'agrenor-battle-progress', p }, '*') } catch (e) { } };   /* v98.1331 · feeds the encounter cut's loading bar */
   prog(.12); boot();
   /* v98.252 · while a fight is on screen the story tracker of the main page is hidden (body.fb-open) */
@@ -274,7 +314,9 @@
   function attachScene() {
     if (!SCENE || !st) return; st.rules = window.SetPieces.rules(SCENE, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && FB.overlap(s, x, u, v)), mk: mkSpawn, hurt: FB.hurt });
     if (SCENE.shore) st.shore = st.shore || { props: [], cut: {}, fall: [], lash: null };
-    scenePanelBtn(); if (Q.get('resume') !== '1') scenePanel();
+    if (Q.get('warm') !== '1') arenaVisible.then(() => {
+      scenePanelBtn(); if (Q.get('resume') !== '1') scenePanel();
+    });
   }
   /* v98.492 · the rules of a set-piece are shown BEFORE the fight (a panel to read, not floating text) and can be re-opened with the 📜 button */
   function scenePanel() {
@@ -1145,6 +1187,12 @@
       d.innerHTML = `<style>#tipCard{display:none!important}</style><b style="font-size:17px;color:#ffd98a">จัดตำแหน่งทีม · ${esc(TF.name)}</b><div style="font-size:13.5px;margin:4px 0;color:#d8cba8">${esc(TF.hint)}</div><p style="font-size:14px;margin:6px 0 10px"></p><button style="padding:7px 24px;border-radius:10px;border:2px solid #d8b46a;background:#c28a2c;color:#fff;font:700 15px AgThai,system-ui,sans-serif;cursor:pointer">เริ่มสู้</button>`;
       document.body.append(d); say2(); d.querySelector('button').onclick = () => { d.remove(); deploy = null; pickU = null; done() } }) }
   async function startTurnShow(first) {
+    if (first) {
+      busy = true; hudSync();
+      await arenaVisible;
+      while (document.getElementById('fbScenePanel')) await wait(100);
+      busy = false;
+    }
     walks = []; pend = null; lookU = null; camBack();
     if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { await battleIntro() } finally { busy = false } }
     if (first && Q.get('warm') !== '1' && Q.get('resume') !== '1') { busy = true; hudSync(); try { await openingTalk() } finally { busy = false } }   /* v98.573 · the opening conversation (Disgaea-style window over the field) */
@@ -2387,7 +2435,7 @@
      outfit: the cloth pixels (the old green cloak, or the dull dark brown between shoulders and boots of the current outfit) take the job's hue / saturation / lightness — skin and hair stay;
      done once per picture and job, then cached · aura: code-drawn, behind and around the hero · emblem: the job sign next to the HP bar */
   const jobPic = (img, src, L) => window.JobLook ? JobLook.pic(img, src, L) : img;
-  const jobAura = (g, u, p, size, t, front) => { if (u.hp <= 0) return; window.JobLook?.aura(g, u.look, p, size, t, front); if (!front) jobCrest(g, u, p, size, t) };
+  const jobAura = (g, u, p, size, t, front) => { if (silPass || u.hp <= 0) return; window.JobLook?.aura(g, u.look, p, size, t, front); if (!front) jobCrest(g, u, p, size, t) };
   /* v98.1696 · a card of a job the lead wears lights that line's ring and seal; they stay through the blow and fade after it */
   const jobOfCard = (u, id) => { const m = TD?.mixLines?.(id), k = m ? u.lines?.[0] : TD?.JOB_LINE?.[id]?.[0]; return k && u.lines?.includes(k) ? k : null };
   function jobCrest(g, u, p, size, t) {
@@ -2966,7 +3014,7 @@
     if (!EDIT && hc && !busy && !st.outcome && st.turn === 'hero' && !padOn && cells.has(hc.u + ',' + hc.v)) { const G = CODE_ART ? window.GroundArtCode : window.GroundArt, p = project(hc.u + OFF, hc.v + OFF), w = cellW(hc.u, hc.v) * 1.06; OV(hc.u, hc.v, () => { poly(g, hc.u, hc.v); g.fillStyle = 'rgba(16,52,150,.62)'; g.fill(); g.strokeStyle = 'rgba(120,170,255,.95)'; g.lineWidth = 2; g.stroke(); { const Q = window.FieldCellQuad?.(hc.u, hc.v); if ((Q?.sloped || LIVE()) && G?.cornersQuad) G.cornersQuad(g, Q.q, t); else G?.corners(g, p.x, p.y, w, w * .56, t) } }) }   /* v98.1401: on a slope the corner marks follow the surface · v98.282 · glowing corners on the cell under the mouse · v98.1078: the cell itself turns dark blue */
     /* v98.1433 · §61 G1: the walking path to the cell under the pointer, drawn as a line from the actor (green / yellow range only) */
     if (!EDIT && !busy && !st.outcome && st.turn === 'hero' && FB.pathTo) { const pc = tbHover || (typeof hoverCell !== 'undefined' ? hoverCell : null) || (padOn && padCur), pk = pc && pc.u + ',' + pc.v, M = pk && [reachMap, farMap, farMap2].find(m => m && m.get(pk) && m.get(pk).cost > 0);
-      if (M) { const pts = FB.pathTo(M, pc).map(c => project(c.u + OFF, c.v + OFF)); if (pts.length > 1) { g.save(); g.lineJoin = g.lineCap = 'round';
+      if (M) { const pts = FB.pathTo(M, pc).map(c => project(c.u + OFF, c.v + OFF)); if (pts.length > 1 && !window.VfxGL?.route?.(g, pts, t, M === farMap2)) { g.save(); g.lineJoin = g.lineCap = 'round';
         for (const [w, c] of [[7, 'rgba(10,16,30,.55)'], [3.5, M === farMap2 ? '#ffe08a' : '#ffffff']]) { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.lineWidth = w; g.strokeStyle = c; g.stroke() }
         const a = pts[pts.length - 2], b = pts[pts.length - 1], an = Math.atan2(b.y - a.y, b.x - a.x), L = 11; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - L * Math.cos(an - .5), b.y - L * Math.sin(an - .5)); g.lineTo(b.x - L * Math.cos(an + .5), b.y - L * Math.sin(an + .5)); g.closePath(); g.fillStyle = M === farMap2 ? '#ffe08a' : '#ffffff'; g.strokeStyle = 'rgba(10,16,30,.7)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore() } } }
     g.restore();
@@ -3028,7 +3076,9 @@
       const og = tintCv.getContext('2d'), main = g;
       og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1; og.clearRect(bx, by, bw, bh);
       og.save(); og.beginPath(); og.rect(bx, by, bw, bh); og.clip(); og.setTransform(m); og.translate(o.x, o.y); if (LIVE()) near3d(og, u);
-      g = og; try { fnDraw(u) } finally { g = main }
+      // An aura includes an opaque WebGL backdrop. Never use it as body alpha.
+      const wasMask = silPass; g = og; silPass = true;
+      try { fnDraw(u) } finally { g = main; silPass = wasMask }
       og.restore(); og.save(); og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = d.c; og.fillRect(bx, by, bw, bh); og.restore();
       main.save(); main.setTransform(1, 0, 0, 1, 0, 0);
       main.globalCompositeOperation = d.mode; main.globalAlpha = Math.min(1, k * d.a); main.drawImage(tintCv, bx, by, bw, bh, bx, by, bw, bh);
@@ -3041,11 +3091,11 @@
         try { const opp = FB.opponents(st, u).filter(o => o.hp > 0).sort((a, b) => FB.dist(u, a) - FB.dist(u, b))[0]; if (opp) { const dx = project(opp.vu, opp.vv).x - project(u.vu, u.vv).x; if (Math.abs(dx) > 2) sd = dx < 0 ? 'SW' : 'SE' } } catch (e) { }
         u.dir = sd } else if (window.viewDir) u.dir = viewDir(u.dir);   /* v98.1109 · the opening pose is chosen ON SCREEN: with the camera turned (saved view rotation) the old order (front dir → viewDir) showed the backs (NE / NW) — now always SW / SE */
       const SFX = window.StatusFX, sp = SFX && u.hp > 0 && (u.sts || u.stun || u.slowed) ? project(u.vu, u.vv) : null, sh = sp ? UNIT * 1.3 * (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1) : 0;   /* v98.397 · the status shows on the body (js/status-fx.js): bubbles, flames + smoke, ice … */
-      if (sp && !stGLon()) SFX.back(g, u, sp.x, sp.y, sh, t);
+      if (sp && !silPass && !stGLon()) SFX.back(g, u, sp.x, sp.y, sh, t);
       const ch = u._chg && u.side === 'monster' && u.hp > 0 ? u._chg : null, pp = ch ? project(u.vu, u.vv) : null;   /* v98.958 · the charge before a monster strikes: tremble + squat that grows */
       if (ch) { const k = Math.min(1, Math.max(0, (now() - ch.t0) / Math.max(1, ch.dur))); g.save(); g.translate(pp.x + Math.sin(t * .09) * (.6 + 2.6 * k), pp.y); g.scale(1 + .035 * k, 1 - .07 * k); g.translate(-pp.x, -pp.y) }
       try { u === h ? drawHero(g, u, t) : u.side === 'hero' ? drawAlly(g, u, t) : (drawMonster(g, u, t), SFX || frozenMark(g, u, t), u.mystery && !u.mipForm && u.hp > 0 && mysteryGlint(g, u, t)) } finally { if (ch) g.restore(); u.dir = ld; if (H) { u.pose = lp; u._act = la } if (rdy) { u.pose = lp; u._rdy = false } }
-      if (sp && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
+      if (sp && !silPass && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
     { const T0 = g.getTransform(); barQ = []; barQ.g = g; barQ.a = T0.a; barQ.d = T0.d; barQ.e = T0.e / T0.a; barQ.f = T0.f / T0.d }
     if (!LIVE()) groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
     for (const it of order) {
