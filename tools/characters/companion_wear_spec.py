@@ -81,11 +81,11 @@ SYMBOL = {'tactics/companion-attacks/sigrid/slash2-1.webp': (281, 102)}
 # moved by eye on single pictures after the search (picture px right, down, degrees)
 NUDGE = {
     ('ren', 'quiver'): {'bowdraw': (2, 14, 14)}, ('berg', 'quiver'): {'bowdraw': (2, 14, 14), 'sw_victory': (0, 14, 6)},
+    ('bram', 'buckle'): {'slash2-1': (0, 25, 0), 'slash2-2': (-4, 17, 4)},
     ('orla', 'pin'): {'sw_victory': (35, -26, -20)}, ('orla', 'brooch'): {'sw_victory': (52, -46, 16)},
 }
 
-# Bram, Kier and Sigrid wear a band drawn by head_gear.py: True = horns for the Warriors, False = a brow plate
-HORNS = True
+# drawn by code, not listed above: the war crest of Kier and Sigrid (head_gear.py) and Bram's breastplate (breastplate.py)
 
 # where the head is (x, y, degrees, scale) on the cheering pictures: drawn smaller, and the search misjudges them
 HEAD = {

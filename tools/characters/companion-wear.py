@@ -17,7 +17,7 @@ cv2.setNumThreads(0)                                                 # its threa
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/'
 sys.path.insert(0, G + 'tools/characters')
 from companion_wear_spec import *
-import head_gear
+import head_gear, breastplate
 A = G + 'assets/'; W = A + 'ui/jobs/wear/'
 FR = json.loads(re.search(r'"frame"\s*:\s*(\{[^}]*\})', open(G + 'js/character-scale-adjust-data.js').read()).group(1))
 J = json.loads(open(G + 'js/job-wear-data.js').read().split('window.JOB_WEAR=')[1].strip().rstrip(';'))
@@ -36,10 +36,8 @@ def piece(n):
   if c > 2: a[np.isin(lab, [i for i in range(1, c) if st[i, 4] < .04 * st[1:, 4].max()])] = 0
   return Image.fromarray(a)   # without the soft shadow of the sheet
 P = {n: piece(n) for n in PIECES if n != 'gem'}; P['gem'] = P['collar'].crop(GEM)
-for (k, d), pair in head_gear.head(HORNS).items():                     # drawn on the standing picture, so its place there is its place
-  for im, over in zip(pair, (1, 0)):
-    if im is None: continue
-    l, t, r, b = im.getbbox(); n = f'band-{k}-{d}' + ('' if over else '-far'); P[n] = im.crop((l, t, r, b)); WHO[k][d]['wear'][0].append((n, 'head', (l + r) / 2, (t + b) / 2, 0, 1, over))
+for (k, d), (im, (l, t)) in head_gear.crests().items():                # drawn on the standing picture, so its place there is its place
+  n = f'crest-{k}-{d}'; P[n] = im; WHO[k][d]['wear'][0].append((n, 'head', l + im.width / 2, t + im.height / 2, 0, 1, 1))
 
 # ---------- where the head, chest and hip are on a picture ----------
 def side(f):
@@ -118,6 +116,25 @@ def steady(M):
         q=M[f]['p'];lim=4;dx,dy=[float(np.clip(o[i]-m[i],-lim,lim)) for i in(0,1)]
         q[p]=[round(q['head'][0]+m[0]+dx,1),round(q['head'][1]+m[1]+dy,1),float(np.clip(o[2],m[2]-2,m[2]+2)),q[p][3],q[p][4]]
 
+# ---------- Bram's breastplate: bent to every picture ----------
+def breastplates(M):
+  o, seen = {}, {}
+  for f, e in M.items():
+    if e['who'] != 'bram': continue
+    s = e['side']; n = os.path.basename(f)[:-5].replace('bram_', '')
+    if e['flip'] and 'imported' not in f: n = re.sub('se', 'sw', n) if s == 'sw' else re.sub('nw', 'ne', n)
+    if n in breastplate.MARKS: m = breastplate.MARKS[n]
+    else:                                                             # walking or standing: the marks of the battle stance, moved with the chest
+      b = WHO['bram'][s]['chest']; x, y, r, k, _ = e['p']['chest']; c, sn = np.cos(np.deg2rad(r)) * k, np.sin(np.deg2rad(r)) * k
+      m = [(x + (u - b[0] - b[2] / 2) * c - (v - b[1] - b[3] / 2) * sn, y + (u - b[0] - b[2] / 2) * sn + (v - b[1] - b[3] / 2) * c) for u, v in breastplate.MARKS[s + '_idle']]
+    im = Image.open(A + f).convert('RGBA')
+    if e['flip']: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    q = breastplate.plate(im, s, m)
+    if not q: continue
+    key = (q[0].size, q[0].tobytes()); a = seen.setdefault(key, f'plate-{len(seen):02d}'); P[a] = q[0]
+    o[f] = (a, 0, float(q[1][0] + q[0].width / 2), float(q[1][1] + q[0].height / 2), 0, 1, 1)
+  return o
+
 # ---------- where each piece goes ----------
 def place(f, e, FIX):
   k, s = e['who'], e['side']; w = WHO[k][s]; o = []; X = FIX.get(f, {}); name = os.path.basename(f)[:-5].replace(k + '_', '')
@@ -148,7 +165,7 @@ def symbol(e, items):
   if (k, s) not in TOPS:
     x, y, w, h = WHO[k][s]['head']; a = np.array(Image.open(ref(k, s)).convert('RGBA'))[:, x:x + w, 3] > 128; TOPS[k, s] = np.argmax(a.any(1)) - (y + h / 2)
   if e.get('top'): return e['top']
-  up = TOPS[k, s] * q[3]; hat = next((i for i in items if i[0] in ('hat', 'hat-back')), None)
+  up = TOPS[k, s] * q[3]; hat = next((i for i in items if i[0].startswith(('hat', 'crest'))), None)
   if hat: return hat[2], hat[3] - P[hat[0]].height / 2 * hat[5] - 3
   return q[0] - up * np.sin(np.deg2rad(q[2])), q[1] + up - 5
 
@@ -169,12 +186,12 @@ if __name__ == '__main__':
     for f,e in ex.map(one,todo,chunksize=2): out[f]=e
   for f,o in al.items(): out[f]={**out[o],'flip':True}
   for f, h in HEAD.items(): out[f]['p']['head'] = [*h, 1]
-  steady(out); FIX = manual(out)
+  steady(out); FIX = manual(out); plates = breastplates(out)
   for f, top in SYMBOL.items(): out[f]['top'] = top
   rise = {}                                                          # how far the life bar moves up for the hat and the symbol, as a share of the picture (highest standing or walking picture)
   for f, e in out.items():
     if not ('imported' in f or 'idle' in f or 'stand' in f): continue
-    items = place(f, e, FIX); hats = [i[3] - P[i[0]].height / 2 * i[5] for i in items if i[0].startswith('hat')]; at = lambda top: max(0, round(float(.14 - (top - 8) / e['N']), 3)); r = rise.setdefault(e['who'], [0, 0])
+    items = place(f, e, FIX); hats = [i[3] - P[i[0]].height / 2 * i[5] for i in items if i[0].startswith(('hat', 'crest'))]; at = lambda top: max(0, round(float(.14 - (top - 8) / e['N']), 3)); r = rise.setdefault(e['who'], [0, 0])
     if hats: r[0] = max(r[0], at(min(hats)))
     r[1] = max(r[1], at(symbol(e, items)[1] - 58))
   names = sorted(P); x = y = row = 0; at = []                          # rows of at most 2048 px
@@ -187,7 +204,7 @@ if __name__ == '__main__':
   sheet.save(W + 'companions.webp', quality=92, method=6)
   D = {}
   for f, e in sorted(out.items()):
-    items = place(f, e, FIX); sx, sy = symbol(e, items); n1 = lambda v: round(float(v), 1)
+    items = place(f, e, FIX); sx, sy = symbol(e, items); items = ([plates[f]] if f in plates else []) + items; n1 = lambda v: round(float(v), 1)
     D['assets/' + f] = [int(e['flip']), n1(sx), n1(sy), [[names.index(n), t, over, n1(x), n1(y), n1(r), round(float(s), 2)] for n, t, x, y, r, s, over in items]]
   open(G + 'js/companion-wear-data.js', 'w').write(
     "/* written by tools/characters/companion-wear.py · do not edit by hand\n   at = piece → x, y, w, h on assets/ui/jobs/wear/companions.webp · line = job line of each companion · rise = how far the life bar moves up [for the hat, with the Expert symbol]\n   pics = picture → [1 when the numbers are for its mirror image, foot of the Expert symbol x, y, [[piece, from tier, 1 over / 0 under the body, centre x, y, degrees, scale] ...]], in px of the picture */\n"
