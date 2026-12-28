@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1745';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1747';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -136,7 +136,7 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/card-face.css'); loadCss('css/battle-hud-art.css'); loadCss('css/battle-leather.css');
-    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/offhand.js': 'OffHand', 'js/grip-hands.js': 'GripHands', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/battle-leather.js': 'BattleLeather', 'js/battle-danger.js': 'BattleDanger', 'js/unit-light-gl.js': 'UnitLight', 'js/card-face.js': 'CardFace', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-blast-gl.js': 'BlastGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/battle-faces.js': 'BattleFaces', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
+    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/offhand.js': 'OffHand', 'js/grip-hands.js': 'GripHands', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/companion-stance.js': 'CompanionStance', 'js/battle-hud-art.js': 'BattleHudArt', 'js/battle-leather.js': 'BattleLeather', 'js/battle-danger.js': 'BattleDanger', 'js/unit-light-gl.js': 'UnitLight', 'js/card-face.js': 'CardFace', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-blast-gl.js': 'BlastGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/battle-faces.js': 'BattleFaces', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
@@ -177,13 +177,33 @@
     }
     await window.VfxGL.warm();
   }
+  // Prepare the corrected poses during arena loading, one at a time, without
+  // extending the existing timeout or fetching frames for absent companions.
+  async function warmStances() {
+    if (!window.CompanionStance || !window.JobLook?.allyReady) return;
+    const pending = [];
+    for (const { key, level } of PARTY) {
+      if (key !== 'bram' && key !== 'sigrid') continue;
+      const set = window.HeroAttacks?.SETS[key]?.slash2;
+      if (set) for (const src of [...set.srcs, ...set.backSrcs]) pending.push({ key, src, tier: JobLook.tierOf(level) });
+    }
+    const stop = performance.now() + 2500;
+    while (pending.length && performance.now() < stop) {
+      const n = JobLook.allyReady() ? pending.findIndex(a => im(a.src)) : -1;
+      if (n >= 0) {
+        const { key, src, tier } = pending.splice(n, 1)[0];
+        JobLook.ally(im(src), src, key, tier);
+      }
+      await new Promise(resolve => setTimeout(resolve, n < 0 ? 40 : 0));
+    }
+  }
   async function warmThen(fn) {
     prog(.55);
     try {
       const effects = warmEffects().catch(e => console.warn('[battle warm]', e.message));
       const kinds = [...new Set((st?.units || []).filter(u => u.side === 'monster').map(u => u.artKind || u.kind))], jobs = kinds.map(k => window.MonsterArt?.prepare?.(k)).filter(Boolean);
       const props = (async () => { for (let i = 0; i < 35; i++) { try { if (Object.values(PIMG).every(x => x.ok || x.complete)) break } catch (e) { break } await wait(100) } })();
-      await Promise.race([Promise.all([...jobs, props, effects]), wait(3500)]);
+      await Promise.race([Promise.all([...jobs, props, effects, warmStances()]), wait(3500)]);
     } catch (e) { }
     prog(.85); fn();
   }
@@ -2624,7 +2644,7 @@
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
       const own = x => ({ ...x, a0: x.a, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
       cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped({ ...x, loose: 1 }, Wd)) || null }
-    if ((an.s || an.f || an.e) && !(o && o.direct)) { const near = x => WA.gripped({ ...x, a0: an.a, s: an.s, f: an.f, e: an.e, who: an.who }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
+    if ((an.s || an.f || an.e || an.axeWest != null) && !(o && o.direct)) { const near = x => WA.gripped({ ...x, a0: an.a, s: an.s, f: an.f, e: an.e, who: an.who, axeWest: an.axeWest }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
@@ -2639,6 +2659,7 @@
   const canDraw = (u, wk) => wk === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp'));
   /* v98.1730 · companions wear the pieces of their own job too (more from level 4, the Expert symbol from 7) · shadow, fists and grips keep reading the plain picture */
   const allyWear = (u, img, src) => u._worn = window.JobLook?.ally && u.hp > 0 ? JobLook.ally(img, src || img.src, u.key, u.tier ?? JobLook.tierOf(u.level || 1)) : img;
+  const footOffset = pic => window.JobLook?.footOffset?.(pic) || 0;
   const wornBar = (g, u, p, y, h) => bar(g, p, y - h * (window.JobLook?.rise?.(u._worn) || 0), u.shown / u.maxHp, '#7fc8a0');
   function drawCompanionAttack(g, u, t, p, pose) {
     const weapon = u.weapon || ALLYW[u.key], profile = profOf(u);
@@ -2649,13 +2670,14 @@
       const aw = anchoredAttack(u, t, A, weapon, u.key, u.dir, pose, { cur: selected.anchorKey, direct: true, hold: selected.hold });
       if (!picture || !aw) return false;
       const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
-      const left = -size / 2, top = -size * .9375, pm = poseMotion(u, t);
-      const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: picture, left: selected.flip ? -(size + left) : left, top, w: size, h: size, flip: !!selected.flip, x: p.x + pm.dx, lift: u.lift });
+      const worn = allyWear(u, picture, selected.src), shift = footOffset(worn), shape = shift ? worn : picture;
+      const left = -size / 2, top = -size * (.9375 + shift), pm = poseMotion(u, t);
+      const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: shape, left: selected.flip ? -(size + left) : left, top, w: size, h: size, flip: !!selected.flip, x: p.x + pm.dx, lift: u.lift });
       g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7); g.scale(pm.sx, pm.sy);   /* v98.1546 · the companions lean, step and coil like the lead (they only slid sideways) */
-      notePalm(g, u, { p, T0, size, left, top, aw, wk: weapon, img: picture, flip: selected.flip });
+      notePalm(g, u, { p, T0, size, left, top, aw, wk: weapon, img: shape, flip: selected.flip });
       if (aw.ghosts) { g.save(); aw.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, aw.wi, aw.Wd, ga, size, left, top) }); g.restore() }
       if (aw.an.layer !== 'over') window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top);
-      const worn = allyWear(u, picture, selected.src), melt = poseMelt(u, t, worn, !!selected.flip); if (melt) { g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) } g.drawImage(melt.i, left, top, size, size); g.restore() }
+      const melt = poseMelt(u, t, worn, !!selected.flip); if (melt) { g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) } g.drawImage(melt.i, left, -size * (.9375 + footOffset(melt.i)), size, size); g.restore() }
       g.save(); if (selected.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) }
       g.drawImage(worn, left, top, size, size); g.restore(); window.JobLook?.over?.(g, worn, left, top, size, t, !!selected.flip);
       if (aw.an.layer === 'over') { window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top); if (weapon !== 'tome') window.WeaponAnchors.fistDraw(g, picture, !!selected.flip, u._drawn ? aw.an : { ...aw.an, f: weapon === 'bow' ? null : aw.an.f }, size, left, top) }
@@ -2672,7 +2694,9 @@
     const scale = window.CharScaleAdjust;
     const size = UNIT * CharSize.DRAW.ally * MAPK * (scale?.factor('battle', u.key) || 1) * (scale?.poseFactor(u.key, pose, null, u.dir) || 1);
     const left = -size / 2, top = -size * .94, cell = sheet.naturalWidth / 4;
-    const pm = poseMotion(u, t), grip = art.grip;
+    // This fallback sheet mirrors the entire canvas, including the weapon.
+    const pm = poseMotion(u, t), grip = u.key === 'sigrid' && weapon === 'axe'
+      ? WA.gripped({ ...art.grip, axeWest: art.col < 2 }, def) : art.grip;
     const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: sheet, sx: art.col * cell, sy: art.row * cell, sw: cell, sh: cell, left, top, w: size, h: size, flip: !!art.flip, x: p.x + pm.dx, lift: u.lift });
     g.save();
     g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7);
@@ -2728,11 +2752,12 @@
   function drawReadyHold(g, u, t, p, special) {
     const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(), cheer = special === 'victory'; if (!wk || !WA || !A) return false;
     const R = cheer ? cheerPicture(u, wk) : special === 'heal' ? healPicture(u, t) : readyPicture(u, wk); if (!R) return false; u._drawn = !special && READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
-    const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * .9375, pm = poseMotion(u, t), an = WA.gripped(R.at, W);
-    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: pic, left, top, w: size, h: size, flip, x: p.x + pm.dx, lift: u.lift });
+    const worn = allyWear(u, pic), shift = footOffset(worn), shape = shift ? worn : pic;
+    const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * (.9375 + shift), pm = poseMotion(u, t), an = WA.gripped(R.at, W);
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: shape, left, top, w: size, h: size, flip, x: p.x + pm.dx, lift: u.lift });
     g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .5);
-    notePalm(g, u, { p, T0, size, left, top, aw: { an, Wd: W }, wk, img: pic, flip });
-    const worn = allyWear(u, pic), body = () => { g.save(); if (flip) g.scale(-1, 1); g.drawImage(worn, left, top, size, size); g.restore() };
+    notePalm(g, u, { p, T0, size, left, top, aw: { an, Wd: W }, wk, img: shape, flip });
+    const body = () => { g.save(); if (flip) g.scale(-1, 1); g.drawImage(worn, left, top, size, size); g.restore() };
     if (an.layer !== 'over') WA.draw(g, wi, W, an, size, left, top);
     body(); if ((u.flashUntil || 0) > t) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; body(); body(); g.restore() } window.JobLook?.over?.(g, worn, left, top, size, t, flip);
     if (an.layer === 'over') { WA.draw(g, wi, W, an, size, left, top); if (wk !== 'tome') WA.fistDraw(g, pic, flip, an, size, left, top) }
@@ -2765,7 +2790,8 @@
     const walkPic = u.walking && u.hp > 0 ? allyWalkPic(u, t) : null; if (walkPic) i = walkPic;
     if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_idle.webp`); useFlip = flip }   /* v98.1541 · while a picture loads, fall back to the REAR idle when facing away (the front idle flashed for a frame: the ally turned their back on the foe) */
     if (!i) return shadow(g, p, UNIT * .24); const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(i.src) || 1, size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
-    shadow(g, p, UNIT * .24, { img: i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, lift: u.lift });
+    const worn = allyWear(u, i);
+    shadow(g, p, UNIT * .24, { img: walkPic && u.key === 'sigrid' ? worn : i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, lift: u.lift });
     const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking && !walkPic ? Math.sin(t * .0075) ** 2 * 1.5 : 0) - (u.lift || 0));   /* v98.1700 · the drawn walk carries its own steps: the 3 px hop six times a second over it shook the companions up and down */ g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
     anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : dirPic, pose);
@@ -2775,7 +2801,7 @@
     if (anchoredW?.ghosts) { g.save(); anchoredW.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, ga, size, -size / 2, -size * .94) }); g.restore() }   /* v98.1192 · smear: faint copies of the weapon a few ms behind */
     if (anchoredW) pushTip(g, u, t, anchoredW, size, -size / 2, -size * .94);
     if (anchoredW && anchoredW.an.layer !== 'over') window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, -size / 2, -size * .94);
-    const worn = allyWear(u, i); g.drawImage(worn, -size / 2, -size * .94, size, size); { g.save(); if (useFlip) g.scale(-1, 1); window.JobLook?.over?.(g, worn, -size / 2, -size * .94, size, t, useFlip); g.restore() }
+    g.drawImage(worn, -size / 2, -size * .94, size, size); { g.save(); if (useFlip) g.scale(-1, 1); window.JobLook?.over?.(g, worn, -size / 2, -size * .94, size, t, useFlip); g.restore() }
     if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .85; g.drawImage(worn, -size / 2, -size * .94, size, size); g.drawImage(worn, -size / 2, -size * .94, size, size) }
     if (anchoredW && anchoredW.an.layer === 'over') { window.WeaponAnchors.draw(g, anchoredW.wi, anchoredW.Wd, anchoredW.an, size, -size / 2, -size * .94); if (u.weapon !== 'tome' && !useFlip) window.WeaponAnchors.fistDraw(g, i, false, anchoredW.an, size, -size / 2, -size * .94) }   /* v98.1643 · fingers round the handle, like the attack sets */
     if (anchoredW) window.WeaponAnchors.coverDraw(g, i, false, u.key, pose, useFlip ? (back ? 'NE' : 'SE') : u.dir, size, -size / 2, -size * .94);

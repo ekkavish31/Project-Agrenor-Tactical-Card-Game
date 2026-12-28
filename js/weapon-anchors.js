@@ -139,7 +139,13 @@
   const oldPlace = (c, p, a) => a && !a.v2 && PLACED(c, p);
   function lookup(c, p, d) { let a = find(user(), c, p, d); if (oldPlace(c, p, a)) a = undefined; return a !== undefined ? a : find(DEFAULTS, c, p, d) }
   /* v98.1730 · a front attack picture whose fists have a closing hand (js/grip-hands.js): the weapon goes over the body and the hand over the weapon */
-  function get(char, pose, dir, wk) { const a = place(char, pose, dir, wk), e = a && root.GripHands?.elbows(char, pose, dir); return e ? { ...a, e, who: char, layer: 'over' } : a }
+  function get(char, pose, dir, wk) {
+    const a = place(char, pose, dir, wk), e = a && root.GripHands?.elbows(char, pose, dir);
+    const at = e ? { ...a, e, who: char, layer: 'over' } : a;
+    // Facing stays fixed through the backswing, even when the axe passes overhead.
+    return at && char === 'sigrid' && (!wk || wk === 'axe') && !pose.startsWith('stow:')
+      ? { ...at, axeWest: dir === 'SW' || dir === 'NW' } : at;
+  }
   function place(char, pose, dir, wk) {   /* wk (optional): the weapon in the hand — the companions' own pictures turn each kind its own way */
     const own = wk && HOLD[char] && HAND_POSES.includes(pose) && !find(user(), char, pose, dir) && !find(user(), char, pose, MIR[dir]) && hold(char, pose, dir, wk); if (own) return own;
     const a = lookup(char, pose, dir); if (a) return a.off ? null : a;
@@ -192,6 +198,8 @@
     if (a.hands) last = { img, def, at: a, x: a.x, a: a.a };
     const h = size * (def.fixed ? def.scale * (a.k || 1) : (a.h || def.scale || .63)), w = h * def.size[0] / def.size[1], e = def.two ? a.ext ?? def.ext : 0;
     g.save(); g.translate(x0 + a.x * size, y0 + a.y * size); g.rotate(a.a * Math.PI / 180);
+    // Reflect across the handle, after rotation. The fang axe is painted facing left.
+    if (def.wk === 'axe' && a.axeWest != null && a.axeWest !== (def.src === 'assets/tactics/beastFangAxe.webp')) g.scale(-1, 1);
     shaft(g, img, def, w, h, e);
     g.restore();
   }
@@ -207,7 +215,19 @@
     const back = (low - def.pivot[1]) * L - span / 2;   /* from the middle of the two fists to the pivot, toward the tip */
     return { ...a, a: ang, x: (F[0] + R[0]) / 2 + ux * back, y: (F[1] + R[1]) / 2 + uy * back, hx: a.x, hy: a.y, s: 0, ext };
   }
-  const gripped = (a, def) => { const G = root.GripHands?.hands(a, def); if (!G) return shaftIn(a, def); const r = shaftIn(G.a, def); return { ...r, hands: G.hands, who: a.who } };
+  function gripped(a, def) {
+    const G = root.GripHands?.hands(a, def);
+    let grip = G ? G.a : a;
+    if (grip?.axeWest != null && def?.wk === 'axe') {
+      // Keep the lower fist at most 72% down the axe. Slide the haft, never the hands.
+      const low = .72;
+      grip = grip.f?.length && def.two
+        ? { ...grip, tail: Math.max(grip.tail || 0, def.two.butt - low) }
+        : { ...grip, s: Math.max(grip.s || 0, def.pivot[1] - low) };
+    }
+    const r = shaftIn(grip, def);
+    return G ? { ...r, hands: G.hands, who: a.who } : r;
+  }
   const shaftIn = (a, def) => { const both = def?.two && a?.f?.length && twoHands(a, def); if (both) return both; if (!a?.s) return a; const r = a.a * Math.PI / 180, L = (def.fixed ? def.scale : a.h || def.scale || .63) * a.s; return { ...a, hx: a.x, hy: a.y, x: a.x - Math.sin(r) * L, y: a.y + Math.cos(r) * L, s: 0 } };
   /* the fingers in front of the handle: the body picture again, only inside a small disc at each fist (after a weapon drawn OVER the body) */
   function fistDraw(g, img, flipped, a, size, x0, y0) {
