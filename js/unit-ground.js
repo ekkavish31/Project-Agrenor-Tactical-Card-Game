@@ -3,7 +3,8 @@
    2) a soft shadow of the character's own outline, thrown the same way as the shadows of the field's fence, plants and trees.
       Outdoors by day only; at night, in a mine and indoors there is no sun: feet() = the contact spots over a faint wide oval. The 3D towns cast the second one with their own sun (js/town3d/actors3d.js).
    Everything is read from the picture that is being drawn, once per picture, so walk frames and attack poses need no data of their own.
-   UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1) } */
+   UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1),
+   mid + tilt (optional, v98.1736) = where the middle of the body stands in the picture (0..1) and which side of it is nearer: a long step has one foot on the ground line, and a shadow hinged at that foot jumps about while the monster walks } */
 (() => {
   /* the sun stands at (-26, 62, 34), the camera at 45° / 30°: one px of height throws UP px of shadow, one px of width lies along SIDE */
   const SUN = { up: [.79, -.053], side: [.13, .5] }, INK = '24,20,12', N = 96;
@@ -42,9 +43,9 @@
   function legsOf(f, low, bot, top, W) { const all = bot - top; if (f.length < 2) return all * .3; let up = 0; for (let i = 1; i < f.length; i++) { const c = Math.round((f[i - 1].x + f[i].x) / 2 * W); up = Math.max(up, low[c] < 0 ? 0 : bot - low[c]) } return Math.max(all * .2, Math.min(all * .42, up)) }
   /* v98.1736 · the thrown shadow, laid out once for a picture, a sun and a side (user, 28 Dec 2026: "ให้ทอดออกมาจากเท้า"). Before, the whole outline turned about ONE point between the boots, so the shadow's legs
      lay across the real ones and touched neither foot. Now every leg starts at its own foot and they meet in the body's shadow. Lengths are in widths of the picture, 0,0 = middle of the feet, x to the right on the screen */
-  function cast(r, fl, ratio, UP, SIDE) {
-    const key = [fl, ratio.toFixed(2), ...[...UP, ...SIDE].map(v => v.toFixed(2))].join(); let c = r.casts.get(key); if (c) return c; if (r.casts.size > 24) r.casts.clear();
-    const f = r.f, tilt = r.tilt * fl, tall = Math.max(.05, (r.cy - r.top) * ratio), sg = Math.abs(SIDE[0]) > .35 ? Math.sign(SIDE[0]) : tilt, k = Math.min(.85, .25 + .5 * (f[f.length - 1].x - f[0].x) / tall);
+  function cast(r, fl, ratio, UP, SIDE, lean) {   // lean: the side the ground runs to, given for a walk — a lifted paw must not turn the whole shadow over from picture to picture
+    const key = [fl, lean || 0, ratio.toFixed(2), ...[...UP, ...SIDE].map(v => v.toFixed(2))].join(); let c = r.casts.get(key); if (c) return c; if (r.casts.size > 24) r.casts.clear();
+    const f = r.f, tilt = (lean || r.tilt) * fl, tall = Math.max(.05, (r.cy - r.top) * ratio), sg = Math.abs(SIDE[0]) > .35 ? Math.sign(SIDE[0]) : tilt, k = Math.min(.85, .25 + .5 * (f[f.length - 1].x - f[0].x) / tall);
     let A = [SIDE[0] * sg * (1 - k) + k, SIDE[1] * sg * (1 - k) + tilt * .36 * k]; { const thin = A[0] * UP[1] - A[1] * UP[0], sn = Math.sign(thin) || 1; if (Math.abs(thin) < .24 && Math.abs(UP[0]) > .2) A[1] -= (sn * .24 - thin) / UP[0] }   // never edge-on to the sun: the shadow keeps some breadth
     const v0 = r.cy - r.legs, o = r.o, iw = o.width - r.m * 2, ih = o.height - r.m * 2, parts = [], cut = Math.round(r.m + v0 * ih), at = (P, dv, sx, sy, sw, sh) => {   // P = where the picture's u = 0, v = v0 lands, dv = the step for v
       const ax = A[0] * fl / iw, ay = A[1] * fl / iw, bx = dv[0] / ih, by = dv[1] / ih; parts.push({ t: [ax, ay, bx, by, P[0] - ax * r.m - bx * (r.m + v0 * ih), P[1] - ay * r.m - by * (r.m + v0 * ih)], s: [sx, sy, sw, sh] }) };
@@ -67,7 +68,7 @@
     g.save(); g.imageSmoothingEnabled = true;
     const back = r.mass * s.w * .42;
     /* thrown shadow: from each foot along the ground; in the air it slides away along the sun */
-    const c = cast(r, fl, s.h / s.w, UP, SIDE); g.globalAlpha = .8 * a * sun; g.translate(X(r.cx) + UP[0] * up, Y(r.cy) - back + up + UP[1] * up); g.drawImage(c.cv, c.x * s.w, c.y * s.w, c.w * s.w, c.h * s.w); g.restore() }
+    const c = cast(r, fl, s.h / s.w, UP, SIDE, s.tilt); g.globalAlpha = .8 * a * sun; g.translate(X(r.cx) + UP[0] * up, Y(r.cy) - back + up + UP[1] * up); g.drawImage(c.cv, c.x * s.w, c.y * s.w, c.w * s.w, c.h * s.w); g.restore() }
     if (!up) { g.save(); const b = blob(); for (const f of r.f) { const m = r.mass && f.r === r.mass, w = Math.max(6, f.r * s.w * (m ? 1.15 : 1.6)), h = w * (m ? .34 : .46), x = X(f.x) + w * (m ? .03 : .1), y = Y(f.y) - h * (m ? .72 : .12); g.globalAlpha = .92 * a; g.drawImage(b, x - w, y - h, w * 2, h * 2) } g.restore() }
     return true;
   }
