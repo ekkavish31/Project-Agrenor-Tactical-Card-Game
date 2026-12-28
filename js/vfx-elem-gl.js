@@ -188,10 +188,10 @@ void main(){
  if(el>=0.&&near>.5){
   // cracks run out from the feet
   float an=atan(fp.y,fp.x),cn=1.-abs(2.*fbm(vec3(cos(an)*2.2+sd,sin(an)*2.2,r*1.1))-1.),reach=.95*(1.-exp(-el*9.));
-  float cr=smoothstep(.90-.10*(1.-r),.985,cn)*smoothstep(reach,reach-.25,r)*behind*(1.-smoothstep(1.2,1.8,el));
+  float cr=smoothstep(.90-.10*(1.-r),.985,cn)*smoothstep(reach,reach-.25,r)*behind*(1.-u_own)*(1.-smoothstep(1.2,1.8,el));
   bg=mix(bg,vec3(.05,.03,.02),cr*.85);sum+=pal(.38)*cr*exp(-el*3.2)*.8;
   // boulders in a ring: 0–5 behind him, 6–13 beside and before him (drawn over his shins), each row nearer and lighter
-  for(int k=0;k<14;k++){
+  if(u_own<.5)for(int k=0;k<14;k++){   // u_own: they stand in the 3D place (js/field-live-stand.js)
    float fi=float(k),back=step(fi,5.5),j=back>.5?fi/5.:fi<7.5?(fi-6.):(fi-8.)/5.,sx=(j-.5)*2.;if(back<.5&&fi>7.5)sx*=.80;
    float arc=sqrt(max(0.,1.-sx*sx)),a=el-.09*hash(fi+sd)-(back>.5?0.:.04);if(a<0.)continue;
    float rise=(1.-exp(-a*15.)*cos(a*17.))*(1.-smoothstep(1.05,1.6,el+.2*hash(fi+3.)));if(rise<.02)continue;
@@ -360,12 +360,12 @@ vec3 stem(float v,float n){float l=.30+.62*sqrt(max(0.,1.-v*v))-.34*v;return mix
  if(el>=0.&&near>.5){
   float wither=smoothstep(1.05,1.6,el),k0=1.-smoothstep(1.25,1.75,el);
   // a warm green breath over the ground, moss under the feet
-  float mn=fbm(vec3(fp*3.6,sd)),R=.80*(1.-exp(-el*6.)),moss=smoothstep(.10,-.14,r-R+(mn-.5)*.55)*behind*k0;
+  float mn=fbm(vec3(fp*3.6,sd)),R=.80*(1.-exp(-el*6.)),moss=smoothstep(.10,-.14,r-R+(mn-.5)*.55)*behind*k0*(1.-u_own);
   bg=mix(bg,vec3(.10,.13,.04)*(.6+1.1*mn),moss*.72);sum+=pal(.34)*moss*smoothstep(.55,.8,mn)*.32+pal(.42)*exp(-r*r*4.)*exp(-el*4.)*behind*.9;
   float bn=fbm(vec3(normalize(rv+.01)*2.4+sd,rr*2.2-el*2.6)),fl=smoothstep(1.,.1,rr/(.18+.72*(1.-exp(-el*9.)))+(bn-.5)*1.35)*exp(-el*6.5);
   sum+=pal(sat(.25+fl))*fl*1.35*mix(1.,.6,me);
   // thorns: crooked spikes from the ground, far ones behind him, near ones before
-  for(int k=0;k<13;k++){
+  if(u_own<.5)for(int k=0;k<13;k++){
    float fi=float(k),back=step(fi,6.5),j=back>.5?fi/6.:(fi-7.)/5.,sx=(j-.5)*2.,arc=sqrt(max(0.,1.-sx*sx)),a=el-.02-hash(fi+sd)*.09;if(a<0.)continue;
    float gw2=(1.-exp(-a*14.)*cos(a*15.))*(1.-smoothstep(1.15,1.6,el+.2*hash(fi+3.)));if(gw2<.03)continue;
    float L=H*(back>.5?.44+.26*hash(fi+4.):.17+.15*hash(fi+4.)+.10*sx*sx)*gw2;vec2 b0=vec2(sx*H*.50+(hash(fi+9.)-.5)*H*.05,(back>.5?-.13*arc:.03+.17*arc)*H),e=q-b0;float u=-e.y/L;if(u<-.02||u>1.)continue;

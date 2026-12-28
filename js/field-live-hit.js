@@ -2,7 +2,7 @@
    The user's rule (23 Dec 2026): an effect may go on covering people, but ground that stands higher than the target's (a rock, a cliff on the next cell) stops it;
    the blocked place answers instead, for a moment only: the light of the spell on its surface, what the element does to stone (flames lick it, frost creeps, water runs down, light cracks it …), sparks, chips and dust. Nothing stays behind.
      impact(X)            made once by live()
-       .wrap(g, fx, t, draw, rest)  js/town-battle.js draws its effects through this: draw([e]) one by one, each cut by the ground round its own target; rest() = particles and bolts
+       .wrap(g, fx, t, draw, rest)  js/town-battle.js draws its effects through this: draw([e]) one by one, each cut by the ground round its own target and by the fighters who stand before it; rest = [{of, draw}] charges, sparks and bolts, of = the fighter they belong to
      A new element = one line in ELEMENT (and in OWN for a person's move); no other code.
        .tick()                true while the surface has to be painted again (js/field-live-gl.js scene())
        .surf                  the pass that paints light, heat and flames on the finished picture of the place; people are drawn over it later
@@ -52,17 +52,22 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
       float flick=.86+.14*sin(a*31.)*sin(a*17.+2.),burn=1.-smoothstep(lev.z*.55,lev.z+.55,a),I=(exp(-a*3.2)*1.5+.62*burn*flick)*lev.x;
       float vis=open(w+n*.14+vec3(n3(w*4.)-.5,0.,n3(w*4.+9.)-.5)*.3,lev.w,.45),face=smoothstep(-.12,.75,dot(n,l));
       float fall=1./(1.+pow(dl/(reach*.72),2.4))*(1.-smoothstep(reach*1.3,reach*2.2,r));
-      float raised=smoothstep(.12,.34,to.y)*tall(w),lit=I*fall*face*mix(vis,1.,.12);
-      vec3 c=c0*c0;c*=1.+lc*lit;c+=lc*.042*lit*(.35+.65*raised);
+      float raised=smoothstep(.12,.34,to.y)*tall(w),lit=I*fall*face*mix(vis,1.,own>.5&&how>2.5&&how<3.5?.42:.12);vec3 lq=lc;
+      if(own>.5&&how>2.5&&how<3.5){lit*=.40*mix(.55,1.,smoothstep(-2.6,-.1,to.y));lq=mix(lc,vec3(dot(lc,vec3(.3,.5,.2))),.30);lit/=1.+1.6*dot(c0*c0,vec3(.3,.6,.1));}   // bright stone keeps its grain under a bolt
+      vec3 c=c0*c0;c*=1.+lq*lit;c+=lq*.042*lit*(.35+.65*raised);
       /* v98.1734 · ice and lightning on level ground too: the ground (and what lies on it) answers where the crystals stand and the bolts land (js/field-live-stand.js) */
-      if(own>.5&&raised<.99){float lev0=(1.-raised)*(how>2.5?smoothstep(-2.4,-.5,to.y):smoothstep(-.9,-.45,to.y));
-        if(how<1.5){float sh=0.,rim=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz,s=vec2(${(26 / 62).toFixed(4)},${(-34 / 62).toFixed(4)})*q.w;float k=clamp(dot(e,s)/dot(s,s),0.,1.),d0=length(e-s*k),d1=length(e),wd=.10+.13*q.w*(1.-.75*k);sh=max(sh,(1.-smoothstep(wd*.45,wd*1.25,d0))*(1.-.45*k));sh=max(sh,.85*exp(-d1*d1/(.02+.05*q.w)));rim=max(rim,smoothstep(0.,.25,q.w)*exp(-d1*d1/(.10+.35*q.w*q.w)));}
+      if(own>.5&&(raised<.99||how>2.5&&how<3.5)){float lev0=(1.-raised)*(how>2.5&&how<3.5?smoothstep(-2.4,-.5,to.y):smoothstep(-.9,-.45,to.y));if(how>2.5&&how<3.5)lev0=max(lev0,.7*raised);
+        if(how<1.5||how>3.5){float sh=0.,rim=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz,s=vec2(${(26 / 62).toFixed(4)},${(-34 / 62).toFixed(4)})*q.w;float k=clamp(dot(e,s)/dot(s,s),0.,1.),d0=length(e-s*k),d1=length(e),wd=.10+.13*q.w*(1.-.75*k);sh=max(sh,(1.-smoothstep(wd*.45,wd*1.25,d0))*(1.-.45*k));sh=max(sh,.85*exp(-d1*d1/(.02+.05*q.w)));rim=max(rim,smoothstep(0.,.25,q.w)*exp(-d1*d1/(.10+.35*q.w*q.w)));}
           float gone=1.-smoothstep(lev.z+.7,lev.z+1.5,a),Rf=reach*.74*(1.-exp(-a*5.)),k=fbm(w*2.2),g=fbm(w*8.5),f=smoothstep(.16,-.10,(r-Rf)/reach+(k-.5)*.62)*gone*mix(vis,1.,.25);f=max(f*.72,rim*gone*(.55+.6*g));
           float vein=smoothstep(.050,.0,abs(fbm(w*3.1+hit.x)-.5))+.6*smoothstep(.040,.0,abs(fbm(w*7.3+4.)-.5)),l=dot(c,vec3(.3,.6,.1));
-          c=mix(c,(l*.62+.20+.20*g)*vec3(.68,.89,1.12),clamp(f,0.,1.)*.74*lev0);c+=p1*vein*f*lev0*(.05+.75*exp(-a*3.))*.6;c*=1.-.52*sh*lev0*vec3(1.,.90,.74);}
-        else if(how>2.5){float glow=0.,burnt=0.,cur=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz;float d=length(e)+.12,m=max(0.,1.-abs(w.y-q.y)*.8);glow+=q.w*q.w*q.w*m*exp(-d*2.1);burnt=max(burnt,smoothstep(.0,.35,q.w)*exp(-d*d*2.6));
-            float an=atan(e.y,e.x),run=.45+2.3*(1.-exp(-4.*(1.-q.w))),br=abs(fbm(vec3(e*1.5+float(i)*7.,floor(a*18.)*.31))-.5)+.05*smoothstep(run*.5,run,d);cur=max(cur,(1.-smoothstep(.0,.014+.005/d,br))*q.w*m*(1.-smoothstep(run*.75,run,d)));}
-          c*=1.-.55*burnt*lev0*(.6+.6*fbm(w*5.));glow=min(glow,1.1);c=c*(1.+lc*glow*.13*lev0);c+=(p2*cur*cur*.8+p1*cur*cur*.45)*lev0*mix(vis,1.,.2);}}
+          if(how<1.5){c=mix(c,(l*.62+.20+.20*g)*vec3(.68,.89,1.12),clamp(f,0.,1.)*.74*lev0);c+=p1*vein*f*lev0*(.05+.75*exp(-a*3.))*.6;}
+          else if(how<4.5){float br=smoothstep(.034,.010,abs(fbm(vec3(w.x*1.7+hit.x,w.z*1.7,3.))-.5))*(1.-smoothstep(Rf*.55,Rf,r))*gone*mix(vis,1.,.2),so=clamp(rim,0.,1.)*gone;   // the ground breaks open and loose earth lies round the rocks
+            c=mix(c,vec3(.20,.13,.075)*(.45+1.1*g),so*.72*lev0);c*=1.-.80*br*lev0;c+=p1*br*lev0*exp(-a*3.2)*.55;}
+          else{c=mix(c,vec3(.045,.10,.018)*(.5+2.2*g),clamp(f,0.,1.)*.62*lev0);c+=p1*smoothstep(.62,.78,g)*f*lev0*(.03+.35*exp(-a*2.4));}   // moss creeps out from the thorns
+          c*=1.-.52*sh*lev0*vec3(1.,.90,.74);}
+        else if(how>2.5&&how<3.5){float glow=0.,burnt=0.,cur=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz;float d=length(e)+.12,m=max(0.,1.-abs(w.y-q.y)*.8);glow+=q.w*q.w*q.w*m*exp(-d*2.1);burnt=max(burnt,smoothstep(.0,.35,q.w)*exp(-d*d*2.6));
+            float an=atan(e.y,e.x),run=.45+2.3*(1.-exp(-4.*(1.-q.w))),br=abs(fbm(vec3(e*1.5+float(i)*7.,floor(a*18.)*.31))-.5)+.05*smoothstep(run*.5,run,d);cur=max(cur,(1.-smoothstep(.0,.020+.007/d,br))*q.w*m*(1.-smoothstep(run*.75,run,d)));}
+          c*=1.-.55*burnt*lev0*(.6+.6*fbm(w*5.));glow=min(glow,1.);c=c*(1.+lq*glow*.10*lev0);c+=(p2*cur*cur*1.1+p1*cur*.55)*lev0*mix(vis,1.,.2);}}
       /* what reached this surface, each element in its own way */
       float came=a-(-log(max(.03,1.-r/(reach*1.32)))/4.2),h=max(0.,to.y);
       if(raised>.01&&came>0.&&r<reach*1.25){
@@ -85,9 +90,9 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   /* where the effect may not be seen: higher ground in front of it, the far side of that ground, and higher ground behind it outside the column of fire itself */
   const mask = quad(COMMON + `void main(){vec3 w=place(v),to=w-hit.xyz;float nearer=dot(to.xz,side),r=length(to.xz),off=abs(dot(to.xz,vec2(side.y,-side.x)));
       float up=smoothstep(.10,.24,to.y),front=up*smoothstep(.22,.42,nearer);
-      float shut=(1.-open(w+vec3(0.,.08,0.),.55,0.))*smoothstep(1.1,1.5,r);
+      float shut=(1.-open(w+vec3(0.,.08,0.),.55,0.))*smoothstep(1.1,1.5,r)*smoothstep(-.45,-.05,to.y);   // lower ground lies behind the light in the air, it does not cut it
       float col_=smoothstep(col.x,col.x*1.35,off+(n3(w*3.)-.5)*.25),back=max(up*tall(w)*smoothstep(.75,1.,r),shut)*col_;
-      front=max(front,own*spread*smoothstep(.25,.55,-to.y)*smoothstep(.15,.6,nearer));   // v98.1734 · beyond the edge of a ledge there is no ground for ice or currents to lie on
+      front=max(front,spread*smoothstep(.2,.9,-to.y)*smoothstep(.1,.8,nearer)*mix(.8,1.,own));   // v98.1734 · beyond the edge of a ledge there is no ground for the foot of a spell to lie on: it fades down the wall
       if(own>.5){float over=1.-smoothstep(1.3,2.3,to.y);over*=1.-smoothstep(lev.y*1.2,lev.y*1.5,r);back*=over;}   // a tree or hill far behind does not cut the light in front of it
       float a=max(front,max(shut*smoothstep(.0,.4,nearer),back*spread));if(a<.01)discard;gl_FragColor=vec4(a);}`, 1);
 
@@ -124,7 +129,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     return { C: C.slice(0, MAXC), S: S.slice(0, MAXS), E };
   }
   /* v98.1734 · crystals and bolts that stand in the place itself */
-  const ST = stand({ THREE, u, HEADV, L, flat, one }), standing = new THREE.Scene(); standing.add(ST.group); let last = [];
+  const ST = stand({ THREE, u, HEADV, L, flat, one, stone: RGB[0] }), standing = new THREE.Scene(); standing.add(ST.group); let last = [];
   function pose(e, a) {
     const { C, S, E } = e._bits, [s0, s1] = E.spark; let n = 0, m = 0;
     for (const b of C) { const t = a - b.t0; if (t <= 0 || t > b.life) continue; const T = (b.v[1] + Math.sqrt(b.v[1] ** 2 + 19.6 * Math.max(0, b.p[1] - b.g - b.s * .5))) / 9.8, down = t > T, q = Math.min(t, T), roll = down ? (1 - Math.exp(-(t - T) * 7)) / 7 * .45 : 0, x = b.p[0] + b.v[0] * (q + roll), z = b.p[2] + b.v[2] * (q + roll);
@@ -145,7 +150,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     const from = e.from || e.to, { el, F } = K, a = (t - e.start - T.hit) / 1000, k = a < 0 ? clamp((t - e.start - T.cast) / Math.max(1, T.hit - T.cast)) : 1;
     if (!e._place) { e._place = { x: (e.to.x - .5) * CELL, y: yAt(e.to.x, e.to.y), z: (e.to.y - .5) * CELL }; e._bits = throwUp(e, F, el); ST.plant({ e }); e._bits.C = e._bits.C.concat(ST.shards({ e })).slice(0, MAXC); }
     e.own = !!e._stand.kind;
-    return { e, a, F, el, X: from.x + (e.to.x - from.x) * k, Y: from.y + (e.to.y - from.y) * k, gather: t - e.start < T.cast };
+    return { e, t, a, F, el, X: from.x + (e.to.x - from.x) * k, Y: from.y + (e.to.y - from.y) * k, gather: t - e.start < T.cast };
   }
   function aim(c) {
     const { F, el, a } = c; u.hit.value.set((c.X - .5) * CELL, yAt(c.X, c.Y), (c.Y - .5) * CELL, a); u.lev.value.set(F.k, F.reach, F.end, F.high); u.col.value.set(F.wide, 0, 0, 0); u.spread.value = ease(.02, .20, a);
@@ -155,26 +160,42 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   const put = (g, comp) => { g.globalCompositeOperation = comp; g.drawImage(RR.domElement, 0, 0, g.canvas.width, g.canvas.height) }, MANY = 4;
   /* v98.1734 · WHO STANDS WHERE: every fighter near a spell as a flat shape whose red says how near to the camera its feet are (pz() above reads it), so crystals, bolts, chips and dust pass
      before or behind each fighter pixel by pixel; and the fighters who stand nearer than the target, cut out of the picture from before the spell: the flat part of the spell lies behind them */
-  const PK = .5, pm = document.createElement('canvas'), pg = pm.getContext('2d'), nm = document.createElement('canvas'), ng = nm.getContext('2d'), ptex = new THREE.CanvasTexture(pm); ptex.premultiplyAlpha = true; ptex.generateMipmaps = false; ptex.minFilter = ptex.magFilter = THREE.LinearFilter; u.ppl.value = ptex;
+  const PK = .5, pm = document.createElement('canvas'), pg = pm.getContext('2d'), nm = document.createElement('canvas'), ng = nm.getContext('2d'), tm = document.createElement('canvas'), tg = tm.getContext('2d'), ptex = new THREE.CanvasTexture(pm); ptex.premultiplyAlpha = true; ptex.generateMipmaps = false; ptex.minFilter = ptex.magFilter = THREE.LinearFilter; u.ppl.value = ptex;
   const nearOf = (x, z) => x * L.basis.near[0] + z * L.basis.near[1];
+  const sideOf = (x, z) => x * L.basis.right[0] + z * L.basis.right[1], fighters = () => (window.TownBattle?.units?.() || []).filter(q => q.hp > 0).map(q => { const x = (q.vu - .5) * CELL, z = (q.vv - .5) * CELL; return { q, x, z, n: nearOf(x, z), s: sideOf(x, z) } });
+  const outline = q => { try { return window.TownBattle.outline?.(q) } catch (_) { return null } };   // {cv, x, y}: the fighter alone, cut to its own box, in canvas pixels
+  const fit = (c, x, w, h) => { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true } x.clearRect(0, 0, w, h) };
   function people(g, c) {
-    const cw = g.canvas.width, ch = g.canvas.height, w = Math.round(cw * PK), h = Math.round(ch * PK), o = c.e._place, T = nearOf(o.x, o.z), own = !!OWN[c.e.kind]; let front = 0;
-    if (pm.width !== w || pm.height !== h) { pm.width = w; pm.height = h; ptex.dispose() } else pg.clearRect(0, 0, w, h); if (nm.width !== cw || nm.height !== ch) { nm.width = cw; nm.height = ch } else ng.clearRect(0, 0, cw, ch);
-    const all = (window.TownBattle?.units?.() || []).filter(q => q.hp > 0).map(q => ({ q, x: (q.vu - .5) * CELL, z: (q.vv - .5) * CELL })).filter(q => Math.hypot(q.x - o.x, q.z - o.z) < c.F.reach + 4.5).map(q => ({ ...q, n: nearOf(q.x, q.z) - T })).sort((a, b) => a.n - b.n);
-    for (const { q, n } of all) { let s = null; try { s = window.TownBattle.outline?.(q) } catch (_) { } if (!s) continue;
-      if (n > .25 && !own) { ng.drawImage(s, 0, 0); front++ }   // a person's own blow (OWN) reaches past the one who strikes it
-      const x = s.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-in'; x.fillStyle = `rgb(${Math.round(clamp(n / 16 + .5) * 255)},0,0)`; x.fillRect(0, 0, cw, ch); x.restore(); pg.drawImage(s, 0, 0, w, h) }
-    ptex.needsUpdate = true; u.pb.value = T; return front;
+    const cw = g.canvas.width, ch = g.canvas.height, o = c.e._place, T = nearOf(o.x, o.z); if (fit(pm, pg, Math.round(cw * PK), Math.round(ch * PK))) ptex.dispose();
+    for (const { q, n } of fighters().filter(f => Math.hypot(f.x - o.x, f.z - o.z) < c.F.reach + 4.5).sort((a, b) => a.n - b.n)) { const s = outline(q); if (!s) continue; const w = s.cv.width, h = s.cv.height;
+      fit(tm, tg, w, h); tg.globalCompositeOperation = 'source-over'; tg.drawImage(s.cv, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = `rgb(${Math.round(clamp((n - T) / 16 + .5) * 255)},0,0)`; tg.fillRect(0, 0, w, h); pg.drawImage(tm, s.x * PK, s.y * PK, w * PK, h * PK) }
+    ptex.needsUpdate = true; u.pb.value = T;
   }
+  /* the fighters who stand nearer to the camera than an effect. An effect is where it is now: in the hand of the one who sends it, somewhere on its way (each fighter is held against the point of the way
+     that passes him on the screen), or at its target. The one who strikes is never before his own blow, and not before a spell that is still leaving his hand. */
+  const TOUCH = /^(sword|knife|blunt|spear|rapier|arrow|kslash|diveTrail)$/;
+  function ahead(e, t, reach) {
+    if (!e.to) return []; const T = window.VfxKit?.timingOf?.(e.kind, e.level), P = o => { const x = (o.x - .5) * CELL, z = (o.y - .5) * CELL; return { n: nearOf(x, z), s: sideOf(x, z) } }, b = P(e.to), a = e.from ? P(e.from) : b, k = e.from && T?.hit ? clamp((t - e.start - (T.cast || 0)) / Math.max(1, T.hit - (T.cast || 0))) : 1;
+    const flying = k < 1, own = e.by && (flying || OWN[e.kind] || TOUCH.test(e.kind) || !T);
+    return fighters().filter(f => { if (own && f.q === e.by) return false; let m = b; if (flying) { const w = b.s - a.s, x = Math.abs(w) < .3 ? k : Math.min(k, clamp((f.s - a.s) / w)); m = { n: a.n + (b.n - a.n) * x, s: a.s + w * x } } return f.n > m.n + .25 && Math.abs(f.s - m.s) < reach });
+  }
+  /* cut them out of the picture `from` into nm → how many there are */
+  function cutout(from, list) {
+    const cut = list.map(f => outline(f.q)).filter(Boolean); if (!cut.length) return 0; fit(nm, ng, from.width, from.height);
+    ng.globalCompositeOperation = 'source-over'; for (const s of cut) ng.drawImage(s.cv, s.x, s.y); ng.globalCompositeOperation = 'source-in'; ng.drawImage(from, 0, 0); return cut.length;
+  }
+  const keep = cv => { if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height } sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0) };
+  const veil = () => { const dim = window.FieldImpact.dim; if (dim) { sg.globalCompositeOperation = 'source-atop'; sg.globalAlpha = dim; sg.fillStyle = '#0b0610'; sg.fillRect(0, 0, snap.width, snap.height); sg.globalAlpha = 1 } return dim };   // the darkness of a great spell lies on the rocks and the people too
+  const back = g => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(nm, 0, 0); g.restore() };
+  /* anything else that is drawn flat (a weapon's blow, a shot, healing, sparks, a charge): the fighters who stand before it stay before it */
+  function under(g, list, draw) { if (!list.length) return draw(); keep(g.canvas); window.FieldImpact.dim = 0; draw(); veil(); if (cutout(snap, list)) back(g) }
   const nobody = () => { if (pm.width !== 1) { pm.width = pm.height = 1; ptex.dispose(); ptex.needsUpdate = true } };
   /* one spell: drawn, then the pixels where the ground stops it get back what was there before */
   let drawn = 0;   /* v98.1700 · how often a cut used the shared canvas (RR.domElement): the pieces kept there by fronts() (js/field-live-gl.js) are gone after it */
   function cutOne(g, c, draw) {
-    const cv = g.canvas; if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height }
-    sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0); window.FieldImpact.dim = 0; draw(); aim(c);
-    const dim = u.col.value.y = window.FieldImpact.dim; if (dim) { sg.globalCompositeOperation = 'source-atop'; sg.globalAlpha = dim; sg.fillStyle = '#0b0610'; sg.fillRect(0, 0, cv.width, cv.height); sg.globalAlpha = 1 }   // the darkness of a great spell lies on the rocks too
-    const front = c.a >= 0 ? people(g, c) : (nobody(), 0); if (front) { ng.save(); ng.globalCompositeOperation = 'source-in'; ng.drawImage(snap, 0, 0); ng.restore() }
-    drawn++; show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0); if (front) g.drawImage(nm, 0, 0); things(g, [c], false);
+    keep(g.canvas); window.FieldImpact.dim = 0; draw(); aim(c); u.col.value.y = veil();
+    if (c.a >= 0) people(g, c); else nobody(); const front = cutout(snap, ahead(c.e, c.t, c.F.reach + 1.2));
+    drawn++; show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0); if (front) back(g); things(g, [c], false);
     if (c.a > 0 && pose(c.e, c.a)) { RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, ...size()); RR.clear(); RR.render(scene, cam); put(g, 'source-over') }
     g.restore();
   }
@@ -187,7 +208,9 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     wrap(g, effects, t, draw, rest) {
       cur = null; const cut = [], plain = []; for (const e of effects) { const c = L.bird() > .5 ? null : read(e, t); if (c && !c.gather && cut.length < MANY) cut.push(c); else plain.push(e); if (c && c.a >= 0 && c.a < c.F.end + 1.4 && (!cur || c.a < cur.a)) cur = c }
       last = cut.map(c => c.e).filter(e => e.own); for (const e of plain) e.own = false;
-      if (plain.length || !cut.length) draw(plain); for (const c of cut) cutOne(g, c, () => draw([c.e])); rest();
+      if (L.bird() > .5) { draw(plain); for (const r of rest) r.draw(); return }
+      if (!effects.length) draw([]); for (const e of plain) under(g, ahead(e, t, 1.6 + .8 * (e.level || 1)), () => draw([e])); for (const c of cut) cutOne(g, c, () => draw([c.e]));
+      for (const r of rest) { const o = r.of, n = o && nearOf((o.vu - .5) * CELL, (o.vv - .5) * CELL), s = o && sideOf((o.vu - .5) * CELL, (o.vv - .5) * CELL); under(g, o ? fighters().filter(f => f.q !== o && f.n > n + .25 && Math.abs(f.s - s) < 2.6) : [], r.draw) }
     }
   };
 }
