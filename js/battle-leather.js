@@ -98,15 +98,15 @@
     say.innerHTML = info.why ? `<span class="why">${esc(info.why)}</span>` : h ? `<b>−${h.total}</b><span><em>${h.kill ? '<img src="assets/cards/paper/sym/skull.webp" class="seal" alt="ล้ม" title="ล้ม">' : ''}${esc(h.target.name)}</em>${sym ? `<span class="bl-syms">${sym}</span>` : ''}</span>` : '';
   };
   BL.low = () => doc.querySelectorAll('#fbHand .bl-on').forEach(e => e.classList.remove('bl-on'));
-  /* a card that is no attack rests beside the hero panel, away from the fighters; the hand sinks until it is thrown */
-  BL.rest = el => { el._shownAt = root.performance.now() + (reduced() ? 0 : 350);   /* the flight from the hand takes 350 ms */
-    el.classList.add('bl-full', 'bl-rest'); el.style.left = '440px'; el.style.top = (root.innerHeight / k - FH - 18) + 'px'; html.classList.add('bl-play') };
+  /* a card that is no attack rests at the left of the screen, above the hero panel; the fight and the hand go on meanwhile (v98.1720). Two cards played together stand side by side: at = 0, 1 */
+  BL.rest = (el, at = 0) => { if (!at) BL.hurry(); el._shownAt = root.performance.now() + (reduced() ? 0 : 350);   /* the flight from the hand takes 350 ms */
+    el.classList.add('bl-full', 'bl-rest'); el.style.left = 34 + at * 272 + 'px'; el.style.top = Math.max(150, root.innerHeight / k - FH - 236) + 'px' };
 
   /* ---------- the name band of an attack ---------- */
   let band = null, bandT = 0;
   BL.banded = () => !!band;
   BL.band = (el, from, name, face) => {
-    BL.bandEnd(); el.classList.remove('play'); el.classList.add('bl-full', 'bl-bandcard'); el.querySelector('.say')?.remove(); el.style.cssText = tone(el);
+    BL.hurry(); BL.bandEnd(); el._shownAt = root.performance.now(); el.classList.remove('play'); el.classList.add('bl-full', 'bl-bandcard'); el.querySelector('.say')?.remove(); el.style.cssText = tone(el);
     band = doc.createElement('div'); band.className = 'bl-band'; band.style.cssText = tone(el);
     band.innerHTML = `<div class="bw"><i class="b0"></i><i class="b1"></i><i class="b2"><img src="${esc(face.replace('-neutral.', '-angry.'))}" alt=""></i></div><div class="nm">${esc(name)}</div>`;
     band._card = el; el.before(band); html.classList.add('bl-strike');
@@ -114,36 +114,41 @@
       el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${(from.width / w).toFixed(3)})` }, { transform: `translate(${dx / 2}px,${dy / 2 - 70}px) rotate(5deg) scale(1)`, offset: .5 }, { transform: 'rotate(8deg)' }], { duration: 270, easing: 'cubic-bezier(.3,.1,.3,1)' }) }
     bandT = root.setTimeout(() => BL.bandEnd(), 12000);   /* never left on the screen */
   };
-  /* the band leaves just before the blow lands, so the blow is seen whole */
-  BL.bandOut = () => { if (band) for (const e of [band, band._card]) e.classList.add('out') };
-  BL.bandEnd = async pile => {
+  /* v98.1720 · the blow never waits for the band: it lies along the bottom edge, off the fighters, leaves once its name can be read (0.85 s) and clears itself away */
+  BL.bandOut = (speed = 1) => {
+    if (!band || band._out) return; const b = band; b._out = true;
+    root.setTimeout(() => { for (const e of [b, b._card]) e.classList.add('out'); root.setTimeout(() => BL.bandEnd($('fbDiscard'), b._card), reduced() ? 0 : 230) }, Math.max(0, b._card._shownAt + 850 / speed - root.performance.now()));
+  };
+  BL.bandEnd = (pile, only) => {
+    if (only && band?._card !== only) return;   /* a newer attack has its own band */
     root.clearTimeout(bandT); if (band) { band._card.remove(); band.remove(); band = null } html.classList.remove('bl-strike');
-    if (pile) { pile.classList.remove('bl-hit'); void pile.offsetWidth; pile.classList.add('bl-hit'); await new Promise(r => root.setTimeout(r, reduced() ? 0 : 200)) }
+    if (pile) { pile.classList.remove('bl-hit'); void pile.offsetWidth; pile.classList.add('bl-hit') }
   };
   /* v98.1710 · a played card keeps its face up until it can be read (user 27 Dec 2026: it turned over too fast, a move card after 0.3 s): 1.6–2.6 s by the length of its words,
      counted from the moment it stands still, so time spent on the action counts too. Battle speed shortens it; a press or a key while it waits turns it at once. */
   BL.readMs = el => Math.min(2600, Math.max(1600, 1100 + 16 * (el.querySelector('.cf-text > div')?.textContent.trim().length || 0)));
+  const reading = new Set();
+  BL.hurry = () => { for (const end of [...reading]) end() };   /* the next card is played: the one still shown makes room */
   BL.read = (el, speed = 1) => new Promise(done => {
     const left = (el._shownAt || 0) + BL.readMs(el) / speed - root.performance.now(); if (left <= 0) return done();
-    const end = () => { root.clearTimeout(t); for (const k of ['pointerdown', 'keydown']) root.removeEventListener(k, end, true); done() }, t = root.setTimeout(end, left);
+    const end = e => { if (e?.repeat) return; reading.delete(end); root.clearTimeout(t); for (const k of ['pointerdown', 'keydown']) root.removeEventListener(k, end, true); done() }, t = root.setTimeout(() => end(), left); reading.add(end);
     for (const k of ['pointerdown', 'keydown']) root.addEventListener(k, end, true);
   });
   /* it turns over, shows its back, and is thrown face down on the discard pile. Resolves when the pile has it */
   BL.throwAway = async (el, pile, speed) => { await BL.read(el, speed); if (el.isConnected) await turnOver(el, pile) };
   const turnOver = (el, pile) => new Promise(done => {
-    const f = el.querySelector('.face'), land = () => { el.remove(); html.classList.remove('bl-play'); pile.classList.remove('bl-hit'); void pile.offsetWidth; pile.classList.add('bl-hit'); done() };
+    const f = el.querySelector('.face'), land = () => { el.remove(); pile.classList.remove('bl-hit'); void pile.offsetWidth; pile.classList.add('bl-hit'); done() };
     if (!f || reduced()) return land();
     el.classList.remove('play'); el.classList.add('bl-turn'); el.querySelector('.say')?.remove();
     f.insertAdjacentHTML('afterend', '<div class="bl-back"></div>');
-    const a = el.getBoundingClientRect(), p = pile.getBoundingClientRect(), sink = 330 * k, dx = (p.left + p.width / 2 - a.left - a.width / 2) / k, dy = (p.top - (html.classList.contains('bl-play') ? sink : 0) + p.height / 2 - a.top - a.height / 2) / k, s = Math.min(.24, p.width / a.width);
+    const a = el.getBoundingClientRect(), p = pile.getBoundingClientRect(), dx = (p.left + p.width / 2 - a.left - a.width / 2) / k, dy = (p.top + p.height / 2 - a.top - a.height / 2) / k, s = Math.min(.24, p.width / a.width);
     const P = 'perspective(1100px) ', an = el.animate([
       { transform: P + 'translate(0,0) rotateY(0deg) rotateZ(-3deg) scale(1)', offset: 0, easing: 'cubic-bezier(.4,0,.4,1)' },
       { transform: P + 'translate(40px,-44px) rotateY(180deg) rotateZ(0deg) scale(1.04)', offset: .33, easing: 'ease-in-out' },
       { transform: P + 'translate(44px,-46px) rotateY(188deg) rotateZ(0deg) scale(1.04)', offset: .68, easing: 'cubic-bezier(.5,0,.8,.6)' },
       { transform: P + `translate(${dx}px,${dy}px) rotateY(180deg) rotateZ(356deg) scale(${s})`, offset: 1 }], { duration: 1380, fill: 'forwards' });
-    root.setTimeout(() => html.classList.remove('bl-play'), 1060);   // the hand rises to meet the card
     an.onfinish = land; an.oncancel = land; root.setTimeout(() => { if (el.isConnected) land() }, 2600);
   });
-  BL.clear = () => { html.classList.remove('bl-play'); BL.bandEnd() };
+  BL.clear = () => BL.bandEnd();
   root.BattleLeather = BL;
 })(window);

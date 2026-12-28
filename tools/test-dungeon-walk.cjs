@@ -1,4 +1,4 @@
-/* v98.1723 · node tools/test-dungeon-walk.cjs — เดินในห้องดันเจียนแล้วสู้ในห้องเดิม (js/dungeon-walk.js · dungeon-trial.html) บนเบราว์เซอร์จริง พื้นเปล่าไม่มีภาพ 3D
+/* v98.1724 · node tools/test-dungeon-walk.cjs — เดินในห้องดันเจียนแล้วสู้ในห้องเดิม (js/dungeon-walk.js · dungeon-trial.html) บนเบราว์เซอร์จริง พื้นเปล่าไม่มีภาพ 3D
    NODE_PATH=$(npm root -g) · ต้องมี assets/ · การเดินถูกเร่งด้วย DungeonWalk.step จึงไม่ขึ้นกับความเร็วเครื่อง · แต่ละห้องเปิดพร้อมกัน */
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');

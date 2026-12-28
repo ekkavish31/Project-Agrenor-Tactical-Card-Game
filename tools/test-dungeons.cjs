@@ -1,4 +1,4 @@
-/* v98.1723 · node tools/test-dungeons.cjs — ดันเจียนข้างทาง (js/dungeons.js): ห้องเดินได้จริง · ทุกจุดไปถึง · สัญญาณมาก่อนศึกเสมอ · จำกัดจำนวนศึก */
+/* v98.1724 · node tools/test-dungeons.cjs — ดันเจียนข้างทาง (js/dungeons.js): ห้องเดินได้จริง · ทุกจุดไปถึง · สัญญาณมาก่อนศึกเสมอ · จำกัดจำนวนศึก */
 const path = require('path'); global.window = global; const J = f => path.join(__dirname, '..', 'js', f);
 require(J('set-pieces.js')); const SP = global.SetPieces, D = require(J('dungeons.js'));
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } };
