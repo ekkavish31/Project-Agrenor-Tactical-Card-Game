@@ -79,10 +79,10 @@ Add `S[id]` in `js/field-r19-scenes.js`. The comment at the top of that file exp
 Use models that are already published in `assets/village-town/3d-r18/`, and sculpt small pieces in the kit. The site is about 11 MB below the 1 GB limit (22 Dec),
 so all ten scenes were made without one new asset file.
 
-### Grand places (v98.1736)
+### Grand places (v98.1738)
 
-`grand: 'lava' | 'gorge' | 'moon'` in `S[id]` puts giants, a sky and far mountains round the field (`js/field-grand.js`), gives the low view 18° with a wider lens, and opens the fight with a flight over the place (`FieldLive.sweep`).
-A new kind needs a row in `LOOKS` and `outer`, `keep`, and its part of `raise()`. Everything stands outside the field and thins out on the camera's side; only what lies away from the sun throws a shadow, so none falls on the fight.
+Every place but `goatStreet` has a `grand` kind, chosen from its `far` / `land` / `light` at the end of `js/field-r19-scenes.js` (write `grand:` in `S[id]` to choose another). It puts giants, a sky and far mountains round the field (`js/field-grand.js`), gives the low view 18° with a wider lens, and opens the fight with a flight over the place (`FieldLive.sweep`).
+A new kind needs a row in `LOOKS` and in `SETS` of `js/field-motes.js` (what floats in the air), `outer` and `keep` if the land differs, and its part of `raise()`. Build cliffs with `crag()` / `wall()` (stones like the field's own), never one big stretched shape; ask `free()` before placing and `clear()` the trees there. Everything stands outside the field and thins out on the camera's side; only what lies away from the sun throws a shadow, so none falls on the fight.
 Flat sheets (falls, beams) must use `LIT`, which hides them on the camera's side: a sheet beside the camera fills the whole picture.
 
 ## 4. Check

@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1736';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1738';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -1194,7 +1194,7 @@
       busy = false;
     }
     walks = []; pend = null; lookU = null; camBack();
-    if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { if (window.FieldR19?.grand && LIVE()?.sweep) { bars(true); try { await LIVE().sweep() } finally { bars(false) } } await battleIntro() } finally { busy = false } }
+    if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { if (window.FieldR19?.grand && LIVE()?.sweep) { bars(true); try { await LIVE().sweep(window.FieldR19.auto ? 2000 : 4200) } finally { bars(false) } } await battleIntro() } finally { busy = false } }
     if (first && Q.get('warm') !== '1' && Q.get('resume') !== '1') { busy = true; hudSync(); try { await openingTalk() } finally { busy = false } }   /* v98.573 · the opening conversation (Disgaea-style window over the field) */
     if (first && TF?.edge === 3 && !auto && !TUT && !st.placed && Q.get('warm') !== '1' && Q.get('resume') !== '1') { st.placed = 1; busy = true; hudSync(); try { await deployStage() } finally { busy = false } }
     if (first) { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'start') }
@@ -1381,6 +1381,7 @@
     if (enhanced) { const tier = BattleVFX.impactTier(o); fx('impactCore', u, o.from, { of: kind, tier, duration: BattleVFX.impactSpec(tier).duration, reducedMotion: !CINE }) }
     if (kind === 'fire' && offensive) smokeUp(u, 750);   /* v98.635 · fire hit → smoke wisps */
     u.flashUntil = now() + (big ? 190 : 120);
+    if (window.FieldMotes && LIVE() && CINE) window.FieldImpact?.stir?.(u, col, o.kill ? 1.7 : big ? 1.35 : .9);   /* v98.1738 · the air round the blow (js/field-motes.js) */
     if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: black ? 'blackfire' : kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
     glows.push({ u: u.vu, v: u.vv, col, r: UNIT * (enhanced ? .65 : big ? 1.8 : 1.2), t0: now(), dur: big ? 620 : 420 });
     if (o.sound !== false) { hitSound(kind, { big, crit: o.crit, kill: o.kill }); if (KFX_MELEE.has(kind) || kind === 'arrow') { const n = o.kill ? .8 : o.crit ? .62 : big ? .42 : 0; if (n) window.Sfx?.strike?.('steel', 0, n, 1.06 - .16 * n) } }   /* v98.1656 · a heavy, critical or last blow of a weapon carries the weight of steel */

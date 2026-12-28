@@ -10,7 +10,7 @@ import { isFlora, floraMaterial, FIELD_PLANTS } from './town3d/flora3d.js';
 import { makeProps } from './field-r18-props.js';
 import { makeKit } from './field-r19-kit.js';
 import { makeLands, OWN_MODELS } from './field-r19-lands.js';
-import { outer, keep, raise } from './field-grand.js?v=v98.1736';
+import { outer, keep, raise } from './field-grand.js?v=v98.1738';
 
 const T = window.FieldR19, API = window.FieldR18, { THREE, GLTFLoader } = window.THREE3;
 const HW = 28 * window.FIELD_K, CELL = 1.592, P = HW * Math.SQRT2 / CELL, R = T.map.R, EDGE = (R + .5) * CELL, OUT = 10;
@@ -385,7 +385,7 @@ async function build() {
     if (COVER === 'mushrooms') { place(KIT.mushrooms(s), x, z, { id, y, size: 1.05 }); put('rock', [x - .35, y + .14, z - .3], [.34, .26, .28], [0, s * 6, 0], tone(), id) } else if (COVER === 'shards') { for (let i = 0; i < 5; i++) { const a = i * 1.3 + s * 6, q = rr(.17, .36); put('rock', [x + cos(a) * .36, y + q * .7, z + sin(a) * .36], [q * .72, q * 1.35, q * .7], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(1.05), id) } }
     else { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + s * 6; place(model('plant-tall-grass'), x + cos(a) * .34, z + sin(a) * .34, { id, y, turn: a, size: rr(.80, 1.02), shade: T.leaf || 0xd0cc98 }) } place(model('plant-bush'), x + .1, z - .1, { id, y, turn: s * 6, size: .20, shade: T.leaf }) }
   }
-  if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands(); if (T.grand) raise(T.grand, { THREE, PR, KIT, place, EDGE, tone, glow, NIGHT, model, root });
+  if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands(); if (T.grand) raise(T.grand, { THREE, PR, KIT, place, EDGE, tone, glow, NIGHT, model, root, T, things, H, trees: (TREES[T.far] || []).map(t => t[0]), taken: (x, z) => { const u = round(x / CELL), v = round(z / CELL), c = near(u, v); return isWet(c) || c.mat === 2 || !!T.path?.(u, v) && max(abs(u), abs(v)) < R + 8 } });
   if (T.hearths) { const fires = {};   /* braziers the player lights (js/town-battle.js): the flame stands there unseen until hearth(u, v, true) */
     for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; (API.glows ||= []).push(f.glow = { x: cx(u), y: lv(u, v) * LV + 1.4, z: cx(v), r: 8, k: 1, c: [1, .62, .30], fire: true, on: false }); fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), size: 1.15 }) }
     API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = f.glow.on = !!on; FieldLive.ver++ } } }
@@ -434,7 +434,7 @@ function littles() {
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1736'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP });
+  const { live } = await import('./field-live-gl.js?v=v98.1738'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP });
   API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1679 · a graphics chip that cannot draw the weather still gets the field on the next try */
     throw Error('live drawing failed') }
   API.ready = true; API.settle(true);

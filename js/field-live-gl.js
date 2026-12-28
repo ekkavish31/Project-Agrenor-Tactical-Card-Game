@@ -4,16 +4,16 @@
      fronts(list) for each fighter only what stands between the camera and that fighter, thinned out round the body
    The place never moves, so a still camera costs nothing but copying pictures.
    Look: R20 (user, 23 Dec 2026) — soft focus by true distance, but the whole field stays sharp because the player has to read it. */
-import { impact } from './field-live-hit.js?v=v98.1735';
+import { impact } from './field-live-hit.js?v=v98.1738';
 import { makeQuality } from './town3d/quality.js';
 import { farModels } from './town3d/far-models.js?v=v98.1729';
 import { gpuClock } from './town3d/gpu-clock.js';
-import { nature, shiftOf } from './field-live-air.js';
-import { skyOf, SIDE } from './field-grand.js?v=v98.1736';
+import { nature, shiftOf } from './field-live-air.js?v=v98.1738';
+import { skyOf, SIDE } from './field-grand.js?v=v98.1738';
 export function live(X) {
-  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP } = X, SKY = T.grand ? skyOf(THREE, T.grand) : null, L = window.FieldLive;
+  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP } = X, SKY = T.grand ? skyOf(THREE, T) : null, L = window.FieldLive;
   const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;
-  root.rotation.y = 0; const ALIVE = !!window.Weather?.on && T.light !== 'mine', wood = []; const CD = { value: SIDE.value = new THREE.Vector2(.7, .7) }, FAR = { value: 0 };
+  root.rotation.y = 0; const ALIVE = !!window.Weather?.on && (T.light !== 'mine' || !!T.grand), wood = []; const CD = { value: SIDE.value = new THREE.Vector2(.7, .7) }, FAR = { value: 0 };
   RR.shadowMap.autoUpdate = false; RR.shadowMap.needsUpdate = true; RR.autoClear = false;
 
   /* the land goes on to where the haze closes it */
@@ -35,7 +35,7 @@ export function live(X) {
         #endif
         vFoot=(modelMatrix*o).xz;}`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFoot;uniform vec2 camSide;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<smoothstep(${(EDGE * (SKY ? .50 : .25)).toFixed(2)},${(EDGE * .72).toFixed(2)},dot(vFoot,camSide)))discard;`) };
+        if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<smoothstep(${(EDGE * (SKY ? .620 : .25)).toFixed(2)},${(EDGE * (SKY ? .627 : .72)).toFixed(2)},dot(vFoot,camSide)))discard;`) };
     q.customProgramCacheKey = () => key + '|camside'; q.userData = m.userData; faded.set(m, q); return q }
   for (const t of things) { t.o.visible = true; if (t.far) t.o.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material) }) }
 
@@ -55,18 +55,19 @@ export function live(X) {
     float d(vec2 q){float r=texture2D(dep,q).r;return nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);}
     vec3 place(vec2 q){vec4 a=inv*vec4(q*2.-1.,1.,1.);vec3 r=a.xyz/a.w-eye;return eye+r*(d(q)/dot(r,fwd));}`, WAVE = 'uniform mat4 pv;uniform float aT,aW;uniform vec2 aWind;' + shiftOf(ALIVE);
   const quad = (frag, blend) => { const s = new THREE.Scene(), m = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, transparent: !!blend, blending: THREE.NoBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: HEAD + frag }); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; s.add(q); return s }, PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  if (SKY) S.background = new THREE.Color(T.light === 'day' ? '#9fb0b4' : '#201c30');   // the rims of what stands before the sky are mixed with this, never with black
   const photo = quad((SKY?.glsl || '') + `
     vec3 aces(vec3 c){c*=1.18/.6;mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=A*c;vec3 a=c*(c+.0245786)-.000090537,b=c*(.983729*c+.4329510)+.238081;return clamp(B*(a/b),0.,1.);}
     float coc(float z){return (.42*(1.-exp(-max(z-foc-field,0.)*.07))+.34*smoothstep(field*.72,field*1.5,foc-z))*ppm*soft;}
     vec3 pick(vec2 q,float l){vec3 s=textureLod(src,q,l).rgb;return vec3(s.r>=0.?min(s.r,5.):0.,s.g>=0.?min(s.g,5.):0.,s.b>=0.?min(s.b,5.):0.);}
-    void main(){float z=d(v),me=coc(z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),top=.42*ppm*soft;vec3 c=pick(v,0.);
+    void main(){float z=d(v);vec2 v0=v;${SKY ? 'if(z>nf.y*.9&&place(v).y<eye.y-1.){float m=0.,k0=0.;vec2 q0=v;for(int i=0;i<12;i++){float a=float(i)*2.4,t=1.+float(i)*.35;vec2 q=v+vec2(cos(a),sin(a))*t*px;float k=d(q);if(k<nf.y*.8){if(m<.5){q0=q;k0=k;}m+=1.;}}if(m>7.5){v0=q0;z=k0;}}' : ''}float me=coc(z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),top=.42*ppm*soft;vec3 c=pick(v0,0.);
       if(top>1.){float n=1./max(1.,me*me*.02);vec3 sum=c*n;for(int i=0;i<taps;i++){float a=float(i)*2.39996+turn,t=sqrt((float(i)+.5)/float(taps))*top;vec2 q=v+vec2(cos(a),sin(a))*t*px;float zq=d(q),k=coc(zq);if(zq>z)k=min(k,me*1.4);float w=smoothstep(t-1.5,t+.5,k);if(w<=0.)continue;w*=44./float(taps)/max(1.,k*k*.02);sum+=pick(q,log2(max(1.,k*.3)))*w;n+=w;}c=sum/n;}
       float dx=clamp((d(v+vec2(px.x,0.))-d(v-vec2(px.x,0.)))*.5,-.12,.12),dy=clamp((d(v+vec2(0.,px.y))-d(v-vec2(0.,px.y)))*.5,-.12,.12),occ=0.,wide=0.,pm=ppm*fdist/z;
       for(int j=0;j<20;j++){float a=float(j)*2.39996,t=sqrt((float(j)+.5)/20.);vec2 o=vec2(cos(a),sin(a)),p=o*(1.5+pm*.16*t),w=o*(4.+pm*.36*t);float s=z+dx*p.x+dy*p.y-d(v+p*px),q=z+dx*w.x+dy*w.y-d(v+w*px);occ+=smoothstep(.02,.16,s)*(1.-smoothstep(.6,1.5,s));wide+=smoothstep(.1,.8,q)*(1.-smoothstep(2.2,4.5,q));}
       float far=1.-smoothstep(1.,6.,me);c*=mix(vec3(1.),vec3(.50,.39,.34),clamp(occ/9.,0.,1.)*.62*far);c*=mix(vec3(1.),vec3(.55,.47,.48),clamp(wide/11.,0.,1.)*.5*far);
       c=aces(c*gain);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));float l=dot(c,vec3(.2126,.7152,.0722));c*=mix(vec3(1.),mix(vec3(.97,.98,1.05),vec3(1.06,1.01,.92),smoothstep(.12,.72,l)),warm);
       c=mix(vec3(l),c,1.03);c=mix(c,sqrt(max(c,0.)),.05)*.97+vec3(.016,.013,.011);
-      vec3 w=place(v);float out1=max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)};${SKY ? 'c=air(c,w,eye,out1,z);' : 'c=mix(c,haze,smoothstep(9.,62.,out1)*.94);'}gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
+      vec3 w=place(v0);float out1=max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)};${SKY ? 'c=air(c,w,eye,out1,z);if(z<nf.y*.9){float open=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;open+=step(nf.y*.96,d(v+vec2(cos(a),sin(a))*1.1*px));}if(open>.5)c=mix(c,sky(normalize(w-eye)),smoothstep(0.,6.,open)*.8);}' : 'c=mix(c,haze,smoothstep(9.,62.,out1)*.94);'}gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
   /* above the floor of its own cell (or outside the field) */
   const cover = quad(WAVE + `void main(){vec3 w=place(shift(v));vec2 c=floor(w.xz/${CELL}+.5);vec4 q=texture2D(lvl,(c+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});float a=q.g>.5?smoothstep(.10,.19,abs(w.y-q.r-dot(q.ba,w.xz-c*${CELL}))):0.;if(a<.01)discard;gl_FragColor=vec4(texture2D(fin,v).rgb*a,a);}`, 1);
   /* at = foot of the fighter (xyz) + height of the body · box = its rectangle in the big picture */
@@ -86,9 +87,9 @@ export function live(X) {
   const slide = () => { const now = [[.5, .5], [.5 - R, .5], [.5, .5 + R]].map(([a, b]) => L.px(a, b)), d = spots ? Math.max(...now.map((p, i) => Math.hypot(p.x - spots[i].x, p.y - spots[i].y))) : 0; spots = now; return d };   // CSS px the picture went since the last drawing
   let shown = fin;   // the finished picture in use
   /* v98.1679 · the wind, the water and the weather over the finished picture (js/field-live-air.js) */
-  const NAT = ALIVE ? nature({ THREE, RR, S, root, L, T, u, show, cam, sizes: () => [w, h], things, extra: wood, floorAt, inside, isWet: (a, b) => isWet(X.at(a, b)), CELL, WET: X.WET * LV, R, EDGE, NIGHT,
+  const NAT = ALIVE ? nature({ men: () => IM.crowd(), THREE, RR, S, root, L, T, u, show, cam, sizes: () => [w, h], things, extra: wood, floorAt, inside, isWet: (a, b) => isWet(X.at(a, b)), CELL, WET: X.WET * LV, R, EDGE, NIGHT,
     quad: frag => quad(WAVE + frag) }) : null;
-  function pieces() { laid++; u.fin.value = shown.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } NAT?.life(performance.now(), !light); show(blit); copy(pic); show(cover); copy(cov) }
+  function pieces() { laid++; u.fin.value = shown.texture; if (IM.on) { show(IM.surf, lit); u.fin.value = lit.texture } NAT?.life(performance.now(), !light, QT.index >= 3 ? .5 : 1); show(blit); copy(pic); show(cover); copy(cov) }
   /* v98.1656 · a computer that cannot keep up gets fewer dots of the place, then fewer blur samples (js/town3d/quality.js); fighters, cards and words stay as sharp as before.
      pace(t) is called in every animation frame, also those that draw nothing. Test browsers draw in software and are never judged */
   const QT = makeQuality(() => { ver = -1 }, { last: 'projectA.quality3dFight2' }), easy = { n: 0, at: 0, from: 0 }; let smooth = 4;

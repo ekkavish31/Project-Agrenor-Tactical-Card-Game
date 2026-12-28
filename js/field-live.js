@@ -89,6 +89,6 @@
   box.innerHTML = ORDER.map(m => `<button type="button" data-m="${m}" title="${VIEWS[m].tip} (V) · กดซ้ำ = หันกลับทิศเดิม" aria-label="${VIEWS[m].tip}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg><b>${VIEWS[m].name}</b></button>`).join('');
   box.onclick = e => { const b = e.target.closest('button'); if (b) L.view(b.dataset.m) };
   const sync = () => box.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', String(b.dataset.m === mode)) });
-  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/field-live.css?v=v98.1736'; document.head.append(l) }
+  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/field-live.css?v=v98.1738'; document.head.append(l) }
   L.start = gl => { if (L.on) return; basis(); L.gl = gl; L.on = true; document.documentElement.classList.add('field-live'); document.body.append(box); sync(); L.step(performance.now()); root.TownBattle?.refocus?.() };
 })(window);
