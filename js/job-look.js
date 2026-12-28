@@ -86,20 +86,50 @@
   }
   /* ---------- companions (v98.1734): their own job's pieces on their own pictures, places in js/companion-wear-data.js (tools/characters/companion-wear.py) ----------
      ally(img, src, tier) → the dressed picture, same size, or the plain one while files are on their way · tier 0 first piece, 1 (level 4) both, 2 (level 7) with the Expert symbol, like the leads */
-  const ATLAS = DIR + 'companions.webp', RISE = 100, allyPics = new Map(); let allyTag = null;
+  const INSIGNIA = DIR + 'insignia.webp', ATLAS = DIR + 'companions.webp', RISE = 100, allyPics = new Map(); let allyTag = null;
   const tierOf = level => level >= 7 ? 2 : level >= 4 ? 1 : 0;
   function allyData() { if (root.COMPANION_WEAR) return root.COMPANION_WEAR;
     if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1740'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
-  function preloadAlly(key, tier = 0) { allyData(); file(ATLAS); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
+  function preloadAlly(key, tier = 0) { allyData(); file(ATLAS); file(INSIGNIA); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
   const allyKey = src => { const a = norm(src), n = a.indexOf('assets/'); return n > 0 ? a.slice(n) : a };
-  function ally(img, src, who, tier = 0) {
-    if (!img || !img.complete || !img.naturalWidth) return img; const D = allyData(), at = file(ATLAS); if (!D) return img;
-    const key = allyKey(src), k = key + '|' + tier; let c = allyPics.get(k); if (c) return c;
+  // Alternate detail sheet: source rectangles, followed by logical width and height in the 384 pose.
+  const band = [22, 107, 211, 56, 67, 18], charm = [334, 25, 96, 211, 24, 51],
+    sun = [582, 25, 116, 206, 31, 53], knives = [42, 279, 170, 207, 42, 51],
+    quiver = [347, 275, 73, 216, 39, 112], jewel = [569, 284, 144, 196, 10, 14];
+  const ornaments = { 1: sun, 8: jewel, 10: band, 12: band, 15: charm, 16: charm,
+    17: knives, 18: knives, 81: quiver, 82: quiver };
+  // Cosmetic samples in the job tree reuse the battle compositor without changing an ally's build.
+  const samples = {
+    mixWRS: ['kier', [[10,0,1,185.4,136.8,-12,.94],[81,0,0,222,177,37,1.19],[17,0,1,207,232,12,.95]]],
+    mixMCS: ['luna', [[0,0,0,183.5,90.7,-8,1.04],[13,0,1,178.1,56.3,-8,1.04],[1,0,1,182,179,2,.55],[17,0,1,220,222,21,.93]]],
+    mixWRG: ['berg', [[81,0,0,224.7,159.9,40,1.27],[31,0,1,230,138,7,.77],[15,0,1,201,218,5,.95]]]
+  };
+  function sample(id) {
+    const def = samples[id]; if (!def) return null;
+    const src = 'assets/tactics/' + def[0] + '_se_guard.webp', img = file(src);
+    if (!allyData() || !loaded(img) || !loaded(file(ATLAS)) || !loaded(file(INSIGNIA))) return null;
+    const p = ally(img, src, def[0], 0, id);
+    return p === img ? null : p;
+  }
+  function ally(img, src, who, tier = 0, sampleId = '') {
+    if (!img || !img.complete || !img.naturalWidth) return img; const D = allyData(), at = file(ATLAS), extra = file(INSIGNIA); if (!D) return img;
+    const key = allyKey(src), k = key + '|' + tier + '|' + loaded(extra) + '|' + sampleId; let c = allyPics.get(k); if (c) return c;
     const e = D.pics[key]; if (!e || !at.complete) return img; if (failed(at)) return img;
-    const N = img.naturalWidth, up = Math.round(RISE * N / S), full = canvas(N, N + up), x = full.getContext('2d'), [mir, sx, sy, list] = e, on = list.filter(q => q[1] <= tier);
+    const N = img.naturalWidth, up = Math.round(RISE * N / S), full = canvas(N, N + up), x = full.getContext('2d'), [mir, sx, sy, regular] = e, list = samples[sampleId]?.[1] || regular, on = list.filter(q => q[1] <= tier);
     x.drawImage(img, 0, up); if (mir) { x.translate(N, 0); x.scale(-1, 1) }
-    const lay = ([n, , , cx, cy, r, s]) => { const [ax, ay, w, h] = D.at[n]; x.save(); x.translate(cx, cy + up); x.rotate(r * Math.PI / 180); x.scale(s, s); x.drawImage(at, ax, ay, w, h, -w / 2, -h / 2, w, h); x.restore() };
-    for (const q of on) if (q[2]) { x.save(); x.globalCompositeOperation = 'source-atop'; x.shadowColor = 'rgba(24,12,6,.6)'; x.shadowBlur = 4; x.shadowOffsetY = 2; lay(q); x.restore(); lay(q) }   /* its shadow falls on the body only */
+    const lay = ([n, , , cx, cy, r, s]) => {
+      const alt = loaded(extra) && ornaments[n], [ax, ay, w, h, dw = w, dh = h] = alt || D.at[n];
+      // Keep the eyes visible and the belt attachments clear of the lead knee.
+      if (alt === band) { cy -= 9 * s; cx -= 3 * s }
+      if (alt === charm && /sigrid_s[ew]_guard/.test(key)) { cx = 141; cy = 211 }
+      if (alt === charm && /kier_s[ew]_guard/.test(key)) cy -= 20;
+      if (n === 4 && /luna_s[ew]_guard/.test(key)) { cx = 180; cy = 171; s = .52; r = -6 }
+      if (n === 2 && /bram_s[ew]_guard/.test(key)) { cy -= 7; s *= .76 }
+      x.save(); x.translate(cx, cy + up); x.rotate(r * Math.PI / 180); x.scale(s, s);
+      if (alt) x.imageSmoothingQuality = 'high';
+      x.drawImage(alt ? extra : at, ax, ay, w, h, -dw / 2, -dh / 2, dw, dh); x.restore()
+    };
+    for (const q of on) if (q[2]) { x.save(); x.globalCompositeOperation = 'source-atop'; x.shadowColor = 'rgba(30,15,10,.48)'; x.shadowBlur = 3; x.shadowOffsetY = 1.5; lay(q); x.restore(); lay(q) }   /* its shadow falls on the body only */
     x.globalCompositeOperation = 'destination-over'; for (const q of on) if (!q[2]) lay(q);
     c = canvas(N, N); c.getContext('2d').drawImage(full, 0, -up); c.src = key; const line = D.line[who], hat = list.some(q => q[4] - D.at[q[0]][3] / 2 * q[6] < 0);
     const T = { S: N, rise: D.rise[who]?.[tier >= 2 ? 1 : 0] || 0, sym: tier >= 2 && line ? { id: line, x: mir ? N - sx : sx, y: sy } : null }; if (hat) { T.up = up; T.head = canvas(N, up); T.head.getContext('2d').drawImage(full, 0, 0) }
@@ -172,5 +202,5 @@
     x.putImageData(d, 0, 0); per.set(k, c); return c;
   }
   const VARIANT = { fierce: { hue: 220, light: .78, sat: 1.15, name: 'ดุร้าย' }, elite: { hue: -25, light: 1.05, sat: 1.35, name: 'ยอดฝีมือ' } };
-  root.JobLook = { pic, ally, tierOf, preloadAlly, over, rise, busy, preload, cast, aura, mine, tint, VARIANT };
+  root.JobLook = { pic, ally, sample, tierOf, preloadAlly, over, rise, busy, preload, cast, aura, mine, tint, VARIANT };
 })(typeof window !== 'undefined' ? window : globalThis);
