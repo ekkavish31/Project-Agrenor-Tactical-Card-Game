@@ -22,7 +22,7 @@
     o: { k: 'blocked', prop: 'boulder' },   /* v98.1595 · a millstone (2×2, drawn whole by js/field-r19.js · rocks in the 2D field) */
     A: { k: 'blocked', prop: 'tree' }, a: { k: 'blocked', prop: 'rock' }, e: { k: 'blocked', prop: 'bush' }, D: { k: 'blocked', prop: 'deadtree' }, Q: { k: 'blocked', prop: 'pine' }, i: { k: 'blocked', prop: 'iceblock' }, j: { k: 'blocked', prop: 'cactus' }, W: { k: 'blocked' }, I: { k: 'normal' },   /* v98.1635 · big tree 2×2 · small rock / log · bush · dead tree 2×2 · pine 2×2 · ice · cactus · W water · I bridge (js/tactic-fields.js) */
     '=': { k: 'normal' },   /* v98.1639 · a plank deck over deep water W (js/field-r19.js draws both) */
-    O: { k: 'blocked' },   /* v98.1724 · a thing of the room (chest, camp fire) stands here: `decor` of js/field-r19-scenes.js */
+    O: { k: 'blocked' },   /* v98.1725 · a thing of the room (chest, camp fire) stands here: `decor` of js/field-r19-scenes.js */
     x: { k: 'blocked' }, H: { k: 'blocked', prop: 'house' }, S: { k: 'blocked', prop: 'stallR' }, T: { k: 'blocked', prop: 'stallB' }, k: { k: 'blocked', prop: 'crates' }, r: { k: 'blocked', prop: 'barrel' }, z: { k: 'blocked', prop: 'sacks' }, c: { k: 'blocked', prop: 'cart' }, y: { k: 'blocked', prop: 'hay' }, L: { k: 'blocked', prop: 'lamp' }, w: { k: 'blocked', prop: 'well' }, V: { k: 'blocked', prop: 'vegstand' }, B: { k: 'cover', prop: 'bench' }, F: { k: 'cover', prop: 'flowerbox' } };
 
   /* ===================================================================================================
@@ -1138,7 +1138,7 @@
     return helped[id] = { ...o, id, aids };
   }
   /* ===================================================================================================
-     v98.1724 · ดันเจียนข้างทาง ถ้ำจ่าฝูง (js/dungeons.js) — three rooms that are WALKED first and fought in second (js/dungeon-walk.js): the hero enters at the start cells,
+     v98.1725 · ดันเจียนข้างทาง ถ้ำจ่าฝูง (js/dungeons.js) — three rooms that are WALKED first and fought in second (js/dungeon-walk.js): the hero enters at the start cells,
        and the foes listed here only come out when the walk meets them. Without &walk= each room is an ordinary fixed fight, so the bots and the picture checks can play it.
        O = the closed cell of a thing of the room (chest, camp fire), dressed in js/field-r19-scenes.js
      denMouth: open ground with a rock in the middle · denHall: a narrow west passage and a wide east one round a rock wall · denLair: the pack leader on its ledge, a low middle and two side ramps
