@@ -4,7 +4,7 @@
      • anything clickable (cursor:pointer)  → the pointing hand; every click plays "finger taps down + star sparkle"
      • anything draggable (cursor:grab) → open hand; held / dragging (cursor:grabbing) → the fist
      • anything that opens a detail view (card thumbnails, [data-inspect], cursor:zoom-in / help) → the magnifier
-     • data-agc on a map canvas → talk (speech bubble, animated) · walk (footprints) · door (opens and closes)
+     • data-agc on a map canvas → talk (speech bubble, animated) · door (opens, then an arrow runs into it)
      • text fields, crosshairs, resize handles … keep the OS cursor of the page.
    HOW IT MOVES: one CSS rule per frame, [data-agcf="talk3"]{cursor:url(frame)}; the animation only changes that attribute on the ONE element under the pointer (a new class on <html> would restyle the whole page each frame).
    The page's own authored cursor is READ (never guessed) and mapped to a kind.  Not used for touch and not in the editor tools (?editor= / ?edit=).
@@ -22,11 +22,11 @@
   const vs = () => { try { return JSON.parse(localStorage.getItem('projectA.visual')) || {} } catch (e) { return {} } };
   const O = { arrow: ['gold', 'fantasy', 'system'].includes(vs().cursorArrow) ? vs().cursorArrow : 'gold', hands: vs().hands !== false };
   /* a still picture of each kind: assets/cursor/os-<kind>.png (48 px) + @2x (96 px) · hot-spot in 48 px units */
-  const OSK = { arrow: [9, 9], pointer: [9, 4], grab: [24, 24], grabbing: [24, 28], zoom: [22, 22], talk: [3, 42], walk: [24, 24], door: [24, 6] };
+  const OSK = { arrow: [9, 9], pointer: [9, 4], grab: [24, 24], grabbing: [24, 28], zoom: [22, 22], talk: [3, 42], door: [24, 24] };
   /* moving kinds: atlas, row, frame order, ms per frame (cells of 96 px) */
   const ANIM = {
     talk: { img: 'talk-atlas', r: 0, ms: 130, loop: true, frames: [0, 1, 2, 3, 4, 5, 6, 7] },
-    door: { img: 'door-atlas', r: 0, ms: 100, loop: true, calm: true, frames: [0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 6, 5, 4, 3, 2, 1] },   /* calm: stays still with prefers-reduced-motion */
+    door: { img: 'door-atlas', r: 0, ms: 70, loop: true, from: 8, calm: true, frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] },   /* from: opens once, then the arrow frames go round (v98.1720) */   /* calm: stays still with prefers-reduced-motion */
     pointer: { img: 'cursor-atlas', r: 2, ms: 50, loop: false, frames: [1, 2, 3, 4, 5, 6, 7] }
   };
   /* shown size: 48 px; the speech bubble 32 px (drawn at 70 % since v98.1012) */
@@ -124,7 +124,7 @@ html.agc-sys body{cursor:auto!important}html.agc-sys button,html.agc-sys [role=b
   };
   const loop = t => {
     raf = 0; if (!on || !seq) { animEnd(); return }
-    const A = ANIM[seq.k]; let i = Math.floor(Math.max(0, t - seq.t0) / A.ms); if (A.loop) i %= A.frames.length; else if (i >= A.frames.length) { animEnd(); show(); return }
+    const A = ANIM[seq.k]; let i = Math.floor(Math.max(0, t - seq.t0) / A.ms); if (A.loop) { const n = A.frames.length, a = A.from || 0; if (i >= n) i = a + (i - a) % (n - a) } else if (i >= A.frames.length) { animEnd(); show(); return }
     seq.f = A.frames[i]; show(); raf = requestAnimationFrame(loop);
   };
   function play(k) { if (!on || !seen || !ready[k] || k !== kind) return; animEnd(); seq = { k, frames: ANIM[k].frames, loop: ANIM[k].loop, f: ANIM[k].frames[0], t0: performance.now() }; show(); raf = requestAnimationFrame(loop) }

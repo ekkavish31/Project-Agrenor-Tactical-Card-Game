@@ -23,7 +23,7 @@
 | 👹 มอนสเตอร์ | 604 | 80.9 MB | `assets/enemies` 604 | 563 | 0 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 470 | 14.7 MB | `assets/tactics` 469 · `assets/generated-village` 1 | 361 | 2 |
 | 🃏 การ์ด | 491 | 64.2 MB | `assets/cards` 489 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 391 | 2 |
-| 🎛 UI · ไอคอน · เมนู | 352 | 19.4 MB | `assets/ui` 172 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
+| 🎛 UI · ไอคอน · เมนู | 352 | 19.5 MB | `assets/ui` 172 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 121 | 4.1 MB | `assets/interior` 121 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 80 | 7.4 MB | `assets/terrain` 39 · `assets/world` 37 · `assets/v03` 3 · `data/world-r20` 1 | 13 | 0 |
