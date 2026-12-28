@@ -55,15 +55,14 @@
     const live = new AbortController();
     let fx, frame = 0, running = false, last = 0, time = 0, px = 0, py = 0, tx = 0, ty = 0;
     let selected = items.find(b=>b.dataset.act==='continue') || items[0];
-    const select = b => { selected = b; for (const item of items) item.classList.toggle('active',item===b); };
     for (const b of items) {
-      if (b.dataset.act === 'load') b.querySelector('span').textContent = 'Load Game';
-      b.title = b.querySelector('small').textContent;
-      b.insertAdjacentHTML('beforeend','<div class="orn" aria-hidden="true"><i></i><i></i><b></b><b></b></div>');
-      b.addEventListener('focus',()=>select(b));
-      b.addEventListener('pointermove',()=>{if(selected!==b) b.focus({preventScroll:true})});
+      b.addEventListener('focus',()=>{selected=b});
+      b.addEventListener('pointermove',()=>{if(document.activeElement!==b)b.focus({preventScroll:true})});
     }
-    select(selected);
+    const mist = document.createElement('div');
+    mist.className = 'wind-mist'; mist.setAttribute('aria-hidden','true');
+    main.insertBefore(mist,nav);
+    let logoWidth = 600, logoY = 200;
     // These visual options are independent of the game settings / save slots.
     for (const [key,name] of [['ambient','ลมและการเคลื่อนไหว'],['spark','แสงและละออง'],['depth','เลื่อนฉากตามเมาส์']]) {
       const line=document.createElement('label'),box=document.createElement('input');
@@ -74,6 +73,12 @@
       line.textContent=name;line.append(box);effects.append(line);
     }
     function resize(){
+      // Reserve space for the original bilingual menu, including save slots and the optional dev row.
+      const top = nav.offsetTop / Math.max(1,main.clientHeight)*900;
+      logoWidth = Math.max(220, Math.min(645,(top-38)*1506/780));
+      logoY = Math.min(202,top/2);
+      mist.style.top = Math.max(0,nav.offsetTop-main.clientHeight*.13)+'px';
+      mist.style.width = (nav.offsetLeft + nav.offsetWidth + main.clientWidth*.15)+'px';
       const w = Math.min(1920,Math.round(main.clientWidth*devicePixelRatio));
       if (w && canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*9/16)}
       request();
@@ -87,8 +92,8 @@
     const ease=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
     function paint(){
       const u=ease(3.13,5.84,time),intro=ease(5.03,3.12,time),T=settings.ambient?time:7;
-      const w=(997-45*ease(.84,3.34,time))*(1-u)+682*u,h=w*780/1506;
-      const lx=800-392*u-w/2,ly=450-226*u-h/2;
+      const w=(997-45*ease(.84,3.34,time))*(1-u)+logoWidth*u,h=w*780/1506;
+      const lx=800-(800-Math.max(300,logoWidth/2+39))*u-w/2,ly=450-(450-logoY)*u-h/2;
       const wx=(settings.depth?px:0)+.24*Math.sin(T*.57),wy=(settings.depth?py:0)+.26*Math.cos(T*.64);
       if(fx){
         try { fx(time,px,py,{u,intro,w,h,lx,ly,wx,wy}); }
@@ -106,7 +111,8 @@
           const a=ease(4.89+i*.12,5.74+i*.12,time);
           b.style.opacity=a;b.style.transform='translateX('+(-15*(1-a))+'%)';
         });
-        controls.style.opacity=foot.style.opacity=nav.querySelector('.ts-tools').style.opacity=ease(5.62,6.42,time);
+        mist.style.opacity=ease(4.22,5.22,time);
+        replay.style.opacity=toggle.style.opacity=controls.style.opacity=foot.style.opacity=nav.querySelector('.ts-tools').style.opacity=ease(5.62,6.42,time);
         hint.style.opacity=.78*ease(.35,.95,time)*ease(4.74,3.52,time);
         if(time>=6.42 && !title.classList.contains('ag-reveal-done')){
           title.classList.add('ag-reveal-done');
@@ -150,6 +156,9 @@
     });
     observer.observe(title,{attributes:true,attributeFilter:['class','style']});
     observer.observe(title.parentNode,{childList:true});
+    const layout = new ResizeObserver(resize);
+    layout.observe(nav); layout.observe(main);
+    live.signal.addEventListener('abort',()=>layout.disconnect(),{once:true});
     const graphics=Promise.all(Object.values(bitmaps).map(im=>im.decode())).then(()=>{
       if(live.signal.aborted)return;
       resize();fx=window.createTitleWind?.(canvas,bitmaps,settings);
@@ -159,7 +168,7 @@
     const replay = document.createElement('button');
     replay.className = 'ag-replay';
     replay.textContent = 'ดูบทเปิด';
-    controls.prepend(replay);
+    main.append(replay);
 
     /* v98.172/175 · load order: black gate with a progress bar -> the logo iframe, intro BGM (blob), menu images + font and the whole video
        are loaded first -> "press any key" appears -> the key press unlocks audio and starts the logo with nothing left to load -> the video
@@ -168,7 +177,7 @@
     const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn', 'FnLock', 'ContextMenu']);
     let playback = 0;
 
-    /* v98.180 · the menu's reveal animation (~5.6 s) can be skipped: any key / click / tap makes everything appear at once. That first press is swallowed
+    /* v98.180 · the menu's reveal animation (~6.4 s) can be skipped: any key / click / tap makes everything appear at once. That first press is swallowed
        (it must not hit a menu button that is still invisible). */
     const hint = document.createElement('div');
     hint.className = 'ag-skiphint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'กดปุ่มใดก็ได้เพื่อข้าม';
@@ -203,10 +212,10 @@
       return { gate, msg, fill, mip };
     }
 
-    /* Everything the menu itself needs: background + logo images decoded, the Wizzta font. */
+    /* Decode the art and original menu fonts before revealing the scene. */
     function preloadMenu() {
       const font = document.fonts?.load
-        ? Promise.all(['20px Wizzta', '400 16px AgThai', '600 16px AgThai', '700 16px AgThai'].map(f => document.fonts.load(f, 'กขค').catch(() => {})))
+        ? Promise.all(['400 16px AgThai', '600 16px AgThai', '700 16px AgThai'].map(f => document.fonts.load(f, 'กขค').catch(() => {})))
         : Promise.resolve();
       return Promise.all([graphics,font]);
     }
