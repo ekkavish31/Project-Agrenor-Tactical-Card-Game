@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""v98.1723 · cuts the two sheets of Mip's portraits (flat #00FF00) into assets/portraits/mip-<mood>.webp.
-Run from the repo root:  python3 tools/cut-mip-portraits.py <folder with M1.png (2x2) and M2.png (2x1)>
-All six share one scale and one ground line (900x900), so Mip does not grow or jump when the mood changes.  needs: Pillow numpy scipy"""
+"""v98.1723 · cuts the sheet of Mip's portraits (flat #00FF00) into assets/portraits/mip-<mood>.webp.
+Run from the repo root:  python3 tools/cut-mip-portraits.py <folder with M1.png (2x2)>   (the shadow form: cut-mip-dark.py)
+All four share one scale and one ground line (900x900), so Mip does not grow or jump when the mood changes.  needs: Pillow numpy scipy"""
 import sys
 from PIL import Image
 import numpy as np
 from scipy import ndimage as nd
 SHEETS = sys.argv[1] + "/"; O = "assets/portraits/"
 S=900
-for f,cells in (('M1.png',[('neutral',0,0),('happy',1,0),('worry',0,1),('sad',1,1)]),('M2.png',[('dark',0,0),('waver',1,0)])):
+for f,cells in (('M1.png',[('neutral',0,0),('happy',1,0),('worry',0,1),('sad',1,1)]),):
     im=np.array(Image.open(SHEETS+f).convert('RGB')).astype(np.float32)
     for n,cx,cy in cells:
         c=im[cy*1024:cy*1024+1024,cx*1024:cx*1024+1024]
