@@ -345,7 +345,7 @@ function frameLive(t) {
   L.gl.stats.frames = (L.gl.stats.frames || 0) + 1;
   const lay = pic => { g.setTransform(dpr, 0, 0, dpr, pan.x * dpr, pan.y * dpr); g.imageSmoothingQuality = 'high'; g.drawImage(pic, 0, 0, W, H) }, world_ = () => g.setTransform(k, 0, 0, k, dpr * (W / 2 + pan.x) - WORLD_W / 2 * k, dpr * (H / 2 + pan.y) - WORLD_H / 2 * k);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = window.FieldR18?.fill || BLANK; g.fillRect(0, 0, cv.width, cv.height); lay(L.gl.picture());
-  world_(); window.TownBattle?.draw?.(g, t, 'ground'); lay(L.gl.cover()); world_(); window.TownBattle?.draw?.(g, t, 'rest');
+  world_(); window.TownBattle?.draw?.(g, t, 'ground'); lay(L.gl.cover()); window.FieldImpact?.stand?.(g, t); world_(); window.TownBattle?.draw?.(g, t, 'rest');
   g.setTransform(1, 0, 0, 1, 0, 0); if (window.FieldDiorama) FieldDiorama.grade(g, cv.width, cv.height, FIELD.biome, FIELD.night); if (FIELD.night) { g.fillStyle = 'rgba(14,20,55,.16)'; g.fillRect(0, 0, cv.width, cv.height) }
   { const o = L.gl.overcast?.() || 0, a = L.gl.air?.(); if (o > .02) { g.fillStyle = `rgba(52,66,88,${(o * .10).toFixed(3)})`; g.fillRect(0, 0, cv.width, cv.height) } if (a) lay(a) }   /* v98.1679 · rain, snow and leaves in front of the fighters (js/field-live-air.js) */
   panel(t);
