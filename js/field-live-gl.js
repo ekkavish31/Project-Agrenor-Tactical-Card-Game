@@ -9,6 +9,7 @@ import { makeQuality } from './town3d/quality.js';
 import { farModels } from './town3d/far-models.js?v=v98.1729';
 import { gpuClock } from './town3d/gpu-clock.js';
 import { nature, shiftOf } from './field-live-air.js?v=v98.1738';
+import { lowSide } from './field-live-low.js?v=v98.1741';
 import { skyOf, SIDE } from './field-grand.js?v=v98.1738';
 export function live(X) {
   const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP } = X, SKY = T.grand ? skyOf(THREE, T) : null, L = window.FieldLive;
@@ -38,6 +39,8 @@ export function live(X) {
         if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<smoothstep(${(EDGE * (SKY ? .620 : .25)).toFixed(2)},${(EDGE * (SKY ? .627 : .72)).toFixed(2)},dot(vFoot,camSide)))discard;`) };
     q.customProgramCacheKey = () => key + '|camside'; q.userData = m.userData; faded.set(m, q); return q }
   for (const t of things) { t.o.visible = true; if (t.far) t.o.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material) }) }
+
+  const LOW = lowSide(X);   // v98.1741 · the walls on the camera's side are kerbs
 
   /* a wood round the field, so that the low view does not look out on an empty plain */
   const set = TREES[T.far]; if (set?.length) { const { rr, reseed, pick } = PR; reseed(707); const at = new Map(), all = [];
@@ -110,6 +113,7 @@ export function live(X) {
       cam.fov = B.fov * 180 / Math.PI; cam.aspect = B.W / B.H; cam.setViewOffset(B.W, B.H, -B.ox, -B.oy, B.W, B.H);
       cam.matrix.set(B.right[0], B.up[0], -B.fwd[0], B.pos[0], 0, B.up[1], -B.fwd[1], B.pos[1], B.right[2], B.up[2], -B.fwd[2], B.pos[2], 0, 0, 0, 1); cam.matrix.decompose(cam.position, cam.quaternion, cam.scale); cam.updateMatrixWorld(true);
       CD.value.set(B.near[0], B.near[1]).multiplyScalar(Math.min(1, Math.max(0, (80 - B.el * 57.3) / 12))); if (B.el > 1.35) CD.value.multiplyScalar(.0);
+      LOW.turn(B.near, B.el * 57.3);
       u.inv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.pv.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.eye.value.fromArray(B.pos); u.fwd.value.fromArray(B.fwd); u.ppm.value = B.f / B.D * pr; u.fdist.value = B.D;
       /* the field's middle is the focus: from there to its far corner everything is sharp */
       u.foc.value = -(B.pos[0] * B.fwd[0] + B.pos[1] * B.fwd[1] + B.pos[2] * B.fwd[2]); u.field.value = EDGE * 1.05 * Math.cos(B.el) + 1; u.soft.value = Math.min(1, Math.max(0, (60 - B.el * 57.3) / 20)) * (SKY ? .42 : 1);
@@ -118,6 +122,7 @@ export function live(X) {
       if (light) { const k = Math.sqrt(LIGHT_DOTS), a = Math.max(1, Math.round(w * k)), b = Math.max(1, Math.round(h * k)); to = smaller().rt; shown = small.fin; if (to.width !== a || to.height !== b) { to.setSize(a, b); shown.setSize(a, b) } u.px.value.set(1 / a, 1 / b); u.ppm.value *= k; u.taps.value = Math.round(u.taps.value * .6) }
       u.src.value = to.texture; u.dep.value = to.depthTexture; api.stats.light = light;
       LOD?.update(cam, u.foc.value, q.far, { tol: q.tol, ppm: u.ppm.value * u.fdist.value / Math.max(1, u.foc.value), blur: [.42 * u.soft.value, u.field.value, .07], least: 0 });
+      if (LOW.fresh && !light) { LOW.fresh = false; RR.shadowMap.needsUpdate = true }
       const t0 = performance.now(); K.go('scene'); RR.setRenderTarget(to); RR.setScissorTest(false); RR.clear(); RR.render(S, cam); api.stats.calls = RR.info.render.calls; api.stats.tris = RR.info.render.triangles;
       K.go('lens'); show(photo, shown); u.px.value.set(1 / w, 1 / h); if (light) NAT?.moved(); else NAT?.mask(); IM.tick(); K.go('people'); pieces(); K.go(null); CD.value.set(B.near[0], B.near[1]); api.stats.ms = performance.now() - t0; return true;
     },
