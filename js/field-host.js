@@ -273,7 +273,11 @@ window.TownBattleExtras = () => LIVE() ? liveFronts() : [];
 function liveFronts() {
   const st = window.TownBattle?.state?.(), L = LIVE(); if (!st || L.bird() > .5) return []; const list = [], us = [];
   for (const u of st.units) { u._occ = false; u._occTiles = null; if (u.hp <= 0 && u.deadAt) continue; const y = liveY(FieldHeight.liftAt(u.vu, u.vv)), p = L.px(u.vu, u.vv, y), m = p.s * scale * zoom * (u.boss ? 1.4 : 1), w = 190 * m, h = 205 * m;
-    if (p.x < -w || p.x > W + w || p.y < -h || p.y > H + h) continue; list.push({ x: p.x - w / 2, y: p.y - h * .9, w, h, foot: [(u.vu - .5) * L.CELL, y, (u.vv - .5) * L.CELL] }); us.push(u) }
+    if (p.x < -w || p.x > W + w || p.y < -h || p.y > H + h) continue;
+    // Evolved monsters cast a floor halo below and beside the feet. Extend
+    // the foreground patch without changing the portrait's see-through area.
+    const halo = u.evolved || u.kind === 'pumpkinBoss' ? 1.8 : 1;
+    list.push({ x: p.x - w * halo / 2, y: p.y - h * .9, w: w * halo, h: h * halo, halo, foot: [(u.vu - .5) * L.CELL, y, (u.vv - .5) * L.CELL] }); us.push(u) }
   if (!list.length) return []; const F = L.gl.fronts(list), dpr = devicePixelRatio;
   return us.flatMap((u, i) => { const c = F.out[i], q = list[i]; return c ? [{ d: window.FieldDepth(u.vu, u.vv) + 1e-4, draw: g => { g.save(); g.setTransform(dpr, 0, 0, dpr, pan.x * dpr, pan.y * dpr); g.drawImage(F.pic, c.x, c.y, c.w, c.h, q.x, q.y, q.w, q.h); g.restore() } }] : [] });
 }
@@ -338,6 +342,7 @@ for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'
 /* one frame with the free camera: the 3D place · what lies on the ground · everything standing · the fighters and effects */
 function frameLive(t) {
   const L = LIVE(), dpr = devicePixelRatio, k = dpr * scale * zoom; L.step(performance.now()); L.gl.scene();
+  L.gl.stats.frames = (L.gl.stats.frames || 0) + 1;
   const lay = pic => { g.setTransform(dpr, 0, 0, dpr, pan.x * dpr, pan.y * dpr); g.imageSmoothingQuality = 'high'; g.drawImage(pic, 0, 0, W, H) }, world_ = () => g.setTransform(k, 0, 0, k, dpr * (W / 2 + pan.x) - WORLD_W / 2 * k, dpr * (H / 2 + pan.y) - WORLD_H / 2 * k);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = window.FieldR18?.fill || BLANK; g.fillRect(0, 0, cv.width, cv.height); lay(L.gl.picture());
   world_(); window.TownBattle?.draw?.(g, t, 'ground'); lay(L.gl.cover()); window.FieldImpact?.stand?.(g, t); world_(); window.TownBattle?.draw?.(g, t, 'rest');
