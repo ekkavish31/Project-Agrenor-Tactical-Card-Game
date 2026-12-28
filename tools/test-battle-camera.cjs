@@ -33,7 +33,7 @@ async function play(b, part) {
   /* ---- one whole round, through the real "end turn" ---- */
   await p.evaluate(() => { TownBattle.userCam(true) });   // the player had moved the view away
   const r2 = await film(() => new Promise(res => { const st = __SANDBOX.state(), t0 = st.turns; for (const u of st.units) u.ct = u.id === 'hero' ? 100 : 60; TownBattle.dev.auto(true);
-    const iv = setInterval(() => { if (st.turn !== 'hero') TownBattle.dev.auto(false); if (st.turns > t0 && TownBattle.calm()) { clearInterval(iv); TownBattle.dev.auto(false); res('round') } }, 30) }), null, 700);
+    const iv = setInterval(() => { if (st.turn !== 'hero' || st.turns > t0) TownBattle.dev.auto(false);   /* the rules run a whole round ahead: Auto is off before the next turn */ if (st.turns > t0 && TownBattle.calm()) { clearInterval(iv); TownBattle.dev.auto(false); res('round') } }, 30) }), null, 700);
   ok(r2.at(-1).over === 'round', 'a round is played', r2.length * STEP + ' ms');
   for (const [id, name] of [[far, 'the wolf in the far corner'], [wolf, 'the other wolf'], [ally, 'the companion']]) { const mine = r2.filter(s => s.id === id); ok(mine.some(mid), name + ' is in the middle in its turn', mine.length + ' pictures' + (mine.length ? ', last ' + Math.round(mine.at(-1).x) + ',' + Math.round(mine.at(-1).y) : '')) }
   if (process.env.LOG) for (const s of r2) console.log(s.id, s.close ? 'close' : '', s.zoom.toFixed(2), Math.round(s.x), Math.round(s.y), s.at[pump]?.map(Math.round).join());

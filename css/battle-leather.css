@@ -73,7 +73,7 @@ html.bl:not(.bl-target) #fbDuel{visibility:hidden}
 
 /* ---------- hand: upright cards in one row (js/battle-leather.js BL.hand: --hf closes the row up when there are many) ---------- */
 html.bl body #fbHand{left:396px;right:auto;bottom:34px;transform:none;gap:0;padding:0;background:none;max-width:none;overflow:visible;align-items:flex-end;transition:transform .24s cubic-bezier(.5,0,.5,1),opacity .3s}
-html.bl.bl-play body #fbHand,html.bl.bl-strike body #fbHand,html.bl body.fb-cine #fbHand,html.bl body.fb-ally #fbHand{transform:translateY(330px);opacity:1}
+html.bl.bl-strike body #fbHand,html.bl body.fb-cine #fbHand,html.bl body.fb-ally #fbHand{transform:translateY(330px);opacity:1}
 html.bl body.fb-cine #fbActions>*,html.bl body.fb-ally #fbActions>*{opacity:.45}html.bl body.fb-ally #fbActions>*{pointer-events:none}
 html.bl #fbHand .lbl,html.bl #fbHand .sep{display:none}html.bl #fbHand .row{gap:0;align-items:flex-end}html.bl #fbHand #fbMove{margin-right:16px}
 html.bl #fbHand .fb-card{flex:none;width:104px;margin:0 calc(97px*var(--hf,1) - 104px) 0 0;border-radius:9px;transform:none}html.bl #fbHand #fbMove .fb-card{width:89px;margin-right:calc(80px*var(--hf,1) - 89px)}
