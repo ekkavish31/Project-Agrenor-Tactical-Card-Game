@@ -1000,7 +1000,7 @@
   /* the way to a new spot is told by the person who sends you: the hexes along it leave the fog */
   function sqReveal() { try { let n = 0; const far = (SideQuests.trackers(WS.game()) || []).filter(q => q.town && q.town !== SideQuests.HOME && q.town !== SideQuests.TOWN).map(q => ({ id: q.id, from: SideQuests.HOME, ...(SideQuests.base(world, q.town) || {}) })).filter(q => q.c != null);   /* v98.1598 · sent to a person in another town: the way there */
     for (const p of [...sqSpots(), ...far]) { const tw = SideQuests.base(world, p.from || SideQuests.placeTown(p.key)); const k = K(p.c, p.r); if (p.quiet || (S.sqSeen ||= {})[p.id + k]) continue; S.sqSeen[p.id + k] = 1; const way = tw && G.path(world, tw, p); if (way) for (const x of way) for (const [a, b] of G.within(x.c, x.r, 1)) S.known[K(a, b)] = 1; S.known[k] = 1; n++ } if (n) { fogDirty = true; save() } } catch (e) { console.warn('[world] side quest way', e) } }
-  async function playSide(step, id) {
+  async function playSide(step, id, spokenAt) {
     const SQ = window.SideQuests, g = WS.game(); if (!SQ || !step || !g) return null;
     const fem = (() => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } })(), role = { hero: fem ? 'S' : 'B', sib: fem ? 'B' : 'S' };
     const goods = (k, n) => { const v = g.village, m = MATS.includes(k) ? v.materials : (v.bag ||= {}); m[k] = (m[k] || 0) + n };
@@ -1011,7 +1011,8 @@
       battle: async (foe, dang, o = {}) => { const at0 = { ...S.pos }, r = await battle(foe, dang, { ambush: false, ...o }); if (r === 'flee') { S.pos = at0; const p = center(at0.c, at0.r); token.x = p.x; token.y = p.y } return r },
       reveal: (keys, n) => { for (const k of keys) { const h = SQ.locate(world, G, k); if (h) revealArea(h.c, h.r, n) } },
       area: o => areaExplore({ ...o, ctx }) };
-    const r = await atDialogue({ ...(id ? { town: id } : {}), ...(step.location || step.place === 'mouth' ? { location: step.location || 'deep-mine' } : {}) }, () => SQ.play(g, step, ctx));
+    const locationKey = window.DialogueBackdrops?.sideLocation?.(step, spokenAt) || step.location || (step.place === 'mouth' ? 'deep-mine' : undefined);
+    const r = await atDialogue({ ...(id ? { town:id } : {}), ...(locationKey ? { location:locationKey } : {}) }, () => SQ.play(g, step, ctx));
     if (r === 'done') { if (!step.secret) log('◇ ' + step.quest + ': ' + (step.goal || step.placeName)); }
     bossGear(); sqReveal(); WS.commit(); save(); hudSync(); return r;
   }
@@ -1490,7 +1491,7 @@
   /* the villager was talked to (s.village.crRun): play that crossroad here, then straight back to the village */
   async function crHomeRun() {
     const g = WS.game(), v = g?.village, id = v?.crRun;
-    if (v?.sqRun) { const q = (window.SideQuests?.villagers(g) || []).find(x => x.id === v.sqRun); delete v.sqRun; WS.commit(); save(); if (q) await playSide(q, 'fernvale'); save(); syncClock(); leave('village-town.html'); return }   /* v98.1598 · a side quest of a Fernvale villager */
+    if (v?.sqRun) { const q = (window.SideQuests?.villagers(g) || []).find(x => x.id === v.sqRun); const spokenAt = v.sqSpokenAt; delete v.sqRun; delete v.sqSpokenAt; WS.commit(); save(); if (q) await playSide(q, 'fernvale', spokenAt); save(); syncClock(); leave('village-town.html'); return }   /* v98.1598 · a side quest of a Fernvale villager */
     if (!id) return; delete v.crRun; delete v.crHome; WS.commit(); save();
     const e = (() => { try { return window.Crossroads?.pick(g, S, 'fernvale') } catch (x) { return null } })();
     if (e && e.id === id) await crossroadsAt('fernvale');
