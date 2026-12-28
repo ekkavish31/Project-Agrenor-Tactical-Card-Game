@@ -5,7 +5,7 @@
 // The page keeps all its rules (walking, services, vendors, villagers, saves). This file swaps what is DRAWN and hands the page the tidied
 // layout (js/town3d/insides/<id>.json). The page asks window.Place3D for: blocked(u,v) · adopt(M) · frame(t, dt), and PLACE_VIEW for the projection.
 // The room waits for its files. What fails for good (no WebGL, a missing model) is told by js/only-3d.js; the 2D map never stands in (user, 24 Dec 2026).
-import { openInside } from './town3d/inside.js?v=v98.1721';
+import { openInside } from './town3d/inside.js?v=v98.1729';
 import { makeCompass } from './town3d/compass.js';
 import { get3d } from './town3d/fetch3d.js';
 import { makeQuality } from './town3d/quality.js';

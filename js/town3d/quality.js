@@ -1,14 +1,15 @@
 // Picture quality of the 3D towns and rooms (25 Dec 2026, user: "the game stutters, the blur is gone, find ways to lighten the load").
 // The clay look (lens: blur, warm tones, soft shade in the corners) and the shadows are NEVER switched off any more. What gives way on a slow computer is the number
-// of dots drawn, then the number of blur samples and how near the far models start (far: metres behind the hero · least: the lightest list everywhere, js/town3d/far-models.js); one step at a time.
+// of dots drawn, then the number of blur samples (taps) and of looks for the shade in the corners (shades), and how near the far models start (far: metres behind the hero · least: the lightest list everywhere, js/town3d/far-models.js); one step at a time.
 // v98.1719 · tol: how many dots of the picture a solid model may be simplified by (js/town3d/far-models.js). A step that brings no speed is taken back (tick): the picture is not made coarser for nothing.
+// 28 Dec 2026 · sharp: how closely slanting surfaces are read (js/town3d/sharp.js).
 //   localStorage 'projectA.quality3d' = auto (default) | high | mid | low      Settings → คุณภาพภาพ 3D
 export const STEPS = [
   { px: 3.7e6, samples: 4, taps: 80, far: 18, tol: .8 },
   { px: 2.3e6, samples: 4, taps: 80, far: 17, tol: 1 },
-  { px: 1.5e6, samples: 4, taps: 56, far: 14, tol: 1.2 },
-  { px: 1.0e6, samples: 2, taps: 40, far: 11, tol: 1.5 },
-  { px: .7e6, samples: 2, taps: 28, far: 8, least: 1, tol: 2.4 },
+  { px: 1.5e6, samples: 4, sharp: 4, taps: 56, far: 14, tol: 1.2 },
+  { px: 1.0e6, samples: 2, sharp: 2, taps: 40, shades: 9, far: 11, tol: 1.7 },
+  { px: .7e6, samples: 2, sharp: 2, taps: 28, shades: 7, far: 8, least: 1, tol: 2.4 },
 ];
 const FIXED = { high: 0, mid: 2, low: 3 }, KEY = 'projectA.quality3d', LAST = 'projectA.quality3dStep2';   // …2: v98.1719 is much lighter, so every computer is measured anew
 const read = k => { try { return localStorage.getItem(k) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, v) } catch { } };

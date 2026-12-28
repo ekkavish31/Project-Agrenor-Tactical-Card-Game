@@ -204,8 +204,10 @@
   /* v98.1719 · what the graphics card itself spends on each part of the 3D picture (js/town3d/gpu-clock.js): the browser's own frame times cannot tell */
   const gpuClocks = f => { const o = []; for (const w of pages()) try { for (const [name, k] of [['เมือง', w.V3D?.LENS?.clock], ['สนามต่อสู้', w.FieldLive?.gl?.clock]]) if (k) o.push([name, f(k), w]) } catch (e) { } return o };
   const PART = { shadow: 'เงา', scene: 'ฉาก', lens: 'เลนส์/เบลอ', people: 'ตัวละครและวางภาพ' };
+  /* 28 Dec 2026 · how often the still town's shadow was drawn since the town opened, and why (js/town3d/still-shadow.js) */
+  const shadowLine = H => H?.stats?.why ? ' · เงาวาดใหม่ทั้งเมือง ' + H.stats.full + ' ครั้ง เฉพาะส่วน ' + H.stats.moved + ' ครั้ง (เดิน ' + H.stats.why.walk + ' แดดเลื่อน ' + H.stats.why.sun + ' ของขยับ ' + H.stats.why.change + ')' : '';
   function gpuLine() {
-    const o = []; for (const [name, r, w] of gpuClocks(k => k.stop())) if (r) { const sum = Object.values(r.parts).reduce((a, b) => a + b, 0), L = w.V3D?.LENS, F = w.V3D?.FAR; o.push(name + ' ' + n1(sum) + ' ms/ภาพ (' + Object.entries(r.parts).map(([k, v]) => (PART[k] || k) + ' ' + n1(v)).join(' · ') + ')' + (name === 'เมือง' && L?.stats ? ' · ' + Math.round(L.stats.tris / 1000) + ' พันสามเหลี่ยม · ' + L.stats.calls + ' ชิ้น · ' + L.dots.join('×') + ' จุด' : '') + (F && F.stats.made < F.stats.todo ? ' · โมเดลเบาทำแล้ว ' + F.stats.made + '/' + F.stats.todo : '')) }
+    const o = []; for (const [name, r, w] of gpuClocks(k => k.stop())) if (r) { const sum = Object.values(r.parts).reduce((a, b) => a + b, 0), L = w.V3D?.LENS, F = w.V3D?.FAR; o.push(name + ' ' + n1(sum) + ' ms/ภาพ (' + Object.entries(r.parts).map(([k, v]) => (PART[k] || k) + ' ' + n1(v)).join(' · ') + ')' + (name === 'เมือง' && L?.stats ? ' · ' + Math.round(L.stats.tris / 1000) + ' พันสามเหลี่ยม · ' + L.stats.calls + ' ชิ้น · ' + L.dots.join('×') + ' จุด' : '') + (F && F.stats.made < F.stats.todo ? ' · โมเดลเบาทำแล้ว ' + F.stats.made + '/' + F.stats.todo : '') + shadowLine(w.V3D?.SHADOW)) }
     return 'การ์ดจอ: ' + (o.join(' · ') || 'เบราว์เซอร์นี้ไม่บอกเวลา');
   }
   const n1 = x => (Math.round(x * 10) / 10).toFixed(1);

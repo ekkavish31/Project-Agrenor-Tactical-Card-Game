@@ -10,6 +10,7 @@ import { ringOf } from './soft-edges.js';
 import { buildRoads } from './roads3d.js';
 import { isClay, clayAway } from './clay-pack.js';
 import { run, ease } from './ease.js';
+import { keep } from './sharp.js';
 import { openGlb } from '../glb-pack.js';
 import { get3d } from './fetch3d.js';
 import { DETAIL, footprints, paintGrass, paintWear, paintContact, buildTufts, grassMask } from './ground3d.js';
@@ -219,7 +220,7 @@ function* townSteps(THREE, S, L, MODELS, opt = {}) {
   yield; opt.paint?.(g, px, PM);   // river beds and rock floors (scape.js)
   yield; if (GD) paintContact(g, px, PM, F);   // soft dark footprint under every building, prop, fence and tree
   { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.36, N / 2, N / 2, N * 0.5); const cc = '#' + new THREE.Color(GPv[3] ?? 0x5f7d36).getHexString(); gr.addColorStop(0, cc + '00'); gr.addColorStop(1, cc + 'ff'); g.fillStyle = gr; g.fillRect(0, 0, N, N) }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; keep(tex);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF, 2 * HALF), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.name = 'ground'; S.add(ground);
   { const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: GPv[3] ?? 0x5f7d36, roughness: 1 })); far.rotation.x = -Math.PI / 2; far.position.y = -0.02; far.receiveShadow = true; far.name = 'far'; S.add(far) }
@@ -233,7 +234,7 @@ function* townSteps(THREE, S, L, MODELS, opt = {}) {
   // ---- every placement, grouped by model → instanced meshes
   // grouped by model and by a 24 m ground cell, so the camera skips the cells it cannot see (a walk view shows a few)
   const CELL = opt.cell || 24, byModel = new Map(), add = (m, x, z, a, s = 1, y = 0, len = 1) => {
-    if (!MODELS[m]) return false; const k = m + '|' + Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
+    if (!MODELS[m]) return false; const k = m + '|' + cellAt(MODELS[m], x, z, CELL);
     (byModel.get(k) || byModel.set(k, []).get(k)).push([x, z, a, s, y, len]); return true };
   const SINK = GD ? -0.04 : 0;   // buildings sit 4 cm into the ground, so the plinth line meets the grass with no gap
   for (const b of L.buildings) add(b.model, b.x, b.z, b.rot, b.s || 1, SINK);   // s: a fixed plan's building shrunk into its 2D land plot
@@ -271,6 +272,13 @@ function* townSteps(THREE, S, L, MODELS, opt = {}) {
   return { HALF, ground, draws };
 }
 
+// 28 Dec 2026 · which pieces are drawn together. One draw for a whole 24 m cell also draws what stands outside the picture (a quarter of all triangles), and all of it as finely as its nearest
+// piece. So a heavy model (WEIGHT[0] triangles and more) is always drawn by itself, one of middling weight in cells of 12 m; only light things share a big cell.
+const WEIGHT = [1500, 700], weights = new WeakMap();
+export function cellAt(root, x, z, cell = 24) {
+  let n = weights.get(root); if (n === undefined) { n = 0; root.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 }); weights.set(root, n) }
+  if (n >= WEIGHT[0]) return x.toFixed(2) + ',' + z.toFixed(2); const c = n >= WEIGHT[1] ? Math.min(12, cell) : cell; return Math.floor(x / c) + ',' + Math.floor(z / c);
+}
 // v98.1523 · tree level of detail for phones. A tree GLB is a trunk + branches (a few big connected pieces) and hundreds of leaf
 // cards (small separate pieces of ≤ 32 vertices). Keep `keep` of the cards (chosen by a fixed hash, so the same tree always looks the
 // same) and grow each kept card about its centre by 1/sqrt(keep), so the crown covers about the same area with fewer triangles.

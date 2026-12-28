@@ -25,8 +25,9 @@ export function clayMaterial(THREE, o = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {vec3 L=lumpAt(vClay.xz*.55+vClay.y*vec2(.37,.61))+.75*lumpAt(vClay.zx*1.9+vClay.y*vec2(1.7,1.1));
        // a fingerprint: rings round a point, in some cells only
+       float dot1=length(fwidth(vClay));if(dot1<.035){   // smaller than a dot of the picture: nothing to work out
        vec3 c=floor(vClay/.62),h=hash3(c),o=(c+.3+.4*h)*.62-vClay;float d=length(o),on=step(.62,h.x)*(1.-smoothstep(.12,.26,d));
-       L+=o/max(d,.01)*sin(d*150.+h.y*6.)*on*.42*(1.-smoothstep(.012,.035,length(fwidth(vClay))));
+       L+=o/max(d,.01)*sin(d*150.+h.y*6.)*on*.42*(1.-smoothstep(.012,.035,dot1));}
        normal=normalize(normal+mat3(viewMatrix)*L*.55);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {float v=lumpAt(vClay.zx*.31+vClay.y*vec2(.21,.43)).x;diffuseColor.rgb*=1.+v*.30;}`);   // clay kneaded from two batches
