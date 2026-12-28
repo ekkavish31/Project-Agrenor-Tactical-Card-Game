@@ -32,7 +32,7 @@
   const file = src => { let i = files.get(src); if (!i) { i = new Image(); i.src = src; files.set(src, i) } return i };
   const loaded = i => i.complete && i.naturalWidth > 0, failed = i => i.complete && !i.naturalWidth;
   const norm = src => String(src).split('?')[0];
-  /* v98.1730 · a walking picture in between two painted ones (js/walk-between.js) wears what those two wear, halfway: the pieces' places and the cape's mask are taken from both */
+  /* v98.1732 · a walking picture in between two painted ones (js/walk-between.js) wears what those two wear, halfway: the pieces' places and the cape's mask are taken from both */
   const mixed = new Map();
   function entry(key) {
     const D = data(); if (!D || D[key]) return D?.[key]; const p = root.WalkBetween?.pair(key); if (!p) return; if (mixed.has(key)) return mixed.get(key);

@@ -1,4 +1,4 @@
-/* v98.1730 · WALK RIG — a full, smooth step cycle out of ONE standing picture (Arze, 28 Dec 2026: "ยังเดินแบบกระตุกกระตุก … เฟรมน้อยเกินไป").
+/* v98.1732 · WALK RIG — a full, smooth step cycle out of ONE standing picture (Arze, 28 Dec 2026: "ยังเดินแบบกระตุกกระตุก … เฟรมน้อยเกินไป").
    Most townspeople have one walking picture only, so the game showed contact, standing, contact, standing: always the same foot in front. Here the two legs of the standing
    picture are bent and swung one after the other under the hem: the foot on the ground slides back evenly (so it stays on its spot in the world while the body moves on),
    the other one is lifted and brought forward. The upper body only rises and sways a little; face, clothes and what the hands hold stay as painted.
@@ -37,7 +37,7 @@
     const good = dir === 'sw' ? 0 : 1, bad = 1 - good, A = box[good], B = box[bad], fx = dir === 'sw' ? -1 : 1; if (A.r <= A.l || B.r <= B.l) return null;
     const row = (s, y) => { let l = -1, r = -1; for (let x = box[s].l; x <= box[s].r; x++) if (leg[y * SIZE + x] === s + 1 && px[(y * SIZE + x) * 4 + 3] > 120) { if (l < 0) l = x; r = x } return l < 0 ? null : [l, r] };
     const toe = s => { let m = -99; for (let y = box[s].b - 14; y <= box[s].b; y++) { const q = row(s, y); if (q) m = Math.max(m, fx < 0 ? box[s].ax - q[0] : q[1] - box[s].ax) } return m };
-    if (toe(bad) > toe(good) * 1.1) return null;
+    if (toe(bad) > toe(good) * .95) return null;
     /* the join: at the ankle, as wide there as the leg it hangs on */
     const BAND = 7, dy = B.b - A.b; let join = B.b - 28, qa, qb; while (join < B.b - 14 && !((qa = row(good, join - dy)) && (qb = row(bad, join)))) join++; if (!qa || !qb) return null;   /* under a long skirt the ankle starts lower */
     const ca = (qa[0] + qa[1]) / 2, cb = (qb[0] + qb[1]) / 2, ratio = clamp((qb[1] - qb[0]) / (qa[1] - qa[0]), .75, 1.35), out = new Uint8ClampedArray(px.length); let l = B.r, r = B.l;

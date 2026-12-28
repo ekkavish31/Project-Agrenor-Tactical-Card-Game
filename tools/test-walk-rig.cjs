@@ -1,4 +1,4 @@
-/* v98.1730 · smooth walks in town: the rig that makes a whole step cycle from one standing picture (js/walk-rig.js) and the pictures in between of the longer walks (js/walk-between.js). Run: node tools/test-walk-rig.cjs */
+/* v98.1732 · smooth walks in town: the rig that makes a whole step cycle from one standing picture (js/walk-rig.js) and the pictures in between of the longer walks (js/walk-between.js). Run: node tools/test-walk-rig.cjs */
 const fs = require('fs'), path = require('path'), assert = require('node:assert/strict'), ROOT = path.join(__dirname, '..'), at = f => path.join(ROOT, f);
 global.window = global;
 for (const f of ['walk-rig-data', 'walk-between-data', 'tactics-sprites']) (0, eval)(fs.readFileSync(at(`js/${f}.js`), 'utf8').replace(/^const TACTICS_SPRITES/m, 'globalThis.TACTICS_SPRITES'));

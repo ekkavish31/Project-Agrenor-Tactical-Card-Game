@@ -59,7 +59,7 @@
   /* HEAD AND BODY (Arze, 26 Dec 2026): a big or round face on a slim body looks wrong, so the head is fitted when the person is put together.
      face and build are measured by tools/characters/townsfolk/fit.py. want = the face this body asks for: the middle face × √(build ÷ middle build). size = how much the head is scaled, evenly in both directions, never past SIZE_MIN and SIZE_MAX.
      over = how much too big the face still is after that; a pair above OVER_MAX does not go in the game (tools/test-town-folk.cjs): give that head a sturdier body. */
-  /* v98.1730 · THE WHOLE HEAD (Arze, 28 Dec 2026: "หัวโตกว่าตัว"): the face alone let big hair and hats through, and many crowd bodies are narrower than the named people. So
+  /* v98.1732 · THE WHOLE HEAD (Arze, 28 Dec 2026: "หัวโตกว่าตัว"): the face alone let big hair and hats through, and many crowd bodies are narrower than the named people. So
      wide = a slim body is drawn a little wider (sideways only, never past WIDE_MAX) towards the build of the named people (WIDE_TO), and
      mass (fit.py: the square root of the whole head above the chin, hair and hat too) ÷ build may not pass MASS_TO, or the head gets smaller still. */
   const WIDE_MAX = 1.12, WIDE_TO = { f: 98, m: 106 }, MASS_TO = { f: .61, m: .57 };
