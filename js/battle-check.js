@@ -77,6 +77,8 @@
   function put(u, a, b) { u.vu += a - u.u; u.vv += b - u.v; u.u = a; u.v = b }
   async function pictures() { const C = W.CheckClock; for (let i = 0; i < 80; i++) { C.draw(); await sleep(i ? 60 : 20); if (!C.loading()) { C.draw(); if (!C.loading()) return } } }
   async function calm() { const C = W.CheckClock, B = W.__SANDBOX; for (const u of units()) if (u.hp <= 0 || u.walking) { u.hp = u.shown = u.maxHp; u.deadAt = 0; u.walking = false } for (let i = 0; i < 80 && B.running(); i++) await C.step(100); B.clear(); B.rewind(); B.clear(); B.heal(); const h = units()[0]; put(h, mid.u, mid.v); B.state().mp = 0; h.sts = {}; h.pose = 'idle'; h.guard = 0; h._keep = null; wear(h); return h }
+  /* companions come here with every piece of their job on, whatever their level (js/job-look.js ally) */
+  const dressed = (B, key, u, v) => { const r = B.spawnAlly(key, u, v), x = r && units().find(q => q.id === r.id); if (x) { x.tier = 2; W.JobLook?.preloadAlly(key, 2) } return r };
   /* the lead puts on the pieces of these job lines (tier 0-2); no lines = takes them off */
   function wear(h, lines, tier = 0) { const J = root.Progression?.JOBS?.[lines?.[0]]; h.lines = J ? lines : null; h.tier = J ? tier : 0; h.look = J ? { ...J.look, lines, tier } : null; if (J) W.JobLook?.preload(h.look, $('lead').value) }
   const armedOf = u => u.side === 'hero' && !!u.weapon;
@@ -91,7 +93,7 @@
   }
   function sceneOf(it, o, h, live) {
     const E = EVENTS[it.id.slice(6)], B = W.__SANDBOX, c = clearing(E.cast), id = new Map(), here = m => { if (!live()) throw Error('หยุดแล้ว'); return unit(id.get(m)) }, each = (m, f) => [].concat(m).map(x => { const u = here(x); return u && u.hp > 0 ? f(u, x) : null }), b = B.state().bounds, inside = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-    for (const [who, u, v, dir, mark] of E.cast) { const at = [inside(c.u + u, b.u0, b.u1), inside(c.v + v, b.v0, b.v1)]; let x = h; if (who === 'hero') put(h, ...at); else x = who.startsWith('ally:') ? B.spawnAlly(who.slice(5), ...at) : B.spawnMon(who, ...at, 1); if (!x) continue; id.set(mark, x.id); x = unit(x.id); x.dir = x.face = x.frontDir = dir }
+    for (const [who, u, v, dir, mark] of E.cast) { const at = [inside(c.u + u, b.u0, b.u1), inside(c.v + v, b.v0, b.v1)]; let x = h; if (who === 'hero') put(h, ...at); else x = who.startsWith('ally:') ? dressed(B, who.slice(5), ...at) : B.spawnMon(who, ...at, 1); if (!x) continue; id.set(mark, x.id); x = unit(x.id); x.dir = x.face = x.frontDir = dir }
     B.god(true); const later = p => p.then(r => { if (!live()) throw Error('หยุดแล้ว'); return r }), to = (u, a, d, s) => later(B.walk(u.id, inside(a, b.u0, b.u1), inside(d, b.v0, b.v1), s));
     const K = { wait: ms => later(new Promise(r => W.setTimeout(r, ms))), walk: (m, du, dv, s) => Promise.all(each(m, u => to(u, u.u + du, u.v + dv, s))), go: (m, u, v, s) => Promise.all(each(m, x => to(x, c.u + u, c.v + v, s))), hit: (list, gap) => later(B.clash(list.map(([a, t, d]) => [id.get(a), id.get(t), d]), gap)),
       pose: (m, p) => { each(m, u => { u.pose = p }) }, face: (m, d) => { each(m, u => { u.dir = u.face = u.frontDir = d }) }, fx: (k, t, a, level) => { here(t); B.fx(k, id.get(t), id.get(a), { level, pose: 'strike' }) }, skill: (m, t) => later(B.skill(id.get(m), id.get(t))), boss: async (m, n = 0) => { await later(B.charge(id.get(m), 900)); const r = await later(B.boss(id.get(m), n)); if (/^no/.test(r)) throw Error('บอสใช้ท่าไม่ได้'); return r }, fell: m => { each(m, u => { B.fell(u.id) }) }, all: p => E.cast.map(x => x[4]).filter(m => m.startsWith(p) && id.has(m)) };
@@ -100,11 +102,11 @@
   /* puts the fighters of a move on the field → { actor, target, run } */
   async function stageOf(it, o, live) {
     const B = W.__SANDBOX, h = await calm(); if (it.id.startsWith('scene:')) return sceneOf(it, o, h, live); const F = W.FlatBattle, [du, dv] = STEP[o.dir], at = k => [mid.u + du * k, mid.v + dv * k], park = () => put(h, mid.u - dv * 4, mid.v - du * 4);
-    const foe = (n, kind = 'dummy') => { const m = B.spawnMon(o.foe || kind, ...at(n), 60); m.passive = false; return m.id }, ally = key => { park(); const u = unit(B.spawnAlly(key, ...at(0)).id); if (o.weapon) u.weapon = o.weapon; B.god(true); return u }, hurtAll = () => { for (const u of units()) if (u.side === 'hero') u.hp = u.shown = Math.ceil(u.maxHp * .5) };
+    const foe = (n, kind = 'dummy') => { const m = B.spawnMon(o.foe || kind, ...at(n), 60); m.passive = false; return m.id }, ally = key => { park(); const u = unit(dressed(B, key, ...at(0)).id); if (o.weapon) u.weapon = o.weapon; B.god(true); return u }, hurtAll = () => { for (const u of units()) if (u.side === 'hero') u.hp = u.shown = Math.ceil(u.maxHp * .5) };
     const face = u => { u.dir = u.face = u.frontDir = o.dir }, [type, id, sub] = it.id.split(':'); let actor = h, target = null, run;
     if (type === 'loop') {
       const lead = id === 'lead' || id === 'job', K = sub?.split('+'); if (!lead) put(h, mid.u + 4, mid.v - 3);
-      if (id === 'job') wear(h, K, +it.id.split(':')[3]); if (lead) arm(B, o.weapon || it.weapon || 'sword', o); else actor = unit((id === 'ally' ? B.spawnAlly(sub, mid.u, mid.v) : B.spawnMon(sub, mid.u, mid.v, 1)).id); if (id === 'ally' && o.weapon) actor.weapon = o.weapon;
+      if (id === 'job') wear(h, K, +it.id.split(':')[3]); if (lead) arm(B, o.weapon || it.weapon || 'sword', o); else actor = unit((id === 'ally' ? dressed(B, sub, mid.u, mid.v) : B.spawnMon(sub, mid.u, mid.v, 1)).id); if (id === 'ally' && o.weapon) actor.weapon = o.weapon;
       B.aim([actor.id], ['byrexael', 'hunger', 'shadowWolf', 'treant'].includes(sub) ? .9 : 1.45);
       return { actor, run: async () => { for (const [p, ms] of CYCLE) { if (!live()) return 'หยุดแล้ว'; if (p === 'victory' && actor.side !== 'hero') continue; B.pose(actor.id, p, o.dir); await new Promise(r => W.setTimeout(r, ms)) } B.pose(actor.id, 'idle', o.dir) }, watch: false };
     }
@@ -112,7 +114,7 @@
     else if (type === 'skill') { W.FlatBattle.setSignature(2, o.lead === 'female'); actor = ally(id); target = foe(FAR.includes(id) ? 3 : 1, 'wolf'); hurtAll(); run = () => B.skill(actor.id, target) }
     else if (type === 'card') { const R = F.cardRule(id), TD = W.TacticsDecks, JL = TD.mixLines(id) || (TD.JOB_LINE[id]?.[1] ? [TD.JOB_LINE[id][0]] : null); if (JL) wear(h, JL, JL.length > 1 ? 1 : 2);   /* a card of a job line only works for one who wears it */ arm(B, o.weapon || it.weapon, o); const up = R.high && highPlace(R.range); if (up) { put(h, up.a.u, up.a.v); target = B.spawnMon(o.foe || 'wolf', up.b.u, up.b.v, 60).id } else target = foe(Math.max(1, Math.min(R.range || 1, R.range > 1 ? 3 : 1)), 'wolf'); hurtAll(); run = () => B.play(id, target) }
     else if (type === 'mon' || type === 'boss' || type === 'evolve') {
-      const u = B.spawnMon(id, ...at(0), 1), rival = o.foe ? unit(B.spawnAlly(o.foe, mid.u + 4, mid.v - 3).id) : h; if (rival !== h) { park(); B.god(true) } { const far = type === 'boss' ? 2 : u.range > 1 ? 3 : 1; for (let n = 1; n < 7; n++) { const was = [rival.u, rival.v]; put(rival, u.u + du * n, u.v + dv * n); if (n > 1 && F.dist(rival, u) > far) { put(rival, ...was); break } } } /* a big one covers more than its own cell */ actor = u; target = rival.id; u.hp = u.maxHp *= 60;
+      const u = B.spawnMon(id, ...at(0), 1), rival = o.foe ? unit(dressed(B, o.foe, mid.u + 4, mid.v - 3).id) : h; if (rival !== h) { park(); B.god(true) } { const far = type === 'boss' ? 2 : u.range > 1 ? 3 : 1; for (let n = 1; n < 7; n++) { const was = [rival.u, rival.v]; put(rival, u.u + du * n, u.v + dv * n); if (n > 1 && F.dist(rival, u) > far) { put(rival, ...was); break } } } /* a big one covers more than its own cell */ actor = u; target = rival.id; u.hp = u.maxHp *= 60;
       run = type === 'mon' ? () => B.strike(u.id, target) : type === 'evolve' ? () => B.evolve(u.id) : async () => { await B.charge(u.id, 900); return B.boss(u.id, +sub || 0) };
     }
     else if (type === 'fx') { B.setWeapon('staff'); const self = ['heal', 'shield', 'parry'].includes(id); target = self ? h.id : foe(['sword', 'knife', 'blunt', 'rapier', 'spear'].includes(id) ? 1 : 3, 'wolf'); run = async () => { B.fx(id, target, h.id, { level: o.level, pose: self ? 'guard' : 'strike' }) } }
@@ -143,7 +145,7 @@
   /* ---------- the table of poses ---------- */
   async function takePoses(it, o, mine, cell) {
     const C = W.CheckClock, B = W.__SANDBOX, cv = W.document.getElementById('world'), h = await calm(), [type, id] = it.id.split(':'); let u = h;
-    if (type === 'ally') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnAlly(id, mid.u, mid.v).id); if (o.weapon) u.weapon = o.weapon } else if (type === 'foe') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnMon(id, mid.u, mid.v, 1).id) } else arm(B, o.weapon || 'sword', o);
+    if (type === 'ally') { put(h, mid.u + 4, mid.v - 3); u = unit(dressed(B, id, mid.u, mid.v).id); if (o.weapon) u.weapon = o.weapon } else if (type === 'foe') { put(h, mid.u + 4, mid.v - 3); u = unit(B.spawnMon(id, mid.u, mid.v, 1).id) } else arm(B, o.weapon || 'sword', o);
     const armed = armedOf(u); B.aim([u.id], type === 'foe' ? 1.1 : 1.9);
     const set = (p, d) => { B.pose(u.id, p, d) };
     try {
