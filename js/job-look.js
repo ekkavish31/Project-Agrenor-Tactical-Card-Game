@@ -124,6 +124,7 @@
       if (alt === charm && /sigrid_s[ew]_guard/.test(key)) { cx = 141; cy = 211 }
       if (alt === charm && /kier_s[ew]_guard/.test(key)) cy -= 20;
       if (n === 4 && /luna_s[ew]_guard/.test(key)) { cx = 180; cy = 171; s = .52; r = -6 }
+      if (alt === charm && /sigrid\/slash2-[34]\.webp/.test(key)) { cx = 249; cy = 316; r = 15; s = .78 }
       if (n === 2 && /bram_s[ew]_guard/.test(key)) { cy -= 7; s *= .76 }
       x.save(); x.translate(cx, cy + up); x.rotate(r * Math.PI / 180); x.scale(s, s);
       if (alt) x.imageSmoothingQuality = 'high';
@@ -131,8 +132,20 @@
     };
     for (const q of on) if (q[2]) { x.save(); x.globalCompositeOperation = 'source-atop'; x.shadowColor = 'rgba(30,15,10,.48)'; x.shadowBlur = 3; x.shadowOffsetY = 1.5; lay(q); x.restore(); lay(q) }   /* its shadow falls on the body only */
     x.globalCompositeOperation = 'destination-over'; for (const q of on) if (!q[2]) lay(q);
-    c = canvas(N, N); c.getContext('2d').drawImage(full, 0, -up); c.src = key; const line = D.line[who], hat = list.some(q => q[4] - D.at[q[0]][3] / 2 * q[6] < 0);
+    c = canvas(N, N);
+    const frame = c.getContext('2d'), step = N === 384 && root.CompanionStance?.walk(key);
+    if (step) {
+      // Keep the upper body and boots at their native size. Compensate only for
+      // the depth of the stride between the belt and the ankle.
+      const hip = 201, ankle = 320, length = ankle - hip;
+      frame.drawImage(full, 0, up, N, hip, 0, 0, N, hip);
+      frame.drawImage(full, 0, up + hip, N, length + step, 0, hip, N, length);
+      frame.drawImage(full, 0, up + ankle + step, N, N - ankle - step, 0, ankle, N, N - ankle - step);
+    } else frame.drawImage(full, 0, -up);
+    c.src = key; const line = D.line[who], hat = list.some(q => q[4] - D.at[q[0]][3] / 2 * q[6] < 0);
     const T = { S: N, rise: D.rise[who]?.[tier >= 2 ? 1 : 0] || 0, sym: tier >= 2 && line ? { id: line, x: mir ? N - sx : sx, y: sy } : null }; if (hat) { T.up = up; T.head = canvas(N, up); T.head.getContext('2d').drawImage(full, 0, 0) }
+    // Prepare each outfit once. The feet determine the common origin for the body and the weapon.
+    T.lift = root.CompanionStance?.fit(frame, key) || 0;
     TOP.set(c, T); allyPics.set(k, c); return c;
   }
   /* what rises above the picture: call it in the same transform as the picture, after it (pic = what pic() gave, x y size = where it was drawn) · flip = the picture was drawn mirrored about its middle: the symbol keeps its right way round */
@@ -202,5 +215,5 @@
     x.putImageData(d, 0, 0); per.set(k, c); return c;
   }
   const VARIANT = { fierce: { hue: 220, light: .78, sat: 1.15, name: 'ดุร้าย' }, elite: { hue: -25, light: 1.05, sat: 1.35, name: 'ยอดฝีมือ' } };
-  root.JobLook = { pic, ally, sample, tierOf, preloadAlly, over, rise, busy, preload, cast, aura, mine, tint, VARIANT };
+  root.JobLook = { pic, ally, sample, footOffset: p => TOP.get(p)?.lift || 0, allyReady: () => !!allyData() && file(ATLAS).complete && file(INSIGNIA).complete, tierOf, preloadAlly, over, rise, busy, preload, cast, aura, mine, tint, VARIANT };
 })(typeof window !== 'undefined' ? window : globalThis);
