@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1746';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1747';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -2644,7 +2644,7 @@
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
       const own = x => ({ ...x, a0: x.a, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
       cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped({ ...x, loose: 1 }, Wd)) || null }
-    if ((an.s || an.f || an.e) && !(o && o.direct)) { const near = x => WA.gripped({ ...x, a0: an.a, s: an.s, f: an.f, e: an.e, who: an.who }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
+    if ((an.s || an.f || an.e || an.axeWest != null) && !(o && o.direct)) { const near = x => WA.gripped({ ...x, a0: an.a, s: an.s, f: an.f, e: an.e, who: an.who, axeWest: an.axeWest }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
@@ -2694,7 +2694,9 @@
     const scale = window.CharScaleAdjust;
     const size = UNIT * CharSize.DRAW.ally * MAPK * (scale?.factor('battle', u.key) || 1) * (scale?.poseFactor(u.key, pose, null, u.dir) || 1);
     const left = -size / 2, top = -size * .94, cell = sheet.naturalWidth / 4;
-    const pm = poseMotion(u, t), grip = art.grip;
+    // This fallback sheet mirrors the entire canvas, including the weapon.
+    const pm = poseMotion(u, t), grip = u.key === 'sigrid' && weapon === 'axe'
+      ? WA.gripped({ ...art.grip, axeWest: art.col < 2 }, def) : art.grip;
     const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: sheet, sx: art.col * cell, sy: art.row * cell, sw: cell, sh: cell, left, top, w: size, h: size, flip: !!art.flip, x: p.x + pm.dx, lift: u.lift });
     g.save();
     g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7);

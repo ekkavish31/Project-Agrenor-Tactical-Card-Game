@@ -19,3 +19,36 @@ for (const [why, change] of Object.entries({ hit: { pose: 'hit' }, 'a new blow':
 /* the picture kept after a blow and the HP bar kept back until the blow lands (holdHp) are two notes on the same fighter: neither may use the other's */
 { const kept = src.match(/const holding = u => \{ const H = u\.(\w+)/)[1], hp = src.match(/u\.shown = u\.hp; u\.(\w+) = until/)[1]; assert.notEqual(kept, hp); const u = ally({ side: 'monster', pose: 'idle', [hp]: 9000 }); assert.equal(C.holding(u), null); assert.equal(u[hp], 9000, 'the bar still waits') }
 console.log('PASS weapon hold');
+
+// Check the blade in shaft-local coordinates, including the mirrored wind-up and trail.
+W.window = W;
+W.Image = class {};
+vm.runInContext(read('grip-hands.js'), W);
+const axe = WA.defFor('axe'), hammer = WA.sized('hammer', { pivot: [.5, .8], size: [256, 768] });
+function bladeSide(def, grip) {
+  let side = 1;
+  const ctx = { save() {}, restore() {}, translate() {}, rotate() {}, drawImage() {},
+    scale(x, y) { assert.equal(y, 1); side *= x } };
+  WA.draw(ctx, { width: 256, height: 768 }, def, grip, 384, 0, 0);
+  return side;
+}
+for (const dir of ['SW', 'SE', 'NW', 'NE']) {
+  const west = dir.endsWith('W'), rear = dir.startsWith('N'), side = west ? -1 : 1;
+  for (let n = 0; n <= 4; n++) {
+    const key = (rear ? 'slash2-ne:' : 'slash2:') + (n || 4);
+    const at = WA.get('sigrid', key, dir);
+    if (!n) at.a = side * (rear ? 30 : 48);
+    const def = { ...axe, scale: axe.scale / 1.25 }, grip = WA.gripped(at, def);
+    assert.equal(bladeSide(def, grip), side);
+    assert.equal(bladeSide(def, WA.gripped({ ...at, loose: 1, a: at.a - side * 18 }, def)), side);
+    assert.equal(bladeSide({ ...def, src: 'assets/tactics/beastFangAxe.webp' }, grip), -side);
+    const r = grip.a * Math.PI / 180, pts = grip.hands?.map(h => h.q) || [[at.x, at.y], ...at.f];
+    assert.equal(pts.length, 2);
+    const positions = pts.map(([x, y]) => def.pivot[1] - ((x - grip.x) * Math.sin(r) - (y - grip.y) * Math.cos(r)) / def.scale);
+    assert.ok(Math.abs(Math.max(...positions) - .72) < 1e-6, dir + ' ' + key + ' lower hand');
+    assert.ok(Math.min(...positions) >= def.two.top - grip.ext - 1e-6);
+    assert.equal(bladeSide(hammer, WA.gripped(at, hammer)), 1);
+  }
+  assert.equal(bladeSide(axe, WA.gripped(WA.get('bram', 'slash2:1', dir), axe)), 1);
+}
+console.log('PASS Sigrid axe facing and lower grip in 20 poses');
