@@ -29,7 +29,9 @@
           const k = 60 / N, m = 3, o = document.createElement('canvas'); o.width = Math.round(W * k) + m * 2; o.height = Math.round(H * k) + m * 2; const q = o.getContext('2d'); q.imageSmoothingQuality = 'high';
           q.drawImage(c, m, m, o.width - m * 2, o.height - m * 2); q.globalCompositeOperation = 'source-in';
           const gr = q.createLinearGradient(0, m + bot * k, 0, m + top * k); gr.addColorStop(0, `rgba(${INK},1)`); gr.addColorStop(.35, `rgba(${INK},.92)`); gr.addColorStop(1, `rgba(${INK},.7)`); q.fillStyle = gr; q.fillRect(0, 0, o.width, o.height);
-          r = { f, o, pad: m / (o.width - m * 2), padY: m / (o.height - m * 2), cx: f.reduce((n, v) => n + v.x, 0) / f.length, cy: f.reduce((n, v) => n + v.y, 0) / f.length, tilt: f.length > 1 && f[f.length - 1].y < f[0].y ? -1 : 1 };
+          /* v98.1731 · a body that lies on the ground in one piece (a heap of tentacles, a leech): its ground is a wide oval BEHIND the front edge, not a row of feet — without this its shadow hung far below it */
+          const big = f.reduce((n, v) => v.r > n.r ? v : n, f[0]), mass = big.r * 2 * W > (bot - top) * .8 ? big.r : 0;
+          r = { mass, f, o, pad: m / (o.width - m * 2), padY: m / (o.height - m * 2), cx: f.reduce((n, v) => n + v.x, 0) / f.length, cy: f.reduce((n, v) => n + v.y, 0) / f.length, tilt: f.length > 1 && f[f.length - 1].y < f[0].y ? -1 : 1 };
         }
       }
     } catch (e) { r = null }   /* a picture from another origin cannot be read: the caller keeps the plain oval */
@@ -44,10 +46,11 @@
     if (sun < 1) { const w = s.w * .2 * (up ? .8 : 1); g.save(); g.globalAlpha = .3 * (1 - sun) * a; g.drawImage(blob(), X(r.cx) - w, Y(r.cy) + up - w * .42, w * 2, w * .84); g.restore() }
     if (sun > 0) {
     g.save(); g.imageSmoothingEnabled = true;
+    const back = r.mass * s.w * .42;
     /* thrown shadow: the outline laid on the ground, hinged at the middle of the feet; in the air it slides away along the sun */
-    g.globalAlpha = .8 * a * sun; g.translate(X(r.cx) + UP[0] * up, Y(r.cy) + up + UP[1] * up); g.transform(SIDE[0] * side, SIDE[1] * side, -UP[0], -UP[1], 0, 0); if (fl < 0) g.scale(-1, 1);
+    g.globalAlpha = .8 * a * sun; g.translate(X(r.cx) + UP[0] * up, Y(r.cy) - back + up + UP[1] * up); g.transform(SIDE[0] * side, SIDE[1] * side, -UP[0], -UP[1], 0, 0); if (fl < 0) g.scale(-1, 1);
     g.drawImage(r.o, -(r.cx + r.pad) * s.w, -(r.cy + r.padY) * s.h, s.w * (1 + 2 * r.pad), s.h * (1 + 2 * r.padY)); g.restore() }
-    if (!up) { g.save(); const b = blob(); for (const f of r.f) { const w = Math.max(6, f.r * s.w * 1.6), h = w * .46, x = X(f.x) + w * .1, y = Y(f.y) - h * .12; g.globalAlpha = .92 * a; g.drawImage(b, x - w, y - h, w * 2, h * 2) } g.restore() }
+    if (!up) { g.save(); const b = blob(); for (const f of r.f) { const m = r.mass && f.r === r.mass, w = Math.max(6, f.r * s.w * (m ? 1.15 : 1.6)), h = w * (m ? .34 : .46), x = X(f.x) + w * (m ? .03 : .1), y = Y(f.y) - h * (m ? .72 : .12); g.globalAlpha = .92 * a; g.drawImage(b, x - w, y - h, w * 2, h * 2) } g.restore() }
     return true;
   }
   window.UnitGround = { sun: SUN, draw, feet: (g, s) => draw(g, { ...s, sun: 0 }) };
