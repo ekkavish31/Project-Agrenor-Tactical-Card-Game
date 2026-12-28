@@ -824,7 +824,7 @@
      when the game page hosts it (window.top.Cutscene); a stand-alone world map falls back to the old modal pages. Choices stay modals. */
   const WHO_CS = { mage: 'serrien', third: 'corvin', hero: 'B', sib: 'S' };
   function storyScene(title, pages, ctx) {
-    const shot = window.DialogueBackdrops?.resolve(ctx || {}), lines = pages.map((p, i) => { const w = p.who ? (WHO_CS[p.who] || p.who) : null; const emo = p.face || p.mood || p.emo; const fx = {}; for (const k of ['shake', 'flash', 'burst', 'tint', 'fx', 'wait']) if (p[k] != null) fx[k] = p[k]; return { who: w, text: p.text, ...(emo ? { face: emo } : {}), ...fx } });   /* v98.1276 · per-page effects pass through (48.1) */
+    const shot = window.DialogueBackdrops?.resolve(ctx || {}), lines = pages.map((p, i) => { const w = p.who ? (WHO_CS[p.who] || p.who) : null; const emo = p.face || p.mood || p.emo; const fx = {}; for (const k of ['shake', 'flash', 'burst', 'tint', 'fx', 'wait', 'pose']) if (p[k] != null) fx[k] = p[k]; return { who: w, text: p.text, ...(emo ? { face: emo } : {}), ...fx } });   /* v98.1276 · per-page effects pass through (48.1) */
     return { bg: shot ? shot.src : null, card: title ? { kicker: '', title: String(title).replace(/^[^ก-๛A-Za-z]+/, '') } : null, lines };
   }
   window.__wmStoryScene = storyScene;
@@ -844,14 +844,14 @@
       try {
         CS.speakers.mip ||= { name: 'Mip', color: '#8fb6d8' }; for (const [k, p] of Object.entries(window.VillageLife?.P || {})) if (p?.name) CS.speakers[k] ||= { name: p.name, color: '#3d6b6b' };
         const here = tile(S.pos.c, S.pos.r), sc = storyScene(title, o.lines || [], o.ctx || dialogueContext || { town: here?.poi?.id, biome: here?.biome }); if (o.card !== undefined) sc.card = o.card; if (o.bg) sc.bg = o.bg;
-        sc.lines.push({ who: o.who ? WHO_CS[o.who] || o.who : null, text: o.text || 'จะทำอย่างไร', ...(o.mood ? { face: o.mood } : {}), ask: { options: o.options.map(x => ({ label: x.label, hint: [x.desc, x.hint].filter(Boolean).join(' · '), why: x.why || '', disabled: !!x.disabled, value: x.value, quiet: !!(x.quiet || x.ghost), marks: x.marks || [] })) } });
+        sc.lines.push({ who: o.who ? WHO_CS[o.who] || o.who : null, text: o.text || 'จะทำอย่างไร', ...(o.mood ? { face: o.mood } : {}), ...(o.pose ? { pose: o.pose } : {}), ask: { options: o.options.map(x => ({ label: x.label, hint: [x.desc, x.hint].filter(Boolean).join(' · '), why: x.why || '', disabled: !!x.disabled, value: x.value, quiet: !!(x.quiet || x.ghost), marks: x.marks || [] })) } });
         const v = await CS.play(sc); return v === undefined ? null : v;
       } catch (e) { console.warn('[world] ask scene', e) }
     }
     return modal(`<h2>${esc(title)}</h2>${faceBox(/^[BS]$/.test(o.who || '') ? null : o.who)}${(o.lines || []).map(l => `<p>${esc(l.text)}</p>`).join('')}<p>${esc(o.text || '')}</p><div style="clear:both"></div>${o.options.filter(x => x.desc).map(x => `<p><b>${esc(x.label)}</b><br><small>${esc(x.desc)}</small></p>`).join('')}`,
       o.options.map(x => ({ label: x.label + (x.hint ? ' · ' + x.hint : '') + (x.why ? ' (' + x.why + ')' : '') + (x.marks?.length ? ' ' + x.marks.map(m => m.name + m.mark).join(' ') : ''), value: x.value, disabled: x.disabled, ghost: x.quiet || x.ghost })));
   }
-  async function pageSeq0(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
+  async function pageSeq0(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.pose || p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
   /* v98.1242 · จุดตัดสินใจเรื่องปลอกคอช่วงกลางเกม (หมุด release · js/endings.js) — ปลดได้ครั้งเดียว · "ยังก่อน" ไม่มีโทษ */
   async function collarScene() {
     return atDialogue({}, async () => {

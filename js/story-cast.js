@@ -682,7 +682,7 @@
       const mood = ({ happy: 'happy', angry: 'angry', worry: 'worry', sad: 'worry', surprised: 'worry' })[emotion] || 'neutral';
       return { src: `assets/portraits/story/${id}-${mood}.webp`, pos: '50% 4%', size: '175%' };
     }
-    if (id === 'mip') return { src: 'assets/ui/mip-sheet.webp?v=2', pos: '0% 50%', size: '1200% auto' };
+    if (id === 'mip') { const mood = ({ happy: 'happy', angry: 'worry', worry: 'worry', surprised: 'worry', sad: 'sad', dark: 'dark', waver: 'waver' })[emotion] || 'neutral'; return { src: `assets/portraits/mip-${mood}.webp`, pos: { worry: '18% 58%', dark: '14% 62%', sad: '14% 34%', waver: '18% 26%' }[mood] || '18% 22%', size: '165%' } }
     if (['corvin', 'helga', 'darren', 'mierris', 'lorrik', 'serrien', 'irene', 'vik'].includes(id)) {
       const mood = ({ happy: 'happy', angry: 'angry', worry: 'worry', sad: 'worry', surprised: 'worry' })[emotion] || 'neutral';
       return { src: `assets/portraits/story/${id}-${mood}.webp`, pos: '50% 4%', size: '200%' };

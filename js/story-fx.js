@@ -102,7 +102,7 @@ function showLine(group){const line=group[0],box=$('.cs-box'),sp=speaker(line.wh
  /* v95.20: half-body portraits left/right with faces, emotes, glow and moods (js/story-actors.js) */
  const hint=root.StoryActors?.line(el,line,sp)||{};if(hint.shake)shake(false);if(hint.flash)flash(hint.flash);
  $('.cs-name').textContent=line.who?sp.name:'';const pt=$('.cs-portrait');pt.hidden=!line.who;
- pt.classList.remove('cs-face');if(line.who){const fp=root.StoryActors?.facePic?.(line.who,sp,root.StoryActors.faceOf(line));if(fp){pt.classList.add('cs-face');pt.innerHTML=`<img src="${esc(fp)}" alt="">`;pt.style.setProperty('--pc',sp.color)}else if(sp.portrait)pt.innerHTML=`<img src="${esc(sp.portrait)}" alt="">`;else{pt.innerHTML=`<span>${esc([...sp.name][0]||'?')}</span>`;pt.style.setProperty('--pc',sp.color)}}
+ pt.classList.remove('cs-face');if(line.who){const fp=root.StoryActors?.facePic?.(line.who,sp,line.pose||root.StoryActors.faceOf(line));if(fp){pt.classList.add('cs-face');pt.innerHTML=`<img src="${esc(fp)}" alt="">`;pt.style.setProperty('--pc',sp.color)}else if(sp.portrait)pt.innerHTML=`<img src="${esc(sp.portrait)}" alt="">`;else{pt.innerHTML=`<span>${esc([...sp.name][0]||'?')}</span>`;pt.style.setProperty('--pc',sp.color)}}
  box.classList.remove('cs-in');void box.offsetWidth;box.classList.add('cs-in');
  const t=$('.cs-text');T?.stop();
  /* v98.179: the consecutive lines of one speaker are one passage: rapid typing + a voice, split into pages only at sentence ends; a full page waits for the player */
@@ -149,7 +149,7 @@ function play(scene){if(!scene)return Promise.resolve();scene=root.VillagePainte
   const skip=()=>{if(done||asking)return;let j=-1;for(let k=i+1;k<lines.length;k++)if(lines[k].seg||lines[k].ask){j=k;break}if(j<0){end();return}if(busy)return;T?.stop();T=null;clearTimeout(autoT);i=j-1;next()};
   const next=async()=>{if(done||busy)return;if(finishTyping()||asking)return;if(T&&T.hasMore()){T.nextPage();return}i++;if(i>=lines.length)return end();const line=lines[i];applyLine(line);
    if(line.wait){busy=true;$('.cs-box').hidden=true;try{await wait(reduced()?150:line.wait)}finally{busy=false}if(!line.text)return next()}
-   if(line.text){const group=[line],plain=l=>l&&l.text&&!(l.bg||l.art||l.pan||l.tint!=null||l.fx||l.flash||l.shake||l.burst||l.wait||l.seg||l.card||l.ask);while(plain(line)&&plain(lines[i+1])&&(lines[i+1].who||'')===(line.who||''))group.push(lines[++i]);showLine(group);if(line.ask){ff(false);openAsk(line.ask,v=>{answer=v;end()})}}else next()};
+   if(line.text){const group=[line],plain=l=>l&&l.text&&!(l.bg||l.art||l.pan||l.tint!=null||l.fx||l.flash||l.shake||l.burst||l.wait||l.seg||l.card||l.ask||l.pose);while(plain(line)&&plain(lines[i+1])&&(lines[i+1].who||'')===(line.who||''))group.push(lines[++i]);showLine(group);if(line.ask){ff(false);openAsk(line.ask,v=>{answer=v;end()})}}else next()};
   const key=e=>{if(el.hidden)return;const logOpen=!$('.cs-log').hidden;
    if(e.key==='Control'){if(!e.repeat)ff(true);return}
    if(e.key==='l'||e.key==='L'){e.preventDefault();e.stopPropagation();logToggle();return}
