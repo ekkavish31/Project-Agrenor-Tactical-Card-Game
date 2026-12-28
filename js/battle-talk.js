@@ -65,7 +65,7 @@
 #btTalk .bt-pic.in.L{animation:btL .3s cubic-bezier(.2,.9,.3,1.1)}#btTalk .bt-pic.in.R{animation:btR .3s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes btL{from{transform:translateX(-60px);opacity:0}}@keyframes btR{from{transform:translateX(60px);opacity:0}}
 #btTalk .bt-pic img{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 2px #0009) drop-shadow(0 18px 28px #0008)}
-/* v98.1141 · a full-body speaker (Mip · v98.1726 painted) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
+/* v98.1141 · a full-body speaker (Mip · v98.1727 painted) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
 /* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % · v98.1646 · −30 % (creator 25 Dec: the 256-px picture broke up) → 47.6 % */
 #btTalk .bt-pic:has(img.mip){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(80vh,760px)}
 #btTalk .bt-pic img.mip{width:min(100%,47.6vh);aspect-ratio:1/1}#btTalk .bt-pic img.mip.big{width:66vh;max-width:none;max-height:none}

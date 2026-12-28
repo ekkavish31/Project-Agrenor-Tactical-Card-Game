@@ -22,7 +22,7 @@
   for (const id of ["treant", "crystalKing", "bogHydra", "coralGolem", "frostQueen", "pumpkinBoss", "voidKing", "hunger", "byrexael", "wolf", "golem", "slime", "bandit", "kobold"]) PAINTED['b:' + id] = ['boss-' + id, STORY_FACES];
   for (const id of ['bryn', 'ella', 'joe', 'ken', 'finn', 'berg', 'shep', 'pim', 'tess', 'ash', 'pell', 'hugo']) PAINTED[id] = [id, STORY_FACES];
   for (const id of ['ingrid', 'torben']) PAINTED[id] = ['story/' + id, STORY_FACES];
-  /* v98.1726 · Mip: six painted pictures of the whole small body (tools/cut-mip-portraits.py) · dark / waver = the shadow form, asked for by a line with pose: */
+  /* v98.1727 · Mip: six painted pictures of the whole small body (tools/cut-mip-portraits.py) · dark / waver = the shadow form, asked for by a line with pose: */
   PAINTED.mip = ['mip', { ...STORY_FACES, angry: 'worry', sad: 'sad', dark: 'dark', waver: 'waver' }];
   PAINTED.graven = PAINTED.grev;
   PAINTED.elder = PAINTED.oren;
@@ -141,9 +141,9 @@
   .cs-actor.in{opacity:1}.cs-actor.in.L,.cs-actor.in.R{transform:translateX(0)}
   .cs-actor.on{filter:none;z-index:2}.cs-actor.on.L,.cs-actor.on.R{transform:translateX(0)}   /* v98.1646 · the listener is only dimmed, not shrunk: a smaller listener broke the height comparison */
   .cs-actor .art>img.fit{position:absolute;left:0;right:0;margin:0 auto;width:auto;max-width:none;max-height:none;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
-  /* v98.1726 · Mip is small: the whole body stands on the text box, not cut at the waist like the people */
+  /* v98.1727 · Mip is small: the whole body stands on the text box, not cut at the waist like the people */
   .cs-actor .art>img.mip{width:min(100%,47.6vh);aspect-ratio:1/1;margin-bottom:max(9vh,calc(20vh - 4vh));}
-  .cs-actor .art>img.mip.big{width:66vh;max-width:none;max-height:none;margin-bottom:max(8vh,calc(19vh - 4vh))}   /* v98.1726 · the shadow form is a big beast */
+  .cs-actor .art>img.mip.big{width:66vh;max-width:none;max-height:none;margin-bottom:max(8vh,calc(19vh - 4vh))}   /* v98.1727 · the shadow form is a big beast */
   .cs-actor .art{position:relative;height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;animation:csBreath 3.6s ease-in-out infinite}
   .cs-actor.L .art>canvas,.cs-actor .art>img[data-flip="1"]{transform:scaleX(-1)}
   .cs-actor .art>img,.cs-actor .art>canvas{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 2px rgba(0,0,0,.6)) drop-shadow(0 18px 28px rgba(0,0,0,.55))}
@@ -257,7 +257,7 @@
     build(el); const mood = box.querySelector('.cs-mood');
     if (!l.who || l.who === 'narr') { for (const s of ['L', 'R']) stands[s].classList.remove('on', 'talk'); mood.className = 'cs-mood' + (l.mood ? ' ' + l.mood : ''); speakerSide = null; return {} }
     const face = faceOf(l), side = sideFor(l.who); recent.push(l.who);
-    setArt(side, l.who, sp, l.pose || face);   /* v98.1726 · pose: = this picture, while face: still decides the emote, glow and mood */
+    setArt(side, l.who, sp, l.pose || face);   /* v98.1727 · pose: = this picture, while face: still decides the emote, glow and mood */
     for (const s of ['L', 'R']) stands[s].classList.toggle('on', s === side);
     stands[side].style.setProperty('--gl', { happy: 'rgba(255,214,140,.5)', angry: 'rgba(255,90,70,.45)', surprised: 'rgba(255,255,255,.5)', sad: 'rgba(120,170,255,.35)', think: 'rgba(200,180,255,.35)' }[face] || 'rgba(255,230,180,.32)');
     const m = moodOf(l, face); mood.className = 'cs-mood' + (m && m !== 'calm' ? ' ' + m : '');

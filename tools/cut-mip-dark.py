@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v98.1726 · Mip's shadow form (big, fierce): cuts D1 (2x1 portraits), D2 (2x2 front) and D3 (2x2 rear), flat #00FF00.
+"""v98.1727 · Mip's shadow form (big, fierce): cuts D1 (2x1 portraits), D2 (2x2 front) and D3 (2x2 rear), flat #00FF00.
 Run from the repo root:  python3 tools/cut-mip-dark.py <folder with D1.png D2.png D3.png>      needs: Pillow numpy scipy
 Writes portraits mip-dark / mip-waver, the battle sheet (4x2: ready · wind-up · strike · hit, front row then rear row, turned to face right),
 the two still pictures and the card picture, and brings the mipDark rows of both asset lists up to date (then run build-play-manifest.cjs)."""
@@ -51,8 +51,8 @@ def fix(d):
     n = 0
     for a in d['assets']:
         if a.get('enemy') == 'mipDark':
-            y = int(a['view'] == 'NE'); a.update(size=[C * 4, C * 2], frameSize=[C, C], barHeight=bar[y], artRevision='v98.1726'); a['animation'].update(columns=4, regions=[[COL[a['pose']] * C, y * C, C, C]]); n += 1
-        elif a['id'] in ('enemy-mipDark', 'enemy-mipDark-back', 'enemy-portrait-mipDark'): a['artRevision'] = 'v98.1726'; n += 1
+            y = int(a['view'] == 'NE'); a.update(size=[C * 4, C * 2], frameSize=[C, C], barHeight=bar[y], artRevision='v98.1727'); a['animation'].update(columns=4, regions=[[COL[a['pose']] * C, y * C, C, C]]); n += 1
+        elif a['id'] in ('enemy-mipDark', 'enemy-mipDark-back', 'enemy-portrait-mipDark'): a['artRevision'] = 'v98.1727'; n += 1
     return n
 raw = open('data/asset-manifest.json').read(); d = json.loads(raw); ind = 1 if raw[2:4] == ' "' else None; print(fix(d)); open('data/asset-manifest.json', 'w').write(json.dumps(d, ensure_ascii=False, indent=ind) + ('\n' if raw.endswith('\n') else ''))
 raw = open('js/asset-manifest.js').read(); i = raw.index('window.ASSET_MANIFEST=') + 22; d, e = json.JSONDecoder().raw_decode(raw[i:]); print(fix(d)); open('js/asset-manifest.js', 'w').write(raw[:i] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + raw[i + e:])

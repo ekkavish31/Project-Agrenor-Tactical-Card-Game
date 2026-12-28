@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v98.1726 · cuts the sheet of Mip's portraits (flat #00FF00) into assets/portraits/mip-<mood>.webp.
+"""v98.1727 · cuts the sheet of Mip's portraits (flat #00FF00) into assets/portraits/mip-<mood>.webp.
 Run from the repo root:  python3 tools/cut-mip-portraits.py <folder with M1.png (2x2)>   (the shadow form: cut-mip-dark.py)
 All four share one scale and one ground line (900x900), so Mip does not grow or jump when the mood changes.  needs: Pillow numpy scipy"""
 import sys

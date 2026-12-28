@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1725';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1726';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -127,7 +127,8 @@
   let texts = [], anims = [], effects = [], hud = null, hand = null, seenUids = new Set();
   const wait = ms => new Promise(r => setTimeout(r, ms / SPD()));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/tactics\/(?:bram_|companion-attacks\/bram[./])/.test(src) ? src + '?r=v98.1642' : /^assets\/(?:tactics\/companion-attacks\/(?:luna\/|nadia\.)|characters\/hero-(?:female\/attack\/thrust2?-ne|male\/attack\/slash2-ne-2))/.test(src) ? src + '?r=v98.1669' : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
+  /* raise BODY_REV when a picture of the leads or companions is redrawn under its old name: a browser or the service worker keeps the old one otherwise */
+  const BODY_REV = 'v98.1721', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
 
   /* ---------- loading (only on ?battle=1, so the plain village stays light) ---------- */
   /* all battle scripts are requested at once; async=false keeps their execution order */
@@ -142,6 +143,7 @@
     window.HeroAttacks?.backFiles().forEach(im);
     for (const pose of ['windup','strike']) im('assets/characters/hero-female/attack/'+pose+'-ne.webp');
     window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); window.BattleText?.preload();
+    for (const { key } of PARTY) { for (const set of Object.values(window.HeroAttacks?.SETS[key] || {})) set.backSrcs?.forEach(im); if (HEALERS.has(key)) for (const d of ['sw', 'ne']) for (const n of [1, 2]) im(healSrc(key, d, n)) }   /* v98.1720 */
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
     for (const { key } of PARTY) if (window.WeaponAnchors?.get(key, 'victory', 'SW')) { im(cheerSrc(key)); im(cheerSrc(key, true)) }
     window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'special', 'hit', 'down', 'loot']);
@@ -1223,7 +1225,7 @@
   function settle(u, since = Infinity) {
     if (u.side === 'hero' && u.hp > 0 && !u.walking && !st.outcome && ['strike', 'guard'].includes(u.pose)) {
       const t = now(); let until = t + 450; for (const e of effects) if (e.by === u || !e.by && e.start >= since) until = Math.max(until, e.start + e.duration);
-      u._keep = { pose: u.pose, dir: u.dir, act: u._act?.kind === 'cast' ? { ...u._act } : null, until: Math.min(until, t + 4500) };
+      u._keep = { pose: u.pose, dir: u.dir, act: ['cast', 'heal'].includes(u._act?.kind) ? { ...u._act } : null, until: Math.min(until, t + 4500) };
     }
     u.pose = 'idle';
   }
@@ -1405,7 +1407,7 @@
     const a = r.ally; sfx('cast', .5); toast(a.name + ' · ' + r.name);
     const each = (list, kind, o, show) => Promise.all(list.map(async (x, n) => { await wait(n * 140); await wait(fx(kind, x.unit, x.unit, o)); impact(x.unit, kind, false); x.unit.flashUntil = 0; show(x); x.unit.shown = x.unit.hp; reveal(x.unit); hudSync() }));   /* v98.1720 · the number and the guard come when the light has reached that person */
     if (r.heals) {
-      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); await each(r.heals, 'heal', { color: '#7fe08a' }, x => { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); floatText(x.unit, '+' + x.heal, '#7fe08a') }); await wait(400); settle(a, t0) }, { z: 1.4, bars: false, lead: 220, tail: 120 });
+      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(healPose(a) || 200); await each(r.heals, 'heal', { color: '#7fe08a' }, x => { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); floatText(x.unit, '+' + x.heal, '#7fe08a') }); await wait(400); settle(a, t0) }, { z: 1.4, bars: false, lead: 220, tail: 120 });
     } else if (r.shielded.length) {
       await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); await each(r.shielded, 'shield', {}, x => floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true)); shake(6, 220); await wait(400); settle(a, t0) }, { z: 1.5, bars: false, lead: 220, tail: 120 });
     } else {
@@ -1556,7 +1558,7 @@
       else if (s.type === 'blown') { hint(s.text); windFx = { dir: s.dir, t0: now() }; await Promise.all(s.moves.map(m => walkAnim(m.unit, m.path, 6.5, true))) }
       else if (s.type === 'spawn') { const nu = s.unit; later.delete(nu); reveal(nu, s.after); nu.shown = hpAfter(nu, s.after); nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
       else if (s.type === 'sleep') { floatText(s.unit, '💤 SLEEP — SKIP', '#c8c0ff', true); await wait(420) }
-      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; await wait(fx('heal', s.target, s.unit, { color: '#7fe08a' })); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = hpAfter(s.target, s.after); reveal(s.target, s.after); hudSync(); await wait(650); settle(s.unit) }
+      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; await wait(healPose(s.unit)); await wait(fx('heal', s.target, s.unit, { color: '#7fe08a' })); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = hpAfter(s.target, s.after); reveal(s.target, s.after); hudSync(); await wait(650); settle(s.unit) }
       else if (s.type === 'hold') { s.unit.pose = 'guard'; setTimeout(() => { if (s.unit.pose === 'guard') s.unit.pose = 'idle' }, 700) }
       show(s);
     }
@@ -2279,7 +2281,7 @@
   function weapon(g, def, hand, left, top, size, angle) {
     const i = im(def.src); if (!i) return;
     const h = size * (def.scale || .63), w = h * def.size[0] / def.size[1];
-    g.save(); g.translate(left + hand[0] * size, top + hand[1] * size); g.rotate(angle * Math.PI / 180); g.drawImage(i, -def.pivot[0] * w, -def.pivot[1] * h, w, h); g.restore();
+    g.save(); g.translate(left + hand[0] * size, top + hand[1] * size); g.rotate(angle * Math.PI / 180); window.WeaponAnchors.shaft(g, i, def, w, h); g.restore();
   }
   /* v97.01: weapons the sprite sheet has no hand anchor for (axe, bow, knife, rapier, spear, tome) use the loose pictures in assets/tactics */
   const WEXTRA = { axe: { pivot: [.412, .8], size: [256, 768], scale: .62 }, knife: { pivot: [.5, .8], size: [256, 512], scale: .34 }, rapier: { pivot: [.5, .81], size: [256, 768], scale: .78 }, spear: { pivot: [.5, .72], size: [256, 1024], scale: 1.1 }, bow: { pivot: [.59, .5], size: [128, 320], scale: .6 }, 'bow-drawn': { pivot: [.8365, .5], size: [318, 320], scale: .6 }, tome: { pivot: [.5, .5], size: [160, 200], scale: .26 }, log: { pivot: [.5, .86], size: [160, 512], scale: .5 } };   /* v98.472 · log = ท่อนไม้ฟืน, the sibling's first weapon */
@@ -2305,7 +2307,7 @@
     const S = actState(u, t), P = floatPos(S, t), h = size * (W.scale || .63), w = h * W.size[0] / W.size[1], x = cx + S.fs * size * P.x, y = top + size * P.y;
     g.save();
     if (P.glow > 0) { const r = size * .22, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,230,170,${.45 * P.glow})`); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over' }
-    g.translate(x, y); g.rotate(S.fs * (['NE', 'NW'].includes(u.dir) && P.a > 0 ? P.a * .4 : P.a) * Math.PI / 180); g.drawImage(i, -W.pivot[0] * w, -W.pivot[1] * h, w, h); g.restore();
+    g.translate(x, y); g.rotate(S.fs * (['NE', 'NW'].includes(u.dir) && P.a > 0 ? P.a * .4 : P.a) * Math.PI / 180); window.WeaponAnchors.shaft(g, i, W, w, h); g.restore();
   }
   /* v98.1192 · the trail follows the REAL path of the weapon tip (positions saved in device pixels while the weapon is drawn): slash = a wide fading crescent · thrust / jab = a thin straight streak with a bright point */
   function tipTrail(g, u, P, t, size) {
@@ -2405,7 +2407,7 @@
     if (window.WeaponAnchors && img) { const i3 = im(W.src), an = i3 && window.WeaponAnchors.stow(u.key || 'hero', wk, dirSrc || u.dir, W, img, !!flipped); if (an) { window.WeaponAnchors.draw(g, i3, W, an, size, left, top); return } } const away = ['NE', 'NW'].includes(u.dir), side = ['SE', 'NE'].includes(u.dir) ? -1 : 1, i2 = im(W.src); if (!i2) return;
     const h = size * (W.scale || .63) * .9, w = h * W.size[0] / W.size[1];
     const tipUp = ['spear', 'staff', 'bow'].includes(wk), flatBack = wk === 'tome';   // blades, hammers: point / edge down · spears (and staves): point up
-    g.save(); g.translate(left + size * (.5 + side * (['knife', 'tome', 'bow'].includes(wk) ? .2 : away ? .06 : .15)), top + size * (flatBack ? .62 : wk === 'knife' ? .52 : tipUp ? .56 : .38)); g.rotate(flatBack ? 0 : (side * (away ? 38 : -38) + (tipUp ? 0 : 180)) * Math.PI / 180); g.drawImage(i2, -W.pivot[0] * w, -W.pivot[1] * h, w, h); g.restore()
+    g.save(); g.translate(left + size * (.5 + side * (['knife', 'tome', 'bow'].includes(wk) ? .2 : away ? .06 : .15)), top + size * (flatBack ? .62 : wk === 'knife' ? .52 : tipUp ? .56 : .38)); g.rotate(flatBack ? 0 : (side * (away ? 38 : -38) + (tipUp ? 0 : 180)) * Math.PI / 180); window.WeaponAnchors.shaft(g, i2, W, w, h); g.restore()
   }
   /* v98.1544 · THE CASTING HAND: where the drawn picture holds out its hand, kept on the unit as an offset from its ground point (u._palm) · js/vfx-gl.js palmOf gathers the spell there.
      o = { p (ground point), T0 (the transform before the picture's own), size, left, top, at {x,y} (a marked point) | aw {an, Wd} + wk (the weapon in the hand) | img + flip (o.left/top hold the shown picture) | mir (the canvas itself is mirrored) (measured from the picture) } */
@@ -2430,7 +2432,7 @@
   /* v98.1643 · battle-check.html: how the weapon was really drawn this frame (u._wp), read by __SANDBOX.look. Off (null) in play. */
   function probeHold(g, u, o) {
     if (!o.aw) return;
-    const A = o.aw.an, W = o.aw.Wd, r = A.a * Math.PI / 180, L = (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94, T = g.getTransform(), px = (x, y) => { const q = T.transformPoint(new DOMPoint(o.left + x * o.size, o.top + y * o.size)); return { x: q.x, y: q.y } };
+    const A = o.aw.an, W = o.aw.Wd, r = A.a * Math.PI / 180, L = window.WeaponAnchors.tipLen(A, W) * .94, T = g.getTransform(), px = (x, y) => { const q = T.transformPoint(new DOMPoint(o.left + x * o.size, o.top + y * o.size)); return { x: q.x, y: q.y } };
     const fist = [A.hx ?? A.x, A.hy ?? A.y], long = o.stance || o.wk === 'staff' || o.wk === 'spear', along = k => [fist[0] + Math.sin(r) * L * k, fist[1] - Math.cos(r) * L * k], reach = long ? [-.4, -.2, 0, .2, .4, .6] : [0];   /* a shaft is held somewhere along its length */
     u._wp = { how: 'hand', pose: u.pose, dir: u.dir, wk: o.wk, fist: px(...fist), tip: px(A.x + Math.sin(r) * L, A.y - Math.cos(r) * L), on: o.img && !o.live /* the living stance draws the arm that holds the weapon by itself */ ? reach.some(k => PROBE.body(o.img, o.flip ? 1 - along(k)[0] : along(k)[0], along(k)[1])) : null };
   }
@@ -2440,7 +2442,7 @@
     let at = o.at; const left = ['SW', 'NW'].includes(u.dir), R = o.img ? reachOf(o.img, left !== !!(o.flip || o.mir)) : null, M = o.T0.inverse().multiply(g.getTransform());
     const shown = q => ({ x: o.flip ? 1 - q.x : q.x, y: q.y }), world = q => { const w = M.transformPoint(new DOMPoint(o.left + q.x * o.size, o.top + q.y * o.size)); return { x: w.x - o.p.x, y: w.y - o.p.y } };
     u._feet = R?.feet ? world(shown(R.feet)) : null;
-    if (!at && o.aw) { const A = o.aw.an, W = o.aw.Wd, tip = !['bow', 'tome'].includes(o.wk), L = tip ? (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94 : 0, r = A.a * Math.PI / 180; at = { x: A.x + Math.sin(r) * L, y: A.y - Math.cos(r) * L } }
+    if (!at && o.aw) { const A = o.aw.an, W = o.aw.Wd, tip = !['bow', 'tome'].includes(o.wk), L = tip ? window.WeaponAnchors.tipLen(A, W) * .94 : 0, r = A.a * Math.PI / 180; at = { x: A.x + Math.sin(r) * L, y: A.y - Math.cos(r) * L } }
     if (!at && R?.hand) at = shown(R.hand);
     u._palm = at ? world(at) : null; const A = o.aw?.an; u._grip = null; if (A) { const x = A.hx ?? A.x, y = A.hy ?? A.y, r = A.a * Math.PI / 180, q = world({ x, y }), e = world({ x: x + Math.sin(r) * .1, y: y - Math.cos(r) * .1 }), n = Math.hypot(e.x - q.x, e.y - q.y) || 1; u._grip = { ...q, dx: (e.x - q.x) / n, dy: (e.y - q.y) / n } }   /* the hand on the weapon and the way the weapon points: a thrust is drawn along them (js/vfx-melee-gl.js) */
   }
@@ -2477,7 +2479,7 @@
     g.translate(p.x + pm.dx, p.y + pm.dy); g.rotate(pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
     const sword = () => { if (u.weapon && weaponDef(A, u.weapon, u)) weapon(g, weaponDef(A, u.weapon, u), f.right, left, top, size, (f.rotation || 0) + pm.wpn) };
     /* v97.01: standing ready or walking, the weapon is carried on the back (behind the body when facing the camera, over it when facing away); drawn in the hand only for actions */
-    const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance?.anchor && W ? im(W.src) : null;   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
+    const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance?.anchor && W ? im(W.src) : null; if (stW && stance.anchor.f) stance.anchor = window.WeaponAnchors.gripped(stance.anchor, W);   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
     const onBack = () => stowWeapon(g, u, A, u.weapon, left, top, size, i, u.dir, !!f.flipImage);
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
@@ -2536,10 +2538,10 @@
   /* v98.1546 · the weapon TURNS IN THE FIST between two attack pictures instead of snapping to each one: the angle runs from the last picture's to this one's
      (a blow accelerates into the hit, a wind-up eases), keeps drifting back while it is held, and settles after the follow-through. ghosts = the same turn a moment earlier. */
   function swingTurn(u, t, key, an, PR, pose, hold) {
-    const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, '');
-    if (S.key !== key) { const fs0 = ['SE', 'NE'].includes(u.dir) ? 1 : -1; S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? (n === 3 && hold === 1 ? S.to : S.a) : n === 1 && hold === 1 && pose === 'windup' && PR.path !== 'line' ? an.a + fs0 * 45 : null;   /* v98.1700 · a wind-up held on its first picture: the weapon is drawn back into it */
+    const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, ''), line = PR.path === 'line' || /^thrust/.test(set);   /* v98.1720 · in a thrust picture the shaft lies between both fists: it is aimed, never swung back over the shoulder (Luna's staff vanished behind her head) */
+    if (S.key !== key) { const fs0 = ['SE', 'NE'].includes(u.dir) ? 1 : -1; S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? (n === 3 && hold === 1 ? S.to : S.a) : n === 1 && hold === 1 && pose === 'windup' && !line ? an.a + fs0 * 45 : null;   /* v98.1700 · a wind-up held on its first picture: the weapon is drawn back into it */
       S.key = key; S.set = set; S.at = t; S.to = an.a }   /* to: picture 2 of the strike is on screen for 2-3 frames only; the blow goes on from the angle it was drawn for, also when a slow machine showed one frame of it */
-    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, line = PR.path === 'line', lead = window.HeroAttacks?.LEAD_IN || 0, T = n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
+    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, lead = window.HeroAttacks?.LEAD_IN || 0, T = n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
     /* v98.1700 · a hand raised over the shoulder holds the weapon BEHIND the head (about 40° back): upright or leaning forward it read as half a wind-up */
     const fwd = ((fs * an.a + 180) % 360 + 360) % 360 - 180, raised = !line && n === hold && an.y < .34 && Math.abs(fwd) < 80, draw = line ? 2 : raised ? Math.min(75, Math.max(9, fwd + 40)) : 9;
     const ang = tt => { const e = Math.max(0, tt - S.at); let a = an.a;
@@ -2561,13 +2563,13 @@
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
        made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
-      const own = x => ({ ...x, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
-      cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped(x, Wd)) || null }
-    if (an.s && !(o && o.direct)) { const near = x => WA.gripped({ ...x, s: an.s }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
+      const own = x => ({ ...x, a0: x.a, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
+      cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped({ ...x, loose: 1 }, Wd)) || null }
+    if ((an.s || an.f) && !(o && o.direct)) { const near = x => WA.gripped({ ...x, s: an.s, f: an.f }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
-  function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = (A.h || .6) * size * aw.Wd.pivot[1], r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t, c: g.canvas }); if (u._tip.length > 14) u._tip.shift() }   /* v98.1539 · c: the fighter is drawn more than once a frame (field + silhouette / ghost passes on other canvases) — a trail joins only the points of its own canvas (mixing them drew a crescent from off-screen) */
+  function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = window.WeaponAnchors.tipLen(A, aw.Wd) * size, r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t, c: g.canvas }); if (u._tip.length > 14) u._tip.shift() }   /* v98.1539 · c: the fighter is drawn more than once a frame (field + silhouette / ghost passes on other canvases) — a trail joins only the points of its own canvas (mixing them drew a crescent from off-screen) */
   const heroLookOf = u => { try { const c = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male'; return u.key === 'sib' ? (c === 'female' ? 'male' : 'female') : c } catch (e) { return 'male' } };
   /* v98.1546 · the last attack picture melts away under the new one (70 ms) so four pictures read as one movement */
   function poseMelt(u, t, i, flip, size) {
@@ -2633,12 +2635,15 @@
        set 'slash2:4' = a picture of js/hero-attacks.js · cell [row, column] of the sheet assets/tactics/companion-attacks/<key>.webp · own = the pose of their own picture · x, y = the fist when the picture has no anchor of its own · of = only with these weapons.
      READY_TURN = how each kind of weapon is carried while waiting, degrees clockwise from "tip up", facing right: [toward the camera, away]. A null side = the usual picture. */
   const READY_HOLD = {
-    bram: [{ set: 'slash2:4', a: 38, of: ['hammer', 'axe', 'log'] }, { set: 'slash2:4', a: 38, of: ['hammer', 'axe', 'log'] }],
-    kier: [{ set: 'thrust:1' }, { own: 'guard' }],
+    bram: [{ set: 'slash2:1', a: 60, of: ['hammer', 'axe', 'log'] }, { set: 'slash2:1', a: 62, of: ['hammer', 'axe', 'log'] }],
+    kier: [{ set: 'thrust:1' }, { set: 'slash:4', of: ['sword'] }],
     ren: [{ set: 'bowdraw', a: 0, of: ['bow'] }, { set: 'bowdraw', a: 0, of: ['bow'] }],   /* v98.1689 · at full draw, like the leads: in the wind-up picture the bow stood before his face */
     berg: [{ set: 'bowdraw', a: 0, of: ['bow'] }, { set: 'bowdraw', a: 0, of: ['bow'] }],
-    orla: [{ cell: [1, 0], x: .339, y: .521 }, null],
-    sigrid: [{ cell: [1, 0], x: .3116, y: .497 }, { cell: [1, 2], x: .642, y: .508 }]
+    /* v98.1720 · both fists round the shaft (user, 28 Dec 2026: the weapons were stuffed into guards drawn for empty hands) */
+    sigrid: [{ set: 'slash2:4', a: 48, of: ['axe', 'hammer', 'log'] }, { set: 'slash2:4', a: 30, of: ['axe', 'hammer', 'log'] }],
+    luna: [{ set: 'thrust2:1', a: 78, of: ['staff', 'spear'] }, { set: 'thrust2:1', a: 37, of: ['staff', 'spear'] }],
+    olwen: [{ set: 'thrust2:1', a: 80, of: ['staff', 'spear'] }, { set: 'thrust2:1', a: 28, of: ['staff', 'spear'] }],
+    orla: [{ set: 'thrust2:1', a: 80, of: ['staff', 'spear'] }, { set: 'thrust2:1', a: 37, of: ['staff', 'spear'] }]
   };
   const READY_TURN = { sword: [40, 28], axe: [24, 20], hammer: [24, 20], log: [24, 20], staff: [14, 12], spear: [14, 12], knife: [58, 50], oldKnife: [58, 50], rapier: [52, 44], bow: [0, 6], tome: [0, 0] };
   const CELLS = new WeakMap();   /* sheet → its cells as pictures of their own */
@@ -2653,9 +2658,13 @@
   /* v98.1717 · the won fight: the companions' own cheer, the weapon in the raised fist. Two pictures each (front as SW, rear as NE, the others mirrored) on a canvas 1.25 × the standing one, so the arm fits (tools/cut-victory-poses.py) */
   const CHEER_K = 1.25, cheerSrc = (key, back) => `assets/tactics/${key}_${back ? 'ne' : 'sw'}_victory.webp`;
   function cheerPicture(u, wk) { const pic = im(cheerSrc(u.key, ['NE', 'NW'].includes(u.dir))), at = window.WeaponAnchors?.get(u.key, 'victory', u.dir, wk); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: CHEER_K } : null }
-  function drawReadyHold(g, u, t, p, cheer) {
-    const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(); if (!wk || !WA || !A) return false;
-    const R = cheer ? cheerPicture(u, wk) : readyPicture(u, wk); if (!R) return false; u._drawn = !cheer && READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
+  /* v98.1720 · a healing: the prayer, then the release (healPose starts it; only who has the pictures: Orla) */
+  const HEALERS = new Set(['orla']), PRAY = 420, healSrc = (key, d, n) => `assets/tactics/companion-attacks/${key}/heal-${d}-${n}.webp`;
+  function healPicture(u, t) { const back = ['NE', 'NW'].includes(u.dir), n = t - u._act.at < PRAY ? 1 : 2, pic = im(healSrc(u.key, back ? 'ne' : 'sw', n)), at = window.WeaponAnchors?.get(u.key, 'heal:' + n, u.dir); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: 1 } : null }
+  function healPose(u) { if (!HEALERS.has(u.key) || !['staff', undefined].includes(u.weapon)) return 0; u._act = { kind: 'heal', at: now() }; u.pose = 'guard'; return PRAY }   /* → how long the prayer takes before the light comes */
+  function drawReadyHold(g, u, t, p, special) {
+    const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(), cheer = special === 'victory'; if (!wk || !WA || !A) return false;
+    const R = cheer ? cheerPicture(u, wk) : special === 'heal' ? healPicture(u, t) : readyPicture(u, wk); if (!R) return false; u._drawn = !special && READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
     const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * .9375, pm = poseMotion(u, t), an = WA.gripped(R.at, W);
     const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: pic, left, top, w: size, h: size, flip, x: p.x + pm.dx, lift: u.lift });
     g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .5);
@@ -2675,7 +2684,7 @@
       if (tab) { SPR_TABLE = tab; try { drawHero(g, u, t) } finally { SPR_TABLE = null } return }
     }
     const p = project(u.vu, u.vv), back = ['NE', 'NW'].includes(u.dir), flip = ['SW', 'NW'].includes(u.dir), pose = u.hp <= 0 ? 'down' : u.walking ? 'idle' : (['windup', 'strike', 'hit', 'guard'].includes(u.pose) ? u.pose : 'idle');
-    if (!OLDPOSE && u._act?.kind === 'victory' && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p, true)) return;
+    if (!OLDPOSE && ['victory', 'heal'].includes(u._act?.kind) && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p, u._act.kind)) return;
     if (!OLDPOSE && !u._rdy && !u.walking && drawCompanionAttack(g, u, t, p, pose)) return;
     if (!OLDPOSE && u._rdy && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p)) return;
     /* pose review 26 Dec 2026 · the companions that joined later walk and stand through the same drawing as the first four: the village drawing made them 11–14 % smaller and left their weapon out at every step */
@@ -2735,7 +2744,7 @@
     webSpinner: { 'se-windup': [[0.571, 0.855]], 'se-strike': [[0.588, 0.821]], 'ne-windup': [[0.599, 0.613]], 'ne-strike': [[0.58, 0.596]] },
     stoneScorpion: { 'se-windup': [[0.482, 0.579]], 'se-strike': [[0.729, 0.774]], 'ne-windup': [[0.511, 0.494]], 'ne-strike': [[0.723, 0.641]] },
     blightBeetle: { 'se-windup': [[0.574, 0.77]], 'se-strike': [[0.637, 0.86]], 'ne-windup': [[0.63, 0.591]], 'ne-strike': [[0.661, 0.604]] },
-    mipDark: { 'se-windup': [[.77, .75]], 'se-strike': [[.71, .64]], 'ne-windup': [[.91, .53]], 'ne-strike': [[.86, .38]] },   /* mouth · v98.1726 the big shadow form */
+    mipDark: { 'se-windup': [[.77, .75]], 'se-strike': [[.71, .64]], 'ne-windup': [[.91, .53]], 'ne-strike': [[.86, .38]] },   /* mouth · v98.1727 the big shadow form */
     byrexael: { 'se-windup': [[0.758, 0.28]], 'se-strike': [[0.857, 0.538]], 'ne-windup': [[0.749, 0.244]], 'ne-strike': [[0.875, 0.437]] },   /* mouth */
     hunger: { 'se-windup': [[0.755, 0.546]], 'se-strike': [[0.702, 0.588]], 'ne-windup': [[0.811, 0.515]], 'ne-strike': [[0.879, 0.411]] },   /* the maw */
     frostQueen: { 'se-windup': [[.66, .32], [.23, .28]], 'se-strike': [[.875, .53]], 'se-cast': [[.61, .415]], 'se-guard': [[.675, .36]], 'se-special': [[.23, .28], [.69, .16], [.61, .415]], 'ne-windup': [[.69, .31], [.31, .27]], 'ne-strike': [[.86, .40]], 'ne-cast': [[.75, .35]], 'ne-guard': [[.73, .31]], 'ne-special': [[.31, .27], [.71, .16], [.75, .35]] },   /* head of the staff · the open hand when she casts */

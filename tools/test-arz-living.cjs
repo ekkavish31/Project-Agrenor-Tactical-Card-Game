@@ -57,7 +57,7 @@ for(let d of ['SW','SE','NE','NW']){
    }else assert(!ready.grip && !ready.anchor);
   }
   if(k==='tome'){assert.equal(f.anchor,null);assert.equal(f.held.src,f.src.replace('.webp','-grip.webp'));assert(fs.existsSync(f.held.src.split('?')[0]))}
-  if(k&&k!=='tome'){const a=H.ANCHOR[f.group+':'+base];assert.equal(f.anchor.x,d===base?a.x:1-a.x)}
+  if(k&&k!=='tome'){const a=H.ANCHOR[f.group+':'+base];const two=H.FISTS['male:'+f.group+':'+base],x=two?two[0][0]:a.x;assert.equal(f.anchor.x,d===base?x:1-x);if(two)assert.equal(f.anchor.f[0][0],d===base?two[1][0]:1-two[1][0])}
  }
  for(let kind of ['drink','cast','victory']){
   const f=H.action('male','tome',kind,1,d);assert(A.sample(f.src,0));if(kind!=='victory')assert(fs.existsSync(f.held.src.split('?')[0]))
