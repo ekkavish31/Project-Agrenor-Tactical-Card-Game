@@ -42,7 +42,7 @@ export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false, ground 
      vA=smoothstep(0.,.15,a)*pow(1.-a,1.3)*(.7+.3*aOn)*max(fade(position.xz),aOn); gl_Position=lifted(modelViewMatrix*vec4(p,1.)); gl_PointSize=(.12+.06*aSeed.x)*uPx; }`,
     fragmentShader: `varying float vA; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q),a=(exp(-r*9.)+exp(-r*2.5)*.35)*(1.-smoothstep(.6,1.,r))*vA; if(a<.01)discard; gl_FragColor=vec4(vec3(1.,.90,.60)*a,a*.5); }` })), 3);
 
-  // v98.1720 · the light is what is clicked to go in (user, 28 Dec 2026). q as in js/door-glow.js: −1…1 across, +y toward the door; the same triangle, a finger wider
+  // v98.1721 · the light is what is clicked to go in (user, 28 Dec 2026). q as in js/door-glow.js: −1…1 across, +y toward the door; the same triangle, a finger wider
   const inTri = (qx, qy, wide) => { const kx = .42, ky = .67, x = Math.abs(qx), y = .42 - qy, a = Math.max(0, Math.min(1, (x * kx + y * ky) / (kx * kx + ky * ky))), b = Math.max(0, Math.min(1, x / kx));
     const d = Math.sqrt(Math.min((x - kx * a) ** 2 + (y - ky * a) ** 2, (x - kx * b) ** 2 + (y - ky) ** 2)), inside = y * kx - x * ky > 0 && ky - y > 0; return (inside ? -d : d) - .17 < wide };
   const lies = list.map(lie), back = lies.map(l => new THREE.Matrix4().makeRotationY(Math.atan2(l.f[0], l.f[1])).multiply(TIP.makeRotationX(l.pitch)).setPosition(l.x, l.y, l.z).invert()), o = new THREE.Vector3(), d = new THREE.Vector3();

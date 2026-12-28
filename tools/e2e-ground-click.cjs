@@ -1,5 +1,5 @@
 /* node tools/e2e-ground-click.cjs [--shots <dir>] [--only town|room]
-   v98.1720 · clicks on the ground of the 3D town and of a 3D room, with real mouse input (user, 28 Dec 2026):
+   v98.1721 · clicks on the ground of the 3D town and of a 3D room, with real mouse input (user, 28 Dec 2026):
    a click on a house (wall, roof) never walks to its entrance: the hero goes to the ground under the pointer, or to the foot of the wall · only the triangle of light at a door leads in, and shows the opening-door cursor ·
    walking over a light asks "enter?" and the walk goes on; past it the window is gone ·
    a free spot is reached to a few centimetres · boot prints and a ring of light show there and are gone in a second · no footprint cursor, also with Shift.

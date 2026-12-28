@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v98.1720 · the door cursor (user, 28 Dec 2026): the door opens, then a gold arrow runs into it again and again.
+"""v98.1721 · the door cursor (user, 28 Dec 2026): the door opens, then a gold arrow runs into it again and again.
    python3 tools/make-door-cursor.py <the 8-frame door strip (768x96) of v98.1084> <out folder>
    Writes door-atlas.webp (18 cells of 96 px: 0-7 the door opens · 8-17 the arrow runs in) and os-door.png / os-door@2x.png (still picture). Needs Pillow."""
 import sys

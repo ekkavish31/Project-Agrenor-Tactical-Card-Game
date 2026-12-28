@@ -1,4 +1,4 @@
-/* v98.1083 · SHIFT-WALK — hold Shift on a map you can walk freely (village map · open places · rooms): a click ONLY walks to that spot (the plain arrow is shown; v98.1720 · the footprint cursor is gone, the ground shows boot prints where the click fell).
+/* v98.1083 · SHIFT-WALK — hold Shift on a map you can walk freely (village map · open places · rooms): a click ONLY walks to that spot (the plain arrow is shown; v98.1721 · the footprint cursor is gone, the ground shows boot prints where the click fell).
    Nothing else reacts: no talking to villagers, no place / door / exit, no quest object, no hover highlight or tip. Release Shift = everything is normal again.
    Mouse only (a touch screen has no Shift). Each page registers its own walker:  ShiftWalk.set({ canvas, ok: () => bool, walk: pointerEvent => void }).
    This file must load EARLY (right after js/game-cursor.js): its window-capture listeners run before the pages' own handlers and stop them for a Shift click. */

@@ -1,4 +1,4 @@
-// v98.1720 · The mark of a click on the ground (user, 28 Dec 2026: boot prints and a quick ring of light that spreads, instead of the old footprint cursor).
+// v98.1721 · The mark of a click on the ground (user, 28 Dec 2026: boot prints and a quick ring of light that spreads, instead of the old footprint cursor).
 // Two boot prints, one after the other, pointing the way the hero will arrive, inside a ring of honey light that runs outward. Gone in under a second.
 // It lies where the hero will really stop. Behind a house it shows faintly through the wall.
 //   const MARK = makeClickMark(THREE, S, { ground })     ground(x, z) = height of the steps / porch there
