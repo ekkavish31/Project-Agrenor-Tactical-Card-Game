@@ -5,8 +5,9 @@
    Rocks, houses, the grid and the people never shift.
      const NAT = nature({ … });   NAT.due(now) = time for the next picture?   NAT.mask() after a full drawing   NAT.life(show, still)   NAT.air() → canvas to lay over the fighters, or null */
 import { AIR, SOFT, GUST, airState, fall, splashes, leaves } from './town3d/air3d.js';
-export function nature({ THREE, RR, S, root, L, T, u, quad, show, cam, sizes, things, extra, floorAt, inside, isWet, CELL, WET, R, EDGE, NIGHT }) {
-  const W = window.Weather; if (!W?.on) return null; const ground = T.auto ? T.land : T.land === 'town' ? 'town' : T.land, sky = () => T.calm ? W.at('talchor', 1, 720, { hold: 'breeze' }) : W.field(ground); if (T.light === 'mine') return null;   // under the ground no wind blows
+import { motes } from './field-motes.js?v=v98.1738';
+export function nature({ men, THREE, RR, S, root, L, T, u, quad, show, cam, sizes, things, extra, floorAt, inside, isWet, CELL, WET, R, EDGE, NIGHT }) {
+  const W = window.Weather, under = T.light === 'mine'; if (!W?.on || under && !T.grand) return null; const ground = T.auto ? T.land : T.land === 'town' ? 'town' : T.land, sky = () => under ? { ...W.at('talchor', 1, 720, { hold: 'breeze' }), wind: .04, rain: 0, snow: 0, fog: 0, cloud: 0, dust: 0, ash: 0, leaf: 0 } : T.grand === 'lava' ? { ...W.at('talchor', 1, 720, { hold: 'breeze' }), cloud: .2, leaf: 0 } : T.calm ? W.at('talchor', 1, 720, { hold: 'breeze' }) : W.field(ground);   // under the ground no wind blows: only what floats there
   const A = airState(THREE), night = T.light === 'night' ? 1 : T.light === 'dusk' ? .5 : 0; Object.assign(u, A.U, { mask: { value: null }, sway: { value: 0 }, wetY: { value: WET }, over: { value: 0 } });
   /* ---- how far each spot of the picture gives way (m) */
   const mrt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), MASK = { value: 0 }, LAYER = 5, done = new Set();
@@ -48,19 +49,19 @@ export function nature({ THREE, RR, S, root, L, T, u, quad, show, cam, sizes, th
   const leafMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: true, uniforms: { ...A.U, ...dep, over: u.over }, vertexShader: 'varying vec3 c;varying float Z;void main(){vec4 p=instanceMatrix*vec4(position,1.);vec3 n=normalize(mat3(instanceMatrix)*normal);c=instanceColor*(.62+.62*abs(dot(n,normalize(vec3(-.42,1.,.55)))));vec4 mv=modelViewMatrix*p;Z=-mv.z;gl_Position=projectionMatrix*mv;}',
     fragmentShader: `varying vec3 c;varying float Z;uniform sampler2D dep;uniform vec2 nf,view;uniform float aNight,over;void main(){float r=texture2D(dep,gl_FragCoord.xy/view).r;if(nf.x*nf.y/(nf.y-(nf.y-nf.x)*r)<Z-.16)discard;vec3 k=pow(c,vec3(1./2.2));k*=mix(vec3(.86,.82,.74),vec3(.42,.47,.66),aNight)*(1.-.18*over);gl_FragColor=vec4(k,1.);}` });
   const trees = [...things.filter(t => /^tree-/.test(t.model || '')).map(t => ({ x: t.x, z: t.z, y: t.o.position.y, s: t.o.children[0]?.scale.x || .5, model: t.model })), ...extra], LEAF = leaves(THREE, A, trees, land, { n: 130, mat: leafMat, size: .28, reach: EDGE + 9, rate: 1.4, blown: .6 });
-  AS.add(FALL.group, HITS.mesh, LEAF.mesh); const pic = document.createElement('canvas'); let has = false, at = 0, last = 0, now = null, asked = -9, calm = 0;
+  const MOTES = motes({ THREE, A, dep, EDGE, T, men }); AS.add(FALL.group, HITS.mesh, LEAF.mesh, MOTES.group); if (under) FALL.group.visible = false; const pic = document.createElement('canvas'); let has = false, at = 0, last = 0, now = null, asked = -9, calm = 0;
   return {
     A, LEAF, FALL, get weather() { return now }, get over() { return u.over.value }, target: live,
-    /** 30 pictures a second; 20 on a computer that already gives way everywhere else */
+    MOTES, /** 30 pictures a second; 20 on a computer that already gives way everywhere else */
     due: (t, step = 0) => t - at >= (step >= 3 ? 48 : 31),
     mask, moved() { fresh = false; calm = 0 },
     /** draws the living picture from u.fin into live · still = the camera rests (the map fits the picture) */
-    life(t, still) {
+    life(t, still, share = 1) {
       const [w, h] = sizes(), s = t / 1000, dt = Math.min(.1, Math.max(0, (t - last) / 1000)); at = last = t; if (!now || s - asked > 1) { asked = s; now = sky() } A.set(now, s, dt, night);
       calm = still && fresh ? Math.min(1, calm + dt * 2.5) : 0; u.sway.value = calm; u.over.value = Math.max(0, A.U.aCloud.value - .5) * 2 * (1 - night * .5); u.mid.value.set(0, 0, 0);
       if (live.width !== w || live.height !== h) live.setSize(w, h); show(pass, live); u.fin.value = live.texture;
-      HITS.update(s, dt, 0, 0, EDGE + 3); LEAF.update(s, dt, 0, 0); FALL.at(0, 0, 0); FALL.update(1 / u.ppm.value / u.fdist.value, 1);
-      has = FALL.any || HITS.mesh.visible || LEAF.mesh.visible; if (!has) return;
+      HITS.update(s, dt, 0, 0, EDGE + 3); LEAF.update(s, dt, 0, 0); FALL.at(0, 0, 0); FALL.update(1 / u.ppm.value / u.fdist.value, 1); MOTES.update(s, 1 / u.ppm.value / u.fdist.value, share);
+      has = MOTES.any || FALL.any || HITS.mesh.visible || LEAF.mesh.visible; if (!has) return;
       view.value.set(w, h); RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, w, h); RR.clear(); const sh = RR.shadowMap.needsUpdate; RR.render(AS, cam); RR.shadowMap.needsUpdate = sh;
       if (pic.width !== w || pic.height !== h) { pic.width = w; pic.height = h } const g = pic.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(RR.domElement, 0, 0);
     },

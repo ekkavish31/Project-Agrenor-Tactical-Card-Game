@@ -15,6 +15,7 @@
   if (!T) return;
   const CELL = 1.592, TAU = Math.PI * 2, RAD = Math.PI / 180, P = 28 * root.FIELD_K * Math.SQRT2 / CELL, LV = 2 * 9 * (root.FIELD_ART_K || 1.5) / (P * Math.cos(Math.PI / 6));   // the same metres as js/field-r19.js
   const VIEWS = { low: { el: 24, fov: 30, m: 1, name: '24°', tip: 'มุมต่ำ 24° · เห็นฉากลึกแบบโมเดลจิ๋ว' }, high: { el: 36, fov: 22, m: 1, name: '36°', tip: 'มุมสูง 36° · อ่านช่องง่ายขึ้น' }, bird: { el: 88, fov: 13, m: .62, name: 'บน', tip: 'มองจากด้านบน · ตัวละครเป็นภาพหน้า' } }, ORDER = ['low', 'high', 'bird'];
+  if (T.grand) Object.assign(VIEWS.low, { el: 18, fov: 46, name: '18°', tip: 'มุมต่ำ 18° · เห็นฉากใหญ่รอบสนาม' });   /* v98.1736 · a grand place (js/field-grand.js): a wider lens on the low view, so what towers behind the field comes into the picture · people keep their size */
   const keep = (k, v) => { try { if (v === undefined) return sessionStorage.getItem('agrenor-battle-' + k); sessionStorage.setItem('agrenor-battle-' + k, v) } catch (e) { return null } };
   let mode = VIEWS[keep('view')] ? keep('view') : 'low';
   const c = { th: +keep('turn') || 0, el: VIEWS[mode].el, fov: VIEWS[mode].fov, m: VIEWS[mode].m, u: .5, v: .5, ox: 0, oy: 0, k: 1 }, home = { th: null };
@@ -25,7 +26,14 @@
   L.quarter = () => ((Math.round(c.th / (Math.PI / 2)) % 4) + 4) % 4;
   /* how much of the bird's eye is there: 0 people … 1 portraits */
   L.bird = () => { const x = Math.max(0, Math.min(1, (c.el - 52) / 18)); return x * x * (3 - 2 * x) };
-  function basis() {
+  /* v98.1736 · the opening of a fight in a grand place: the camera starts low and far, sees the whole place under its sky, and comes down to the team · a press or a key ends it */
+  let fly = null; const mixv = (a, b, t) => a + (b - a) * t;
+  L.sweep = (ms = 4200) => new Promise(done => { fly = { t0: performance.now(), ms, k: 1, done }; document.body.classList.add('fl-fly') });
+  L.flying = () => !!fly;
+  L.cut = () => { if (fly) { const f = fly; fly = null; sig = ''; document.body.classList.remove('fl-fly'); f.done() } };
+  addEventListener('pointerdown', () => L.cut(), true); addEventListener('keydown', () => L.cut(), true);
+  function basis() { if (!fly) return lens(c); const k = fly.k, R = T.map.R; lens({ ...c, th: c.th + ({ lava: -.62, gorge: .34 }[T.grand] || 0) * k, el: mixv(c.el, 8.5, k), fov: mixv(c.fov, 48, k), m: c.m * mixv(1, .40, k), u: mixv(c.u, .5 - R * .12, k), v: mixv(c.v, .5 - R * .12, k), ox: c.ox * (1 - k), oy: mixv(c.oy, H * .12, k) }) }
+  function lens(c) {
     const C = Math.cos(c.th), S = Math.sin(c.th), q = Math.SQRT1_2, near = [(C + S) * q, (C - S) * q], right = [(C - S) * q, 0, -(S + C) * q], e = c.el * RAD, ce = Math.cos(e), se = Math.sin(e);
     const f = H / 2 / Math.tan(c.fov * RAD / 2), D = f / (P * c.k * c.m), t = [(c.u - .5) * CELL, .6, (c.v - .5) * CELL];
     B = { near, right, up: [-near[0] * se, ce, -near[1] * se], fwd: [-near[0] * ce, -se, -near[1] * ce], pos: [t[0] + near[0] * ce * D, t[1] + se * D, t[2] + near[1] * ce * D], f, D, t, W, H, ox: c.ox, oy: c.oy, el: e, fov: c.fov * RAD, m: c.m };
@@ -41,13 +49,13 @@
   };
   /* the battle's own camera director (js/town-battle.js focusCamera) still decides whom to look at, in the old flat px of the unturned field */
   L.mapP = (u, v) => ({ x: OXc + (u - v) * HWc, y: OYc + (u + v) * HHc });
-  L.aim = (x, y, ox, oy) => { const a = (x - OXc) / HWc, b = (y - OYc) / HHc; c.u = (a + b) / 2; c.v = (b - a) / 2; c.ox = ox; c.oy = oy + 46 * L.bird() };   // from above the head of the field would lie under the turn queue
+  L.aim = (x, y, ox, oy) => { const a = (x - OXc) / HWc, b = (y - OYc) / HHc; c.u = (a + b) / 2; c.v = (b - a) / 2; c.ox = ox; c.oy = oy + 46 * L.bird() + (T.grand && mode === 'low' ? H * .075 : 0) };   // from above the head of the field would lie under the turn queue
   let last = 0;
   L.step = now => {
     const dt = Math.min(.1, (now - last) / 1000 || .016), g = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1 - Math.exp(-dt * 7), V = VIEWS[mode]; last = now;
     const to = (k, v, e) => { c[k] = Math.abs(v - c[k]) < e ? v : c[k] + (v - c[k]) * g };
     to('el', V.el, .02); to('fov', V.fov, .02); to('m', V.m, .001); if (home.th !== null) { to('th', home.th, .002); if (c.th === home.th) { home.th = null; keep('turn', c.th) } }
-    c.k = scale * zoom; const s = [c.th, c.el, c.fov, c.u, c.v, c.ox, c.oy, c.k, c.m].map(x => x.toFixed(4)).join() + W + 'x' + H; if (s !== sig) { sig = s; basis(); L.ver++; sun() }
+    c.k = scale * zoom; if (fly) { const t = Math.min(1, (now - fly.t0) / fly.ms), q = Math.max(0, (t - .18) / .82); fly.k = 1 - (q < .5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2) + (t < .18 ? .06 * (1 - t / .18) : 0); if (t >= 1) L.cut() } const s = [fly ? fly.k : 0, c.th, c.el, c.fov, c.u, c.v, c.ox, c.oy, c.k, c.m].map(x => x.toFixed(4)).join() + W + 'x' + H; if (s !== sig) { sig = s; basis(); L.ver++; sun() }
   };
   /* the shadows of the 2D people fall where the place's own sun throws them (sun at −26, 62, 34 in js/field-r19.js) */
   function sun() {
@@ -81,6 +89,6 @@
   box.innerHTML = ORDER.map(m => `<button type="button" data-m="${m}" title="${VIEWS[m].tip} (V) · กดซ้ำ = หันกลับทิศเดิม" aria-label="${VIEWS[m].tip}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[m]}</svg><b>${VIEWS[m].name}</b></button>`).join('');
   box.onclick = e => { const b = e.target.closest('button'); if (b) L.view(b.dataset.m) };
   const sync = () => box.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', String(b.dataset.m === mode)) });
-  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/field-live.css?v=v98.1567'; document.head.append(l) }
+  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/field-live.css?v=v98.1738'; document.head.append(l) }
   L.start = gl => { if (L.on) return; basis(); L.gl = gl; L.on = true; document.documentElement.classList.add('field-live'); document.body.append(box); sync(); L.step(performance.now()); root.TownBattle?.refocus?.() };
 })(window);
