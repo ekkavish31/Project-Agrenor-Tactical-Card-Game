@@ -202,6 +202,12 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   return {
     surf, get drawn() { return drawn }, get on() { return !!cur && cur.a >= 0 && cur.a < cur.F.end + 1.4 },
     tick() { const on = this.on, was = dirty; dirty = on; if (on) aim(cur); return on || was },
+    /* v98.1734 · the light every running spell throws on the people near it (js/unit-light-gl.js): in the caster's hand, on its way, and the flash that dies away after the hit */
+    lights(effects, t) {
+      const out = []; for (const e of effects) { const c = read(e, t); if (!c || c.a > c.F.end + .6) continue;
+        const { F, el, a } = c, top = Math.max(...el.light), k = (a < 0 ? (c.gather ? .30 : .50) : .95 * Math.exp(-a * 1.5 / F.end) + .45 * Math.exp(-a * 16)) * Math.min(6, 1.8 + 2.8 * F.k) * Math.min(1, top / 4.5) * (1 - ease(F.end, F.end + .6, a)); if (k > .02) out.push({ x: (c.X - .5) * CELL, y: yAt(c.X, c.Y) + 1, z: (c.Y - .5) * CELL, r: (F.reach + 1.2) * CELL, k, c: el.light.map(x => Math.pow(x / top, .6)) }) }
+      return out;
+    },
     /* the pieces that stand behind a fighter: js/field-host.js calls it after the place, before the people */
     stand(g, t) { last = last.filter(e => t < e.start + e.duration); if (!last.length || L.bird() > .5) return; const list = []; for (const e of last) { const c = read(e, t); if (c && c.a >= 0) list.push(c) } nobody(); things(g, list, true) },
     /* a spell on many targets: the first MANY are cut one by one, the light on the place comes from the one that hit last */

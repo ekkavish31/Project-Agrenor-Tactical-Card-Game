@@ -12,9 +12,9 @@
   const scale = () => { k = Math.max(.6, Math.min(1.6, Math.min(root.innerWidth / 1600, root.innerHeight / 900))); html.style.setProperty('--bk', k.toFixed(3)) };
 
   /* ---------- seats ---------- */
-  const SEAT = { blTop: ['fbAuto', 'blView', 'gridBtn', 'fbMenu'], blTurn: ['fbCrSt', 'fbCrDraw', 'fbItemBtn', 'fbUndo', 'fbEnd'] };
-  const KEY = { fbAuto: 'A', blView: 'V', gridBtn: 'G', fbMenu: 'Esc', fbUndo: 'Z' }, COST = ['fbItemBtn', 'fbCrSt', 'fbCrDraw'];
-  const HOME = ['fbEnd', 'fbUndo', 'fbAuto', 'fbCrSt', 'fbCrDraw', 'fbItemBtn', 'gridBtn', 'fbMenu'];
+  const SEAT = { blTop: ['fbAuto', 'blView', 'dangerBtn', 'gridBtn', 'fbMenu'], blTurn: ['fbCrSt', 'fbCrDraw', 'fbItemBtn', 'fbUndo', 'fbEnd'] };
+  const KEY = { fbAuto: 'A', blView: 'V', dangerBtn: 'T', gridBtn: 'G', fbMenu: 'Esc', fbUndo: 'Z' }, COST = ['fbItemBtn', 'fbCrSt', 'fbCrDraw'];
+  const HOME = ['fbEnd', 'fbUndo', 'fbAuto', 'fbCrSt', 'fbCrDraw', 'fbItemBtn', 'dangerBtn', 'gridBtn', 'fbMenu'];
   function seat() {
     const acts = $('fbActions'); if (!acts) return;
     for (const [box, ids] of Object.entries(SEAT)) {

@@ -40,7 +40,7 @@
   }
   /* how high the legs part (rows of the small picture): the shadow of each leg runs from its own foot up to here, above it the body is one piece */
   function legsOf(f, low, bot, top, W) { const all = bot - top; if (f.length < 2) return all * .3; let up = 0; for (let i = 1; i < f.length; i++) { const c = Math.round((f[i - 1].x + f[i].x) / 2 * W); up = Math.max(up, low[c] < 0 ? 0 : bot - low[c]) } return Math.max(all * .2, Math.min(all * .42, up)) }
-  /* v98.1735 · the thrown shadow, laid out once for a picture, a sun and a side (user, 28 Dec 2026: "ให้ทอดออกมาจากเท้า"). Before, the whole outline turned about ONE point between the boots, so the shadow's legs
+  /* v98.1736 · the thrown shadow, laid out once for a picture, a sun and a side (user, 28 Dec 2026: "ให้ทอดออกมาจากเท้า"). Before, the whole outline turned about ONE point between the boots, so the shadow's legs
      lay across the real ones and touched neither foot. Now every leg starts at its own foot and they meet in the body's shadow. Lengths are in widths of the picture, 0,0 = middle of the feet, x to the right on the screen */
   function cast(r, fl, ratio, UP, SIDE) {
     const key = [fl, ratio.toFixed(2), ...[...UP, ...SIDE].map(v => v.toFixed(2))].join(); let c = r.casts.get(key); if (c) return c; if (r.casts.size > 24) r.casts.clear();
