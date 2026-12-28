@@ -133303,6 +133303,3348 @@
    "subject": "Willowshore · the old pier at night (light1)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
    "artRevision": "v98.1739"
+  },
+  {
+   "id": "dialogue-location-berg",
+   "file": "assets/scenes/dialogue/berg.webp",
+   "category": "scenes",
+   "subject": "บ้านพรานเบิร์ก",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-bridge",
+   "file": "assets/scenes/dialogue/bridge.webp",
+   "category": "scenes",
+   "subject": "ปลายสะพานฝั่งอูราทาล",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-bryn",
+   "file": "assets/scenes/dialogue/bryn.webp",
+   "category": "scenes",
+   "subject": "โรงโม่แป้งของบริน",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-crystal",
+   "file": "assets/scenes/dialogue/crystal.webp",
+   "category": "scenes",
+   "subject": "ร้านเจียผลึกของเทลมา",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-dork",
+   "file": "assets/scenes/dialogue/dork.webp",
+   "category": "scenes",
+   "subject": "บ้านยามดอร์ก",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-ella",
+   "file": "assets/scenes/dialogue/ella.webp",
+   "category": "scenes",
+   "subject": "ห้องทอผ้าเอลลา",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-garrison",
+   "file": "assets/scenes/dialogue/garrison.webp",
+   "category": "scenes",
+   "subject": "ค่ายของโทบีในด่าน",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-gus",
+   "file": "assets/scenes/dialogue/gus.webp",
+   "category": "scenes",
+   "subject": "บ้านกัสข้างโรงตีเหล็ก",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-hilda",
+   "file": "assets/scenes/dialogue/hilda.webp",
+   "category": "scenes",
+   "subject": "ชานบ้านฮิลดาริมทุ่ง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-ken",
+   "file": "assets/scenes/dialogue/ken.webp",
+   "category": "scenes",
+   "subject": "ลานผ่าฟืนของเคน",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-kier",
+   "file": "assets/scenes/dialogue/kier.webp",
+   "category": "scenes",
+   "subject": "ห้องเคียร์",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-lake-gate",
+   "file": "assets/scenes/dialogue/lake-gate.webp",
+   "category": "scenes",
+   "subject": "ประตูเมืองชอราซา",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-lake-wharf",
+   "file": "assets/scenes/dialogue/lake-wharf.webp",
+   "category": "scenes",
+   "subject": "ท่าหินหลังระฆังสอง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-lin",
+   "file": "assets/scenes/dialogue/lin.webp",
+   "category": "scenes",
+   "subject": "ห้องเล่านิทานยายลิน",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-may",
+   "file": "assets/scenes/dialogue/may.webp",
+   "category": "scenes",
+   "subject": "ครัวขนมปังป้าเมย์",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-mine-mouth",
+   "file": "assets/scenes/dialogue/mine-mouth.webp",
+   "category": "scenes",
+   "subject": "เกวียนแร่ที่ปากเหมือง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-mine-yard",
+   "file": "assets/scenes/dialogue/mine-yard.webp",
+   "category": "scenes",
+   "subject": "ลานเกวียนหลังเหมือง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-mira",
+   "file": "assets/scenes/dialogue/mira.webp",
+   "category": "scenes",
+   "subject": "ห้องหนังสือครูมิรา",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-raft",
+   "file": "assets/scenes/dialogue/raft.webp",
+   "category": "scenes",
+   "subject": "ท่าแพสองฝั่ง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-red-cloth",
+   "file": "assets/scenes/dialogue/red-cloth.webp",
+   "category": "scenes",
+   "subject": "ราวตากผ้าบ้านยายท้ายหมู่บ้าน",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-saf",
+   "file": "assets/scenes/dialogue/saf.webp",
+   "category": "scenes",
+   "subject": "ห้องสมุนไพรที่บ้านซาฟ",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-saw",
+   "file": "assets/scenes/dialogue/saw.webp",
+   "category": "scenes",
+   "subject": "ลานเลื่อยบ้านรอยขวาน",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-shep",
+   "file": "assets/scenes/dialogue/shep.webp",
+   "category": "scenes",
+   "subject": "บ้านปิแอร์และปิ๊บข้างคอกแกะ",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-shop",
+   "file": "assets/scenes/dialogue/shop.webp",
+   "category": "scenes",
+   "subject": "ร้านขายของชำ",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-tom",
+   "file": "assets/scenes/dialogue/tom.webp",
+   "category": "scenes",
+   "subject": "โรงไม้ลุงทอม",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-training",
+   "file": "assets/scenes/dialogue/training.webp",
+   "category": "scenes",
+   "subject": "ลานฝึกดาบและยิงธนู",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-wall",
+   "file": "assets/scenes/dialogue/wall.webp",
+   "category": "scenes",
+   "subject": "กำแพงด่านเมียร์นูล",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-warden",
+   "file": "assets/scenes/dialogue/warden.webp",
+   "category": "scenes",
+   "subject": "บ้านผู้ดูแลค่าย",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-winch-day",
+   "file": "assets/scenes/dialogue/winch-day.webp",
+   "category": "scenes",
+   "subject": "กว้านริมป้อมตอนกลางวัน",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "dialogue-location-winch-night",
+   "file": "assets/scenes/dialogue/winch-night.webp",
+   "category": "scenes",
+   "subject": "ซ่อมกว้านยามค่ำ",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-ambush",
+   "file": "assets/scenes/roads/ambush.webp",
+   "category": "scenes",
+   "subject": "กองคาราวานถูกปล้น",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-hamlet",
+   "file": "assets/scenes/roads/hamlet.webp",
+   "category": "scenes",
+   "subject": "กองคาราวานพักแรม",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-lost-camp",
+   "file": "assets/scenes/roads/lost-camp.webp",
+   "category": "scenes",
+   "subject": "ค่ายร้าง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-merchant",
+   "file": "assets/scenes/roads/merchant.webp",
+   "category": "scenes",
+   "subject": "แผงพ่อค้าเร่ข้างทาง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-outpost",
+   "file": "assets/scenes/roads/outpost.webp",
+   "category": "scenes",
+   "subject": "ด่านไม้ริมทาง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-ruins",
+   "file": "assets/scenes/roads/ruins.webp",
+   "category": "scenes",
+   "subject": "ทางเข้าซากโบราณ",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-traveler",
+   "file": "assets/scenes/roads/traveler.webp",
+   "category": "scenes",
+   "subject": "ผู้บาดเจ็บริมทาง",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "roads-location-treasure",
+   "file": "assets/scenes/roads/treasure.webp",
+   "category": "scenes",
+   "subject": "สมบัติที่ซ่อนอยู่",
+   "size": [
+    1168,
+    657
+   ],
+   "transparent": false,
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-berg-0",
+   "file": "assets/characters/reactions/berg-0.webp",
+   "category": "characters",
+   "subject": "berg · ดีใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-berg-1",
+   "file": "assets/characters/reactions/berg-1.webp",
+   "category": "characters",
+   "subject": "berg · บาดเจ็บ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-bram-0",
+   "file": "assets/characters/reactions/bram-0.webp",
+   "category": "characters",
+   "subject": "bram · โกรธ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-bram-1",
+   "file": "assets/characters/reactions/bram-1.webp",
+   "category": "characters",
+   "subject": "bram · เหนื่อย",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-kier-0",
+   "file": "assets/characters/reactions/kier-0.webp",
+   "category": "characters",
+   "subject": "kier · ดีใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-kier-1",
+   "file": "assets/characters/reactions/kier-1.webp",
+   "category": "characters",
+   "subject": "kier · บาดเจ็บ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-luna-0",
+   "file": "assets/characters/reactions/luna-0.webp",
+   "category": "characters",
+   "subject": "luna · ตกใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-luna-1",
+   "file": "assets/characters/reactions/luna-1.webp",
+   "category": "characters",
+   "subject": "luna · เศร้า",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-mil-0",
+   "file": "assets/characters/reactions/mil-0.webp",
+   "category": "characters",
+   "subject": "mil · ดีใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-mil-1",
+   "file": "assets/characters/reactions/mil-1.webp",
+   "category": "characters",
+   "subject": "mil · ตกใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-nadia-0",
+   "file": "assets/characters/reactions/nadia-0.webp",
+   "category": "characters",
+   "subject": "nadia · โกรธ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-nadia-1",
+   "file": "assets/characters/reactions/nadia-1.webp",
+   "category": "characters",
+   "subject": "nadia · เศร้า",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-olwen-0",
+   "file": "assets/characters/reactions/olwen-0.webp",
+   "category": "characters",
+   "subject": "olwen · ตกใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-olwen-1",
+   "file": "assets/characters/reactions/olwen-1.webp",
+   "category": "characters",
+   "subject": "olwen · เหนื่อย",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-orla-0",
+   "file": "assets/characters/reactions/orla-0.webp",
+   "category": "characters",
+   "subject": "orla · ดีใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-orla-1",
+   "file": "assets/characters/reactions/orla-1.webp",
+   "category": "characters",
+   "subject": "orla · เศร้า",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-ren-0",
+   "file": "assets/characters/reactions/ren-0.webp",
+   "category": "characters",
+   "subject": "ren · ตกใจ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-ren-1",
+   "file": "assets/characters/reactions/ren-1.webp",
+   "category": "characters",
+   "subject": "ren · เหนื่อย",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-sigrid-0",
+   "file": "assets/characters/reactions/sigrid-0.webp",
+   "category": "characters",
+   "subject": "sigrid · โกรธ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "reactions-sigrid-1",
+   "file": "assets/characters/reactions/sigrid-1.webp",
+   "category": "characters",
+   "subject": "sigrid · บาดเจ็บ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-ella-0",
+   "file": "assets/characters/routines/ella-0.webp",
+   "category": "characters",
+   "subject": "ella · เก็บผ้า",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-ella-1",
+   "file": "assets/characters/routines/ella-1.webp",
+   "category": "characters",
+   "subject": "ella · พับผ้า",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-hilda-0",
+   "file": "assets/characters/routines/hilda-0.webp",
+   "category": "characters",
+   "subject": "hilda · ถือบัวรดน้ำ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-hilda-1",
+   "file": "assets/characters/routines/hilda-1.webp",
+   "category": "characters",
+   "subject": "hilda · รดน้ำ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-lin-0",
+   "file": "assets/characters/routines/lin-0.webp",
+   "category": "characters",
+   "subject": "lin · นั่งพัก",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-lin-1",
+   "file": "assets/characters/routines/lin-1.webp",
+   "category": "characters",
+   "subject": "lin · เล่านิทาน",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-may-0",
+   "file": "assets/characters/routines/may-0.webp",
+   "category": "characters",
+   "subject": "may · ยกตะกร้า",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-may-1",
+   "file": "assets/characters/routines/may-1.webp",
+   "category": "characters",
+   "subject": "may · ยื่นขนมปัง",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-mira-0",
+   "file": "assets/characters/routines/mira-0.webp",
+   "category": "characters",
+   "subject": "mira · อ่านหนังสือ",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-mira-1",
+   "file": "assets/characters/routines/mira-1.webp",
+   "category": "characters",
+   "subject": "mira · อธิบาย",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-tess-0",
+   "file": "assets/characters/routines/tess-0.webp",
+   "category": "characters",
+   "subject": "tess · ตั้งไม้กวาด",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "routines-tess-1",
+   "file": "assets/characters/routines/tess-1.webp",
+   "category": "characters",
+   "subject": "tess · กวาดพื้น",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-blightWolf-se-walk8",
+   "file": "assets/enemies/walk8/blightWolf-se.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · เดิน 8 จังหวะ · SE",
+   "enemy": "blightWolf",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5242,
+    0.9341
+   ],
+   "barHeight": 1.2164,
+   "renderHeight": 0.8221,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     39,
+     39,
+     39,
+     39,
+     39,
+     39,
+     39,
+     39
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5242,
+      0.9341
+     ],
+     [
+      0.5231,
+      0.9536
+     ],
+     [
+      0.498,
+      0.9615
+     ],
+     [
+      0.4962,
+      0.9615
+     ],
+     [
+      0.5251,
+      0.9184
+     ],
+     [
+      0.5219,
+      0.9533
+     ],
+     [
+      0.498,
+      0.9615
+     ],
+     [
+      0.4962,
+      0.9615
+     ]
+    ],
+    "renderHeights": [
+     0.8221,
+     0.8243,
+     0.813,
+     0.8096,
+     0.822,
+     0.8703,
+     0.813,
+     0.8096
+    ],
+    "barHeights": [
+     1.2164,
+     1.2132,
+     1.23,
+     1.2352,
+     1.2165,
+     1.149,
+     1.23,
+     1.2352
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-blightWolf-ne-walk8",
+   "file": "assets/enemies/walk8/blightWolf-ne.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · เดิน 8 จังหวะ · NE",
+   "enemy": "blightWolf",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5319,
+    0.9557
+   ],
+   "barHeight": 1.2495,
+   "renderHeight": 0.8003,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     39,
+     39,
+     39,
+     39,
+     39,
+     39,
+     39,
+     39
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5319,
+      0.9557
+     ],
+     [
+      0.5096,
+      0.9532
+     ],
+     [
+      0.498,
+      0.9182
+     ],
+     [
+      0.4979,
+      0.9318
+     ],
+     [
+      0.5036,
+      0.9382
+     ],
+     [
+      0.5089,
+      0.9528
+     ],
+     [
+      0.498,
+      0.9182
+     ],
+     [
+      0.4979,
+      0.9318
+     ]
+    ],
+    "renderHeights": [
+     0.8003,
+     0.8719,
+     0.8547,
+     0.8704,
+     0.7992,
+     0.9342,
+     0.8547,
+     0.8704
+    ],
+    "barHeights": [
+     1.2495,
+     1.1469,
+     1.17,
+     1.1489,
+     1.2513,
+     1.0704,
+     1.17,
+     1.1489
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-blightBat-se-walk8",
+   "file": "assets/enemies/walk8/blightBat-se.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · เดิน 8 จังหวะ · SE",
+   "enemy": "blightBat",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.502,
+    0.7271
+   ],
+   "barHeight": 0.9761,
+   "renderHeight": 1.0245,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     30,
+     30,
+     30,
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.502,
+      0.7271
+     ],
+     [
+      0.501,
+      0.7755
+     ],
+     [
+      0.5,
+      0.7444
+     ],
+     [
+      0.499,
+      0.8218
+     ],
+     [
+      0.5234,
+      0.7544
+     ],
+     [
+      0.499,
+      0.8218
+     ],
+     [
+      0.5,
+      0.7444
+     ],
+     [
+      0.501,
+      0.7755
+     ]
+    ],
+    "renderHeights": [
+     1.0245,
+     0.8196,
+     0.8102,
+     0.8841,
+     1.0245,
+     0.8841,
+     0.8102,
+     0.8196
+    ],
+    "barHeights": [
+     0.9761,
+     1.2201,
+     1.2343,
+     1.1311,
+     0.9761,
+     1.1311,
+     1.2343,
+     1.2201
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-blightBat-ne-walk8",
+   "file": "assets/enemies/walk8/blightBat-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · เดิน 8 จังหวะ · NE",
+   "enemy": "blightBat",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5032,
+    0.7011
+   ],
+   "barHeight": 1.1166,
+   "renderHeight": 0.8956,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     30,
+     30,
+     30,
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5032,
+      0.7011
+     ],
+     [
+      0.5001,
+      0.7651
+     ],
+     [
+      0.5002,
+      0.7155
+     ],
+     [
+      0.4992,
+      0.8402
+     ],
+     [
+      0.5032,
+      0.7324
+     ],
+     [
+      0.4992,
+      0.8402
+     ],
+     [
+      0.5002,
+      0.7155
+     ],
+     [
+      0.5001,
+      0.7651
+     ]
+    ],
+    "renderHeights": [
+     0.8956,
+     0.7165,
+     0.8012,
+     0.8357,
+     0.8956,
+     0.8357,
+     0.8012,
+     0.7165
+    ],
+    "barHeights": [
+     1.1166,
+     1.3957,
+     1.2481,
+     1.1966,
+     1.1166,
+     1.1966,
+     1.2481,
+     1.3957
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-se-walk8",
+   "file": "assets/enemies/walk8/nulethSoldier-se.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · เดิน 8 จังหวะ · SE",
+   "enemy": "nulethSoldier",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.502,
+    0.9527
+   ],
+   "barHeight": 1.045,
+   "renderHeight": 0.9569,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     45,
+     45,
+     45,
+     45,
+     45,
+     45,
+     45,
+     45
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.502,
+      0.9527
+     ],
+     [
+      0.501,
+      0.9527
+     ],
+     [
+      0.501,
+      0.9548
+     ],
+     [
+      0.5,
+      0.9507
+     ],
+     [
+      0.499,
+      0.9508
+     ],
+     [
+      0.501,
+      0.951
+     ],
+     [
+      0.499,
+      0.9508
+     ],
+     [
+      0.501,
+      0.9548
+     ]
+    ],
+    "renderHeights": [
+     0.9569,
+     0.9655,
+     0.9407,
+     0.9746,
+     0.9538,
+     0.9204,
+     0.9538,
+     0.9407
+    ],
+    "barHeights": [
+     1.045,
+     1.0357,
+     1.063,
+     1.0261,
+     1.0484,
+     1.0865,
+     1.0484,
+     1.063
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-ne-walk8",
+   "file": "assets/enemies/walk8/nulethSoldier-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · เดิน 8 จังหวะ · NE",
+   "enemy": "nulethSoldier",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5013,
+    0.9526
+   ],
+   "barHeight": 1.0204,
+   "renderHeight": 0.98,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     45,
+     45,
+     45,
+     45,
+     45,
+     45,
+     45,
+     45
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5013,
+      0.9526
+     ],
+     [
+      0.4983,
+      0.9527
+     ],
+     [
+      0.4993,
+      0.9548
+     ],
+     [
+      0.5003,
+      0.9525
+     ],
+     [
+      0.4993,
+      0.9526
+     ],
+     [
+      0.4993,
+      0.9511
+     ],
+     [
+      0.4993,
+      0.9526
+     ],
+     [
+      0.4993,
+      0.9548
+     ]
+    ],
+    "renderHeights": [
+     0.98,
+     0.966,
+     0.9363,
+     0.9894,
+     0.969,
+     0.8935,
+     0.969,
+     0.9363
+    ],
+    "barHeights": [
+     1.0204,
+     1.0352,
+     1.068,
+     1.0107,
+     1.032,
+     1.1192,
+     1.032,
+     1.068
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-blightApe-se-walk8",
+   "file": "assets/enemies/walk8/blightApe-se.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · เดิน 8 จังหวะ · SE",
+   "enemy": "blightApe",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9531
+   ],
+   "barHeight": 1.1249,
+   "renderHeight": 0.889,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5,
+      0.9531
+     ],
+     [
+      0.5,
+      0.9532
+     ],
+     [
+      0.5,
+      0.9531
+     ],
+     [
+      0.501,
+      0.9551
+     ],
+     [
+      0.5,
+      0.9531
+     ],
+     [
+      0.501,
+      0.9551
+     ],
+     [
+      0.5,
+      0.9531
+     ],
+     [
+      0.5,
+      0.9512
+     ]
+    ],
+    "renderHeights": [
+     0.889,
+     0.884,
+     0.8943,
+     0.8805,
+     0.8913,
+     0.8805,
+     0.8943,
+     0.8834
+    ],
+    "barHeights": [
+     1.1249,
+     1.1312,
+     1.1182,
+     1.1357,
+     1.122,
+     1.1357,
+     1.1182,
+     1.132
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-blightApe-ne-walk8",
+   "file": "assets/enemies/walk8/blightApe-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · เดิน 8 จังหวะ · NE",
+   "enemy": "blightApe",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.499,
+    0.9508
+   ],
+   "barHeight": 1.054,
+   "renderHeight": 0.9488,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.499,
+      0.9508
+     ],
+     [
+      0.499,
+      0.9527
+     ],
+     [
+      0.5,
+      0.9525
+     ],
+     [
+      0.501,
+      0.9549
+     ],
+     [
+      0.5,
+      0.9507
+     ],
+     [
+      0.501,
+      0.9549
+     ],
+     [
+      0.5,
+      0.9525
+     ],
+     [
+      0.5,
+      0.9509
+     ]
+    ],
+    "renderHeights": [
+     0.9488,
+     0.9601,
+     0.9943,
+     0.9193,
+     0.9611,
+     0.9193,
+     0.9943,
+     0.9277
+    ],
+    "barHeights": [
+     1.054,
+     1.0416,
+     1.0057,
+     1.0878,
+     1.0405,
+     1.0878,
+     1.0057,
+     1.0779
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-charger-se-walk8",
+   "file": "assets/enemies/walk8/charger-se.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · เดิน 8 จังหวะ · SE",
+   "enemy": "charger",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9515
+   ],
+   "barHeight": 1.1833,
+   "renderHeight": 0.8451,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     35,
+     35,
+     35,
+     35,
+     35,
+     35,
+     35,
+     35
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5,
+      0.9515
+     ],
+     [
+      0.499,
+      0.9516
+     ],
+     [
+      0.5,
+      0.9553
+     ],
+     [
+      0.499,
+      0.9536
+     ],
+     [
+      0.5,
+      0.9513
+     ],
+     [
+      0.499,
+      0.9536
+     ],
+     [
+      0.5,
+      0.9553
+     ],
+     [
+      0.499,
+      0.9516
+     ]
+    ],
+    "renderHeights": [
+     0.8451,
+     0.8347,
+     0.8596,
+     0.8285,
+     0.8684,
+     0.8285,
+     0.8596,
+     0.8347
+    ],
+    "barHeights": [
+     1.1833,
+     1.198,
+     1.1633,
+     1.207,
+     1.1515,
+     1.207,
+     1.1633,
+     1.198
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-charger-ne-walk8",
+   "file": "assets/enemies/walk8/charger-ne.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · เดิน 8 จังหวะ · NE",
+   "enemy": "charger",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.499,
+    0.9511
+   ],
+   "barHeight": 1.1159,
+   "renderHeight": 0.8961,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     35,
+     35,
+     35,
+     35,
+     35,
+     35,
+     35,
+     35
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.499,
+      0.9511
+     ],
+     [
+      0.499,
+      0.9532
+     ],
+     [
+      0.5,
+      0.9549
+     ],
+     [
+      0.499,
+      0.951
+     ],
+     [
+      0.499,
+      0.951
+     ],
+     [
+      0.499,
+      0.951
+     ],
+     [
+      0.5,
+      0.9549
+     ],
+     [
+      0.499,
+      0.9532
+     ]
+    ],
+    "renderHeights": [
+     0.8961,
+     0.8842,
+     0.9249,
+     0.9083,
+     0.9212,
+     0.9083,
+     0.9249,
+     0.8842
+    ],
+    "barHeights": [
+     1.1159,
+     1.131,
+     1.0812,
+     1.101,
+     1.0855,
+     1.101,
+     1.0812,
+     1.131
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-forestBear-se-walk8",
+   "file": "assets/enemies/walk8/forestBear-se.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · เดิน 8 จังหวะ · SE",
+   "enemy": "forestBear",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9529
+   ],
+   "barHeight": 1.0897,
+   "renderHeight": 0.9177,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     52,
+     52,
+     52,
+     52,
+     52,
+     52,
+     52,
+     52
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.501,
+      0.9529
+     ],
+     [
+      0.5,
+      0.9526
+     ],
+     [
+      0.5,
+      0.9526
+     ],
+     [
+      0.5,
+      0.9548
+     ],
+     [
+      0.501,
+      0.9527
+     ],
+     [
+      0.5,
+      0.9548
+     ],
+     [
+      0.5,
+      0.9526
+     ],
+     [
+      0.5,
+      0.9526
+     ]
+    ],
+    "renderHeights": [
+     0.9177,
+     0.9791,
+     0.9839,
+     0.9387,
+     0.9557,
+     0.9387,
+     0.9839,
+     0.9791
+    ],
+    "barHeights": [
+     1.0897,
+     1.0213,
+     1.0164,
+     1.0653,
+     1.0464,
+     1.0653,
+     1.0164,
+     1.0213
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-forestBear-ne-walk8",
+   "file": "assets/enemies/walk8/forestBear-ne.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · เดิน 8 จังหวะ · NE",
+   "enemy": "forestBear",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.499,
+    0.9529
+   ],
+   "barHeight": 1.0913,
+   "renderHeight": 0.9163,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     52,
+     52,
+     52,
+     52,
+     52,
+     52,
+     52,
+     52
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.499,
+      0.9529
+     ],
+     [
+      0.5,
+      0.9527
+     ],
+     [
+      0.5,
+      0.9524
+     ],
+     [
+      0.5,
+      0.9548
+     ],
+     [
+      0.499,
+      0.9507
+     ],
+     [
+      0.5,
+      0.9548
+     ],
+     [
+      0.5,
+      0.9524
+     ],
+     [
+      0.5,
+      0.9527
+     ]
+    ],
+    "renderHeights": [
+     0.9163,
+     0.9543,
+     1.0102,
+     0.9318,
+     0.9724,
+     0.9318,
+     1.0102,
+     0.9543
+    ],
+    "barHeights": [
+     1.0913,
+     1.0479,
+     0.9899,
+     1.0732,
+     1.0284,
+     1.0732,
+     0.9899,
+     1.0479
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-iceStag-se-walk8",
+   "file": "assets/enemies/walk8/iceStag-se.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · เดิน 8 จังหวะ · SE",
+   "enemy": "iceStag",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5003,
+    0.9505
+   ],
+   "barHeight": 0.997,
+   "renderHeight": 1.003,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5003,
+      0.9505
+     ],
+     [
+      0.4994,
+      0.9522
+     ],
+     [
+      0.5004,
+      0.9541
+     ],
+     [
+      0.4994,
+      0.952
+     ],
+     [
+      0.5004,
+      0.9521
+     ],
+     [
+      0.4994,
+      0.952
+     ],
+     [
+      0.5004,
+      0.9541
+     ],
+     [
+      0.4994,
+      0.9522
+     ]
+    ],
+    "renderHeights": [
+     1.003,
+     1.0662,
+     1.0596,
+     1.0892,
+     1.0665,
+     1.0892,
+     1.0596,
+     1.0662
+    ],
+    "barHeights": [
+     0.997,
+     0.9379,
+     0.9438,
+     0.9181,
+     0.9376,
+     0.9181,
+     0.9438,
+     0.9379
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-iceStag-ne-walk8",
+   "file": "assets/enemies/walk8/iceStag-ne.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · เดิน 8 จังหวะ · NE",
+   "enemy": "iceStag",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5003,
+    0.9504
+   ],
+   "barHeight": 0.9721,
+   "renderHeight": 1.0287,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43,
+     43
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5003,
+      0.9504
+     ],
+     [
+      0.4994,
+      0.952
+     ],
+     [
+      0.4994,
+      0.9541
+     ],
+     [
+      0.4994,
+      0.952
+     ],
+     [
+      0.5004,
+      0.9502
+     ],
+     [
+      0.4994,
+      0.952
+     ],
+     [
+      0.4994,
+      0.9541
+     ],
+     [
+      0.4994,
+      0.952
+     ]
+    ],
+    "renderHeights": [
+     1.0287,
+     1.0893,
+     1.0595,
+     1.0912,
+     1.0625,
+     1.0912,
+     1.0595,
+     1.0893
+    ],
+    "barHeights": [
+     0.9721,
+     0.918,
+     0.9438,
+     0.9164,
+     0.9412,
+     0.9164,
+     0.9438,
+     0.918
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-thornHog-se-walk8",
+   "file": "assets/enemies/walk8/thornHog-se.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · เดิน 8 จังหวะ · SE",
+   "enemy": "thornHog",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9549
+   ],
+   "barHeight": 1.8312,
+   "renderHeight": 0.5461,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5,
+      0.9549
+     ],
+     [
+      0.499,
+      0.9549
+     ],
+     [
+      0.501,
+      0.9581
+     ],
+     [
+      0.501,
+      0.9545
+     ],
+     [
+      0.501,
+      0.9545
+     ],
+     [
+      0.501,
+      0.9545
+     ],
+     [
+      0.501,
+      0.9581
+     ],
+     [
+      0.499,
+      0.9549
+     ]
+    ],
+    "renderHeights": [
+     0.5461,
+     0.5415,
+     0.5865,
+     0.5656,
+     0.5691,
+     0.5656,
+     0.5865,
+     0.5415
+    ],
+    "barHeights": [
+     1.8312,
+     1.8467,
+     1.705,
+     1.768,
+     1.7572,
+     1.768,
+     1.705,
+     1.8467
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-thornHog-ne-walk8",
+   "file": "assets/enemies/walk8/thornHog-ne.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · เดิน 8 จังหวะ · NE",
+   "enemy": "thornHog",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4988,
+    0.9551
+   ],
+   "barHeight": 1.8808,
+   "renderHeight": 0.5317,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.4988,
+      0.9551
+     ],
+     [
+      0.4978,
+      0.9554
+     ],
+     [
+      0.4989,
+      0.9583
+     ],
+     [
+      0.4969,
+      0.9524
+     ],
+     [
+      0.4988,
+      0.9548
+     ],
+     [
+      0.4969,
+      0.9524
+     ],
+     [
+      0.4989,
+      0.9583
+     ],
+     [
+      0.4978,
+      0.9554
+     ]
+    ],
+    "renderHeights": [
+     0.5317,
+     0.5175,
+     0.5734,
+     0.5736,
+     0.5515,
+     0.5736,
+     0.5734,
+     0.5175
+    ],
+    "barHeights": [
+     1.8808,
+     1.9324,
+     1.744,
+     1.7434,
+     1.8132,
+     1.7434,
+     1.744,
+     1.9324
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-swampCroc-se-walk8",
+   "file": "assets/enemies/walk8/swampCroc-se.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · เดิน 8 จังหวะ · SE",
+   "enemy": "swampCroc",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9512
+   ],
+   "barHeight": 1.1247,
+   "renderHeight": 0.8891,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5,
+      0.9512
+     ],
+     [
+      0.5,
+      0.9529
+     ],
+     [
+      0.501,
+      0.9548
+     ],
+     [
+      0.499,
+      0.9529
+     ],
+     [
+      0.5,
+      0.951
+     ],
+     [
+      0.499,
+      0.9529
+     ],
+     [
+      0.501,
+      0.9548
+     ],
+     [
+      0.5,
+      0.9529
+     ]
+    ],
+    "renderHeights": [
+     0.8891,
+     0.9247,
+     0.9414,
+     0.9201,
+     0.9138,
+     0.9201,
+     0.9414,
+     0.9247
+    ],
+    "barHeights": [
+     1.1247,
+     1.0814,
+     1.0622,
+     1.0868,
+     1.0943,
+     1.0868,
+     1.0622,
+     1.0814
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-swampCroc-ne-walk8",
+   "file": "assets/enemies/walk8/swampCroc-ne.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · เดิน 8 จังหวะ · NE",
+   "enemy": "swampCroc",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4983,
+    0.9532
+   ],
+   "barHeight": 1.1305,
+   "renderHeight": 0.8846,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.4983,
+      0.9532
+     ],
+     [
+      0.4993,
+      0.953
+     ],
+     [
+      0.5002,
+      0.9551
+     ],
+     [
+      0.4983,
+      0.9529
+     ],
+     [
+      0.4983,
+      0.9511
+     ],
+     [
+      0.4983,
+      0.9529
+     ],
+     [
+      0.5002,
+      0.9551
+     ],
+     [
+      0.4993,
+      0.953
+     ]
+    ],
+    "renderHeights": [
+     0.8846,
+     0.9072,
+     0.8846,
+     0.9201,
+     0.9009,
+     0.9201,
+     0.8846,
+     0.9072
+    ],
+    "barHeights": [
+     1.1305,
+     1.1023,
+     1.1305,
+     1.0868,
+     1.11,
+     1.0868,
+     1.1305,
+     1.1023
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-leech-se-walk8",
+   "file": "assets/enemies/walk8/leech-se.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · เดิน 8 จังหวะ · SE",
+   "enemy": "leech",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4982,
+    0.9517
+   ],
+   "barHeight": 1.2317,
+   "renderHeight": 0.8119,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     58,
+     58,
+     58,
+     58,
+     58,
+     58,
+     58,
+     58
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.4982,
+      0.9517
+     ],
+     [
+      0.4992,
+      0.9539
+     ],
+     [
+      0.5002,
+      0.9556
+     ],
+     [
+      0.4982,
+      0.9522
+     ],
+     [
+      0.5011,
+      0.952
+     ],
+     [
+      0.4982,
+      0.9522
+     ],
+     [
+      0.5002,
+      0.9556
+     ],
+     [
+      0.4992,
+      0.9539
+     ]
+    ],
+    "renderHeights": [
+     0.8119,
+     0.7845,
+     0.8119,
+     0.7564,
+     0.7791,
+     0.7564,
+     0.8119,
+     0.7845
+    ],
+    "barHeights": [
+     1.2317,
+     1.2747,
+     1.2317,
+     1.3221,
+     1.2835,
+     1.3221,
+     1.2317,
+     1.2747
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-leech-ne-walk8",
+   "file": "assets/enemies/walk8/leech-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · เดิน 8 จังหวะ · NE",
+   "enemy": "leech",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5002,
+    0.9515
+   ],
+   "barHeight": 1.1879,
+   "renderHeight": 0.8418,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     58,
+     58,
+     58,
+     58,
+     58,
+     58,
+     58,
+     58
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.5002,
+      0.9515
+     ],
+     [
+      0.4983,
+      0.9532
+     ],
+     [
+      0.4992,
+      0.9556
+     ],
+     [
+      0.4992,
+      0.9535
+     ],
+     [
+      0.4992,
+      0.9521
+     ],
+     [
+      0.4992,
+      0.9535
+     ],
+     [
+      0.4992,
+      0.9556
+     ],
+     [
+      0.4983,
+      0.9532
+     ]
+    ],
+    "renderHeights": [
+     0.8418,
+     0.8849,
+     0.8146,
+     0.8377,
+     0.766,
+     0.8377,
+     0.8146,
+     0.8849
+    ],
+    "barHeights": [
+     1.1879,
+     1.1301,
+     1.2276,
+     1.1937,
+     1.3055,
+     1.1937,
+     1.2276,
+     1.1301
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-sandCrab-se-walk8",
+   "file": "assets/enemies/walk8/sandCrab-se.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · เดิน 8 จังหวะ · SE",
+   "enemy": "sandCrab",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4992,
+    0.9516
+   ],
+   "barHeight": 1.2157,
+   "renderHeight": 0.8226,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     36,
+     36,
+     36,
+     36,
+     36,
+     36,
+     36,
+     36
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.4992,
+      0.9516
+     ],
+     [
+      0.4993,
+      0.9531
+     ],
+     [
+      0.4992,
+      0.9556
+     ],
+     [
+      0.4992,
+      0.9534
+     ],
+     [
+      0.5002,
+      0.9535
+     ],
+     [
+      0.4992,
+      0.9534
+     ],
+     [
+      0.4992,
+      0.9556
+     ],
+     [
+      0.4993,
+      0.9531
+     ]
+    ],
+    "renderHeights": [
+     0.8226,
+     0.898,
+     0.8199,
+     0.8437,
+     0.8289,
+     0.8437,
+     0.8199,
+     0.898
+    ],
+    "barHeights": [
+     1.2157,
+     1.1136,
+     1.2197,
+     1.1853,
+     1.2064,
+     1.1853,
+     1.2197,
+     1.1136
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-sandCrab-ne-walk8",
+   "file": "assets/enemies/walk8/sandCrab-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · เดิน 8 จังหวะ · NE",
+   "enemy": "sandCrab",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9523
+   ],
+   "barHeight": 1.3434,
+   "renderHeight": 0.7444,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     36,
+     36,
+     36,
+     36,
+     36,
+     36,
+     36,
+     36
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.501,
+      0.9523
+     ],
+     [
+      0.499,
+      0.9536
+     ],
+     [
+      0.501,
+      0.9565
+     ],
+     [
+      0.5,
+      0.9539
+     ],
+     [
+      0.5,
+      0.9522
+     ],
+     [
+      0.5,
+      0.9539
+     ],
+     [
+      0.501,
+      0.9565
+     ],
+     [
+      0.499,
+      0.9536
+     ]
+    ],
+    "renderHeights": [
+     0.7444,
+     0.8216,
+     0.7148,
+     0.7864,
+     0.7616,
+     0.7864,
+     0.7148,
+     0.8216
+    ],
+    "barHeights": [
+     1.3434,
+     1.2171,
+     1.399,
+     1.2716,
+     1.313,
+     1.2716,
+     1.399,
+     1.2171
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-sandCentipede-se-walk8",
+   "file": "assets/enemies/walk8/sandCentipede-se.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · เดิน 8 จังหวะ · SE",
+   "enemy": "sandCentipede",
+   "view": "SE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4998,
+    0.9566
+   ],
+   "barHeight": 1.7889,
+   "renderHeight": 0.559,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.4998,
+      0.9566
+     ],
+     [
+      0.4987,
+      0.9556
+     ],
+     [
+      0.4998,
+      0.9585
+     ],
+     [
+      0.4977,
+      0.9557
+     ],
+     [
+      0.4998,
+      0.9547
+     ],
+     [
+      0.4977,
+      0.9557
+     ],
+     [
+      0.4998,
+      0.9585
+     ],
+     [
+      0.4987,
+      0.9556
+     ]
+    ],
+    "renderHeights": [
+     0.559,
+     0.5059,
+     0.5641,
+     0.5037,
+     0.5564,
+     0.5037,
+     0.5641,
+     0.5059
+    ],
+    "barHeights": [
+     1.7889,
+     1.9767,
+     1.7727,
+     1.9853,
+     1.7973,
+     1.9853,
+     1.7727,
+     1.9767
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
+  },
+  {
+   "id": "enemy-anim-sandCentipede-ne-walk8",
+   "file": "assets/enemies/walk8/sandCentipede-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · เดิน 8 จังหวะ · NE",
+   "enemy": "sandCentipede",
+   "view": "NE",
+   "pose": "walk8",
+   "size": [
+    2048,
+    1024
+   ],
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4999,
+    0.9542
+   ],
+   "barHeight": 1.7117,
+   "renderHeight": 0.5842,
+   "animation": {
+    "columns": 4,
+    "rows": 2,
+    "frames": 8,
+    "timings": [
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38,
+     38
+    ],
+    "loop": true,
+    "pivots": [
+     [
+      0.4999,
+      0.9542
+     ],
+     [
+      0.4987,
+      0.9554
+     ],
+     [
+      0.4989,
+      0.9584
+     ],
+     [
+      0.4987,
+      0.9555
+     ],
+     [
+      0.4998,
+      0.9546
+     ],
+     [
+      0.4987,
+      0.9555
+     ],
+     [
+      0.4989,
+      0.9584
+     ],
+     [
+      0.4987,
+      0.9554
+     ]
+    ],
+    "renderHeights": [
+     0.5842,
+     0.5158,
+     0.5685,
+     0.5138,
+     0.5621,
+     0.5138,
+     0.5685,
+     0.5158
+    ],
+    "barHeights": [
+     1.7117,
+     1.9387,
+     1.759,
+     1.9463,
+     1.779,
+     1.9463,
+     1.759,
+     1.9387
+    ]
+   },
+   "status": "final",
+   "artRevision": "v98.1741"
   }
  ],
  "studioReviews": {
