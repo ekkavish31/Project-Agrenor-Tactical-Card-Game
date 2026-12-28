@@ -1,77 +1,89 @@
-"""The war crest of the Warriors (brow guard with a nose piece, cheek guard, comb of red bristles), drawn by code, and the brush (Art) that breastplate.py uses too.
-Used by companion-wear.py. Points are px on the standing picture (384 px): band = from the far temple past the ear, comb = from the brow over the crown.
-On the head because it never bends; shoulders, back, waist and horns were tried and refused (28 Dec 2026)."""
+"""The Warriors' brow guard, and the brush that breastplate.py uses too. Used by companion-wear.py.
+The metal is cut from the painted armours of the item cards (assets/cards/item, 900 px) and bent onto the standing picture (384 px),
+because plates drawn by code looked flat next to the characters. On the head because it never bends:
+shoulders, back, waist, horns and a red comb were tried and refused (28 Dec 2026)."""
+import os
 import cv2
 import numpy as np
 from PIL import Image
-from scipy.interpolate import PchipInterpolator
-from scipy.spatial import cKDTree
-C=lambda *a:np.array(a,np.float32);K=6                                 # drawn 6 times larger
-rng=np.random.default_rng(3);NOISE=cv2.GaussianBlur(rng.normal(size=(1200,1200)).astype(np.float32),(0,0),3);NOISE/=NOISE.std()
-INK=C(38,26,24)
-STY={'steel':dict(hi=C(214,205,200),mid=C(134,122,120),lo=C(56,46,50),rim=C(186,140,78),rimlo=C(84,54,30)),
-     'iron':dict(hi=C(176,166,164),mid=C(92,82,84),lo=C(38,31,35),rim=C(200,148,84),rimlo=C(90,54,30)),
-     'leather':dict(hi=C(204,142,96),mid=C(124,74,48),lo=C(50,29,24),rim=C(222,176,104),rimlo=C(104,66,34))}
-STY['gold']=dict(hi=C(255,226,150),mid=C(196,142,70),lo=C(86,52,28),rim=C(230,190,120),rimlo=C(110,70,34))
-STY['blue']=dict(hi=C(150,196,226),mid=C(62,104,150),lo=C(26,40,72),rim=C(206,164,92),rimlo=C(112,76,38))
-STY['red']=dict(hi=C(232,120,96),mid=C(168,46,42),lo=C(74,20,26),rim=C(206,164,92),rimlo=C(112,76,38))
-def smooth(P,n=160):
-  P=np.array(P,float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];I=PchipInterpolator
-  u=np.linspace(0,t[-1],n);return np.c_[I(t,P[:,0])(u),I(t,P[:,1])(u)]
-def ramp(st,s):s=np.clip(s,0,1.1)[...,None];return np.where(s<.55,st['lo']+(st['mid']-st['lo'])*s/.55,st['mid']+(st['hi']-st['mid'])*np.clip((s-.55)/.45,0,1))
+K = 6                                                                 # drawn 6 times larger
+A = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')) + '/assets/cards/item/'
+INK = np.array([30, 20, 20], np.float32)
+
+def bend(src, dst, soft=400):
+  """a smooth map that takes src to dst (thin plate, softened so that a mark read 1 px wrong makes no dent)"""
+  s, t = np.array(src, float), np.array(dst, float); n = len(s); r = np.hypot(*(s[:, None] - s[None]).transpose(2, 0, 1)); U = np.where(r > 0, r * r * np.log(r + 1e-9), 0) + np.eye(n) * soft
+  Q = np.c_[np.ones(n), s]; M = np.zeros((n + 3, n + 3)); M[:n, :n] = U; M[:n, n:] = Q; M[n:, :n] = Q.T; c = np.linalg.solve(M, np.r_[t, np.zeros((3, 2))])
+  def f(X, Y):
+    o = c[n] + X[..., None] * c[n + 1] + Y[..., None] * c[n + 2]
+    for i in range(n):
+      q = (X - s[i, 0]) ** 2 + (Y - s[i, 1]) ** 2; o = o + (.5 * q * np.log(q + 1e-9))[..., None] * c[i]
+    return o
+  return f
+
+def metal(name, bright=1.1, lift=74, inlay=None, leather=()):
+  """a painted armour with its big shapes stressed, because on a figure it is seven times smaller: warm grey steel, inlay = colour that
+  replaces its light lines, leather = outlines of its straps, which stay brown (their buckles do not)"""
+  a = np.array(Image.open(A + name + '.webp').convert('RGB').resize((900, 900), 3)).astype(np.float32); line = np.clip((a[..., 2] - a[..., 0] - 26) / 24, 0, 1)
+  g = a.mean(-1, keepdims=True); d = cv2.GaussianBlur(g, (0, 0), 2.2)[..., None]; g = d + (d - cv2.GaussianBlur(d, (0, 0), 14)[..., None]) * .75; g = np.clip((g - 58) * bright + lift, 0, 400); g = np.where(g > 170, 170 + (g - 170) * .45, g)
+  t = np.clip(g / 235, 0, 1); a = np.array([26, 21, 24]) * (1 - t) ** 2 + 2 * t * (1 - t) * np.array([112, 102, 102]) + t ** 2 * np.array([240, 232, 220])
+  b = np.clip(g / 190, 0, 1.2); h = np.zeros((900, 900), np.uint8)
+  for q in leather: cv2.fillPoly(h, [np.array(q, np.int32)], 1)
+  h = cv2.GaussianBlur(h * (cv2.GaussianBlur(g, (0, 0), 2) < 165).astype(np.float32), (0, 0), 2)[..., None]; a = a * (1 - h) + np.array([176, 104, 62]) * b * h
+  if inlay:
+    w = cv2.dilate(cv2.morphologyEx(line, cv2.MORPH_OPEN, np.ones((3, 3))), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))); w = cv2.GaussianBlur(w, (0, 0), 1.5)[..., None]; e = np.clip(cv2.GaussianBlur(w, (0, 0), 4)[..., None] * 1.6, 0, 1)
+    a = a * (1 - .5 * e * (1 - w)); a = a * (1 - w) + np.array(inlay, np.float32) * (.72 + .28 * np.clip(b, 0, 1)) * w
+  return a.astype(np.float32)
+
 class Art:
-  def new(s,box):s.box=box;x0,y0,x1,y1=box;s.o=np.zeros(((y1-y0)*K,(x1-x0)*K,4),np.float32);yy,xx=np.mgrid[:s.o.shape[0],:s.o.shape[1]].astype(np.float32);s.X=(xx+.5)/K+x0;s.Y=(yy+.5)/K+y0;s.T=cv2.resize(NOISE[:600,:600],(s.o.shape[1],s.o.shape[0]));return s
-  def put(s,m,c):m=np.clip(m,0,1)[...,None];s.o[...,:3]=s.o[...,:3]*(1-m)+c*m;s.o[...,3:]=s.o[...,3:]*(1-m)+m
-  def strip(s,P,w,sty,rim=0,taper=None,rings=0,light=-.35):
-    """a band along the curve P, w wide (taper = width at the ends)"""
-    q=smooth(P);n=len(q)
-    D,I=cKDTree(q).query(np.c_[s.X.ravel(),s.Y.ravel()]);D=D.reshape(s.X.shape);I=I.reshape(s.X.shape)
-    t=np.gradient(q,axis=0);t/=np.hypot(*t.T)[:,None];nx,ny=-t[:,1],t[:,0];sg=(s.X-q[I,0])*nx[I]+(s.Y-q[I,1])*ny[I];f=I/(n-1)
-    ww=np.interp(f,np.linspace(0,1,len(taper)),taper)/2 if taper else np.full_like(f,w/2)
-    al=(s.X-q[I,0])*t[I,0]+(s.Y-q[I,1])*t[I,1];end=((I==0)|(I==n-1))*np.abs(al);e=ww-np.abs(sg);m0=np.minimum(e,.4-end);u=sg/np.maximum(ww,.1)
-    m=m0*K/1.5+.5;sh=.78-.62*(u-light)**2+s.T*.03-.35*np.clip(f-.75,0,1)*2-.25*np.clip(.2-f,0,1)*3;st=STY[sty];c=ramp(st,sh+.3*np.exp(-((u-light)/.18)**2))
-    if rings:c=c*(1-.28*(np.sin(f*rings*6.28)>.72)[...,None])
-    if rim:r=np.clip((rim-e)*3,0,1)[...,None];c=c*(1-r)+ramp(STY['gold'],.5+.35*(-u))*r
-    k=np.clip(1.15-e,0,1)[...,None];k=np.maximum(k,.55*np.clip(1-np.abs(e-rim)/.45,0,1)[...,None]*(rim>0));c=c*(1-k)+INK*k;s.put(m,c)
-  def plate(s,P,sty,rim=1.8,curve=True,lit=(-.5,-.6)):
-    Q=smooth(list(P)+[P[0]],240) if curve else np.array(P,float);x0,y0=s.box[:2];M=np.zeros(s.X.shape,np.uint8);cv2.fillPoly(M,[np.round((Q-[x0,y0])*K).astype(np.int32)],255)
-    e=cv2.distanceTransform(M,cv2.DIST_L2,5)/K;c0=Q.mean(0);R=np.abs(Q-c0).max(0);u=(s.X-c0[0])/R[0];v=(s.Y-c0[1])/R[1]
-    st=STY[sty];g=np.exp(-((u-lit[0]*.6)**2+(v-lit[1]*.6)**2)/.12);c=ramp(st,.62+.28*(u*lit[0]+v*lit[1])+.32*g+s.T*.03)
-    if rim:r=np.clip((rim-e)*3,0,1)[...,None];c=c*(1-r)+ramp(STY['gold'],.6+.3*(u*lit[0]+v*lit[1]))*r
-    k=np.clip(1.1-e,0,1)[...,None];k=np.maximum(k,.6*np.clip(1-np.abs(e-rim-.2)/.4,0,1)[...,None]*(rim>0));c=c*(1-k)+INK*k;s.put(cv2.GaussianBlur(M,(0,0),1.2).astype(np.float32)/255*1.0,c)
-  def dot(s,x,y,r,sty='gold'):s.plate([(x+r*np.cos(a),y+r*np.sin(a)) for a in np.linspace(0,6.28,12,endpoint=False)],sty,rim=0)
-  def comb(s,P,h,both=False,n=46,w=1.9,lean=.35):
-    """red bristles h long standing on the line P (both = seen from behind, they part to the two sides)"""
-    q=smooth(P,n);t=np.gradient(q,axis=0);t/=np.hypot(*t.T)[:,None];nr=np.c_[t[:,1],-t[:,0]];r=np.random.default_rng(5);x0,y0=s.box[:2]
-    H=h*np.sin(np.linspace(.32,2.95,n))**.45*(1+r.normal(size=n)*.07);M=np.zeros(s.X.shape,np.uint8);col=np.zeros((*s.X.shape,3),np.float32)
-    for g in((1,-1) if both else (1,)):
-      for i in list(range(0,n,2))+list(range(1,n,2)):
-        a=q[i];b=a+nr[i]*H[i]*g+t[i]*H[i]*lean;p=np.array([a-t[i]*w,a+(b-a)*.6-t[i]*w*.8,b,a+(b-a)*.6+t[i]*w*.8,a+t[i]*w])
-        z=np.round((p-[x0,y0])*K).astype(np.int32);l,u=np.maximum(z.min(0),0);R,B=z.max(0)+1;W=np.s_[u:B,l:R];L=np.zeros(M[W].shape,np.uint8);cv2.fillPoly(L,[z-[l,u]],1)
-        X,Y=s.X[W]-a[0],s.Y[W]-a[1];d=(X*(b-a)[0]+Y*(b-a)[1])/((b-a)**2).sum();c=ramp(STY['red'],.3+.55*np.clip(d,0,1)+(.12 if i%2 else -.1)-.1*nr[i][0]*g)
-        c=c*(1-.3*np.clip((X*t[i][0]+Y*t[i][1])/w,0,1))[...,None];col[W][L>0]=c[L>0];M[W][L>0]=255
-    e=cv2.distanceTransform(M,cv2.DIST_L2,5)/K;k=np.clip(1.2-e,0,1)[...,None];s.put(cv2.GaussianBlur(M,(0,0),1.2).astype(np.float32)/255,col*(1-k)+C(60,16,22)*k)
+  def __init__(s, box):
+    s.box = x0, y0, x1, y1 = box; s.o = np.zeros(((y1 - y0) * K, (x1 - x0) * K, 4), np.float32)              # premultiplied
+    yy, xx = np.mgrid[:s.o.shape[0], :s.o.shape[1]].astype(np.float32); s.X, s.Y = (xx + .5) / K + x0, (yy + .5) / K + y0
+  def put(s, c, m):
+    m = np.clip(m, 0, 1)[..., None]; s.o[..., :3] = s.o[..., :3] * (1 - m) + c * m; s.o[..., 3:] = s.o[..., 3:] * (1 - m) + m
+  def cut(s, art, outline, pairs, edge=1.1, rim=None, light=None):
+    """a piece of the painted armour inside outline (art px), bent by pairs of points (art px -> picture px), with an ink edge"""
+    f = bend([b for _, b in pairs], [a for a, _ in pairs], .5); p = f(s.X, s.Y).astype(np.float32); M = np.zeros(art.shape[:2], np.uint8); cv2.fillPoly(M, [np.round(np.array(outline)).astype(np.int32)], 255, cv2.LINE_AA)
+    c = cv2.remap(art, p[..., 0], p[..., 1], cv2.INTER_LINEAR); s.lay(c, cv2.remap(M.astype(np.float32) / 255, p[..., 0], p[..., 1], cv2.INTER_LINEAR), edge, rim, light)
+  def strip(s, art, quad, P, w, turns=1, edge=1.1, rim=None):
+    """a band along the curve P, w = its width at even steps, filled with the four-cornered piece quad of the art, turns times"""
+    from scipy.interpolate import PchipInterpolator; from scipy.spatial import cKDTree
+    P = np.array(P, float); t = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; u = np.linspace(0, t[-1], 200); q = np.c_[PchipInterpolator(t, P[:, 0])(u), PchipInterpolator(t, P[:, 1])(u)]
+    _, I = cKDTree(q).query(np.c_[s.X.ravel(), s.Y.ravel()]); I = I.reshape(s.X.shape); d = np.gradient(q, axis=0); d /= np.hypot(*d.T)[:, None]; dx, dy = s.X - q[I, 0], s.Y - q[I, 1]
+    v = dy * d[I, 0] - dx * d[I, 1]; al = np.abs(dx * d[I, 0] + dy * d[I, 1]); h = np.interp(I / 199, np.linspace(0, 1, len(w)), w) / 2; m = np.clip(np.minimum(h - np.abs(v), np.where((I == 0) | (I == 199), .3 - al, 9)) * K / 1.5 + .5, 0, 1)
+    f = I / 199 * turns; f = np.abs((f + 1) % 2 - 1)[..., None]; g = np.clip(v / h, -1, 1)[..., None] / 2 + .5; a, b, c, e = np.array(quad, np.float32); p = ((a * (1 - f) + b * f) * (1 - g) + (e * (1 - f) + c * f) * g).astype(np.float32)
+    s.lay(cv2.remap(art, p[..., 0], p[..., 1], cv2.INTER_LINEAR) * (1.12 - .5 * (g - .4) ** 2 * 2), m, edge, rim)
+  def lay(s, c, m, edge, rim=None, light=None):
+    e = cv2.distanceTransform((m > .5).astype(np.uint8), cv2.DIST_L2, 5) / K
+    if light is not None: c = np.clip(c * light[..., None], 0, 255)
+    if rim is not None:                                               # a worn metal rim inside the ink: lit above, dark below
+      r = np.clip(1 - np.abs(e - edge - .75) / .75, 0, 1)[..., None]; gy = cv2.Sobel(cv2.GaussianBlur(e, (0, 0), 4), cv2.CV_32F, 0, 1, ksize=5); lit = np.clip(.75 + .4 * np.sign(gy) * np.clip(np.abs(gy) * 3, 0, 1), .4, 1.2)[..., None]; c = c * (1 - r) + np.clip(np.array(rim) * lit, 0, 255) * r
+    k = np.clip(edge + .25 - e, 0, 1)[..., None]; s.put(c * (1 - k) + INK * k, m)
+  def dot(s, x, y, r, col=(226, 176, 98)):
+    d = np.hypot(s.X - x, s.Y - y); l = np.clip(1.15 - np.hypot(s.X - x + r * .35, s.Y - y + r * .35) / r * .7, .35, 1.25)[..., None]; k = np.clip((d - r + .8) / .5, 0, 1)[..., None]; s.put(np.clip(np.array(col) * l, 0, 255) * (1 - k) + INK * k, np.clip((r - d) * K / 2 + .5, 0, 1))
   def done(s):
     """the picture, and where its corner lies"""
-    o=s.o;q=np.concatenate([o[...,:3]*o[...,3:],o[...,3:]],-1);x0,y0,x1,y1=s.box;q=cv2.resize(q,(x1-x0,y1-y0),interpolation=cv2.INTER_AREA);a=q[...,3:]
-    im=Image.fromarray(np.concatenate([np.clip(q[...,:3]/np.maximum(a,1e-4),0,255)*(a>0),a*255],-1).astype(np.uint8));b=im.getbbox();return im.crop(b),(x0+b[0],y0+b[1])
-BROW=[(-15,2),(-11,-6),(-3,-5),(0,-12),(4,-5),(13,-5),(20,3),(10,5),(4,6),(1.5,17),(-2,17),(-3,6),(-9,7)]
-CREST={
-  'sigrid':dict(metal='iron',
-    sw=dict(band=[(150,48),(155,42),(163,38.5),(176,40),(192,46.5),(204,53),(211,59)],brow=(165,41),cheek=[(191,50),(203,54),(204,62),(196,71),(189,76),(190,64)],comb=[(168,34),(172,24),(180,16),(191,13),(203,16),(212,25)]),
-    ne=dict(band=[(184,74),(198,73),(212,66.5),(222,57),(228,49)],comb=[(214,19),(203,20),(192,27),(183,38),(177,51),(175,66)])),
-  'kier':dict(metal='steel',
-    sw=dict(band=[(157,98),(165,93),(179,89.5),(194,91),(205,96),(213,103)],brow=(176,93),cheek=[(194,95),(206,98),(208,106),(202,115),(194,122),(195,109)],comb=[(178,86),(180,76),(186,68),(195,64),(205,67),(212,76)]),
-    ne=dict(band=[(172,122),(188,125),(200,123),(212,117),(221,109),(226,102)],comb=[(215,71),(204,71),(193,77),(184,88),(179,100),(177,113)]))}
-def crests():
+    x0, y0, x1, y1 = s.box; q = cv2.resize(s.o, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA); a = q[..., 3:]
+    im = Image.fromarray(np.concatenate([np.clip(q[..., :3] / np.maximum(a, 1e-4), 0, 255) * (a > 0), a * 255], -1).round().astype(np.uint8)); b = im.getbbox(); return im.crop(b), (x0 + b[0], y0 + b[1])
+
+# on packPlate: the plate with the knotwork, and a plain plate
+KNOT = [(330, 662), (400, 705), (470, 738), (540, 705), (610, 662), (632, 770), (552, 812), (470, 878), (390, 812), (308, 770)]
+KNOT_AT = [(330, 662), (470, 738), (610, 662), (632, 770), (552, 812), (470, 878), (390, 812), (308, 770)]
+HALF = [(488, 756), (592, 694), (612, 758), (488, 842)]
+PLAIN = [(476, 622), (540, 592), (606, 560), (604, 652), (540, 692), (476, 736)]
+PLAIN_AT = [(476, 622), (606, 560), (604, 652), (476, 736)]
+BAND = [(350, 565), (590, 565), (590, 615), (350, 615)]
+GUARD = {                                                             # brow = where KNOT_AT lies: the far temple, the middle, the near temple, then back along the lower edge
+  'sigrid': dict(
+    sw=dict(brow=[(149, 31), (165, 38), (212, 30), (207, 49), (185, 48.5), (165.5, 59), (157, 50), (150, 48)], cheek=[(190, 51), (207, 50), (204, 65), (189, 77)], band=[(200, 47), (208, 51), (215, 58)], hinge=(200, 53)),
+    ne=dict(band=[(181, 74), (197, 73), (211, 66.5), (221, 57), (229, 45)], w=(7, 12, 14, 15, 13))),
+  'kier': dict(
+    sw=dict(brow=[(154, 82), (175, 89), (219, 81), (213, 99), (189, 99.5), (174.5, 110), (166, 102), (156, 100)], cheek=[(194, 100), (211, 99), (207, 114), (193, 125)], band=[(206, 96), (213, 100), (219, 107)], hinge=(205, 102)),
+    ne=dict(band=[(170, 121), (187, 124), (200, 122), (212, 116), (221, 108), (227, 98)], w=(7, 12, 14, 15, 13)))}
+def guards():
   """(who, 'sw' | 'ne') -> (picture, its corner on the standing picture)"""
-  o={}
-  for k,e in CREST.items():
-    m=e['metal']
-    for d in('sw','ne'):
-      p=e[d];a=Art().new((120,-30,260,150));a.comb(p['comb'],16 if d=='sw' else 10,d=='ne')
-      a.strip(p['comb'],0,m if d=='sw' else 'red',rim=1.1 if d=='sw' else 0,taper=(4,5.5,5.5,5.5,4) if d=='sw' else (3,4.5,4.5,4.5,3))
-      a.strip(p['band'],0,m,rim=1.8,taper=(4,8,10,10,10,8,4))
-      if d=='sw':a.plate(p['cheek'],m,rim=1.7);a.plate([(p['brow'][0]+u,p['brow'][1]+v) for u,v in BROW],m,rim=1.7,curve=False)
-      a.dot(*p['band'][-2],2.4);o[k,d]=a.done()
+  p, o = metal('packPlate', 1.4, 86), {}; rim = (206, 158, 92)
+  for k, e in GUARD.items():
+    q = e['sw']; a = Art((130, 10, 240, 145)); a.strip(p, BAND, q['band'], (9, 8, 5), rim=rim); a.cut(p, PLAIN, list(zip(PLAIN_AT, q['cheek'])), rim=rim); a.cut(p, KNOT, list(zip(KNOT_AT, q['brow'])), rim=rim); a.dot(*q['hinge'], 2.4); o[k, 'sw'] = a.done()
+    q = e['ne']; a = Art((150, 10, 250, 145)); a.strip(p, HALF, q['band'], q['w'], turns=2, rim=rim); a.dot(*q['band'][-2], 2.2); o[k, 'ne'] = a.done()
   return o

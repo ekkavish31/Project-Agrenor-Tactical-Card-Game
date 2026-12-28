@@ -1,12 +1,11 @@
-"""Bram's steel breastplate with a shield, bent onto his vest picture by picture. Used by companion-wear.py.
+"""Bram's breastplate of layered steel with gold lines, bent onto his vest picture by picture. Used by companion-wear.py.
 The vest shows the same marks in every pose: its two buckles, the crossing of its straps, the two ends of its lower edge and the pit of the neck.
-MARKS holds them for each picture (px); the plate is drawn once on the standing picture and bent from its marks to the others,
+MARKS holds them for each picture (px); the plate (cut from a painted item armour) is laid once on the standing picture and bent from its marks to the others,
 then cut to the vest, so arms, sleeves and hands stay in front of it. Walking pictures take the marks of the standing one, moved with the chest."""
 import cv2
 import numpy as np
 from PIL import Image
-from head_gear import Art, INK, STY, ramp
-K = 6
+from head_gear import Art, INK, K, bend, metal
 #            left buckle    right buckle   crossing       lower left    lower right   neck
 MARKS = {
   'sw_idle': [(160.6, 104), (202.6, 104.7), (176.3, 117.4), (159, 151), (220, 151), (177, 100.6)],
@@ -42,36 +41,18 @@ MARKS = {
   'cast-ready-ne': [(156.6, 93.7), (189, 95.5), (168, 108.5), (160.6, 150.5), (212, 151), (190.4, 80)],
   'cast-release-ne': [(147, 88.8), (183.6, 93.6), (152.5, 110.4), (136, 145.6), (187.7, 145.6), (187.7, 75)],
 }
-FRONT = [(154, 108), (160, 103), (165, 104), (171, 108), (178, 110), (186, 107), (195, 102), (204, 103), (211, 111), (213, 124), (211, 137), (205, 145), (192, 149), (179, 152), (167, 149), (159, 142), (155, 130), (153, 118)]
-BACK = [(149, 100), (155, 94), (166, 90), (182, 90), (196, 94), (205, 103), (207, 118), (207, 133), (203, 143), (189, 147), (175, 148), (163, 145), (156, 134), (150, 119)]
-SHIELD = [(0, -8), (6, -6.5), (7, 0), (4, 6), (0, 9), (-4, 6), (-7, 0), (-6, -6.5)]
+# the plates on the painted armour xyrielMail (900 px): outline, and which points of it lie where on the standing picture
+FRONT = [(262, 108), (300, 92), (338, 148), (400, 155), (455, 168), (515, 155), (572, 148), (602, 92), (650, 108), (640, 185), (615, 262), (618, 345), (655, 350), (640, 400), (612, 458), (575, 462), (520, 482), (457, 526), (394, 482), (338, 462), (300, 458), (272, 400), (258, 350), (294, 345), (296, 262), (268, 185)]
+FRONT_AT = [((318, 198), (160.6, 104)), ((593, 198), (202.6, 104.7)), ((455, 168), (177, 102)), ((456, 375), (177.5, 133)), ((457, 526), (179, 153)), ((258, 350), (152, 128)), ((655, 350), (214, 128)), ((300, 458), (158, 143)), ((612, 458), (209, 144))]
+BACK = [(352, 182), (405, 192), (457, 214), (508, 192), (560, 182), (572, 262), (617, 262), (620, 345), (600, 372), (572, 462), (520, 482), (457, 526), (394, 482), (340, 462), (314, 372), (290, 345), (295, 262), (340, 262)]
+BACK_AT = [((352, 182), (158, 87)), ((560, 182), (193, 88)), ((457, 214), (176, 91)), ((295, 262), (149, 102)), ((617, 262), (205, 104)), ((456, 375), (174, 124)), ((457, 526), (174, 150)), ((340, 462), (158, 144)), ((572, 462), (200, 144))]
+STRAPS = [[(255, 108), (303, 88), (358, 232), (330, 258), (300, 240)], [(657, 108), (609, 88), (554, 232), (582, 258), (612, 240)]]
 BOX = (130, 70, 240, 170)
 
 def draw(d):
-  a = Art().new(BOX); P = FRONT if d == 'sw' else BACK
-  a.plate(P, 'steel', rim=2.6)
-  o = a.o; m = o[..., 3:] * np.clip((cv2.distanceTransform((o[..., 3] > .5).astype(np.uint8), cv2.DIST_L2, 5) / K - 2.6) * 2, 0, 1)[..., None]   # light and shade inside the rim
-  g = lambda x, y, r, q=1: np.exp(-(((a.X - x) / r) ** 2 + ((a.Y - y) / (r * q)) ** 2))
-  l = .5 * g(165, 114, 7) + .42 * g(195, 112, 9) + .22 * g(170, 144, 9, .4) - .42 * g(212, 134, 13, 1.3) - .3 * g(180, 153, 30, .3) - .16 * g(181, 116, 5, 2.2) - .2 * g(180, 139, 22, .16) if d == 'sw' else .45 * g(162, 104, 8) + .3 * g(188, 102, 9) - .45 * g(208, 128, 13, 1.6) - .3 * g(177, 149, 26, .3) + .2 * g(168, 128, 7, 1.6)
-  l = l[..., None] * m; o[..., :3] = np.where(l > 0, o[..., :3] + (np.array([250, 246, 240]) - o[..., :3]) * np.clip(l, 0, 1), o[..., :3] * (1 + l) + np.array([52, 44, 62]) * -l * .5)
-  x, y = (179, 128) if d == 'sw' else (176, 117)
-  if d == 'sw': a.strip([(160, 131), (168, 137), (178, 138), (190, 137), (203, 129)], 0, 'steel', taper=(.6, 2.2, 2.4, 2.2, .6))                 # the fold under the breast
-  else: a.strip([(180, 92), (177, 104), (175, 118), (175, 132), (176, 146)], 0, 'steel', taper=(1, 3, 3.4, 3, 1))                                # the spine
-  a.plate([(x + u * 1.55, y + v * 1.55) for u, v in SHIELD], 'blue', rim=2.8)
-  for p in ((160, 109), (206, 108), (208, 137), (163, 142)) if d == 'sw' else ((156, 100), (200, 101), (202, 137), (163, 138)): a.dot(*p, 1.7)
-  return a.o
+  a = Art(BOX); x = metal('xyrielMail', 1.12, 76, inlay=(250, 190, 84), leather=STRAPS); g = 1.16 - .34 * np.clip((a.X - 172) / 40, -.5, 1) ** 2 * np.sign(a.X - 172) - .1 * np.clip((a.Y - 120) / 30, -1, 1)
+  a.cut(x, *((FRONT, FRONT_AT) if d == 'sw' else (BACK, BACK_AT)), rim=(186, 168, 150), light=g.astype(np.float32)); return a.o
 ART = {}
-
-def bend(src, dst):
-  """a smooth map that takes src to dst (thin plate, softened so that a mark read 1 px wrong makes no dent)"""
-  s, t = np.array(src, float), np.array(dst, float); n = len(s); r = np.hypot(*(s[:, None] - s[None]).transpose(2, 0, 1)); U = np.where(r > 0, r * r * np.log(r + 1e-9), 0) + np.eye(n) * 400
-  Q = np.c_[np.ones(n), s]; A = np.zeros((n + 3, n + 3)); A[:n, :n] = U; A[:n, n:] = Q; A[n:, :n] = Q.T; c = np.linalg.solve(A, np.r_[t, np.zeros((3, 2))])
-  def f(X, Y):
-    o = c[n] + X[..., None] * c[n + 1] + Y[..., None] * c[n + 2]
-    for i in range(n):
-      q = (X - s[i, 0]) ** 2 + (Y - s[i, 1]) ** 2; o = o + (.5 * q * np.log(q + 1e-9))[..., None] * c[i]
-    return o
-  return f
 
 def vest(a):
   """1 on the brown vest, 0 on skin, sleeves, bracers and hands (their buckle-sized look-alikes on the vest are kept)"""
@@ -86,7 +67,7 @@ def plate(im, d, marks):
   if d not in ART: ART[d] = draw(d)
   home = MARKS[d + '_idle']; f = bend(marks, home); m = np.array(marks); x0, y0 = np.floor(m.min(0) - 16).astype(int); x1, y1 = np.ceil(m.max(0) + 16).astype(int)
   yy, xx = np.mgrid[:(y1 - y0) * K, :(x1 - x0) * K].astype(np.float32); X, Y = (xx + .5) / K + x0, (yy + .5) / K + y0; p = f(X, Y).astype(np.float32)
-  s = ART[d]; q = np.concatenate([s[..., :3] * s[..., 3:], s[..., 3:]], -1); q = cv2.remap(q, (p[..., 0] - BOX[0]) * K - .5, (p[..., 1] - BOX[1]) * K - .5, cv2.INTER_LINEAR)
+  q = ART[d]; q = cv2.remap(q, (p[..., 0] - BOX[0]) * K - .5, (p[..., 1] - BOX[1]) * K - .5, cv2.INTER_LINEAR)
   a = np.zeros((y1 - y0, x1 - x0, 4), np.uint8); g = np.array(im.convert('RGBA')); a[:] = g[y0:y1, x0:x1]; w = cv2.resize(vest(g)[y0:y1, x0:x1].astype(np.float32), (q.shape[1], q.shape[0]), interpolation=cv2.INTER_CUBIC); w = (cv2.GaussianBlur(w, (0, 0), 3) > .5).astype(np.uint8)
   n, lab, st, _ = cv2.connectedComponentsWithStats(w * (q[..., 3] > .5).astype(np.uint8)); big = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 60 * K * K])
   if not big.any(): return None

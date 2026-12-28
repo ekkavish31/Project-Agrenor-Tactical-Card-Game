@@ -36,8 +36,8 @@ def piece(n):
   if c > 2: a[np.isin(lab, [i for i in range(1, c) if st[i, 4] < .04 * st[1:, 4].max()])] = 0
   return Image.fromarray(a)   # without the soft shadow of the sheet
 P = {n: piece(n) for n in PIECES if n != 'gem'}; P['gem'] = P['collar'].crop(GEM)
-for (k, d), (im, (l, t)) in head_gear.crests().items():                # drawn on the standing picture, so its place there is its place
-  n = f'crest-{k}-{d}'; P[n] = im; WHO[k][d]['wear'][0].append((n, 'head', l + im.width / 2, t + im.height / 2, 0, 1, 1))
+for (k, d), (im, (l, t)) in head_gear.guards().items():                # drawn on the standing picture, so its place there is its place
+  n = f'guard-{k}-{d}'; P[n] = im; WHO[k][d]['wear'][0].append((n, 'head', l + im.width / 2, t + im.height / 2, 0, 1, 1))
 
 # ---------- where the head, chest and hip are on a picture ----------
 def side(f):
@@ -165,7 +165,7 @@ def symbol(e, items):
   if (k, s) not in TOPS:
     x, y, w, h = WHO[k][s]['head']; a = np.array(Image.open(ref(k, s)).convert('RGBA'))[:, x:x + w, 3] > 128; TOPS[k, s] = np.argmax(a.any(1)) - (y + h / 2)
   if e.get('top'): return e['top']
-  up = TOPS[k, s] * q[3]; hat = next((i for i in items if i[0].startswith(('hat', 'crest'))), None)
+  up = TOPS[k, s] * q[3]; hat = next((i for i in items if i[0].startswith('hat')), None)
   if hat: return hat[2], hat[3] - P[hat[0]].height / 2 * hat[5] - 3
   return q[0] - up * np.sin(np.deg2rad(q[2])), q[1] + up - 5
 
@@ -191,7 +191,7 @@ if __name__ == '__main__':
   rise = {}                                                          # how far the life bar moves up for the hat and the symbol, as a share of the picture (highest standing or walking picture)
   for f, e in out.items():
     if not ('imported' in f or 'idle' in f or 'stand' in f): continue
-    items = place(f, e, FIX); hats = [i[3] - P[i[0]].height / 2 * i[5] for i in items if i[0].startswith(('hat', 'crest'))]; at = lambda top: max(0, round(float(.14 - (top - 8) / e['N']), 3)); r = rise.setdefault(e['who'], [0, 0])
+    items = place(f, e, FIX); hats = [i[3] - P[i[0]].height / 2 * i[5] for i in items if i[0].startswith('hat')]; at = lambda top: max(0, round(float(.14 - (top - 8) / e['N']), 3)); r = rise.setdefault(e['who'], [0, 0])
     if hats: r[0] = max(r[0], at(min(hats)))
     r[1] = max(r[1], at(symbol(e, items)[1] - 58))
   names = sorted(P); x = y = row = 0; at = []                          # rows of at most 2048 px
