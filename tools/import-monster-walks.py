@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v98.1736 · walks of twelve monsters (the user's sheets, 28 Dec 2026): sheets -> assets/enemies/walk/ and `enemy-anim-<kind>-<view>-walk` in the manifests.
+"""v98.1738 · walks of twelve monsters (the user's sheets, 28 Dec 2026): sheets -> assets/enemies/walk/ and `enemy-anim-<kind>-<view>-walk` in the manifests.
 
 python3 tools/import-monster-walks.py <folder with the sheets>     (then: node tools/build-play-manifest.cjs)
 
@@ -81,7 +81,7 @@ def build(kind, view, src):
     else:
         with open(f'{src}/{kind}-{view}.webp', 'rb') as f, open(f'{ROOT}/{out}', 'wb') as g: g.write(f.read())
     V = view.upper()
-    return {'id': f'enemy-anim-{kind}-{view}-walk', 'file': out, 'category': 'enemy-animations', 'subject': f'{NAME[kind]} · เดิน · {V}', 'status': 'final', 'size': [2048, 512], 'artRevision': 'v98.1736',
+    return {'id': f'enemy-anim-{kind}-{view}-walk', 'file': out, 'category': 'enemy-animations', 'subject': f'{NAME[kind]} · เดิน · {V}', 'status': 'final', 'size': [2048, 512], 'artRevision': 'v98.1738',
             'enemy': kind, 'view': V, 'pose': 'walk', 'frameSize': [512, 512], 'transparent': True, 'pivot': pv[1], 'barHeight': round(1 / rh[1], 4), 'renderHeight': rh[1],
             'animation': {'columns': 4, 'rows': 1, 'frames': 4, 'timings': [MS[kind]] * 4, 'loop': True, 'renderHeights': rh, 'pivots': pv, 'barHeights': [round(1 / r, 4) for r in rh]}}
 

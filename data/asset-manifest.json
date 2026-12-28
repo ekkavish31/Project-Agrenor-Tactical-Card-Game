@@ -129230,7 +129230,7 @@
     1392,
     1344
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "blightWolf",
    "view": "SE",
    "pose": "walk",
@@ -129382,7 +129382,7 @@
     1328,
     1272
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "blightWolf",
    "view": "NE",
    "pose": "walk",
@@ -129534,7 +129534,7 @@
     903,
     840
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "blightBat",
    "view": "SE",
    "pose": "walk",
@@ -129704,7 +129704,7 @@
     1086,
     732
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "blightBat",
    "view": "NE",
    "pose": "walk",
@@ -129874,7 +129874,7 @@
     1096,
     1412
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "nulethSoldier",
    "view": "SE",
    "pose": "walk",
@@ -130026,7 +130026,7 @@
     1208,
     1440
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "nulethSoldier",
    "view": "NE",
    "pose": "walk",
@@ -130178,7 +130178,7 @@
     1324,
     1416
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "blightApe",
    "view": "SE",
    "pose": "walk",
@@ -130330,7 +130330,7 @@
     1256,
     1480
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "blightApe",
    "view": "NE",
    "pose": "walk",
@@ -130482,7 +130482,7 @@
     1044,
     915
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "charger",
    "view": "SE",
    "pose": "walk",
@@ -130652,7 +130652,7 @@
     1044,
     855
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "charger",
    "view": "NE",
    "pose": "walk",
@@ -130822,7 +130822,7 @@
     1062,
     798
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "forestBear",
    "view": "SE",
    "pose": "walk",
@@ -130992,7 +130992,7 @@
     1107,
     906
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "forestBear",
    "view": "NE",
    "pose": "walk",
@@ -131162,7 +131162,7 @@
     990,
     1050
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "iceStag",
    "view": "SE",
    "pose": "walk",
@@ -131332,7 +131332,7 @@
     996,
     1053
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "iceStag",
    "view": "NE",
    "pose": "walk",
@@ -131502,7 +131502,7 @@
     1020,
     885
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "thornHog",
    "view": "SE",
    "pose": "walk",
@@ -131672,7 +131672,7 @@
     1005,
     936
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "thornHog",
    "view": "NE",
    "pose": "walk",
@@ -131842,7 +131842,7 @@
     1089,
     633
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "swampCroc",
    "view": "SE",
    "pose": "walk",
@@ -132012,7 +132012,7 @@
     1110,
     714
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "swampCroc",
    "view": "NE",
    "pose": "walk",
@@ -132182,7 +132182,7 @@
     936,
     1056
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "leech",
    "view": "SE",
    "pose": "walk",
@@ -132352,7 +132352,7 @@
     858,
     1056
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "leech",
    "view": "NE",
    "pose": "walk",
@@ -132522,7 +132522,7 @@
     1074,
     633
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "sandCrab",
    "view": "SE",
    "pose": "walk",
@@ -132692,7 +132692,7 @@
     1218,
     816
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "sandCrab",
    "view": "NE",
    "pose": "walk",
@@ -132862,7 +132862,7 @@
     936,
     1125
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "sandCentipede",
    "view": "SE",
    "pose": "walk",
@@ -133032,7 +133032,7 @@
     894,
     1086
    ],
-   "artRevision": "v98.1736",
+   "artRevision": "v98.1738",
    "enemy": "sandCentipede",
    "view": "NE",
    "pose": "walk",
@@ -133204,7 +133204,7 @@
    "transparent": false,
    "subject": "Fernvale · the porch of elder Oren's house (npc10)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   },
   {
    "id": "dialogue-bg-fernvale-fisher",
@@ -133218,7 +133218,7 @@
    "transparent": false,
    "subject": "Fernvale · Joe the fisherman's house (npc6)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   },
   {
    "id": "dialogue-bg-fernvale-square",
@@ -133232,7 +133232,7 @@
    "transparent": false,
    "subject": "Fernvale · the fountain square",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   },
   {
    "id": "dialogue-bg-brookmere-apiary",
@@ -133246,7 +133246,7 @@
    "transparent": false,
    "subject": "Brookmere · bee yard (bees0, bees2)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   },
   {
    "id": "dialogue-bg-brookmere-seed-cart",
@@ -133260,7 +133260,7 @@
    "transparent": false,
    "subject": "Brookmere · the cart with eight seed sacks (seeds0)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   },
   {
    "id": "dialogue-bg-willowshore-fish-stall",
@@ -133274,7 +133274,7 @@
    "transparent": false,
    "subject": "Willowshore · Greta's fish stall (letters1, nets3)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   },
   {
    "id": "dialogue-bg-willowshore-net-yard",
@@ -133288,7 +133288,7 @@
    "transparent": false,
    "subject": "Willowshore · net mending yard (nets0)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   },
   {
    "id": "dialogue-bg-willowshore-old-pier",
@@ -133302,7 +133302,7 @@
    "transparent": false,
    "subject": "Willowshore · the old pier at night (light1)",
    "usedIn": "DialogueBackdrops · dialogue/event/service location",
-   "artRevision": "v98.1736"
+   "artRevision": "v98.1738"
   }
  ],
  "studioReviews": {
