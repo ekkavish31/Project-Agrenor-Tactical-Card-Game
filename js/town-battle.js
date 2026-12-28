@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1726';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1728';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -51,7 +51,7 @@
     pest: { name: 'ด้วงกินใบ', hp: 9, iq: 0, move: 3, atk: 2, scale: .5, fx: 'knife', img: 'pest', el: 'wind' },
     /* v98.488 · mine of Deepcairn (docs/lore/MAIN-STORY-CANON.md · §H): murk = สัตว์ทมิฬ (infected beast) · hunger = ก้อนหิว (boss) — real pictures exist (assets/enemies/*); js/code-monsters.js is a spare only */
     murk: { name: 'สัตว์ทมิฬ', hp: 38, iq: 1, move: 4, atk: 9, scale: .95, fx: 'knife', img: 'murk', el: 'dark' },
-    mipDark: { name: 'Mip (ติดรอยทมิฬ)', hp: 38, iq: 1, move: 4, atk: 9, fx: 'knife', el: 'dark', scale: .95, img: 'mipDark' },
+    mipDark: { name: 'Mip (ติดรอยทมิฬ)', hp: 38, iq: 1, move: 4, atk: 9, fx: 'knife', el: 'dark', scale: 1.4, img: 'mipDark' },
     alarmHorn: { name: 'แตรสัญญาณ', hp: 30, iq: 0, move: 0, atk: 0, scale: .85, fx: 'blunt', img: 'alarmHorn', passive: true, el: 'earth' },
     byrexael: { name: 'มังกรดำจ้าววิญญาณ', hp: 170, iq: 2, move: 1, atk: 13, scale: 2.3, fx: 'fire', img: 'byrexael', range: 3, shove: true, el: 'fire' },
     soulCore: { name: 'แก่นตะกอนวิญญาณ', hp: 46, iq: 0, move: 0, atk: 0, scale: .95, fx: 'blunt', img: 'soulCore', passive: true, el: 'dark' },
@@ -2744,7 +2744,7 @@
     webSpinner: { 'se-windup': [[0.571, 0.855]], 'se-strike': [[0.588, 0.821]], 'ne-windup': [[0.599, 0.613]], 'ne-strike': [[0.58, 0.596]] },
     stoneScorpion: { 'se-windup': [[0.482, 0.579]], 'se-strike': [[0.729, 0.774]], 'ne-windup': [[0.511, 0.494]], 'ne-strike': [[0.723, 0.641]] },
     blightBeetle: { 'se-windup': [[0.574, 0.77]], 'se-strike': [[0.637, 0.86]], 'ne-windup': [[0.63, 0.591]], 'ne-strike': [[0.661, 0.604]] },
-    mipDark: { 'se-windup': [[0.734, 0.809]], 'se-strike': [[0.725, 0.801]], 'ne-windup': [[0.791, 0.599]], 'ne-strike': [[0.793, 0.54]] },
+    mipDark: { 'se-windup': [[.77, .75]], 'se-strike': [[.71, .64]], 'ne-windup': [[.91, .53]], 'ne-strike': [[.86, .38]] },   /* mouth · v98.1727 the big shadow form */
     byrexael: { 'se-windup': [[0.758, 0.28]], 'se-strike': [[0.857, 0.538]], 'ne-windup': [[0.749, 0.244]], 'ne-strike': [[0.875, 0.437]] },   /* mouth */
     hunger: { 'se-windup': [[0.755, 0.546]], 'se-strike': [[0.702, 0.588]], 'ne-windup': [[0.811, 0.515]], 'ne-strike': [[0.879, 0.411]] },   /* the maw */
     frostQueen: { 'se-windup': [[.66, .32], [.23, .28]], 'se-strike': [[.875, .53]], 'se-cast': [[.61, .415]], 'se-guard': [[.675, .36]], 'se-special': [[.23, .28], [.69, .16], [.61, .415]], 'ne-windup': [[.69, .31], [.31, .27]], 'ne-strike': [[.86, .40]], 'ne-cast': [[.75, .35]], 'ne-guard': [[.73, .31]], 'ne-special': [[.31, .27], [.71, .16], [.75, .35]] },   /* head of the staff · the open hand when she casts */

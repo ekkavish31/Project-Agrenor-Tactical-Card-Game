@@ -46,7 +46,7 @@
     if (who === 'hero') { const g = female() ? 'female' : 'male', e = ({ neutral: 'neutral', happy: 'happy', angry: 'angry', worry: 'worry', sad: 'sad', calm: 'calm' })[emo] || 'neutral'; return `assets/portraits/hero-${g}-${e}.webp` }
     if (bossKind(who)) { const src = bossSrc(who, emo); return PAINTED_BOSSES.has(bossKind(who)) || bossOk.get(src) === true ? src : null }
     if (who === 'boss') return 'assets/cards/portraits/en-bandit.webp';
-    if (who === 'mip') return 'mip'; if (who === 'sib') return female() ? 'assets/portraits/hero-male-' + m + '.webp' : 'assets/portraits/hero-female-' + m + '.webp';
+    if (who === 'mip') return `assets/portraits/mip-${/^(sad|dark|waver)$/.test(emo) ? emo : m === 'angry' ? 'worry' : m}.webp`; if (who === 'sib') return female() ? 'assets/portraits/hero-male-' + m + '.webp' : 'assets/portraits/hero-female-' + m + '.webp';
     if (STORY.has(who)) return `assets/portraits/story/${who}-${m}.webp`;
     if (PLAIN.has(who)) return `assets/portraits/${who}-${m === 'worry' && /^(hilda|lin|guard)$/.test(who) ? 'surprised' : (who === 'mom' && m === 'neutral' ? 'calm' : m)}.webp`;   /* v98.655 · mom has no 'neutral' picture: her neutral = calm */   /* hilda · lin · guard have 'surprised' in place of 'worry' */
     return null;
@@ -64,11 +64,11 @@
 #btTalk .bt-pic.L{left:max(0px,calc(50% - 700px));transform:translateX(0)}#btTalk .bt-pic.R{right:max(0px,calc(50% - 700px));transform:translateX(0)}
 #btTalk .bt-pic.in.L{animation:btL .3s cubic-bezier(.2,.9,.3,1.1)}#btTalk .bt-pic.in.R{animation:btR .3s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes btL{from{transform:translateX(-60px);opacity:0}}@keyframes btR{from{transform:translateX(60px);opacity:0}}
-#btTalk .bt-pic img,#btTalk .bt-pic .bt-sprite{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 2px #0009) drop-shadow(0 18px 28px #0008)}
-/* v98.1141 · a full-body SPRITE speaker (Mip) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
+#btTalk .bt-pic img{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 2px #0009) drop-shadow(0 18px 28px #0008)}
+/* v98.1141 · a full-body speaker (Mip · v98.1727 painted) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
 /* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % · v98.1646 · −30 % (creator 25 Dec: the 256-px picture broke up) → 47.6 % */
-#btTalk .bt-pic:has(.bt-sprite){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(80vh,760px)}
-#btTalk .bt-pic .bt-sprite{width:min(100%,47.6vh);aspect-ratio:1/1;background:url(assets/ui/mip-sheet.webp?v=2) 27.2727% 50%/1200% 100% no-repeat}
+#btTalk .bt-pic:has(img.mip){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(80vh,760px)}
+#btTalk .bt-pic img.mip{width:min(100%,47.6vh);aspect-ratio:1/1}#btTalk .bt-pic img.mip.big{width:66vh;max-width:none;max-height:none}
 #btTalk .bt-pic .bt-icon{font-size:min(18vh,150px);filter:drop-shadow(0 6px 10px #000c);margin-bottom:10%}
 #btTalk .bt-pic.dim{filter:brightness(.45) saturate(.7)}
 #btTalk .bt-pic img.fit{position:absolute;left:0;right:0;margin:0 auto;width:auto;max-width:none;max-height:none;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
@@ -95,7 +95,7 @@ body:has(#btTalk) #fbCoach{visibility:hidden}
     css();
     /* v98.621 · every portrait of this conversation is decoded first (it used to be requested when the person first spoke → an empty stand for a moment) */
     const probe = Promise.all([...new Set((lines || []).filter(l => bossKind(l.who) && !PAINTED_BOSSES.has(bossKind(l.who))).map(l => bossSrc(l.who, l.emo)))].filter(src => !bossOk.has(src)).map(src => new Promise(r => { const im = new Image(); im.onload = () => { bossOk.set(src, true); r() }; im.onerror = () => { bossOk.set(src, false); r() }; im.src = src })));   /* v98.1021 · is the boss picture there yet? (they are being generated) */
-    const pre = Promise.race([probe.then(() => Promise.all([...new Set((lines || []).map(l => l.who && portrait(l.who, l.emo)).filter(x => x && x !== 'mip'))].map(src => { const im = new Image(); im.src = src; return im.decode ? im.decode().catch(() => { }) : Promise.resolve() }))), new Promise(r => setTimeout(r, 1200))]);
+    const pre = Promise.race([probe.then(() => Promise.all([...new Set((lines || []).map(l => l.who && portrait(l.who, l.pose || l.emo)).filter(Boolean))].map(src => { const im = new Image(); im.src = src; return im.decode ? im.decode().catch(() => { }) : Promise.resolve() }))), new Promise(r => setTimeout(r, 1200))]);
     running = pre.then(() => new Promise(resolve => {
       el = document.createElement('div'); el.id = 'btTalk';
       el.innerHTML = '<div class="bt-row"></div><div class="bt-box"><button type="button" class="bt-skip" title="ข้ามบทสนทนา (Esc)"><img src="assets/ui/story-controls/skip-scene.webp" alt="" draggable="false"><span>ข้ามฉาก</span></button><div class="bt-name"></div><div class="bt-text"></div><div class="bt-next">▼</div></div>';
@@ -113,9 +113,8 @@ body:has(#btTalk) #fbCoach{visibility:hidden}
         if (!p) {
           p = document.createElement('div'); p.className = 'bt-pic ' + side + ' in'; pics.set(w + side, p); slots[side] = p; row.append(p);
         }
-        const src = portrait(w, l.emo);
-        if (src === 'mip') p.innerHTML = '<div class="bt-sprite"></div>';
-        else if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ window.PortraitScale?.apply(im, src); /* v98.1646 */ p.replaceChildren(im) }
+        const src = portrait(w, l.pose || l.emo);
+        if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ window.PortraitScale?.apply(im, src); /* v98.1646 */ im.classList.toggle('mip', w === 'mip'); im.classList.toggle('big', /mip-(dark|waver)/.test(src)); p.replaceChildren(im) }
         else p.innerHTML = '<span class="bt-icon">' + (bossKind(w) ? (BOSS_ID[bossKind(w)]?.[1] || '👁') : (ICONS[w] || '💬')) + '</span>';
         p.classList.remove('dim'); if (l.shake) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake') }
         setTimeout(() => p.classList.remove('in'), 340);
