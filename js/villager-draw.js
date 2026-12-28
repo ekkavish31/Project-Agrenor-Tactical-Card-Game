@@ -78,9 +78,30 @@
   function contactShadow(g, x, y, s) { g.save(); g.fillStyle = 'rgba(20,16,10,.17)'; g.beginPath(); g.ellipse(x, y, 19 * s, 7.6 * s, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(20,16,10,.34)'; g.beginPath(); g.ellipse(x, y, 11 * s, 4.2 * s, 0, 0, 7); g.fill(); g.restore() }
   const wrap01 = v => v - Math.floor(v);
   /* which picture of the set shows this moment, how big and how far off the ground · spriteDraw() paints it, draw.still() names it */
+  // Props belong to a workplace. Do not turn a walking or rear-facing villager towards the camera.
+  const routines = {
+    may:   [['npc0', 'market'], 2500, 850],
+    ella:  [['npc8', 'market', 'square'], 1450, 1550],
+    hilda: [['npc13', 'farm', 'hildaFarm', 'market'], 2000, 1200],
+    tess:  [['market', 'temple'], 840, 620],
+    lin:   [['npc2', 'square'], 3300, 1700],
+    mira:  [['npc5', 'temple', 'shop', 'square'], 2650, 1250]
+  };
+  function routinePic(S, id, d, t, o) {
+    const spec = routines[id];
+    if (!spec || o.walking || (d !== 'sw' && d !== 'se') || !spec[0].includes(o.workplace) ||
+        (o.act && o.act !== 'work' && o.act !== 'stand')) return null;
+    if (!S.routine) S.routine = [0, 1].map(i => {
+      const im = new Image(); im.src = 'assets/characters/routines/' + id + '-' + i + '.webp'; return im
+    });
+    if (!S.routine.every(ready)) return null;
+    const time = (t + (o.phase || 0) * 1000) % (spec[1] + spec[2]);
+    const held = root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    return { im: S.routine[!held && time >= spec[1] ? 1 : 0], flip: d === 'se' };
+  }
   function spritePose(L, t, o) {
     const S = sprites(L.sprite), info = S.info || SPR_INFO[L.sprite], d = (o.face || 'SE').toLowerCase(), ph = o.phase || 0, act = o.act || '', walking = !!o.walking;
-    let P = pic(S, d, 'stand'); if (!P) return null;
+    let P = routinePic(S, L.sprite, d, t, o) || pic(S, d, 'stand'); if (!P) return null;
     // Pim/Pip are smaller in the image itself, matching the lineup. L.small
     // remains for the code fallback, but must not shrink these pictures again.
     const s = (o.scale || 1) * (L.small && !info.ageScaleBaked ? .72 : 1) * (L.spriteScale || 1), k = s * 84 / 330 * (LINEUP_ALLY.has(L.sprite) ? allyK() : 1) * (o.poseAdj && root.CharScaleAdjust ? root.CharScaleAdjust.poseFactor(L.sprite, walking && act === '' ? 'walk' : 'idle', null, o.face || 'SE') : 1);   /* v98.1004 · the size set for this pose in 📐 เรียงท่า (walk@SW …) — only for callers that ask (poseAdj): village, sub-maps, rooms */

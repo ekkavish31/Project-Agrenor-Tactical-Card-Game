@@ -367,20 +367,42 @@
   /* ---------- v97.27 · companions talk on the road (TODO "เพื่อนร่วมทีมพูดระหว่างทาง"): walking (by land, night, hunger, tiredness),
      making camp, before a fight and after a win — in each companion's village voice (VillageLife.P[key].voice); a bubble over the token ---------- */
   const SAY = window.PartyTalk?.SAY || {};
+  // Two authored reactions per companion. Stay with the ordinary bubble if this beat has no match.
+  const reactions = {
+    kier: ['happy', 'hurt'], bram: ['angry', 'tired'], luna: ['shock', 'sad'], mil: ['happy', 'shock'],
+    sigrid: ['angry', 'hurt'], ren: ['shock', 'tired'], nadia: ['angry', 'sad'], orla: ['happy', 'sad'],
+    olwen: ['shock', 'tired'], berg: ['happy', 'hurt']
+  };
+  const reactionCache = new Map();
+  function reaction(m, kind) {
+    const poses = reactions[m.key]; if (!poses) return null;
+    const cues = { win: ['happy'], fight: ['angry', 'shock'], tired: ['tired', 'sad'],
+      hungry: ['sad', 'tired'], night: ['shock'], camp: ['happy'] };
+    const order = [...(cues[kind] || [])];
+    if (m.hp <= m.max * .3) order.unshift('hurt', 'sad');
+    if (S.fatigue >= 70) order.push('tired');
+    const i = poses.indexOf(order.find(x => poses.includes(x))); if (i < 0) return null;
+    const key = m.key + '-' + i;
+    if (!reactionCache.has(key)) {
+      const im = new Image(); im.src = 'assets/characters/reactions/' + key + '.webp'; reactionCache.set(key, im);
+    }
+    return reactionCache.get(key);
+  }
   let talkB = null, talkCD = 0;
   function chatter(kind, chance = 1) {
     const mates = (S.party || []).filter(p => p.hp > 0); if (!mates.length || Math.random() > chance) return;
     if (kind === 'walk') { if (talkCD > 0) { talkCD--; return } kind = nightness() > .6 ? 'night' : S.food <= 0 ? 'hungry' : S.fatigue >= 70 ? 'tired' : 'walk'; talkCD = 5 }
     const m = mates[Math.floor(Math.random() * mates.length)];
     if ((kind === 'walk' || kind === 'camp') && Math.random() < .35) { let bt = null; try { bt = window.Mind?.beatFor?.(m.key) } catch (e) { bt = null }   /* v98.1369 · TODO §41 N5: a companion's hand-written beat (kier · the sibling) is said on the road, once */
-      if (bt) { talkB = { who: m.name, text: bt, until: performance.now() + 4200 }; log('💬 ' + m.name + ': ' + bt); return } }
+      if (bt) { talkB = { pic: reaction(m, kind), who: m.name, text: bt, until: performance.now() + 4200 }; log('💬 ' + m.name + ': ' + bt); return } }
     const voice = window.PartyTalk?.voiceOf(m.key) || 'cheerful', set = (SAY[voice] || SAY.cheerful || {})[kind] || SAY.cheerful?.[kind];
     const told = kind === 'walk' && Math.random() < .4 ? (() => { try { return window.PartyTalk?.story?.(WS.game()) } catch (e) { return null } })() : null;   /* v98.1333 · TODO 48.14 B5: talk about the main quest step */
-    if (!set && !told) return; const text = told || set[Math.floor(Math.random() * set.length)]; talkB = { who: m.name, text, until: performance.now() + 3200 }; log('💬 ' + m.name + ': ' + text);
+    if (!set && !told) return; const text = told || set[Math.floor(Math.random() * set.length)]; talkB = { pic: reaction(m, kind), who: m.name, text, until: performance.now() + 3200 }; log('💬 ' + m.name + ': ' + text);
   }
   function drawTalk(now) {
     if (!talkB || now > talkB.until) return; const a = Math.min(1, (talkB.until - now) / 400, (now - talkB.until + 3200) / 200);
     at(token, () => { g.save(); g.globalAlpha = Math.max(0, a); g.font = '600 12px VillageThai,"Noto Sans Thai",system-ui'; const t = talkB.who + ': ' + talkB.text, w = Math.min(300, g.measureText(t).width + 18), x = token.x - w / 2, y = token.y - 104;
+    if (talkB.pic?.complete && talkB.pic.naturalWidth) g.drawImage(talkB.pic, x - 75, y - 48, 88, 88);
     g.fillStyle = 'rgba(250,240,215,.95)'; g.strokeStyle = '#6a4a20'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x, y, w, 24, 10); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(token.x - 6, y + 24); g.lineTo(token.x, y + 32); g.lineTo(token.x + 6, y + 24); g.fill();
     g.fillStyle = '#3a2810'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.length > 46 ? t.slice(0, 45) + '…' : t, token.x, y + 12.5); g.restore() }, 0, 0);
@@ -772,10 +794,14 @@
   let modalEl = null, modalResolve = null;
   let dialogueContext = null;
   async function atDialogue(context, run) { const previous = dialogueContext; dialogueContext = context; try { return await run() } finally { dialogueContext = previous } }
-  function modal(html, buttons = [{ label: 'ตกลง', value: true }]) {
+  function roadsideModal(id,html,buttons) {
+    const shot = { key:'road-'+id, src:'assets/scenes/roads/'+id+'.webp' };
+    return modal(html,buttons,shot);
+  }
+  function modal(html, buttons = [{ label: 'ตกลง', value: true }], roadsideShot) {
     closeModal(); modalOpen = true; tipEl.style.display = 'none';
     const bg = document.createElement('div'); bg.className = 'wm-modal-bg';
-    const here = tile(S.pos.c, S.pos.r), shot = window.DialogueBackdrops?.resolve(dialogueContext || { town: here?.poi?.id, biome: here?.biome });
+    const here = tile(S.pos.c, S.pos.r), shot = roadsideShot || window.DialogueBackdrops?.resolve(dialogueContext || { town: here?.poi?.id, biome: here?.biome });
     if (shot) { bg.dataset.dialogueLocation = shot.key; bg.style.background = `linear-gradient(#08101838,#08101880),url("${shot.src}") center/cover no-repeat`; }
     bg.innerHTML = `<div class="wm-modal">${html}<div class="acts">${buttons.map((b, i) => `<button data-i="${i}" class="${b.ghost ? 'ghost' : ''}" ${b.disabled ? 'disabled' : ''}>${esc(b.label)}</button>`).join('')}</div></div>`;
     document.body.append(bg); modalEl = bg;
@@ -849,7 +875,7 @@
       } catch (e) { console.warn('[world] ask scene', e) }
     }
     return modal(`<h2>${esc(title)}</h2>${faceBox(/^[BS]$/.test(o.who || '') ? null : o.who)}${(o.lines || []).map(l => `<p>${esc(l.text)}</p>`).join('')}<p>${esc(o.text || '')}</p><div style="clear:both"></div>${o.options.filter(x => x.desc).map(x => `<p><b>${esc(x.label)}</b><br><small>${esc(x.desc)}</small></p>`).join('')}`,
-      o.options.map(x => ({ label: x.label + (x.hint ? ' · ' + x.hint : '') + (x.why ? ' (' + x.why + ')' : '') + (x.marks?.length ? ' ' + x.marks.map(m => m.name + m.mark).join(' ') : ''), value: x.value, disabled: x.disabled, ghost: x.quiet || x.ghost })));
+      o.options.map(x => ({ label: x.label + (x.hint ? ' · ' + x.hint : '') + (x.why ? ' (' + x.why + ')' : '') + (x.marks?.length ? ' ' + x.marks.map(m => m.name + m.mark).join(' ') : ''), value: x.value, disabled: x.disabled, ghost: x.quiet || x.ghost })), o.bg ? {key: o.bg, src:o.bg} : undefined);
   }
   async function pageSeq0(title, pages) { for (const p of pages) { const v = await modal(`<h2>${title}</h2>${faceBox(p.who, 84, 96, p.pose || p.mood || window.StoryCast?.mood?.(p.text))}<p>${esc(p.text)}</p><div style="clear:both"></div>`, [{ label: 'ต่อไป', value: true }]); if (v == null) break } }
   /* v98.1242 · จุดตัดสินใจเรื่องปลอกคอช่วงกลางเกม (หมุด release · js/endings.js) — ปลดได้ครั้งเดียว · "ยังก่อน" ไม่มีโทษ */
@@ -1242,6 +1268,14 @@
     if (mine) return false;   /* v98.1580 · the way to the prologue's mine is quiet: its fight waits at the mouth of the cave */
     if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(blightFoe(t, window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t)), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
+    // A quiet daylight step only. Quests, landmarks, camps and forced fights keep their priority.
+    const stop = !night && !S.calm && window.RoadEncounters?.pick(S, t, k, SCx);
+    if (stop) {
+      const hero = window.HeroVariant?.get?.() === 'female' ? 'S' : 'B';
+      const result = await window.RoadEncounters.visit(stop, S, t, k, hero, askScene, revealArea);
+      if (result) { log(result); toast(result); hudSync(); save() }
+      return true;
+    }
     chatter('walk', .35);
     return false;
   }
@@ -1310,7 +1344,7 @@
     if (e.type === 'hamlet') {
       let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; revealArea(t.c, t.r, 5); const lead = newLead('กองคาราวานที่ ' + e.name); log('ฟังข่าวที่ ' + e.name); news = `<p>🗨 <b>ข่าวจากกองคาราวาน</b> — ${lead ? 'พ่อค้าเล่าถึง <b>' + esc(lead.name) + '</b> “' + esc(lead.rumor) + '”' : 'พ่อค้าชี้ทางรอบ ๆ ให้ ทางแถบนี้ไม่มีอะไรน่ากลัวเป็นพิเศษ'}</p>` }
       for (;;) {
-        const v = await modal(`<h2>🐎 ${esc(e.name)}</h2><p>กองคาราวานจอดเกวียนพักริมทาง กางเต็นท์ล้อมกองไฟ มีที่ให้นอนและเสบียงแบ่งขาย</p>${news}<p>มี ${S.gold} 💰 · เสบียง ${S.food} · HP ${S.hp}/${S.maxHp}</p>`,
+        const v = await roadsideModal('hamlet',`<h2>🐎 ${esc(e.name)}</h2><p>กองคาราวานจอดเกวียนพักริมทาง กางเต็นท์ล้อมกองไฟ มีที่ให้นอนและเสบียงแบ่งขาย</p>${news}<p>มี ${S.gold} 💰 · เสบียง ${S.food} · HP ${S.hp}/${S.maxHp}</p>`,
           [{ label: 'พักค้างคืน · 8 💰', value: 'rest', disabled: S.gold < 8 }, { label: 'ซื้อเสบียง 2 ห่อ · 14 💰', value: 'food', disabled: S.gold < 14 }, { label: 'ไปต่อ', value: null, ghost: true }]);
         if (v === 'rest') { S.gold -= 8; passTime(S.hour < 8 ? 8 - S.hour : 32 - S.hour); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('พักที่ ' + e.name); toast('🛏 พักที่ ' + e.name + ' · ฟื้นเต็ม'); ev('rest:inn', { place: e.name }) }
         else if (v === 'food') { S.gold -= 14; S.food += 2; log('ซื้อเสบียงที่ ' + e.name) }
@@ -1318,7 +1352,7 @@
       }
     } else if (e.type === 'outpost') {
       let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; const lead = newLead('ทหารที่ ' + e.name); for (const d of world.dests) if (S.leads?.[d.id]) { const p = G.path(world, t, d); if (p) p.slice(0, 10).forEach(x => S.known[K(x.c, x.r)] = 1) } fogDirty = true; news = `<p>🗨 <b>ข่าวจากทหาร</b> — ${lead ? 'มีข่าวลือเรื่อง <b>' + esc(lead.name) + '</b> “' + esc(lead.rumor) + '”' : 'ทหารชี้ทางช่วงแรกไปยังที่ที่เจ้ากำลังตามหาให้'}</p>` }
-      const v = await modal(`<h2>🚩 ${esc(e.name)}</h2><p>ด่านไม้ล้อมรั้ว ทหารสองสามคนผลัดกันเฝ้าทาง ที่นี่ปลอดภัยพอให้ได้นั่งพักใต้หลังคา</p>${news}`,
+      const v = await roadsideModal('outpost',`<h2>🚩 ${esc(e.name)}</h2><p>ด่านไม้ล้อมรั้ว ทหารสองสามคนผลัดกันเฝ้าทาง ที่นี่ปลอดภัยพอให้ได้นั่งพักใต้หลังคา</p>${news}`,
         [{ label: 'พักใต้หลังคา 4 ชม.', value: 'rest' }, { label: 'ไปต่อ', value: null, ghost: true }]);
       if (v === 'rest') { passTime(4); S.fatigue = Math.round(S.fatigue / 2); S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .15)); log('พักที่ ' + e.name) }
     } else if (e.type === 'tower') {
@@ -1329,7 +1363,7 @@
       S.lmk[k] = S.day; S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); S.fatigue = Math.max(0, S.fatigue - 20); revealArea(t.c, t.r, 3); log('อธิษฐานที่ศาลริมทาง'); say('✦ ' + e.name, 'จุดเทียนอธิษฐานที่แท่นหินริมทาง — HP +30% หายเหนื่อยบ้าง');
     } else if (e.type === 'ruins') {
       const meant = walkGoal && walkGoal.c === t.c && walkGoal.r === t.r;   /* v98.1391 · walked TO the ruins on purpose = in (↩ in the area map steps back) · only passing through still asks */
-      const v = meant ? 'go' : await modal(`<h2>🏛 ${esc(e.name)}</h2><p>ซากหินที่ถูกเถาวัลย์กลืน ดูเหมือนข้างในยังมีทางเดินลึกเข้าไป อาจมีของมีค่า… หรือมีอะไรอาศัยอยู่</p>`, [{ label: 'เข้าไปสำรวจ', value: 'go' }, { label: 'ไปต่อ', value: null, ghost: true }]);
+      const v = meant ? 'go' : await roadsideModal('ruins',`<h2>🏛 ${esc(e.name)}</h2><p>ซากหินที่ถูกเถาวัลย์กลืน ดูเหมือนข้างในยังมีทางเดินลึกเข้าไป อาจมีของมีค่า… หรือมีอะไรอาศัยอยู่</p>`, [{ label: 'เข้าไปสำรวจ', value: 'go' }, { label: 'ไปต่อ', value: null, ghost: true }]);
       if (v === 'go') {
         const r = await areaExplore({ title: e.name, sub: 'สำรวจซากปรักหักพัง · หาห้องสมบัติให้เจอ', biome: t.biome, seed: world.seed ^ (t.c * 977 + t.r * 131), dang, foes: G.FOES[t.biome] || G.FOES.grass, prize: { gold: Math.round(40 + dang * 120), potion: 1 } });
         if (r === 'done') { S.cleared[k] = true; V3?.used(t); ev('ruins:explored', { place: e.name, biome: t.biome }) }
@@ -1437,7 +1471,7 @@
   }
   async function merchant() {
     for (;;) {
-      const v = await modal(`<h2>💰 พ่อค้าเร่</h2><p>“เดินทางไกลถึงนี่เชียว? ของจำเป็นทั้งนั้น ราคามิตรภาพ”</p><p>มี ${S.gold} 💰 · เสบียง ${S.food} · ยา ${S.potions}</p>`,
+      const v = await roadsideModal('merchant',`<h2>💰 พ่อค้าเร่</h2><p>“เดินทางไกลถึงนี่เชียว? ของจำเป็นทั้งนั้น ราคามิตรภาพ”</p><p>มี ${S.gold} 💰 · เสบียง ${S.food} · ยา ${S.potions}</p>`,
         [{ label: 'เสบียง 2 ห่อ · 18 💰', value: 'food', disabled: S.gold < 18 }, { label: 'ยาฟื้นฟู · 24 💰', value: 'pot', disabled: S.gold < 24 }, { label: 'ไปต่อ', value: null, ghost: true }]);
       if (v === 'food') { S.gold -= 18; S.food += 2; log('ซื้อเสบียง 2') } else if (v === 'pot') { S.gold -= 24; S.potions++; log('ซื้อยาฟื้นฟู') } else break;
       hudSync();
