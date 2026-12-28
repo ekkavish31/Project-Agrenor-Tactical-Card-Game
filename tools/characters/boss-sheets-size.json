@@ -1,0 +1,58 @@
+{
+ "hunger": {
+  "still": 0.791,
+  "height": [
+   1.743,
+   1.8019
+  ]
+ },
+ "byrexael": {
+  "still": 0.6758,
+  "height": [
+   2.3406,
+   2.2602
+  ]
+ },
+ "gladeStag": {
+  "still": 0.9714,
+  "height": [
+   0.9714,
+   0.9596
+  ]
+ },
+ "bogMother": {
+  "still": 0.6667,
+  "height": [
+   0.6667,
+   0.6797
+  ]
+ },
+ "treant": {
+  "still": 0.9154,
+  "height": [
+   1.1442,
+   1.154
+  ]
+ },
+ "golem": {
+  "still": 0.7044,
+  "height": [
+   0.8805,
+   0.8929
+  ]
+ },
+ "yeti": {
+  "still": 0.8034,
+  "height": [
+   0.6935,
+   0.6882
+  ]
+ },
+ "pumpkinBoss": {
+  "still": 0.809,
+  "height": [
+   0.809,
+   0.8232
+  ]
+ }
+}

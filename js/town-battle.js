@@ -1214,8 +1214,8 @@
     refresh();
     if (st.outcome) finish();
   }
-  async function chargeAttack(unit, duration = 560) {
-    unit.pose = 'windup';
+  async function chargeAttack(unit, duration = 560, up = '') {
+    unit.pose = up && window.MonsterArt?.resolveClip?.(unit.artKind || unit.evoShow || unit.kind, unit.dir, up) ? up : 'windup';
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (!reduced) glows.push({ by: unit, u: unit.vu, v: unit.vv, col: isBlackFire(unit) ? '150,80,255' : '255,210,110', r: UNIT * 1.2, charge: true, t0: now(), dur: duration });
     await wait(reduced ? Math.min(220, duration) : duration);
@@ -1527,6 +1527,9 @@
   }
   async function playSteps(steps) { try { await playSteps0(steps); await mysteryCheck() } finally { talkCheck() } }
   async function playSteps0(steps) { try { await playSteps1(steps) } finally { lookU = null; uncover() } }
+  /* v98.1731 · great skills with pictures of their own (tools/characters/boss-sheets.py): clip <pose>Up while the boss gathers, then <pose>. A skill without a row = 'special'; 'strike' = the ordinary blow */
+  const GREAT_ART = { frostQueen: {}, treant: {}, pumpkinBoss: {}, hunger: { 'หนวดกวาด': 'strike', 'เสียงเรียกหิว': 'special2' }, byrexael: { 'เสียงคร่ำครวญของวิญญาณ': 'special2', 'หางฟาด': 'special3' }, golem: { 'ขว้างหินจากที่สูง': 'special2' }, yeti: { 'ขว้างหินจากที่สูง': 'special2' } };
+  const greatPose = (u, name) => { const R = GREAT_ART[u.artKind || u.evoShow || u.kind]; return R ? R[name] || 'special' : 'strike' };
   const LOOK = new Set(['move', 'attack', 'stun', 'dot', 'sleep', 'heal', 'charge', 'bossSkill', 'phase', 'evolve']);   /* steps a unit does or suffers in its own turn */
   async function playSteps1(steps) {
     const later = new Set(steps.filter(s => s.type === 'spawn').map(s => s.unit)), show = s => { revealAll(s.after); if (CV) for (const u of later) CV.units.delete(u) };   /* those who have not come in yet stay out of the picture */
@@ -1546,7 +1549,7 @@
       else if (s.type === 'phase') { actUnit = s.unit; await formShot(s.unit, evoH(s.unit), async () => { banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }) }
       else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await monsterCharge(s.unit, 900); s.unit.pose = 'idle' }
       else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit');
-        await cinematic(a, tg, async () => { await chargeAttack(a, 680); a.pose = a.kind === 'frostQueen' ? 'special' : 'strike'; /* v98.1724 · she has a drawn great spell */ sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
+        await cinematic(a, tg, async () => { const gp = greatPose(a, s.name); await chargeAttack(a, 680, gp + 'Up'); a.pose = gp; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
           for (const f of s.revive || []) { f.deadAt = 0; f.shown = hpAfter(f, s.after); reveal(f, s.after); f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
           const look = window.VfxKit?.timingOf?.(s.fx) ? s.fx : 'earth';   /* v98.1560 · a boss's great skill = level 5 on the first target, its wave reaches the others; the blows land with it */
           const first = s.hits[0] ? now() + fx(look, s.hits[0].target, a, { scale: 1.2, level: 5 }) : 0, land = spread(look, s.hits.map((h, n) => n ? h.target : null), a, first, 180, { level: 1 });
@@ -2745,22 +2748,20 @@
     stoneScorpion: { 'se-windup': [[0.482, 0.579]], 'se-strike': [[0.729, 0.774]], 'ne-windup': [[0.511, 0.494]], 'ne-strike': [[0.723, 0.641]] },
     blightBeetle: { 'se-windup': [[0.574, 0.77]], 'se-strike': [[0.637, 0.86]], 'ne-windup': [[0.63, 0.591]], 'ne-strike': [[0.661, 0.604]] },
     mipDark: { 'se-windup': [[.77, .75]], 'se-strike': [[.71, .64]], 'ne-windup': [[.91, .53]], 'ne-strike': [[.86, .38]] },   /* mouth · v98.1727 the big shadow form */
-    byrexael: { 'se-windup': [[0.758, 0.28]], 'se-strike': [[0.857, 0.538]], 'ne-windup': [[0.749, 0.244]], 'ne-strike': [[0.875, 0.437]] },   /* mouth */
-    hunger: { 'se-windup': [[0.755, 0.546]], 'se-strike': [[0.702, 0.588]], 'ne-windup': [[0.811, 0.515]], 'ne-strike': [[0.879, 0.411]] },   /* the maw */
+    byrexael: { 'se-windup': [[.78, .36], [.71, .30]], 'se-strike': [[.93, .64], [.95, .69], [.79, .45]], 'se-cast': [[.93, .64], [.95, .69], [.79, .45]], 'se-specialUp': [[.73, .30]], 'se-special': [[.91, .76]], 'se-special2Up': [[.78, .36], [.71, .30]], 'se-special2': [[.71, .25]], 'se-special3Up': [[.78, .36]], 'se-special3': [[.90, .82]], 'ne-windup': [[.71, .26], [.68, .17]], 'ne-strike': [[.94, .37], [.95, .54], [.71, .25]], 'ne-cast': [[.94, .37], [.95, .54], [.71, .25]], 'ne-specialUp': [[.72, .20]], 'ne-special': [[.95, .61]], 'ne-special2Up': [[.71, .26], [.68, .17]], 'ne-special2': [[.71, .08]], 'ne-special3Up': [[.71, .26]], 'ne-special3': [[.93, .74]] },   /* mouth */
+    hunger: { 'se-windup': [[.62, .69], [.61, .74]], 'se-strike': [[.92, .72], [.94, .79], [.87, .77]], 'se-cast': [[.92, .72], [.94, .79], [.87, .77]], 'se-specialUp': [[.66, .74], [.68, .67]], 'se-special': [[.81, .63], [.70, .66]], 'se-special2Up': [[.66, .74]], 'se-special2': [[.68, .67]], 'ne-windup': [[.76, .67], [.79, .38]], 'ne-strike': [[.93, .68], [.97, .78], [.87, .77]], 'ne-cast': [[.93, .68], [.97, .78], [.87, .77]], 'ne-specialUp': [[.72, .71], [.80, .60]], 'ne-special': [[.91, .53], [.77, .64]], 'ne-special2Up': [[.72, .71]], 'ne-special2': [[.80, .60]] },   /* the maw */
     frostQueen: { 'se-windup': [[.66, .32], [.23, .28]], 'se-strike': [[.875, .53]], 'se-cast': [[.61, .415]], 'se-guard': [[.675, .36]], 'se-special': [[.23, .28], [.69, .16], [.61, .415]], 'ne-windup': [[.69, .31], [.31, .27]], 'ne-strike': [[.86, .40]], 'ne-cast': [[.75, .35]], 'ne-guard': [[.73, .31]], 'ne-special': [[.31, .27], [.71, .16], [.75, .35]] },   /* head of the staff · the open hand when she casts */
-    treant: { 'se-windup': [[.67, .55], [.70, .40]], 'se-strike': [[.76, .55], [.72, .64]], 'ne-windup': [[.69, .62], [.71, .61]], 'ne-strike': [[.75, .29], [.73, .61]] },   /* the reaching hand */
     frostWolf: { 'se-windup': [[.90, .655], [.84, .87]], 'se-strike': [[.84, .87], [.92, .605]], 'ne-windup': [[.98, .29], [.885, .325]], 'ne-strike': [[.885, .325], [.90, .42]] },   /* muzzle */
     /* v98.1643 · the common ones too: the farthest point of a wolf was its brow or its nape, of a soldier the shield */
     wolf: { 'se-windup': [[.80, .71], [.76, .80]], 'se-strike': [[.75, .75], [.76, .76]], 'ne-windup': [[.82, .48], [.80, .58]], 'ne-strike': [[.91, .32], [.93, .32]] },   /* mouth */
     shadowWolf: { 'se-windup': [[.67, .79], [.68, .81]], 'se-strike': [[.71, .82], [.67, .83]], 'ne-windup': [[.69, .48], [.685, .49]], 'ne-strike': [[.70, .43], [.70, .51]] },
     murk: { 'se-windup': [[0.772, 0.723]], 'se-strike': [[0.764, 0.586]], 'ne-windup': [[0.842, 0.492]], 'ne-strike': [[0.804, 0.348]] },   /* mouth */
-    golem: { 'se-windup': [[.67, .76], [.37, .48]], 'se-strike': [[.69, .64], [.63, .76]], 'ne-windup': [[.66, .62], [.63, .45]], 'ne-strike': [[.67, .48], [.64, .74]] },   /* the fist that strikes */
     soldier: { 'se-windup': [[0.554, 0.135]], 'se-strike': [[0.862, 0.846]], 'ne-windup': [[0.524, 0.041]], 'ne-strike': [[0.965, 0.254]] },   /* tip of the sword · the shield on the rear blow */
     nulethSoldier: { 'se-windup': [[0.562, 0.1]], 'se-strike': [[0.903, 0.827]], 'ne-windup': [[0.534, 0.091]], 'ne-strike': [[0.918, 0.32]] },   /* tip of the sword · the shield on the rear blow */
     fakeCaptain: { 'se-windup': [[0.434, 0.112]], 'se-strike': [[0.984, 0.791]], 'ne-windup': [[0.574, 0.074]], 'ne-strike': [[0.984, 0.706]] },   /* tip of the sword */
     kobold: { 'se-windup': [[.86, .58], [.38, .28]], 'se-strike': [[.83, .82], [.40, .46]], 'ne-windup': [[.86, .52], [.38, .30]], 'ne-strike': [[.85, .58], [.74, .40]] },   /* head of the pick */
     snowKobold: { 'se-windup': [[.92, .56], [.30, .15]], 'se-strike': [[.30, .15], [.90, .47]], 'ne-windup': [[.90, .50], [.60, .07]], 'ne-strike': [[.60, .07], [.89, .38]] },
-    iceStag: { se: [[.83, .44]], ne: [[.81, .43]], 'se-strike': [[.69, .825]], 'ne-strike': [[.73, .63]] }, gladeStag: { se: [[.92, .43]], ne: [[.88, .43]], 'se-strike': [[.72, .55]], 'ne-strike': [[.68, .37]] },   /* muzzle · one still picture per side and the blow */
+    iceStag: { se: [[.83, .44]], ne: [[.81, .43]], 'se-strike': [[.69, .825]], 'ne-strike': [[.73, .63]] },   /* muzzle · one still picture per side and the blow */
     sporeCap: { 'se-windup': [[0.756, 0.724]], 'se-strike': [[0.634, 0.592]], 'ne-windup': [[0.765, 0.676]], 'ne-strike': [[0.634, 0.553]] },   /* front edge of the cap */
     wisp: { 'se-windup': [[0.581, 0.841]], 'se-strike': [[0.677, 0.899]], 'ne-windup': [[0.613, 0.812]], 'ne-strike': [[0.688, 0.582]] },   /* the bright core */
     snowOwl: { 'se-windup': [[0.672, 0.757]], 'se-strike': [[0.7, 0.776]], 'ne-windup': [[0.626, 0.517]], 'ne-strike': [[0.628, 0.568]] },   /* beak */
@@ -2768,7 +2769,7 @@
   };
   /* f = { img, sx, sy, sw, sh (the frame in its sheet), flip (drawn mirrored), left, top, w, h (from the ground point), pose, frame } */
   function noteCast(u, kind, f) {
-    if (u.hp <= 0 || !['windup', 'strike', 'cast', 'guard', 'special'].includes(u.pose)) { u._palm = null; return }
+    if (u.hp <= 0 || !/^(windup|strike|cast|guard|special\w*)$/.test(u.pose || '')) { u._palm = null; return }
     const view = ['NE', 'NW'].includes(u.dir) ? 'ne' : 'se', left = ['SW', 'NW'].includes(u.dir), R = CAST_AT[kind], row = R && (R[view + '-' + f.pose] || R[view]); let q = null;
     if (row) { const [x, y] = row[Math.min(f.frame || 0, row.length - 1)]; q = { x: left ? 1 - x : x, y } }
     else { const h = reachOf(f.img, left !== !!f.flip, f).hand; if (h) q = { x: f.flip ? 1 - h.x : h.x, y: h.y } }

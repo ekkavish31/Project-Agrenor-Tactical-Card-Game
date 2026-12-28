@@ -170,6 +170,8 @@ BACKGROUND: one flat, pure #0000FF blue colour everywhere, no gradient, no groun
 
 ## A7 · เจ้าป่ากวางงาม และ แม่ปลิงบึง
 
+> ✅ ไม่ต้องเจนแล้ว: v98.1731 ใช้ชีทใหม่ชุดบอส (`gladeStag-front/rear.webp`, `bogMother-front/rear.webp`)
+
 แนบ `ref-A7.png`
 
 | แถว | ซ้าย (ด้านหน้า) | ขวา (ด้านหลัง) | ไฟล์ในเกม |
