@@ -20,14 +20,15 @@ const settle=()=>new Promise(r=>setImmediate(()=>setImmediate(r)));
  e.images.find(x=>x.src.endsWith('/door-atlas.webp')).onload();await settle();
  assert(e.ctx.GameCursor.debug().seq.loop);assert(/^door\d$/.test(e.target.getAttribute('data-agcf')),'the frame is a CSS cursor of the element under the pointer');
  assert(!e.made.some(([t])=>t==='div'),'v98.1705 · nothing on the page follows the pointer: the OS draws every frame');
- e.tick(700);const seq=e.ctx.GameCursor.debug().seq;assert.equal(seq.frames[7],6);assert(seq.frames.includes(7),'fully open pose');
- e.target.dataset.agc='walk';e.fire('pointermove',e.target);e.tick(800);assert.equal(e.ctx.GameCursor.kind(),'walk');assert.equal(e.ctx.GameCursor.debug().seq,null);assert.equal(e.target.getAttribute('data-agcf'),null);
+ e.tick(490+30);const seq=e.ctx.GameCursor.debug().seq;assert.equal(seq.f,7,'fully open');e.tick(18*70+30);assert.equal(e.ctx.GameCursor.debug().seq.f,8,'after the last arrow frame the arrow starts again, the door stays open');
+ e.target.dataset.agc='';e.fire('pointermove',e.target);e.tick(800);assert.equal(e.ctx.GameCursor.kind(),'arrow');assert.equal(e.ctx.GameCursor.debug().seq,null);assert.equal(e.target.getAttribute('data-agcf'),null);
  e.target.dataset.agc='door';e.fire('pointermove',e.target);e.tick(900);assert(e.ctx.GameCursor.debug().seq);e.fire('blur',e.target);assert.equal(e.ctx.GameCursor.debug().seq,null);
  e.fire('pointermove',e.target);assert(e.ctx.GameCursor.debug().seq,'return restarts door');e.ctx.GameCursor.enable(false);assert.equal(e.ctx.GameCursor.kind(),'');assert.equal(e.ctx.GameCursor.debug().seq,null);
 }
 {
  const e=setup(true);e.images.find(x=>x.src.endsWith('/door-atlas.webp')).onload();await settle();e.fire('pointermove',e.target);e.tick(0);assert.equal(e.ctx.GameCursor.kind(),'door');assert.equal(e.ctx.GameCursor.debug().seq,null,'reduced motion uses static door');assert(e.html.classList.contains('agc-os-door'));
 }
+for(const f of ['js/game-cursor.js','js/shift-walk.js','js/ui-preload.js','js/interior.js','village-place.html','village-town.html'])assert(!/agc = 'walk'|k ?= ?'walk'|walk: \[24|'talk', 'walk'/.test(fs.readFileSync(f,'utf8')),f+': the footprint cursor is gone (v98.1720)');
 assert(!/cursor:\s*none/.test(source),'the OS cursor is never hidden');
 for(const file of ['assets/cursor/door-atlas.webp','assets/cursor/os-door.png','assets/cursor/os-door@2x.png'])assert(fs.existsSync(file));
 console.log('PASS door animation/fallback, delayed art, hover transition, blur/re-entry, disable and reduced motion');

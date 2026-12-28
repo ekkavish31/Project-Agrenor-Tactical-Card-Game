@@ -17,6 +17,7 @@ import { makeLens } from './clay.js';
 import { stillShadow } from './still-shadow.js';
 import { farModels } from './far-models.js?v=v98.1719';
 import { get3d } from './fetch3d.js';
+import { makeClickMark } from './clickmark.js?v=v98.1720';
 import { makeActors } from './actors3d.js';
 
 const FAR = { 0: ['NE', 'NW'], 1: ['NW', 'SW'], 2: ['SW', 'SE'], 3: ['SE', 'NE'] };   // full-height walls for each quarter turn of the camera
@@ -121,6 +122,7 @@ export async function openInside(canvas, layout, opt = {}) {
   const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(.055, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe9ae, transparent: true, opacity: .85, depthWrite: false, toneMapped: false }), 160); dots.count = 0; dots.frustumCulled = false; dots.renderOrder = 1; S.add(dots); LENS.late.push(dots);
   ring.visible = disc.visible = false;
 
+  const mark = makeClickMark(THREE, S, { ground: () => Y }); LENS.late.push(...mark.meshes);   // v98.1720 · boot prints and a ring of light at a click
   const actors = makeActors(THREE, S, { aura: true, layer: 1 });
   let Wd = 1, Hh = 1, dpr = 1, night = -1, view = { u: 0, v: 0, ppu: 60, angle: 0 }, quarter = -9, last = 0;
   const toward = new THREE.Vector3(), right = new THREE.Vector3(), v3 = new THREE.Vector3(), at = new THREE.Vector3(), RAY = new THREE.Raycaster();
@@ -148,6 +150,8 @@ export async function openInside(canvas, layout, opt = {}) {
     ray(x, y) { RAY.setFromCamera({ x: x / Wd * 2, y: -y / Hh * 2 }, C); const { origin: o, direction: d } = RAY.ray, k = Math.min(400, d.y < -1e-3 ? (top - o.y) / d.y : 400); return { u: U(o.x + d.x * k), v: V(o.z + d.z * k) } },
     focus(u, v) { LENS.focus = (LENS.focus || new THREE.Vector3()).set(X(u), 1, Z(v)) },
     ring(p) { ring.visible = disc.visible = !!p; if (p) for (const m of [ring, disc]) { m.position.x = X(p.u); m.position.z = Z(p.v) } },
+    /** a click on the floor: cell (u, v), walked to in the direction (du, dv) */
+    mark(u, v, du, dv) { mark.at(X(u), Z(v), du, dv) },
     path(list) {
       let n = 0; const m = new THREE.Matrix4();
       for (let i = 1; i < list.length; i++) { const a = list[i - 1], b = list[i], l = Math.hypot(b.u - a.u, b.v - a.v), k = Math.max(1, Math.round(l / .42)); for (let j = 1; j <= k && n < 160; j++) dots.setMatrixAt(n++, m.makeTranslation(X(a.u + (b.u - a.u) * j / k), Y + .015, Z(a.v + (b.v - a.v) * j / k))) }
@@ -155,7 +159,7 @@ export async function openInside(canvas, layout, opt = {}) {
     },
     /** actors: list for makeActors ({ x, y, u, v, draw, follower }), k = CSS px per map px */
     frame(t, list = [], k = 1, size = 0) {
-      const dt = Math.min(.1, (t - last) / 1000 || 0); last = t; const q = ((Math.round(view.angle) % 4) + 4) % 4, up = FAR[q];
+      const dt = Math.min(.1, (t - last) / 1000 || 0); last = t; mark.update(dt); const q = ((Math.round(view.angle) % 4) + 4) % 4, up = FAR[q];
       const slide = (o, on) => { const to = on ? 1 : 0; if (o.k < 0 || opt.keep) o.k = to; else if (o.k !== to) o.k += Math.sign(to - o.k) * Math.min(Math.abs(to - o.k), dt * 2.6); o.plane.constant = .94 + (H - .94) * o.k * o.k * (3 - 2 * o.k); o.high.visible = o.k > .001 };   // walls rise / sink toward what this quarter wants
       for (const s in walls) slide(walls[s], up.includes(s)); for (const c of corners) slide(c, up.includes(c.a) || up.includes(c.b));
       if (quarter !== q) {

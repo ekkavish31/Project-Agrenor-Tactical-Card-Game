@@ -5,7 +5,7 @@
 // The page keeps all its rules (walking, services, vendors, villagers, saves). This file swaps what is DRAWN and hands the page the tidied
 // layout (js/town3d/insides/<id>.json). The page asks window.Place3D for: blocked(u,v) · adopt(M) · frame(t, dt), and PLACE_VIEW for the projection.
 // The room waits for its files. What fails for good (no WebGL, a missing model) is told by js/only-3d.js; the 2D map never stands in (user, 24 Dec 2026).
-import { openInside } from './town3d/inside.js';
+import { openInside } from './town3d/inside.js?v=v98.1720';
 import { makeCompass } from './town3d/compass.js';
 import { get3d } from './town3d/fetch3d.js';
 import { makeQuality } from './town3d/quality.js';
@@ -74,6 +74,7 @@ async function start() {
   const easy = { n: 0, at: 0, from: performance.now() };
   const keepUp = t => { easy.n++; if (t - easy.at < 500) return; const fps = easy.n * 1000 / (t - easy.at), gap = t - easy.at > 1500; easy.n = 0; easy.at = t; P3.fps = fps;
     if (gap) easy.from = t; if (navigator.webdriver || gap || t - easy.from < 6000) { QT.rest(); return } QT.tick(fps) };
+  P3.mark = (from, to) => { const a = to.u - from.u, b = to.v - from.v; Math.hypot(a, b) > .05 ? room.mark(to.u, to.v, a, b) : room.mark(to.u, to.v) };   // v98.1720 · where a click sends the hero
   P3.frame = (t, dt) => {
     size(); keepUp(t);
     if (angle !== goal) { const k = 1 - Math.exp(-dt * 9); setAngle(Math.abs(goal - angle) < 0.004 ? goal : angle + (goal - angle) * k); focus() }   // the hero stays in the middle while the room turns

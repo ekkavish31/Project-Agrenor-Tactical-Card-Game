@@ -3,6 +3,7 @@
 // Soft all the time; `lit(P)` = pointed at, walked to or stood at → brighter. The pool's picture is js/door-glow.js (shared with the 2D village).
 //   const DG = makeDoorGlow(THREE, S, PLACES, { y, macro, ground })   after the ground is dressed · y = height above the ground · ground(x, z) = height of the steps / porch there
 //   DG.meshes → the page hands them to the lens as late light (js/town3d/clay.js), so the photograph does not blur or tone them
+//   DG.pick(ray) → the place whose light is pointed at · DG.under(x, z, metres) → the place whose light somebody there stands on
 //   DG.update(t seconds, dt, lit, ppu, night, focus)          every frame · ppu = device px per metre · night 0…1 (a little stronger on the dark ground) · focus = the hero under the macro lens
 export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false, ground = () => 0 } = {}) {
   const DG = window.DoorGlow, list = PLACES.filter(P => !P.walkOnly), n = list.length; if (!DG || !n) return null;
@@ -41,6 +42,14 @@ export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false, ground 
      vA=smoothstep(0.,.15,a)*pow(1.-a,1.3)*(.7+.3*aOn)*max(fade(position.xz),aOn); gl_Position=lifted(modelViewMatrix*vec4(p,1.)); gl_PointSize=(.12+.06*aSeed.x)*uPx; }`,
     fragmentShader: `varying float vA; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q),a=(exp(-r*9.)+exp(-r*2.5)*.35)*(1.-smoothstep(.6,1.,r))*vA; if(a<.01)discard; gl_FragColor=vec4(vec3(1.,.90,.60)*a,a*.5); }` })), 3);
 
+  // v98.1720 · the light is what is clicked to go in (user, 28 Dec 2026). q as in js/door-glow.js: −1…1 across, +y toward the door; the same triangle, a finger wider
+  const inTri = (qx, qy, wide) => { const kx = .42, ky = .67, x = Math.abs(qx), y = .42 - qy, a = Math.max(0, Math.min(1, (x * kx + y * ky) / (kx * kx + ky * ky))), b = Math.max(0, Math.min(1, x / kx));
+    const d = Math.sqrt(Math.min((x - kx * a) ** 2 + (y - ky * a) ** 2, (x - kx * b) ** 2 + (y - ky) ** 2)), inside = y * kx - x * ky > 0 && ky - y > 0; return (inside ? -d : d) - .17 < wide };
+  const lies = list.map(lie), back = lies.map(l => new THREE.Matrix4().makeRotationY(Math.atan2(l.f[0], l.f[1])).multiply(TIP.makeRotationX(l.pitch)).setPosition(l.x, l.y, l.z).invert()), o = new THREE.Vector3(), d = new THREE.Vector3();
+  /** the place whose light is under a ray, and `ok(P, x, z)` = it can be seen there */
+  function pick(ray, ok = () => true) { for (let i = 0; i < n; i++) { o.copy(ray.origin).applyMatrix4(back[i]); d.copy(ray.direction).transformDirection(back[i]); if (Math.abs(d.y) < 1e-4) continue; const k = -o.y / d.y; if (inTri((o.x + d.x * k) / R, -(o.z + d.z * k) / R, .12) && ok(list[i], lies[i].x, lies[i].z)) return list[i] } return null }
+  /** the place whose light a walker standing at (x, z) is on */
+  const on_ = (x, z, wide) => { for (let i = 0; i < n; i++) { o.set(x, lies[i].y, z).applyMatrix4(back[i]); if (inTri(o.x / R, -o.z / R, wide / R)) return list[i] } return null };
   const still = DG.reduced();
   function update(t, dt, lit, ppu, night = 0, focus = null) {
     if (focus) uNear.value.set(focus.x, focus.z, 1);
@@ -48,5 +57,5 @@ export function makeDoorGlow(THREE, S, PLACES, { y = 0.1, macro = false, ground 
     for (let i = 0; i < n; i++) { const to = lit(list[i]) ? 1 : 0; if (on[i] === to) continue; const d = to - on[i], s = dt * 6; on[i] = Math.abs(d) <= s ? to : on[i] + Math.sign(d) * s; moved = true; for (let k = 0; k < MOTES; k++) pOn.array[i * MOTES + k] = on[i] }
     if (moved) aOn.needsUpdate = pOn.needsUpdate = true;
   }
-  return { meshes, update, level: P => on[list.indexOf(P)] };
+  return { meshes, update, pick, under: on_, at: P => { const l = lies[list.indexOf(P)]; return l && [l.x, l.y, l.z] }, level: P => on[list.indexOf(P)] };
 }
