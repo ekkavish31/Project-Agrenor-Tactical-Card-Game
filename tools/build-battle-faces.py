@@ -42,7 +42,7 @@ CARD = {  # assets/cards/portraits/en-<name>.webp
 BODY = {  # assets/enemies/<name>.webp
     'mine-timber': (12, 2, 88, 98), 'oldRoot': (22, 2, 80, 98), 'nulethSoldier': (28, 22, 62, 58), 'blightWolf': (3, 74, 39, 113), 'blightBat': (28, 104, 60, 137),
     'blightApe': (17, 30, 56, 72), 'forestBear': (4, 63, 46, 108), 'charger': (4, 70, 48, 114), 'swampCroc': (2, 84, 48, 120), 'thornHog': (19, 94, 54, 130),
-    'leech': (17, 52, 58, 92), 'sandCrab': (18, 82, 86, 122), 'sandCentipede': (20, 76, 54, 106), 'gladeStag': (2, 36, 48, 76), 'bogMother': (1, 62, 50, 108), 'iceStag': (5, 40, 48, 76),
+    'leech': (17, 52, 58, 92), 'sandCrab': (18, 82, 86, 122), 'sandCentipede': (20, 76, 54, 106), 'gladeStag': (2, 36, 48, 76), 'bogMother': (1, 62, 50, 108), 'iceStag': (5, 40, 48, 76), 'fakeCaptain': (35, 9, 55, 31),
 }
 
 

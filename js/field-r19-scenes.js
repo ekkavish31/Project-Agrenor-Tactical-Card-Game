@@ -20,6 +20,9 @@
     crater: { ground: ['basalt', 'ash', 'scree'], tint: [1.02, .93, .90], rock: ['#5d5257', '#6b5d60', '#4c4449', '#746263'], moss: ['#8d8480', .45], grass: 0, beyond: '#140c0f', cover: 'shards', slow: 'ember' }
   };
   const S = {
+    denMouth: { land: 'forest', light: 'day', leaf: 0xc2c284, path: (u, v) => Math.abs(u - Math.sin(v * .7) * 1.4) < 1.5, far: 'forest', decor: [['trade-trade-chest', 5, -3, -.9, .9]] },
+    denHall: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => v > 2 && Math.abs(u) < 2 || u < -3 && v > -2 && v < 5 || u > 3 && v < 4, far: 'cave', moss: ['#6f8038', .8], decor: [['scape-bonfire', -4, 6, .4, .55]], lights: [[-4, 5, 2.4, 'warm'], [0, 7, 2, 'moon'], [-2, -4, 1.4, 'moon'], [4, 0, 1.4, 'moon'], [3, -6, 2, 'warm'], [-6, 2, 1.2, 'moon']] },
+    denLair: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 2 && v > -3, far: 'cave', bones: 1, moss: ['#6f8038', .6], decor: [['trade-trade-chest', -4, -5, .7, .95]], lights: [[0, 7, 2, 'moon'], [0, -4, 2.6, 'warm'], [-5, 0, 1.4, 'moon'], [5, 0, 1.4, 'moon'], [0, 2, 1.5, 'warm']] },
     convoyPass: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => v >= -3 && v <= 1 || u >= 5 && v < 3 || v >= 1 && v < 6 && u <= -2 && u > -6, far: 'pines', decor: [['war-banner', 3, -5, .6, .9], ['street-cart', 4, 4, 1.2, .8]] },
     hungerPit: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 2, far: 'cave', crystals: '#8d5bd0', lights: [[-3, -2, 1.4, 'violet'], [3, -2, 1.4, 'violet'], [0, 6, 1.6, 'warm'], [-6, -5, 1.4, 'violet'], [6, -5, 1.4, 'violet']] },
     rootHall: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.6 && u < 4, far: 'cave', moss: ['#6f8038', .9], decor: [], lights: [[-5, 0, 1.8, 'warm'], [-1, -4, 1.5, 'warm'], [-1, 4, 1.5, 'warm'], [2, 0, 1.4, 'warm'], [5, 0, 2.6, 'moon'], [4, -4, 1.4, 'moon'], [4, 4, 1.4, 'moon']] },

@@ -30,7 +30,11 @@ const TF_PLANS = {
    {u,v,pull:1} = stand on a lever of sc.tide until it is pulled · lure: {u,v} = while the boss is on dry ground, wait there
    send: { 0: {u,v} } = the first companion walks to that winch of sc.chain and stays · until: 'climbs' = only as long as something may still climb out of the river
    allies (default: follow while walking, charge at a target): 'guard' = they stay where they start · 'charge' = always */
-const PLANS = { convoyPass: {
+const PLANS = {
+ denMouth: { 'ตีตัวใกล้สุด': ['*'], 'ขึ้นเนินขวาก่อน': [{ u: 4, v: -2, wait: 3 }, '*'], 'ตั้งรับที่ทางเข้า': [{ u: 0, v: 5, wait: 3 }, '*'] },
+ denHall: { 'ตีตัวใกล้สุด': ['*'], 'ยันช่องแคบตะวันตก': [{ u: -4, v: 2, wait: 3 }, '*'], 'ตั้งรับที่ทางเข้า': [{ u: 0, v: 6, wait: 3 }, '*'] },
+ denLair: { 'ตีตัวใกล้สุด': ['*'], 'บุกจ่าฝูงตรง ๆ': ['boss'], 'อ้อมทางลาดตะวันตก': [{ u: -5, v: -1 }, 'boss'], 'ตั้งรับที่คอทางเข้า': [{ u: -1, v: 5, wait: 4 }, '*'], 'ล้มลูกฝูงก่อน': ['w1', 'w2', 'w3', 'boss'] },
+ convoyPass: {
   'ตีตัวใกล้สุด': ['*'],
   'บุกถนนกลาง → หัวหน้า': ['cap'],
   'ผาเหนือ → หัวหน้า': [{ u: -5, v: -5 }, 'ape', 'horn1', { u: 5, v: -5 }, 'cap'],

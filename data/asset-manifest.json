@@ -123412,6 +123412,556 @@
    "subject": "ค้อนแก่นโกลาหล",
    "usedIn": "สูตรคราฟต์ / การ์ดอุปกรณ์",
    "artRevision": "v98.1691"
+  },
+  {
+   "id": "enemy-fakeCaptain",
+   "file": "assets/enemies/fakeCaptain.webp",
+   "category": "enemies",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "artRevision": "v98.1722",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-se-idle",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "SE",
+   "pose": "idle",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8867,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-se-walk",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8867,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-se-windup",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "SE",
+   "pose": "windup",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8867,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      512,
+      0,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-se-strike",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "SE",
+   "pose": "strike",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8867,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      1024,
+      0,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-se-cast",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "SE",
+   "pose": "cast",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8867,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      1024,
+      0,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-se-hit",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "SE",
+   "pose": "hit",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.8867,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      0,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-fakeCaptain-back",
+   "file": "assets/enemies/fakeCaptain-back.webp",
+   "category": "enemies",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    512,
+    512
+   ],
+   "artRevision": "v98.1722",
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ]
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-ne-idle",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "NE",
+   "pose": "idle",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9102,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      512,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-ne-walk",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9102,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      512,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": true,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-ne-windup",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "NE",
+   "pose": "windup",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9102,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      512,
+      512,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-ne-strike",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "NE",
+   "pose": "strike",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9102,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      1024,
+      512,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-ne-cast",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "NE",
+   "pose": "cast",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9102,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      1024,
+      512,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     240
+    ],
+    "loop": false,
+    "impactMs": 120
+   }
+  },
+  {
+   "id": "enemy-anim-fakeCaptain-ne-hit",
+   "file": "assets/enemies/new-art/fakeCaptain-poses.webp",
+   "category": "enemy-animations",
+   "subject": "กัปตันปลอม",
+   "status": "final",
+   "size": [
+    1536,
+    1024
+   ],
+   "artRevision": "v98.1722",
+   "enemy": "fakeCaptain",
+   "view": "NE",
+   "pose": "hit",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.95
+   ],
+   "barHeight": 0.9102,
+   "animation": {
+    "columns": 3,
+    "rows": 2,
+    "frames": 1,
+    "regions": [
+     [
+      0,
+      512,
+      512,
+      512
+     ]
+    ],
+    "timings": [
+     360
+    ],
+    "loop": false,
+    "impactMs": 0
+   }
   }
  ],
  "studioReviews": {
