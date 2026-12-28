@@ -22,6 +22,7 @@
     o: { k: 'blocked', prop: 'boulder' },   /* v98.1595 · a millstone (2×2, drawn whole by js/field-r19.js · rocks in the 2D field) */
     A: { k: 'blocked', prop: 'tree' }, a: { k: 'blocked', prop: 'rock' }, e: { k: 'blocked', prop: 'bush' }, D: { k: 'blocked', prop: 'deadtree' }, Q: { k: 'blocked', prop: 'pine' }, i: { k: 'blocked', prop: 'iceblock' }, j: { k: 'blocked', prop: 'cactus' }, W: { k: 'blocked' }, I: { k: 'normal' },   /* v98.1635 · big tree 2×2 · small rock / log · bush · dead tree 2×2 · pine 2×2 · ice · cactus · W water · I bridge (js/tactic-fields.js) */
     '=': { k: 'normal' },   /* v98.1639 · a plank deck over deep water W (js/field-r19.js draws both) */
+    O: { k: 'blocked' },   /* v98.1725 · a thing of the room (chest, camp fire) stands here: `decor` of js/field-r19-scenes.js */
     x: { k: 'blocked' }, H: { k: 'blocked', prop: 'house' }, S: { k: 'blocked', prop: 'stallR' }, T: { k: 'blocked', prop: 'stallB' }, k: { k: 'blocked', prop: 'crates' }, r: { k: 'blocked', prop: 'barrel' }, z: { k: 'blocked', prop: 'sacks' }, c: { k: 'blocked', prop: 'cart' }, y: { k: 'blocked', prop: 'hay' }, L: { k: 'blocked', prop: 'lamp' }, w: { k: 'blocked', prop: 'well' }, V: { k: 'blocked', prop: 'vegstand' }, B: { k: 'cover', prop: 'bench' }, F: { k: 'cover', prop: 'flowerbox' } };
 
   /* ===================================================================================================
@@ -1136,7 +1137,87 @@
     for (const h of L) { const { says, hint, aid, ...x } = PIT_HELP[h](o); if (aid) aids.push(aid); o = { ...o, ...x, intro: [...o.intro, says], hints: [...o.hints, hint] } }
     return helped[id] = { ...o, id, aids };
   }
-  const SCENES = { hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1725 · ดันเจียนข้างทาง ถ้ำจ่าฝูง (js/dungeons.js) — three rooms that are WALKED first and fought in second (js/dungeon-walk.js): the hero enters at the start cells,
+       and the foes listed here only come out when the walk meets them. Without &walk= each room is an ordinary fixed fight, so the bots and the picture checks can play it.
+       O = the closed cell of a thing of the room (chest, camp fire), dressed in js/field-r19-scenes.js
+     denMouth: open ground with a rock in the middle · denHall: a narrow west passage and a wide east one round a rock wall · denLair: the pack leader on its ledge, a low middle and two side ramps
+     =================================================================================================== */
+  const denMouth = {
+    id: 'denMouth', name: 'ปากถ้ำจ่าฝูง', R: 7, biome: 'forest', obj: { type: 'rout' },
+    map: [
+      'MMMMMMMMMMMMMMM',
+      'MMMMMM...MMMMMM',
+      'MMMMm.....mMMMM',
+      'nMMm.+....1mMMn',
+      'nMm....m..11OMn',
+      'nm....mmm..11mn',
+      'nm+...#mm...1mn',
+      'n......#...+..n',
+      '#..~~.........#',
+      '#.~~~...#.....n',
+      '##.~~..###..+##',
+      'n##....+##..##n',
+      'nn#.........#nn',
+      'nn##.......##nn',
+      'nnnn#.....#nnnn'
+    ],
+    hero: { u: 0, v: 6 }, allies: [{ u: -1, v: 6 }, { u: 1, v: 6 }, { u: 0, v: 7 }],
+    enemies: [{ id: 'w1', kind: 'wolf', u: -4, v: -2, hp: .8, ct: 20 }, { id: 'w2', kind: 'wolf', u: 4, v: 0, hp: .8, ct: 12 }],
+    intro: [], hints: []
+  };
+  const denHall = {
+    id: 'denHall', name: 'โพรงรอยเล็บ', R: 7, biome: 'hills', obj: { type: 'rout' },
+    map: [
+      'nnnnnnnnnnnnnnn',
+      'nMMMMMMMM...MMn',
+      'nMMMm..mM...mMn',
+      'nMMm....mm...Mn',
+      'nMm..+...+...Mn',
+      'nM.......mm..mn',
+      'nM..m..+.mM...n',
+      'nM.mMm..mMM.+.n',
+      'nm.mMMmmMMm...n',
+      'n..mMMMMMm...mn',
+      'n...mMMMm....Mn',
+      'nm+..mmm..~~.Mn',
+      'nMm.......~.mMn',
+      'nMMO.....+.mMMn',
+      'nnMMnn...MMMnnn'
+    ],
+    hero: { u: 0, v: 6 }, allies: [{ u: -1, v: 6 }, { u: 1, v: 6 }, { u: 0, v: 7 }],
+    enemies: [{ id: 'w1', kind: 'wolf', u: -4, v: -2, hp: .85, ct: 18 }, { id: 'w2', kind: 'wolf', u: 5, v: 0, hp: .85, ct: 24 }, { id: 'w3', kind: 'wolf', u: 4, v: -3, hp: .7, ct: 8 }],
+    intro: [], hints: []
+  };
+  const denLair = {
+    id: 'denLair', name: 'รังจ่าฝูง', R: 7, biome: 'hills', noFlee: true, obj: { type: 'boss' },
+    map: [
+      'nnnnnnnnnnnnnnn',
+      'nMMMMMMMMMMMMMn',
+      'nMMO22222b2MMMn',
+      'nMm.12222221mMn',
+      'nM..1222222..Mn',
+      'nM..mm11mmm..mn',
+      'nm...m11mb....n',
+      'n.............n',
+      'n..+.....#..+.n',
+      'nm..mm..~~#...n',
+      'nM..mMm.~~...mn',
+      'nMm..mm.....mMn',
+      'nMMm.....+.mMMn',
+      'nMMMm.....mMMMn',
+      'nnnnnn...nnnnnn'
+    ],
+    hero: { u: 0, v: 6 }, allies: [{ u: -1, v: 6 }, { u: 1, v: 6 }, { u: 0, v: 7 }],
+    enemies: [
+      { id: 'boss', kind: 'wolf', u: 0, v: -4, boss: true, hp: 4, name: 'จ่าฝูง', ct: 10, hold: 7, post: 'pack' },
+      { id: 'w1', kind: 'wolf', u: -4, v: -2, hp: 1.1, ct: 24, hold: 6, post: 'pack' }, { id: 'w2', kind: 'wolf', u: 5, v: -1, hp: 1.1, ct: 16, hold: 6, post: 'pack' },
+      { id: 'w3', kind: 'wolf', u: 3, v: -4, hp: 1.1, ct: 6, hold: 6, post: 'pack' }
+    ],
+    intro: [], hints: []
+  };
+
+  const SCENES = { denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */

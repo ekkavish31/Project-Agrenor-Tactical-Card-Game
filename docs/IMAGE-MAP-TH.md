@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 5125 ไฟล์ (392.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 5129 ไฟล์ (393.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -16,11 +16,11 @@
 ## จำนวนต่อหมวดหมู่
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
-| 🗣 ภาพสนทนา (portrait) | 488 | 39.8 MB | `assets/portraits` 485 · `assets/generated-village` 3 | 127 | 4 |
+| 🗣 ภาพสนทนา (portrait) | 489 | 39.9 MB | `assets/portraits` 486 · `assets/generated-village` 3 | 127 | 4 |
 | 🧑‍🎤 ตัวเอก | 1044 | 27.9 MB | `assets/tactics` 752 · `assets/characters` 280 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1012 | 2 |
 | 👥 ชาวบ้าน / NPC | 557 | 11.3 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.9 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
-| 👹 มอนสเตอร์ | 604 | 80.9 MB | `assets/enemies` 604 | 563 | 0 |
+| 👹 มอนสเตอร์ | 607 | 81.2 MB | `assets/enemies` 607 | 566 | 0 |
 | ⚔ ท่าต่อสู้ในสนาม (tactics) | 470 | 14.7 MB | `assets/tactics` 469 · `assets/generated-village` 1 | 361 | 2 |
 | 🃏 การ์ด | 491 | 64.2 MB | `assets/cards` 489 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 391 | 2 |
 | 🎛 UI · ไอคอน · เมนู | 352 | 19.5 MB | `assets/ui` 172 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
@@ -37,7 +37,7 @@
 ## หมวดย่อยในแต่ละหมวด
 
 ### 🗣 ภาพสนทนา (portrait)
-- ตัวเอก · ชาวบ้าน — 433
+- ตัวเอก · ชาวบ้าน — 434
 - ตัวละครเนื้อเรื่อง (4 อารมณ์) — 52
 - ภาพสนทนาหมู่บ้าน — 3
 
@@ -67,7 +67,7 @@
 
 ### 👹 มอนสเตอร์
 - แอนิเมชันมอนสเตอร์ — 426
-- มอนสเตอร์ (หน้า/หลัง) — 178
+- มอนสเตอร์ (หน้า/หลัง) — 181
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
