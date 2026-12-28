@@ -1,4 +1,4 @@
-"""The pieces that show each companion's job (hat, pauldron, quiver ...), laid on every picture they have.
+"""The pieces that show each companion's job (hat, shield, quiver ...), laid on every picture they have.
 
   python3 tools/characters/companion-wear.py            finds head, chest and hip on every picture (~1 min), then writes
       js/companion-wear-data.js                         where each piece goes on each picture
@@ -25,7 +25,14 @@ WALK = {k: {d: [x['src'] if isinstance(x, dict) else x for x in v['frames']] for
 VILLAGE = {'ren', 'nadia', 'sigrid', 'orla', 'olwen'}                  # they stand in their village picture
 ref = lambda k, s: A + (f'village-town/npc/{k}/{s}-stand.webp' if k in VILLAGE else f'tactics/{k}_{s}_idle.webp')
 
+def on_back(n):
+  src, h, ang, down = ON_BACK[n]; im = Image.open(A + f'tactics/{src}.webp').convert('RGBA'); im = im.crop(im.getbbox()); im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+  if ang is None: return im
+  S = Image.new('RGBA', (h * 2, h * 2))
+  for t in (-ang, ang): q = im.rotate(t + (180 if down else 0), Image.BICUBIC, expand=True); S.alpha_composite(q, (h - q.width // 2, h - q.height // 2))
+  return S.crop(S.getbbox())
 def piece(n):
+  if n in ON_BACK: return on_back(n)
   if n in FROM_STANCE:
     l, r, i = FROM_STANCE[n]; q = STANCE['w'][l][r][i]; src = ('male-' + l, *q[1:5])
   else: src = PIECES[n]
@@ -93,14 +100,8 @@ def manual(M):
   def fx(k,name,piece,x=None,y=None,r=0):
     f=next((f for f in(f'tactics/{k}_{name}.webp',f'tactics/companion-attacks/{k}/{name}.webp') if f in M));N=M[f]['N'];s,o=(1.533,15.7) if N==384 else (1.85,27.2)
     F.setdefault(f,{})[piece]=None if x is None else [round(x*s+o,1),round(y*s-70,1),r]
-  B='steel-pauldron';
-  fx('bram','sw_windup',B,142,132,0);fx('bram','ne_windup',B+'-back',96,120,8);fx('bram','ne_victory',B+'-back',91,140,0);fx('bram','cast-ready-ne',B+'-back',96,108,8)
-  fx('bram','slash-1',B,138,108,-10);fx('bram','slash-3',B,138,112,-10);fx('bram','slash-4',B,131,110,-10);fx('bram','slash-ne-2',B+'-back',102,108,10)
   for n in('slash-3','slash-4','slash2-3','slash2-4'):fx('bram',n,'buckle')
-  P='fur-pauldron'
-  for n,x,y,r in[('sw_windup',95,143,20),('sw_strike',97,165,0),('sw_guard',93,165,0),('sw_victory',95,172,20),('slash-1',98,165,15),('slash-2',89,164,0),('slash-3',81,172,-5),('slash-4',90,170,0),('slash2-1',103,152,15),('slash2-2',84,155,0),('slash2-3',88,170,-10),('thrust-1',94,170,0),('thrust-2',94,166,0),('thrust-3',90,168,0),('thrust-4',94,172,0),('thrust2-1',90,165,0),('thrust2-2',84,168,0),('thrust2-3',80,168,0),('thrust2-4',82,168,0)]:fx('kier',n,P,x,y,r)
   fx('kier','thrust2-3','horn-tag')
-  fx('sigrid','sw_guard',P,75,112,0);fx('sigrid','sw_strike',P,72,133,-15)
   fx('orla','sw_windup','brooch',116,152);fx('orla','sw_guard','brooch');fx('orla','sw_hit','brooch',113,150,10);fx('orla','heal-sw-2','brooch',112,138)
   for n,x,y in[(1,153,96),(2,156,96),(3,148,94),(4,148,99)]:fx('orla',f'thrust2-ne-{n}','pin-back',x,y)
   fx('mil','slash-3','knives');fx('nadia','ne_victory','mask-back')
@@ -121,15 +122,18 @@ def steady(M):
 
 # ---------- where each piece goes ----------
 def place(f, e, FIX):
-  k, s = e['who'], e['side']; w = WHO[k][s]; o = []; X = FIX.get(f, {}); name = os.path.basename(f)[:-5].replace(k + '_', ''); shift = WALKSHIFT.get(k + s, {}) if 'imported' in f else {}
+  k, s = e['who'], e['side']; w = WHO[k][s]; o = []; X = FIX.get(f, {}); name = os.path.basename(f)[:-5].replace(k + '_', '')
   for t, step in enumerate(w['wear']):
     for n, p, x, y, r, sc, over in step:
       q = e['p'][p]
+      if n in CARRIED and 'imported' not in f:
+        h, a, b = e['p']['head'], w['head'], w[p]; far, turn = ON_BACK_LIMIT; far *= h[3]; ex, ey = [h[i] + (b[i] + b[i + 2] / 2 - a[i] - a[i + 2] / 2) * h[3] for i in (0, 1)]; dx, dy = q[0] - ex, q[1] - ey; m = min(1, far / (np.hypot(dx, dy) or 1))
+        q = [ex + dx * m, ey + dy * m, float(np.clip(q[2], -turn, turn)), *q[3:]]
       if n in X:
         if not X[n]: continue
         cx, cy, rot = X[n][0], X[n][1], r + X[n][2]
       else:
-        b = w[p]; dx, dy = x - (b[0] + b[2] / 2) + shift.get(n, (0, 0))[0], y - (b[1] + b[3] / 2) + shift.get(n, (0, 0))[1]
+        b = w[p]; dx, dy = x - (b[0] + b[2] / 2), y - (b[1] + b[3] / 2)
         c, sn = np.cos(np.deg2rad(q[2])), np.sin(np.deg2rad(q[2])); cx, cy, rot = q[0] + (dx * c - dy * sn) * q[3], q[1] + (dx * sn + dy * c) * q[3], r + q[2]
       sc *= q[3]
       if 'imported' not in f:
