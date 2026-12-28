@@ -430,7 +430,7 @@ function littles() {
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1733'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
+  const { live } = await import('./field-live-gl.js?v=v98.1734'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
   API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1679 · a graphics chip that cannot draw the weather still gets the field on the next try */
     throw Error('live drawing failed') }
   API.ready = true; API.settle(true);

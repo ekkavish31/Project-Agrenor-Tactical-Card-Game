@@ -140,11 +140,11 @@ void main(){
   if(u_g>0.){float f=fbm(vec3(px.x*.045,px.y*.075+t*4.2,t*1.3));n=smoothstep(.32,.70,mix(n,f,.55));m=val*.88-(1.-n)*.74;}   // v98.1656 · what streams in is torn and has depth: it was one flat band
   float sh=smoothstep(-.03,.40,m);
 #ifdef STORM
-  sh*=1.-.80*u_own*live;   // the ground carries its own currents
+  sh*=1.-u_own*live;   // the ground carries its own currents
 #endif
   lay(sh,sat(m*1.15+.08),n);
 #ifdef STORM
-  float arc=pow(1.-abs(2.*fbm(vec3(e0*.017,floor(t*22.)*.37))-1.),16.);sum+=u_hot.rgb*arc*sat(val*1.3)*1.5*(1.-.7*u_own*live);
+  float arc=pow(1.-abs(2.*fbm(vec3(e0*.017,floor(t*22.)*.37))-1.),16.);sum+=u_hot.rgb*arc*sat(val*1.3)*1.5*(1.-u_own*live);
 #endif
  }
 

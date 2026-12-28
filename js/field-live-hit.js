@@ -7,7 +7,7 @@
        .tick()                true while the surface has to be painted again (js/field-live-gl.js scene())
        .surf                  the pass that paints light, heat and flames on the finished picture of the place; people are drawn over it later
    The damage and the cells of a spell are the rules' business and do not change here. */
-import { stand, ROOTS } from './field-live-stand.js?v=v98.1733';
+import { stand, ROOTS } from './field-live-stand.js?v=v98.1734';
 export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R, size, rock }) {
   const N = 2 * R + 3, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k) };
   const LEVEL = { 1: { reach: 1.9, k: .45, high: .8, wide: .6, end: .35, big: .7 }, 2: { reach: 2.5, k: .7, high: 1, wide: .7, end: .5, big: .85 }, 3: { reach: 3.4, k: 1, high: 1.2, wide: .8, end: .75, big: 1 }, 4: { reach: 4.2, k: 1.25, high: 1.8, wide: 1.2, end: 1.2, big: 1.25 }, 5: { reach: 5.2, k: 1.5, high: 2.3, wide: 1.5, end: 1.5, big: 1.55 } };
@@ -31,7 +31,7 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
   /* the people's own moves: [element, level of the answer] (js/vfx-sig-gl.js, js/vfx-ally-gl.js) */
   const OWN = { sigLightM: ['steel', 2], sigHeavyM: ['steel', 4], sigLightF: ['holy', 2], sigHeavyF: ['holy', 4], allyTwin: ['steel', 1], allyAxe: ['earth', 3], allyAim: ['steel', 2], allyShade: ['dark', 2], allySnare: ['nature', 2] };
   const kindOf = e => { const o = OWN[e.kind], el = ELEMENT[o ? o[0] : e.black ? 'blackfire' : e.kind]; return el && { el, F: LEVEL[o ? o[1] : e.level || 2] || LEVEL[2] } };
-  Object.assign(u, { hit: { value: new THREE.Vector4() }, lev: { value: new THREE.Vector4(1, 3, 1, 1.2) }, col: { value: new THREE.Vector4() }, spread: { value: 0 }, how: { value: 0 }, lc: { value: new THREE.Vector3() }, p0: { value: new THREE.Vector3() }, p1: { value: new THREE.Vector3() }, p2: { value: new THREE.Vector3() }, rt: { value: Array.from({ length: ROOTS }, () => new THREE.Vector4()) }, rn: { value: 0 }, own: { value: 0 } });
+  Object.assign(u, { hit: { value: new THREE.Vector4() }, lev: { value: new THREE.Vector4(1, 3, 1, 1.2) }, col: { value: new THREE.Vector4() }, spread: { value: 0 }, how: { value: 0 }, lc: { value: new THREE.Vector3() }, p0: { value: new THREE.Vector3() }, p1: { value: new THREE.Vector3() }, p2: { value: new THREE.Vector3() }, rt: { value: Array.from({ length: ROOTS }, () => new THREE.Vector4()) }, rn: { value: 0 }, ppl: { value: null }, pb: { value: 0 }, own: { value: 0 } });
   const COMMON = `uniform vec4 hit,lev,col;uniform float spread,how;uniform vec3 lc,p0,p1,p2;
     float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
     float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -54,8 +54,8 @@ export function impact({ THREE, RR, L, u, quad, show, cam, floorAt, CELL, LV, R,
       float fall=1./(1.+pow(dl/(reach*.72),2.4))*(1.-smoothstep(reach*1.3,reach*2.2,r));
       float raised=smoothstep(.12,.34,to.y)*tall(w),lit=I*fall*face*mix(vis,1.,.12);
       vec3 c=c0*c0;c*=1.+lc*lit;c+=lc*.042*lit*(.35+.65*raised);
-      /* v98.1733 · ice and lightning on level ground too: the ground (and what lies on it) answers where the crystals stand and the bolts land (js/field-live-stand.js) */
-      if(own>.5&&raised<.99){float lev0=(1.-raised)*smoothstep(-.9,-.45,to.y);
+      /* v98.1734 · ice and lightning on level ground too: the ground (and what lies on it) answers where the crystals stand and the bolts land (js/field-live-stand.js) */
+      if(own>.5&&raised<.99){float lev0=(1.-raised)*(how>2.5?smoothstep(-2.4,-.5,to.y):smoothstep(-.9,-.45,to.y));
         if(how<1.5){float sh=0.,rim=0.;for(int i=0;i<${ROOTS};i++){if(i>=rn)break;vec4 q=rt[i];vec2 e=w.xz-q.xz,s=vec2(${(26 / 62).toFixed(4)},${(-34 / 62).toFixed(4)})*q.w;float k=clamp(dot(e,s)/dot(s,s),0.,1.),d0=length(e-s*k),d1=length(e),wd=.10+.13*q.w*(1.-.75*k);sh=max(sh,(1.-smoothstep(wd*.45,wd*1.25,d0))*(1.-.45*k));sh=max(sh,.85*exp(-d1*d1/(.02+.05*q.w)));rim=max(rim,smoothstep(0.,.25,q.w)*exp(-d1*d1/(.10+.35*q.w*q.w)));}
           float gone=1.-smoothstep(lev.z+.7,lev.z+1.5,a),Rf=reach*.74*(1.-exp(-a*5.)),k=fbm(w*2.2),g=fbm(w*8.5),f=smoothstep(.16,-.10,(r-Rf)/reach+(k-.5)*.62)*gone*mix(vis,1.,.25);f=max(f*.72,rim*gone*(.55+.6*g));
           float vein=smoothstep(.050,.0,abs(fbm(w*3.1+hit.x)-.5))+.6*smoothstep(.040,.0,abs(fbm(w*7.3+4.)-.5)),l=dot(c,vec3(.3,.6,.1));
@@ -87,12 +87,15 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
       float up=smoothstep(.10,.24,to.y),front=up*smoothstep(.22,.42,nearer);
       float shut=(1.-open(w+vec3(0.,.08,0.),.55,0.))*smoothstep(1.1,1.5,r);
       float col_=smoothstep(col.x,col.x*1.35,off+(n3(w*3.)-.5)*.25),back=max(up*tall(w)*smoothstep(.75,1.,r),shut)*col_;
-      front=max(front,own*spread*smoothstep(.25,.55,-to.y)*smoothstep(.15,.6,nearer));   // v98.1733 · beyond the edge of a ledge there is no ground for ice or currents to lie on
+      front=max(front,own*spread*smoothstep(.25,.55,-to.y)*smoothstep(.15,.6,nearer));   // v98.1734 · beyond the edge of a ledge there is no ground for ice or currents to lie on
       if(own>.5){float over=1.-smoothstep(1.3,2.3,to.y);over*=1.-smoothstep(lev.y*1.2,lev.y*1.5,r);back*=over;}   // a tree or hill far behind does not cut the light in front of it
       float a=max(front,max(shut*smoothstep(.0,.4,nearer),back*spread));if(a<.01)discard;gl_FragColor=vec4(a);}`, 1);
 
   /* ---------- sparks, chips, dust ---------- */
-  const scene = new THREE.Scene(), MAXC = 220, MAXS = 620, HEADV = `uniform sampler2D dep;uniform vec2 px,nf;float dz(){float r=texture2D(dep,gl_FragCoord.xy*px).r;return nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);}`, one = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, transparent: true, depthTest: false, depthWrite: false };
+  const scene = new THREE.Scene(), MAXC = 220, MAXS = 620, HEADV = `uniform sampler2D dep,ppl;uniform vec2 px,nf,side;uniform float pb;uniform vec3 eye,fwd;uniform mat4 inv;
+    /* how far away the fighter at this pixel stands: a fighter is an upright plane through its feet that faces the camera (ppl = people() below); 1e4 = nobody */
+    float pz(){vec2 q=gl_FragCoord.xy*px;vec4 m=texture2D(ppl,q);if(m.a<.5)return 1e4;vec4 a=inv*vec4(q*2.-1.,1.,1.);vec3 r=a.xyz/a.w-eye;return (pb+(m.r/m.a-.5)*16.-dot(eye.xz,side))/min(-1e-3,dot(r.xz,side))*dot(r,fwd);}
+    float dz(){float r=texture2D(dep,gl_FragCoord.xy*px).r;return min(pz(),nf.x*nf.y/(nf.y-(nf.y-nf.x)*r));}`, one = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, transparent: true, depthTest: false, depthWrite: false };
   const stone = new THREE.IcosahedronGeometry(1, 0); { const p = stone.attributes.position, at = new Map(); for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map(x => x.toFixed(2)).join(); if (!at.has(key)) at.set(key, .62 + .5 * Math.abs(Math.sin(at.size * 7.3 + 1))); const k = at.get(key); p.setXYZ(i, p.getX(i) * k * 1.25, p.getY(i) * k * .8, p.getZ(i) * k) } stone.computeVertexNormals() }
   const chips = new THREE.InstancedMesh(stone, new THREE.ShaderMaterial({ ...one, depthTest: true, depthWrite: true, uniforms: u, vertexShader: `attribute vec4 tint;varying vec3 n,w;varying float z;varying vec4 t;void main(){t=tint;vec4 p=instanceMatrix*vec4(position,1.);w=p.xyz;n=mat3(instanceMatrix)*normal;vec4 q=viewMatrix*p;z=-q.z;gl_Position=projectionMatrix*q;}`,
     fragmentShader: HEADV + `uniform vec4 hit,lev,col;uniform vec3 lc,p1;varying vec3 n,w;varying float z;varying vec4 t;void main(){if(dz()<z-.05)discard;vec3 m=normalize(n),l=vec3(hit.x,hit.y+lev.w,hit.z)-w;float dl=length(l);float sun=max(0.,dot(m,normalize(vec3(-26.,62.,34.)))),f=max(0.,dot(m,l/dl)*.8+.2)*lev.x*1.5/(1.+dl*dl*.35)*exp(-max(hit.w,0.)*1.1);vec3 c=t.rgb*t.rgb*((vec3(.34,.33,.36)+vec3(1.05,.96,.80)*sun)*(1.-col.y)*.85+lc*.27*f);c+=p1*.87*t.a*(.35+.65*max(0.,-m.y));gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),1.);}` }), MAXC);
@@ -120,7 +123,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     }
     return { C: C.slice(0, MAXC), S: S.slice(0, MAXS), E };
   }
-  /* v98.1733 · crystals and bolts that stand in the place itself */
+  /* v98.1734 · crystals and bolts that stand in the place itself */
   const ST = stand({ THREE, u, HEADV, L, flat, one }), standing = new THREE.Scene(); standing.add(ST.group); let last = [];
   function pose(e, a) {
     const { C, S, E } = e._bits, [s0, s1] = E.spark; let n = 0, m = 0;
@@ -150,13 +153,28 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   }
   const things = (g, list, behind) => { if (!list.length || !ST.draw(list, behind)) return; drawn++; RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, ...size()); RR.clear(); RR.render(standing, cam); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; put(g, 'source-over'); g.restore() };
   const put = (g, comp) => { g.globalCompositeOperation = comp; g.drawImage(RR.domElement, 0, 0, g.canvas.width, g.canvas.height) }, MANY = 4;
+  /* v98.1734 · WHO STANDS WHERE: every fighter near a spell as a flat shape whose red says how near to the camera its feet are (pz() above reads it), so crystals, bolts, chips and dust pass
+     before or behind each fighter pixel by pixel; and the fighters who stand nearer than the target, cut out of the picture from before the spell: the flat part of the spell lies behind them */
+  const PK = .5, pm = document.createElement('canvas'), pg = pm.getContext('2d'), nm = document.createElement('canvas'), ng = nm.getContext('2d'), ptex = new THREE.CanvasTexture(pm); ptex.premultiplyAlpha = true; ptex.generateMipmaps = false; ptex.minFilter = ptex.magFilter = THREE.LinearFilter; u.ppl.value = ptex;
+  const nearOf = (x, z) => x * L.basis.near[0] + z * L.basis.near[1];
+  function people(g, c) {
+    const cw = g.canvas.width, ch = g.canvas.height, w = Math.round(cw * PK), h = Math.round(ch * PK), o = c.e._place, T = nearOf(o.x, o.z), own = !!OWN[c.e.kind]; let front = 0;
+    if (pm.width !== w || pm.height !== h) { pm.width = w; pm.height = h; ptex.dispose() } else pg.clearRect(0, 0, w, h); if (nm.width !== cw || nm.height !== ch) { nm.width = cw; nm.height = ch } else ng.clearRect(0, 0, cw, ch);
+    const all = (window.TownBattle?.units?.() || []).filter(q => q.hp > 0).map(q => ({ q, x: (q.vu - .5) * CELL, z: (q.vv - .5) * CELL })).filter(q => Math.hypot(q.x - o.x, q.z - o.z) < c.F.reach + 4.5).map(q => ({ ...q, n: nearOf(q.x, q.z) - T })).sort((a, b) => a.n - b.n);
+    for (const { q, n } of all) { let s = null; try { s = window.TownBattle.outline?.(q) } catch (_) { } if (!s) continue;
+      if (n > .25 && !own) { ng.drawImage(s, 0, 0); front++ }   // a person's own blow (OWN) reaches past the one who strikes it
+      const x = s.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-in'; x.fillStyle = `rgb(${Math.round(clamp(n / 16 + .5) * 255)},0,0)`; x.fillRect(0, 0, cw, ch); x.restore(); pg.drawImage(s, 0, 0, w, h) }
+    ptex.needsUpdate = true; u.pb.value = T; return front;
+  }
+  const nobody = () => { if (pm.width !== 1) { pm.width = pm.height = 1; ptex.dispose(); ptex.needsUpdate = true } };
   /* one spell: drawn, then the pixels where the ground stops it get back what was there before */
   let drawn = 0;   /* v98.1700 · how often a cut used the shared canvas (RR.domElement): the pieces kept there by fronts() (js/field-live-gl.js) are gone after it */
   function cutOne(g, c, draw) {
     const cv = g.canvas; if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height }
     sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, 0); window.FieldImpact.dim = 0; draw(); aim(c);
     const dim = u.col.value.y = window.FieldImpact.dim; if (dim) { sg.globalCompositeOperation = 'source-atop'; sg.globalAlpha = dim; sg.fillStyle = '#0b0610'; sg.fillRect(0, 0, cv.width, cv.height); sg.globalAlpha = 1 }   // the darkness of a great spell lies on the rocks too
-    drawn++; show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0); things(g, [c], false);
+    const front = c.a >= 0 ? people(g, c) : (nobody(), 0); if (front) { ng.save(); ng.globalCompositeOperation = 'source-in'; ng.drawImage(snap, 0, 0); ng.restore() }
+    drawn++; show(mask); put(sg, 'destination-in'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(snap, 0, 0); if (front) g.drawImage(nm, 0, 0); things(g, [c], false);
     if (c.a > 0 && pose(c.e, c.a)) { RR.setRenderTarget(null); RR.setScissorTest(false); RR.setViewport(0, 0, ...size()); RR.clear(); RR.render(scene, cam); put(g, 'source-over') }
     g.restore();
   }
@@ -164,7 +182,7 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
     surf, get drawn() { return drawn }, get on() { return !!cur && cur.a >= 0 && cur.a < cur.F.end + 1.4 },
     tick() { const on = this.on, was = dirty; dirty = on; if (on) aim(cur); return on || was },
     /* the pieces that stand behind a fighter: js/field-host.js calls it after the place, before the people */
-    stand(g, t) { last = last.filter(e => t < e.start + e.duration); if (!last.length || L.bird() > .5) return; const list = []; for (const e of last) { const c = read(e, t); if (c && c.a >= 0) list.push(c) } things(g, list, true) },
+    stand(g, t) { last = last.filter(e => t < e.start + e.duration); if (!last.length || L.bird() > .5) return; const list = []; for (const e of last) { const c = read(e, t); if (c && c.a >= 0) list.push(c) } nobody(); things(g, list, true) },
     /* a spell on many targets: the first MANY are cut one by one, the light on the place comes from the one that hit last */
     wrap(g, effects, t, draw, rest) {
       cur = null; const cut = [], plain = []; for (const e of effects) { const c = L.bird() > .5 ? null : read(e, t); if (c && !c.gather && cut.length < MANY) cut.push(c); else plain.push(e); if (c && c.a >= 0 && c.a < c.F.end + 1.4 && (!cur || c.a < cur.a)) cur = c }

@@ -1,9 +1,9 @@
-/* v98.1733 · WHAT A SPELL SETS UP IN THE PLACE ITSELF: ice crystals and lightning are real things of the 3D field (js/field-live-gl.js), not pictures laid over it.
+/* v98.1734 · WHAT A SPELL SETS UP IN THE PLACE ITSELF: ice crystals and lightning are real things of the 3D field (js/field-live-gl.js), not pictures laid over it.
    The user's rule (28 Dec 2026): ice and lightning must not float. They stand on the ground they hit, follow its slopes, are hidden by stones, logs and people that stand before them,
    and the ground answers (shadow and frost round the crystals, light and running currents where a bolt lands: the flat-ground part of the surface pass in js/field-live-hit.js).
      stand({…}) → plant(c)            once for each spell: where its crystals or bolts stand
                   roots(c, u)         the feet of those things for the surface pass
-                  draw(list, behind)  behind = the pieces that stand behind a fighter (js/field-host.js draws them before the people), else the rest (js/field-live-hit.js, over the effect)
+                  draw(list, behind)  behind = the pieces that stand behind the target (js/field-host.js draws them before the people), else the rest (js/field-live-hit.js, over the effect)
                   shards(c)           splinters of the breaking crystals for the chips of js/field-live-hit.js
    Levels: ICE and BOLT below. While these are drawn, e.own is true and the 2D shaders leave their own crystals, bolts and floor cracks out (u_own). */
 export const ROOTS = 24;
@@ -52,12 +52,12 @@ export function stand({ THREE, u, HEADV, L, flat, one }) {
     prism.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); prism.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); prism.setAttribute('fc', new THREE.Float32BufferAttribute(q, 2)) }
   const arr = n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * n), n); return a }, A0 = arr(4), A1 = arr(4), A2 = arr(4); prism.setAttribute('a0', A0); prism.setAttribute('a1', A1); prism.setAttribute('a2', A2);
   /* a0 = foot + height · a1 = lean x, lean z, turn, half width · a2 = seed, age since it broke the ground, how far gone, — */
-  const VERT = `attribute vec2 fc;attribute vec4 a0,a1,a2;varying vec3 n,w;varying vec2 f;varying float z;varying vec3 k;
+  const VERT = `attribute vec2 fc;attribute vec4 a0,a1,a2;varying vec3 n,w;varying vec2 f;varying float z;varying vec4 k;
     void main(){float c=cos(a1.z),s=sin(a1.z);vec3 p=position,m=normal;float hi=step(.4,p.y)*step(p.y,.9);p.y+=hi*(fract(a2.x*7.3)-.5)*.42;p.xz*=1.+hi*(fract(a2.x*13.7)-.5)*.3;p.xz=mat2(c,s,-s,c)*p.xz;m.xz=mat2(c,s,-s,c)*m.xz;p*=vec3(a1.w,a0.w,a1.w);m=normalize(m/vec3(a1.w,a0.w,a1.w));
       vec3 up=normalize(vec3(-a1.y,1.,a1.x)),rx=normalize(cross(up,vec3(0.,0.,1.))),rz=cross(rx,up);p=rx*p.x+up*p.y+rz*p.z;m=rx*m.x+up*m.y+rz*m.z;
-      n=m;f=fc;k=a2.xyz;w=p+a0.xyz;vec4 q=viewMatrix*vec4(w,1.);z=-q.z;gl_Position=projectionMatrix*q;}`;
-  const FRAG = HEADV + `uniform sampler2D fin;uniform vec3 eye;uniform vec4 col,hit;varying vec3 n,w;varying vec2 f;varying float z;varying vec3 k;
-    void main(){float g=dz()-z;if(g<-.03)discard;vec3 m=normalize(n),v=normalize(eye-w);if(dot(m,v)<0.)m=-m;float grain=fbm(w*7.+k.x*9.),fine=n3(w*23.+k.x*31.);
+      n=m;f=fc;k=a2;w=p+a0.xyz;vec4 q=viewMatrix*vec4(w,1.);z=-q.z;gl_Position=projectionMatrix*q;}`;
+  const FRAG = HEADV + `uniform sampler2D fin;uniform vec4 col,hit;varying vec3 n,w;varying vec2 f;varying float z;varying vec4 k;
+    void main(){float g=dz()-z;if(g<-.03)discard;if(k.w>.5&&pz()>9e3)discard;vec3 m=normalize(n),v=normalize(eye-w);if(dot(m,v)<0.)m=-m;float grain=fbm(w*7.+k.x*9.),fine=n3(w*23.+k.x*31.);
       if(grain*.8+.14<k.z)discard;
       vec3 sun=normalize(vec3(-26.,62.,34.));float d=max(0.,dot(m,sun)),fr=pow(1.-max(0.,dot(m,v)),3.),sp=pow(max(0.,dot(reflect(-sun,m),v)),26.);
       vec2 q=gl_FragCoord.xy*px;vec3 thr=texture2D(fin,clamp(q+m.xy*.022+(grain-.5)*.012,0.,1.)).rgb;
@@ -78,7 +78,7 @@ export function stand({ THREE, u, HEADV, L, flat, one }) {
   /* ---------- bolts ---------- a crooked line from the sky to its foot, drawn as a band that always faces the camera; branches leave it and die away */
   const QM = 14 * 40, bg = new THREE.BufferGeometry(), bp = new THREE.BufferAttribute(new Float32Array(QM * 12), 3), bq = new THREE.BufferAttribute(new Float32Array(QM * 16), 4); { const ix = []; for (let i = 0; i < QM; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); bg.setIndex(ix) } bg.setAttribute('position', bp); bg.setAttribute('bq', bq);
   const light = new THREE.Mesh(bg, new THREE.ShaderMaterial({ ...one, side: THREE.DoubleSide, uniforms: u, vertexShader: 'attribute vec4 bq;varying vec4 q;varying float z;void main(){q=bq;vec4 p=viewMatrix*vec4(position,1.);z=-p.z;gl_Position=projectionMatrix*p;}',
-    fragmentShader: HEADV + 'varying vec4 q;varying float z;void main(){float g=dz()-z,x=abs(q.x);if(g<-.25)discard;float core=exp(-x*x*150.),mid=exp(-x*7.5),far=max(0.,exp(-x*3.)-.05);vec3 c=(vec3(1.,1.,1.)*core*1.25+vec3(.50,.62,1.)*mid*.75+vec3(.22,.28,.85)*far*.42)*q.y*smoothstep(-.25,.02,g);gl_FragColor=vec4(c,clamp(core*q.y,0.,1.)*.6);}' })); light.frustumCulled = false; light.renderOrder = 3;
+    fragmentShader: HEADV + 'varying vec4 q;varying float z;void main(){float g=dz()-z,x=abs(q.x);if(g<-.25||(q.z>.5&&pz()>9e3))discard;float core=exp(-x*x*150.),mid=exp(-x*7.5),far=max(0.,exp(-x*3.)-.05);vec3 c=(vec3(1.,1.,1.)*core*1.25+vec3(.50,.62,1.)*mid*.75+vec3(.22,.28,.85)*far*.42)*q.y*smoothstep(-.25,.02,g);gl_FragColor=vec4(c,clamp(core*q.y,0.,1.)*.6);}' })); light.frustumCulled = false; light.renderOrder = 3;
   const h1 = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }, kink = (x, s) => { const i = Math.floor(x), f = x - i; return h1(i * 1.37 + s) * (1 - f) + h1(i * 1.37 + 1.37 + s) * f - .5 }, wander = (f, s) => kink(f * 5, s) + kink(f * 13, s + 5.1) * .46 + kink(f * 31, s + 9.7) * .2;
   const V = () => new THREE.Vector3(), P0 = V(), P1 = V(), D = V(), E = V(), X = V();
   function band(pts, w, k, n) {   // pts: [x, y, z, share of the width]
@@ -93,28 +93,24 @@ export function stand({ THREE, u, HEADV, L, flat, one }) {
     return n;
   }
 
-  /* ---------- who hides what ---------- a piece is "behind" when a fighter who stands nearer to the camera covers it on the screen, or when it stands well behind the target (then the effect itself lies over it) */
-  function sorted(c) {
-    const B = L.basis, near = (x, z) => x * B.near[0] + z * B.near[1], s = c.e._stand, T = near(c.e._place.x, c.e._place.z), F = foes().map(q => { const x = metre(q.vu), z = metre(q.vv), y = flat(x, z), a = L.px(q.vu, q.vv, y), b = L.px(q.vu, q.vv, y + 1.9); return { n: near(x, z), x: a.x, t: b.y, b: a.y, w: (a.y - b.y) * .42 } });
-    for (const g of s.S) { const u0 = g.x / L.CELL + .5, v0 = g.z / L.CELL + .5, a = L.px(u0, v0, g.y), b = L.px(u0, v0, g.y + (g.h || 2)), n = near(g.x, g.z), w = g.h ? (a.y - b.y) * .3 : 6; g.back = !g.main && (n < T - .35 || F.some(f => f.n > n + .05 && Math.abs(f.x - a.x) < f.w + w && f.b > b.y && f.t < a.y)) }
-  }
+  /* ---------- who hides what ---------- a piece well behind the target is drawn before the people and the effect (its light lies over it); every other piece after them. dz() stops each pixel that a
+     nearer fighter, stone or tree covers. The back pieces come once more after the people, only where one of them stood farther away than the piece (flag 1). */
+  function sorted(c) { const B = L.basis, near = (x, z) => x * B.near[0] + z * B.near[1], T = near(c.e._place.x, c.e._place.z); for (const g of c.e._stand.S) g.back = !g.main && near(g.x, g.z) < T - .35 }
   const group = new THREE.Group(); group.add(hush, ice, light);
   /* → how many pieces there are to draw (0 = nothing) */
   function draw(list, behind) {
-    const put = (g, a, i) => { const k = grow(g, a); A0.setXYZW(i, g.x, g.y, g.z, g.h * k); A1.setXYZW(i, g.ax, g.az, g.turn, g.w * Math.min(1, k * 1.3)); A2.setXYZW(i, g.seed, a - g.t0, Math.max(0, a - g.end) / .42, 0) };
-    let i = 0, n = 0; const crystals = [], bolts = [];
-    for (const c of list) { const s = c.e._stand; if (!s?.kind || c.a < 0) continue; if (behind) sorted(c); for (const g of s.S) if (g.back === undefined) g.back = false; if (s.kind === 'ice') for (const g of s.S) { if (c.a > g.t0 && c.a < g.end + .42) crystals.push([g, c.a]) } else for (const b of s.S) if (!!b.back === behind) bolts.push([b, c.a]) }
-    crystals.sort((p, q) => !!p[0].back - !!q[0].back); const back = crystals.filter(p => p[0].back).length;
-    const all = crystals.slice(0, MAX), N = all.length, bk = Math.min(back, N); all.forEach(([g, a], j) => put(g, a, j)); for (const b of bolts) n = strike(...b, n);
-    /* the back pieces come first in the list: behind → only those, in colour; else → those only as depth, the rest in colour */
-    hush.visible = false; if (behind) i = bk; else { i = N - bk; if (bk && i) { hush.geometry = depthOf(bk); hush.visible = true; all.slice(bk).forEach(([g, a], j) => put(g, a, j)) } }
+    const put = (g, a, i) => { const k = grow(g, a); A0.setXYZW(i, g.x, g.y, g.z, g.h * k); A1.setXYZW(i, g.ax, g.az, g.turn, g.w * Math.min(1, k * 1.3)); A2.setXYZW(i, g.seed, a - g.t0, Math.max(0, a - g.end) / .42, g.back && !behind ? 1 : 0) };
+    let i = 0, n = 0; const back = [], fore = [], bolts = [];
+    for (const c of list) { const s = c.e._stand; if (!s?.kind || c.a < 0) continue; sorted(c); if (s.kind === 'ice') { for (const g of s.S) if (c.a > g.t0 && c.a < g.end + .42) (g.back ? back : fore).push([g, c.a]) } else for (const b of s.S) if (b.back || !behind) bolts.push([b, c.a]) }
+    const all = (behind ? back : [...back, ...fore]).slice(0, MAX); for (const [g, a] of all) put(g, a, i++); for (const [b, a] of bolts) { const m = n; n = strike(b, a, n); for (let j = m * 4; j < n * 4; j++) bq.setZ(j, b.back && !behind ? 1 : 0) }
+    hush.visible = !behind && back.length > 0; if (hush.visible) hush.geometry = depthOf(Math.min(back.length, MAX));
     prism.instanceCount = i; ice.visible = i > 0; light.visible = n > 0; bg.setDrawRange(0, n * 6); A0.needsUpdate = A1.needsUpdate = A2.needsUpdate = true; if (n) bp.needsUpdate = bq.needsUpdate = true;
     return i + n;
   }
   let twin = null, T0, T1, T2;
   function depthOf(count) {
     if (!twin) { twin = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'fc']) twin.setAttribute(k, prism.attributes[k]); [T0, T1, T2] = [arr(4), arr(4), arr(4)]; twin.setAttribute('a0', T0); twin.setAttribute('a1', T1); twin.setAttribute('a2', T2) }
-    const n = count * 4; T0.array.set(A0.array.subarray(0, n)); T1.array.set(A1.array.subarray(0, n)); T2.array.set(A2.array.subarray(0, n)); T0.needsUpdate = T1.needsUpdate = T2.needsUpdate = true; twin.instanceCount = count; return twin;
+    const n = count * 4; T0.array.set(A0.array.subarray(0, n)); T1.array.set(A1.array.subarray(0, n)); T2.array.set(A2.array.subarray(0, n)); for (let i = 3; i < n; i += 4) T2.array[i] = 0; T0.needsUpdate = T1.needsUpdate = T2.needsUpdate = true; twin.instanceCount = count; return twin;
   }
   /* what flies off when the crystals break */
   function shards(c) {
