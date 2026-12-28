@@ -32,7 +32,7 @@
     chaos: { cover: [.07, .0, .10, .78], glow: .66, tall: 104, mass: 'SWIRL', rise: 'PLUME', sky: 'COMET', veins: 1, pal: [[.45, .02, .34], [1.65, .28, 1.02], [2.6, 1.9, 2.4], [.42, .20, .38]] }
   };
   const BODY = `
-uniform float u_g;uniform float u_end;uniform float u_open;uniform float u_whirl;uniform float u_crack;uniform float u_fall;uniform float u_side;
+uniform float u_g;uniform float u_end;uniform float u_open;uniform float u_whirl;uniform float u_crack;uniform float u_fall;uniform float u_side;uniform float u_own;   /* 1 = the crystals, bolts and cracks stand in the 3D place itself (js/field-live-stand.js) */
 const float TILT=.40;
 vec3 bg,sum;
 float ring(float r,float R,float w){float d=(r-R)/w;return exp(-d*d);}
@@ -123,7 +123,7 @@ void main(){
 #endif
 
  // ---- the broken ground
- if(u_crack>.5&&VEINS>0.&&live>.5&&r0<430.){
+ if(u_own<.5&&u_crack>.5&&VEINS>0.&&live>.5&&r0<430.){
   vec2 w=e0*.0115+.8*vec2(n3(vec3(e0*.013,1.)),n3(vec3(e0*.013,5.)));
   float c=min(abs(n3(vec3(w*1.6,11.))-.5),abs(n3(vec3(w*2.9,17.))-.5)*1.5),reach=430.*(1.-exp(-a*5.));
   float open=(1.-smoothstep(reach*.65,reach,r0+60.*(n3(vec3(e0*.03,4.))-.5)))*(1.-smoothstep(u_end+.8,u_end+1.8,a))*(q.y<-6.?hidden:1.);
@@ -138,9 +138,13 @@ void main(){
   for(int k=0;k<9;k++){float h=float(k)*.11+j;vec2 p=q+vec2(sway*h,h*tall);val=max(val,field(p/vec2(1.,TILT),a,t)*(1.-h*.92)*(p.y<-5.?hidden:1.));}
   float m=val*1.30-(1.-n)*.98;
   if(u_g>0.){float f=fbm(vec3(px.x*.045,px.y*.075+t*4.2,t*1.3));n=smoothstep(.32,.70,mix(n,f,.55));m=val*.88-(1.-n)*.74;}   // v98.1656 · what streams in is torn and has depth: it was one flat band
-  float sh=smoothstep(-.03,.40,m);lay(sh,sat(m*1.15+.08),n);
+  float sh=smoothstep(-.03,.40,m);
 #ifdef STORM
-  float arc=pow(1.-abs(2.*fbm(vec3(e0*.017,floor(t*22.)*.37))-1.),16.);sum+=u_hot.rgb*arc*sat(val*1.3)*1.5;
+  sh*=1.-u_own*live;   // the ground carries its own currents
+#endif
+  lay(sh,sat(m*1.15+.08),n);
+#ifdef STORM
+  float arc=pow(1.-abs(2.*fbm(vec3(e0*.017,floor(t*22.)*.37))-1.),16.);sum+=u_hot.rgb*arc*sat(val*1.3)*1.5*(1.-u_own*live);
 #endif
  }
 
@@ -162,7 +166,7 @@ void main(){
     float near=float(k),ang=(near>.5?th:3.14159-th)+up*TWISTK-t*SPIN;
     vec3 p=vec3(cos(ang)*1.7,up*GRAINY-t*RISEV,sin(ang)*1.7);p+=.55*(vec3(n3(p*1.7),n3(p*1.7+9.),n3(p*1.7+21.))-.5);
     float n=fbm(p+vec3(near*5.)),fine=n3(p*4.3),edge=1.-smoothstep(.62,1.12,abs(x)+(n-.5)*1.25),cut=.34-DENS+.13*sat(u)+.22*burst;
-    float d=smoothstep(cut,cut+.24,n+.10*fine)*edge*smoothstep(-58.,-8.,up+46.*sqrt(max(0.,1.-x*x))*near)*stand*(1.-smoothstep(.62,1.12,u+(n-.5)*.9));
+    float d=smoothstep(cut,cut+.24,n+.10*fine)*edge*smoothstep(-58.,-8.,up+46.*sqrt(max(0.,1.-x*x))*near)*stand*(1.-smoothstep(mix(.62,.18,u_own),mix(1.12,.92,u_own),u+(n-.5)*.9));
     d*=near>.5?mix(1.,.40,me):hidden*.5;
     lay(d,sat((n-cut-DENS*.6)*2.1+.16+.2*(1.-u)+.22*tight-.18*burst),mix(n,fine,.35));
    }
@@ -189,7 +193,7 @@ void main(){
  if(sky>.001){
   vec2 z=(q-vec2(0.,-560.))/vec2(330.,86.);float n=fbm(vec3(q*.011+vec2(t*.5,0.),t*.4)),cl=smoothstep(1.15,.35,length(z)+(n-.5)*1.3)*sky,beat=step(.55,n3(vec3(floor(t*17.)*1.7,3.,1.)));
   bg=mix(bg,vec3(.07,.08,.16)*(.6+1.6*n),cl*.88);sum+=pal(.45+.4*n)*cl*smoothstep(.48,.75,n)*(.25+1.1*beat);
-  if(u_fall<=0.)for(int k=0;k<9;k++){float j=float(k);if(u_crack<.5&&j>4.5)break;float s0=.10+j*.155,l=a-s0;if(k==0)l=a;if(l<0.||l>.22||a>u_end+.3)continue;
+  if(u_fall<=0.&&u_own<.5)for(int k=0;k<9;k++){float j=float(k);if(u_crack<.5&&j>4.5)break;float s0=.10+j*.155,l=a-s0;if(k==0)l=a;if(l<0.||l>.22||a>u_end+.3)continue;
    float an=j*2.39996,R=k==0?0.:(110.+230.*hash(j+4.))*(u_crack>.5?1.:.8);vec2 at=vec2(cos(an),sin(an)*TILT)*R;float hid=at.y<-6.?hidden:1.,d=bolt(q-at,0.,560.,j+floor(l*26.)*.13,k==0?9.:5.),fade=(1.-l/.22)*smoothstep(555.,470.,up+at.y);
    sum+=(u_hot.rgb*exp(-d*d*.5)*1.6+u_mid.rgb*exp(-d*.20)*.55)*fade*hid*mix(1.,.6,me);vec2 gz=(q-at)/vec2(74.,30.);sum+=u_hot.rgb*bell(gz)*fade*.9*hid;}
  }
@@ -197,7 +201,7 @@ void main(){
 
  // ---- what rises out of the ground
 #if defined(PRISM)||defined(SPIRE)||defined(THORN)
- if(live>.5&&abs(q.x)<520.)for(int k=0;k<22;k++){
+ if(u_own<.5&&live>.5&&abs(q.x)<520.)for(int k=0;k<22;k++){
   float j=float(k);if(u_whirl<.5&&j>10.5)break;if(u_crack<.5&&j>15.5)break;
   float an=j*2.39996+.5,R=(135.+230.*pow(hash(j+12.),.8))*(u_whirl<.5?.80:1.);vec2 at=vec2(cos(an),sin(an)*TILT)*R;
   float l=a-R*.00105-.05*hash(j+3.)-(u_crack>.5?.10*hash(j+8.)*j*.16:0.);if(l<0.)continue;
@@ -293,7 +297,7 @@ void main(){
     if (!gather && t < 0 && !sky) return;
     const F = gather ? e.feet || a : p, w = gather ? 520 : 640;
     pr.draw(g, { t, s, caster: F, target: F, feet: F, pad: { l: w, r: w, t: gather ? 300 : 760, b: gather ? 260 : 330 }, mask: e.maskCv, res: low ? .7 : 1.2, vec4: PAL[kind],
-      u: { u_g: gather ? Math.max(.001, r / cast) : 0, u_fall: !gather && t < 0 ? Math.max(.001, (r - cast) / (hit - cast)) : 0, u_side: p.x < a.x ? -1 : 1, u_end: B.end, u_open: B.open, u_whirl: B.whirl || 0, u_crack: B.crack || 0, u_h: 250, u_h1: 250, u_seed: .37 } });
+      u: { u_own: e.own ? 1 : 0, u_g: gather ? Math.max(.001, r / cast) : 0, u_fall: !gather && t < 0 ? Math.max(.001, (r - cast) / (hit - cast)) : 0, u_side: p.x < a.x ? -1 : 1, u_end: B.end, u_open: B.open, u_whirl: B.whirl || 0, u_crack: B.crack || 0, u_h: 250, u_h1: 250, u_seed: .37 } });
     if (B.whirl) motes(g, kind, t - B.end, p, s, (low ? 45 : 110) * (B.crack ? 1.6 : 1));
   }
   /* base = the element's own spell ({draw, TIMING}); its clock is stretched to the level's, its size comes through e.size */

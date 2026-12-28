@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1734';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1737';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -136,7 +136,7 @@
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href + '?v=' + V; document.head.append(l) }
   async function boot() {
     loadCss('css/card-studio.css'); loadCss('css/card-face.css'); loadCss('css/battle-hud-art.css'); loadCss('css/battle-leather.css');
-    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/offhand.js': 'OffHand', 'js/grip-hands.js': 'GripHands', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/battle-leather.js': 'BattleLeather', 'js/card-face.js': 'CardFace', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-blast-gl.js': 'BlastGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/battle-faces.js': 'BattleFaces', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
+    const want = { 'js/hero-attacks.js': 'HeroAttacks', 'js/hero-stances.js': 'HeroStances', 'js/offhand.js': 'OffHand', 'js/grip-hands.js': 'GripHands', 'js/weapon-anchors.js': 'WeaponAnchors', 'js/companion-attacks.js': 'CompanionAttacks', 'js/battle-hud-art.js': 'BattleHudArt', 'js/battle-leather.js': 'BattleLeather', 'js/battle-danger.js': 'BattleDanger', 'js/unit-light-gl.js': 'UnitLight', 'js/card-face.js': 'CardFace', 'js/set-pieces.js': 'SetPieces', 'js/elements.js': 'ElementWheel', 'js/tactics-decks.js': 'TacticsDecks', 'js/flat-battle.js': 'FlatBattle', 'js/monster-animation.js': 'MonsterArt', 'js/battle-vfx.js': 'BattleVFX', 'js/battle-polish.js': 'BattlePolish', 'js/card-design.js': 'CARD_DESIGN', 'js/adventure-data.js': 'ADVENTURE_DATA', 'js/card-studio.js': 'CardStudio', 'js/job-look.js': 'JobLook', 'js/party-talk.js': 'PartyTalk', 'js/code-monsters.js': 'CodeMonsters', 'js/status-fx.js': 'StatusFX', 'js/vfx-gl.js': 'VfxGL', 'js/vfx-lightning-gl.js': 'LightningGL', 'js/vfx-lightning-call-gl.js': 'LightningCallGL', 'js/vfx-ice-gl.js': 'IceGL', 'js/vfx-ice-ray-gl.js': 'IceRayGL', 'js/vfx-water-gl.js': 'WaterGL', 'js/vfx-water-lance-gl.js': 'WaterLanceGL', 'js/vfx-wind-gl.js': 'WindGL', 'js/vfx-earth-gl.js': 'EarthGL', 'js/vfx-holy-gl.js': 'HolyGL', 'js/vfx-dark-gl.js': 'DarkGL', 'js/vfx-arcane-gl.js': 'ArcaneGL', 'js/vfx-heal-gl.js': 'HealGL', 'js/vfx-melee-gl.js': 'MeleeGL', 'js/vfx-evolve-gl.js': 'EvolveGL', 'js/vfx-aid-gl.js': 'AidGL', 'js/vfx-elem-gl.js': 'ElemGL', 'js/vfx-fire-big-gl.js': 'FireBigGL', 'js/vfx-great-gl.js': 'GreatGL', 'js/vfx-sig-gl.js': 'SigGL', 'js/vfx-ally-gl.js': 'AllyGL', 'js/vfx-blast-gl.js': 'BlastGL', 'js/vfx-status-gl.js': 'StatusGL', 'js/vfx-kit.js': 'VfxKit', 'js/battle-portrait.js': 'BattlePortrait', 'js/battle-faces.js': 'BattleFaces', 'js/dialogue-fx.js': 'DialogueFX', 'js/story-data.js': 'STORY_DATA', 'js/battle-talk.js': 'BattleTalk', 'js/portrait-scale.js': 'PortraitScale', 'js/portrait-facing.js': 'PortraitFacing', 'js/head-arrow.js': 'HeadArrow', 'js/battle-text.js': 'BattleText' };
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
@@ -766,7 +766,7 @@
     d.querySelector('#fbMenu').onclick = () => pauseMenu();
     d.querySelector('#gridBtn').onclick = () => gridSet(!GRID);
     /* v98.252 · the action buttons live in their own row above the cards; the info window can be folded */
-    { const row = d.querySelector('#fbEnd').parentElement, acts = document.createElement('div'); acts.id = 'fbActions'; while (row.firstChild) acts.append(row.firstChild); row.remove(); document.body.append(acts); window.BattleHudArt?.mountControls(acts); gridSet(GRID);
+    { const row = d.querySelector('#fbEnd').parentElement, acts = document.createElement('div'); acts.id = 'fbActions'; while (row.firstChild) acts.append(row.firstChild); row.remove(); document.body.append(acts); window.BattleHudArt?.mountControls(acts); window.BattleDanger?.mount(acts); gridSet(GRID);
       d.classList.remove('min'); try { localStorage.removeItem('projectA.fbHudMin') } catch (e) { } }   /* v98.1100 · no fold button: the HUD is compact already */
   }
   const loudCard = id => !!SCENE?.noise && window.SetPieces.loud(FB.CARD[id]);
@@ -985,7 +985,7 @@
   let pv = null, pvOf = null;   /* pvOf = the hand card the full card stands for */
   function preview(b) {
     hidePreview(); pvOf = b; const group = b.dataset.group, id = b.dataset.id, why = cardBlock(group, +b.dataset.i);
-    dmgShow = null; if (group === 'combat' && !why) { const d = FB.preview(st, +b.dataset.i); if (d && !d.self) dmgShow = d }
+    dmgShow = null; if (group === 'combat' && !why) { const d = FB.preview(st, +b.dataset.i); if (d && !d.self) dmgShow = d; window.BattleDanger?.aim(BattleDanger.card(FB, st, +b.dataset.i)) }
     if (group === 'combat') { const rr = FB.cardRule(id); rangeShow = rr && !rr.self ? FB.reachOf(FB.hero(st), rr) : 0; pushShow = null;
       /* v94.02 · push / pull forecast: where the target lands and how far it falls */
       if (rr && (rr.push || rr.pull) && window.FieldHeight) { const h = FB.hero(st), tg = FB.pickTarget(st, rr); if (tg) { const dir = rr.push ? 1 : -1, du = tg.u - h.u, dv = tg.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), nu = tg.u + su * dir, nv = tg.v + sv * dir, drop = FB.lv(st, tg.u, tg.v) - FB.lv(st, nu, nv), free = cells.get(nu + ',' + nv) && cells.get(nu + ',' + nv) !== 'blocked' && !st.units.some(x => x.hp > 0 && x.u === nu && x.v === nv) && drop >= -1; pushShow = free ? { u: nu, v: nv, drop, dmg: drop >= 2 ? 5 * drop : 0 } : { u: nu, v: nv, stuck: true } } } }
@@ -993,7 +993,7 @@
     pv.innerHTML = `<div class="face">${faceHTML(group, id, false)}</div><div class="say"><b>${esc(cardName(group, id))}</b>${group === 'combat' && FB.cardTags ? FB.cardTags(id).map(x => `<span class="fb-tag">${esc(x)}</span>`).join('') : ''}<br>${esc(cardLine(group, id))}${dmgShow ? `<br><b style="color:${dmgShow.kill ? '#ffe14d' : '#ffd0a0'}">≈ −${dmgShow.total}${dmgShow.kill ? ' · ล้ม!' : ''}</b> <small>${esc(dmgShow.target.name)}${dmgShow.notes.length ? ' · ' + esc(dmgShow.notes.join(', ')) : ''}</small>` : ''}${(() => { const e = elTip(group, id); return e?.text ? `<br><span style="color:${e.cls === 'adv' ? '#7fe08a' : e.cls === 'dis' ? '#ff9a8a' : '#cdbb92'}">${esc(e.text)}</span>` : '' })()}${why && st.turn === 'hero' ? '<br><span style="color:#ff9a8a">' + esc(why) + '</span>' : ''}</div>`;
     document.body.append(pv); window.CardStudio?.fit(pv); if (window.BattleLeather?.on) { BattleLeather.above(pv, b, { hit: dmgShow, why: why && st.turn === 'hero' ? why : '' }); BattleLeather.cost(why ? null : group === 'movement' ? TD.MOVE[id]?.stamina : FB.cardRule(id)?.st || 0); return } const s = sideSpot(210, 340); pv.style.left = s.x + 'px'; pv.style.top = s.y + 'px';
   }
-  function hidePreview() { if (pv) { window.BattleLeather?.cost(null); window.BattleLeather?.low() } pv?.remove(); pv = pvOf = null; rangeShow = 0; pushShow = null; dmgShow = null }
+  function hidePreview() { if (pv) { window.BattleLeather?.cost(null); window.BattleLeather?.low() } pv?.remove(); pv = pvOf = null; rangeShow = 0; pushShow = null; dmgShow = null; window.BattleDanger?.aim(null) }
   let rangeShow = 0, pushShow = null, dmgShow = null;
   const TONE = { movement: '#6fc3ff', attack: '#ff7a5c', self: '#7fe08a', magic: '#c39bff' };
   /* the played card pops up full size beside the fight, then flies into the discard pile. v98.1720 · the fight starts the moment the card opens and never waits for it (user 28 Dec 2026): nobody awaits done().
@@ -1398,7 +1398,7 @@
     const p = project(u.vu, u.vv), cy = p.y - UNIT * .75, base = from ? Math.atan2(cy - project(from.vu, from.vv).y + UNIT * .75, p.x - project(from.vu, from.vv).x) : -Math.PI / 2;
     for (let i = 0; i < n; i++) {
       const spark = i % 3 !== 2, an = base + (Math.random() - .5) * (spark ? 1.9 : 2.6), sp = (spark ? 420 : 220) * (.5 + Math.random()) * (big ? 1.35 : 1);
-      parts.push({ x: p.x, y: cy, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - (spark ? 40 : 160), t0: now(), life: spark ? 260 + Math.random() * 200 : 520 + Math.random() * 300, col: spark ? '255,245,215' : col, spark, size: spark ? 2 + Math.random() * 1.5 : 2.5 + Math.random() * 3 });
+      parts.push({ of: u, x: p.x, y: cy, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - (spark ? 40 : 160), t0: now(), life: spark ? 260 + Math.random() * 200 : 520 + Math.random() * 300, col: spark ? '255,245,215' : col, spark, size: spark ? 2 + Math.random() * 1.5 : 2.5 + Math.random() * 3 });
     }
   }
   function knock(u, from, px) { const a = project(from.vu, from.vv), b = project(u.vu, u.vv), d = Math.hypot(b.x - a.x, b.y - a.y) || 1; u.kb = { x: (b.x - a.x) / d * px, y: (b.y - a.y) / d * px * .6, t0: now() } }
@@ -1498,19 +1498,19 @@
   function evoSparks(u, n, o = {}) {
     const p = project(u.vu, u.vv);
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = UNIT * (o.r ?? .5) * Math.random();
-      parts.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * .45, vx: (Math.random() - .5) * 40, vy: -(120 + Math.random() * (o.up ?? 260)), t0: now(), life: 500 + Math.random() * 500, col: Math.random() < .6 ? '255,214,90' : '255,250,200', size: 2 + Math.random() * 3, spark: Math.random() < .6, float: true }) }
-    if (o.rocks) for (let i = 0; i < o.rocks; i++) { const a = (Math.random() - .5) * 2.4; parts.push({ x: p.x + a * UNIT * .7, y: p.y, vx: a * 14, vy: -(90 + Math.random() * 150), t0: now(), life: 700 + Math.random() * 400, col: '150,130,100', size: 3 + Math.random() * 4, float: true }) }
+      parts.push({ of: u, x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * .45, vx: (Math.random() - .5) * 40, vy: -(120 + Math.random() * (o.up ?? 260)), t0: now(), life: 500 + Math.random() * 500, col: Math.random() < .6 ? '255,214,90' : '255,250,200', size: 2 + Math.random() * 3, spark: Math.random() < .6, float: true }) }
+    if (o.rocks) for (let i = 0; i < o.rocks; i++) { const a = (Math.random() - .5) * 2.4; parts.push({ of: u, x: p.x + a * UNIT * .7, y: p.y, vx: a * 14, vy: -(90 + Math.random() * 150), t0: now(), life: 700 + Math.random() * 400, col: '150,130,100', size: 3 + Math.random() * 4, float: true }) }
   }
   function evoBolts(u, n) {
     const p = project(u.vu, u.vv), cy = p.y - UNIT * .7;
     for (let k = 0; k < n; k++) { const pts = [], a0 = Math.random() * 6.28; let x = p.x + Math.cos(a0) * UNIT * .25, y = cy + Math.sin(a0) * UNIT * .5;
       for (let i = 0; i < 6; i++) { pts.push([x, y]); x += (Math.random() - .5) * UNIT * .45; y += (Math.random() - .5) * UNIT * .55 }
-      bolts.push({ pts, t0: now(), life: 160 + Math.random() * 120 }) }
+      bolts.push({ of: u, pts, t0: now(), life: 160 + Math.random() * 120 }) }
   }
-  function boltDraw(g, t) {
+  function boltDraw(g, t, of) {
     bolts = bolts.filter(b => t - b.t0 < b.life); if (!bolts.length) return;
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
-    for (const b of bolts) { const a = 1 - (t - b.t0) / b.life; for (const [w, c] of [[6, `rgba(255,200,60,${a * .35})`], [2.2, `rgba(255,255,230,${a})`]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); b.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke() } }
+    for (const b of bolts) { if (of !== undefined && (b.of || null) !== of) continue; const a = 1 - (t - b.t0) / b.life; for (const [w, c] of [[6, `rgba(255,200,60,${a * .35})`], [2.2, `rgba(255,255,230,${a})`]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); b.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke() } }
     g.restore();
   }
   /* v98.1547 · the height of the monster on the field as drawn now (u._mh, noted by drawMonster) — js/vfx-evolve-gl.js fits the effect to it */
@@ -1595,7 +1595,7 @@
       else if (s.type === 'tile') { if (s.damage) { impact(s.unit, 'spear', false); s.unit.hitUntil = now() + 300; floatText(s.unit, '−' + s.damage, '#ffb08a') } show(s); if (hpAfter(s.unit, s.after) <= 0) s.unit.deadAt = now() + 300; hudSync(); await wait(320) }   /* a spike trap or burning ground under his feet */
       else if (s.type === 'evolve') await formShot(s.unit, evoH({ ...s.unit, _mh: 0, evoShow: null }), () => playEvolve(s))
       else if (s.type === 'phase') { actUnit = s.unit; await formShot(s.unit, evoH(s.unit), async () => { banner('ENRAGED!', 'crit'); screenFlash('255,90,58', .35, 420); shake(16, 520); floatText(s.unit, 'คลั่ง! ATK ↑', '#ff8a6a', false, true); glows.push({ u: s.unit.vu, v: s.unit.vv, col: '255,90,60', r: UNIT * 1.8, t0: now(), dur: 900 }); await wait(800) }) }
-      else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · กระจายตัว หรือถอยออกจากระยะ'); await monsterCharge(s.unit, 900); s.unit.pose = 'idle' }
+      else if (s.type === 'charge') { floatText(s.unit, '⚠ กำลังรวบรวมพลัง', '#ffd25a', false, true); hint('⚠ ' + s.unit.name + ' จะใช้ท่าใหญ่ในตาหน้า · ' + (window.BattleDanger ? 'ถอยออกจากช่องสีส้ม' : 'กระจายตัว หรือถอยออกจากระยะ')); await monsterCharge(s.unit, 900); s.unit.pose = 'idle' }
       else if (s.type === 'bossSkill') { const a = s.unit, tg = s.hits[0]?.target || a; banner(s.name, 'crit');
         await cinematic(a, tg, async () => { const gp = greatPose(a, s.name); await chargeAttack(a, 680, gp + 'Up'); a.pose = gp; sfx('swing'); shake(18, 520); screenFlash(s.fx === 'ice' ? '191,232,255' : s.fx === 'dark' || s.fx === 'fire' && isBlackFire(a) ? '170,90,255' : '255,207,138', .3, 300);
           for (const f of s.revive || []) { f.deadAt = 0; f.shown = hpAfter(f, s.after); reveal(f, s.after); f.pose = 'idle'; floatText(f, 'ฟื้น!', '#d9a0ff', false, true); glows.push({ u: f.vu, v: f.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }) }
@@ -2099,6 +2099,13 @@
     const keepSource = e.kind === 'diveTrail' || e.kind === 'sigLightF';
     return battle.draw({ ...e, kind, from: keepSource ? e.from : null }, (t - strike) / (1 - strike),
       p, keepSource || e.kind === 'sigHeavyM' ? a : p, g, { w: UNIT });
+  }
+  /* v98.1734 · one fighter alone, cut to a box of its own → {cv, x, y} in canvas pixels · made once in a frame, however many effects ask (js/field-live-hit.js: who stands before an effect) */
+  let silT = 0, silM = null;
+  function outlineOf(u) {
+    const o = u._out ||= { cv: document.createElement('canvas') }; if (o.t === silT) return o.ok ? o : null; o.t = silT; o.ok = false; if (!silM) return null;
+    const c = silFn?.({ x: u.vu, y: u.vv }, true); if (!c) return null; const p = project(u.vu, u.vv), k = silM.a, h = (u._mh || UNIT * 1.6) * (p.s || 1) * k, x = Math.max(0, Math.floor(p.x * k + silM.e - h * 1.35)), y = Math.max(0, Math.floor(p.y * k + silM.f - h * 1.9)), w = Math.min(c.width, Math.ceil(p.x * k + silM.e + h * 1.35)) - x, b = Math.min(c.height, Math.ceil(p.y * k + silM.f + h * .6)) - y;
+    if (w < 2 || b < 2) return null; if (o.cv.width !== w || o.cv.height !== b) { o.cv.width = w; o.cv.height = b } const q = o.cv.getContext('2d'); q.globalCompositeOperation = 'copy'; q.drawImage(c, -x, -y); o.x = x; o.y = y; o.ok = true; return o;
   }
   let silFn = null, silCv = null, stGLfail = false, silPass = false;   /* silPass: drawing only the figure for a mask — no HP / stamina bars, no job emblem (a glow along the outline would trace them) */
   const stKeys = u => { const k = Object.keys(u.sts || {}); if (u.stun) k.push(u.stunBy || 'freeze'); if (u.slowed) k.push('shock'); return k };
@@ -2943,6 +2950,12 @@
     if (!st) { if (mode === 'rest') return; build(); hudMake(); handMake(); if (!EDIT) window.BattleLeather?.start({ st: () => st, FB: () => FB, faceFor, stIcon: k => stiHtml(k), jobMedals, resync: () => { hudSync(); handSync() } }); cam.set = false; focusCamera(true); warmThen(arenaReady); if (WALK) WALK.start(walkApi()); else if (Q.get('warm') !== '1') startTurnShow(true) }
     if (mode !== 'rest') step(t);
     const h = FB.hero(st);
+    /* v98.1734 · the pool of light lies on the ground, UNDER the people and whatever stands before them (it used to be laid over them: four lanterns side by side washed the bodies out); what falls on a body is painted by UnitLight. Without UnitLight as before */
+    const lanterns = pool => { const lit = !!window.UnitLight?.seen; if (pool && !lit) return; g.save(); g.globalCompositeOperation = 'lighter'; const crew = FB.allies(st).concat(h).filter(u => u.hp > 0);
+      for (const u of crew) { const q = project(u.vu, u.vv), fl = .85 + .15 * Math.sin(t * .013 + u.id.length) * Math.sin(t * .007), x = q.x + UNIT * .22, y = q.y - UNIT * .55, k = lit ? .85 / Math.sqrt(crew.filter(o => Math.abs(o.vu - u.vu) + Math.abs(o.vv - u.vv) < 1.6).length) : 1; let gr;
+        if (pool || !lit) { gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, UNIT * 1.6); gr.addColorStop(0, `rgba(255,170,80,${.32 * fl * k})`); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(q.x, q.y, UNIT * 1.6, UNIT * .8, 0, 0, 7); g.fill() }
+        if (!pool) { const r = UNIT * (lit ? .2 : .42); gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,225,150,${.85 * fl})`); gr.addColorStop(.35, `rgba(255,170,70,${.35 * fl})`); gr.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() } }
+      g.restore() };
     if (mode !== 'rest') {
     g.save();
     HID_ALL = gridHidden(cells); const hid = GRID ? HID_ALL : null;   /* v98.312 · grid lines only where nothing taller stands in front (no lines through cliffs / behind high ground) */
@@ -3004,6 +3017,7 @@
     /* hovering a combat card: its reach around the hero in red */
     if (dmgShow && !busy && dmgShow.target.hp > 0) { const q = project(dmgShow.target.vu, dmgShow.target.vv), txt = '−' + dmgShow.total + (dmgShow.kill ? ' ☠' : ''); g.save(); g.font = '900 24px AgThai,system-ui,"Noto Sans Thai",sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#1a0d08e6'; g.fillStyle = dmgShow.kill ? '#ffe14d' : '#ffd0a0'; const y = q.y - UNIT * 1.75 - 4 * Math.sin(now() * .006); g.strokeText(txt, q.x, y); g.fillText(txt, q.x, y); g.restore() }
     if (rangeShow && !busy) for (const [key, k] of cells) { if (k === 'blocked') continue; const [u, v] = key.split(',').map(Number), d = Math.abs(u - h.u) + Math.abs(v - h.v); if (d < 1 || d > rangeShow) continue; OV(u, v, () => { poly(g, u, v); g.fillStyle = 'rgba(255,80,60,.26)'; g.fill(); g.strokeStyle = 'rgba(255,150,130,.7)'; g.lineWidth = 1.2; g.stroke() }) }
+    if (!EDIT && !WALK?.walking) window.BattleDanger?.draw(g, { FB, st, t, busy: busy || PROBE, OV, poly: polyC, walk: k => !!(reachMap?.has(k) || farMap?.has(k)) });   /* v98.1734 · where the enemies can strike · where the great skill lands · what the card strikes */
     /* enemies some playable card can reach: red; the chosen target: gold */
     if (!busy && !EDIT && st.turn === 'hero' && !st.outcome) { const reachR = Math.max(0, ...st.deck.combat.hand.map((c, i) => !FB.combatBlock(st, i) && !FB.cardRule(c.id)?.self ? FB.reachOf(h, FB.cardRule(c.id)) : 0)); for (const mm of FB.monsters(st)) if (mm.hp > 0 && reachR && FB.dist(h, mm) <= reachR) { polyF(g, mm.u, mm.v, mm.fp || FP); g.strokeStyle = '#ff5a4a'; g.lineWidth = 3; g.stroke() } }
     if (tg) { if (!(cellFrame(g, 'red', tg.u, tg.v, tg.fp || FP) && footRing(g, tg, true, t))) { polyF(g, tg.u, tg.v, tg.fp || FP); g.strokeStyle = '#ffd25a'; g.lineWidth = 3.5; g.setLineDash([6, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
@@ -3023,6 +3037,7 @@
         const a = pts[pts.length - 2], b = pts[pts.length - 1], an = Math.atan2(b.y - a.y, b.x - a.x), L = 11; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - L * Math.cos(an - .5), b.y - L * Math.sin(an - .5)); g.lineTo(b.x - L * Math.cos(an + .5), b.y - L * Math.sin(an + .5)); g.closePath(); g.fillStyle = M === farMap2 ? '#ffe08a' : '#ffffff'; g.strokeStyle = 'rgba(10,16,30,.7)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore() } } }
     g.restore();
     if (LIVE()) { const D = window.FieldDepth; g.save(); groundPass(g, [...st.units].sort((a, b) => D(a.vu, a.vv) - D(b.vu, b.vv))); g.restore() }   /* free camera: shadows lie on the ground, so stones and cliffs cover them */
+    if (NIGHT) lanterns(true);
     }   /* end of the ground pass */
     if (mode === 'ground') return;
     if (CINE) spotlight(g, cine ? [cine.a, cine.b] : st.units.filter(u => u.hp > 0));
@@ -3037,6 +3052,7 @@
     /* v98.71 · until a unit moves, acts or is turned (u.face changes), it shows SW/SE (toward the camera) so the player sees who is there; the rules still use u.face */
     const frontShown = u => { const i = u.idle0; if (!i) return false; if (u.walking || (u.pose && u.pose !== 'idle') || u.u !== i.u || u.v !== i.v || u.face !== i.face || u.hp <= 0) { u.idle0 = null; return false } return true };
     /* v98.1234 · the TARGET drawn alone on a side canvas (its alpha = where the body is) so a WebGL effect can hide its BEHIND parts behind the character (see VfxGL o.mask) */
+    silT++; silM = g.getTransform();
     silFn = (at, force, also) => {   /* the unit standing at `at`, drawn alone */
       if (!at || (!force && window.BattlePolish?.quality === 'low')) return null;
       const u = st.units.find(x => Math.abs(x.vu - at.x) < .01 && Math.abs(x.vv - at.y) < .01); if (!u) return null;
@@ -3102,13 +3118,18 @@
       if (sp && !silPass && !stGLon()) SFX.front(g, u, sp.x, sp.y, sh, t) };
     { const T0 = g.getTransform(); barQ = []; barQ.g = g; barQ.a = T0.a; barQ.d = T0.d; barQ.e = T0.e / T0.a; barQ.f = T0.f / T0.d }
     if (!LIVE()) groundPass(g, order.filter(e => e.unit).map(e => e.unit));   /* v98.1550 */
+    /* v98.1734 · the light of the place, its fires and the spells on the fighters (js/unit-light-gl.js) */
+    const dying = u => u.deadAt && t > u.deadAt ? Math.max(0, Math.min(1, 1 - ((t - u.deadAt) / 1400 - .55) / .45)) : 1;
+    if (window.UnitLight && LIVE()) { const m = g.getTransform(), cw = g.canvas.width, ch = g.canvas.height; UnitLight.frame({ L: LIVE(), t, effects, units: order.filter(e => e.unit && dying(e.unit) > 0).map(e => e.unit), lantern: u => NIGHT && u.side === 'hero' && u.hp > 0,
+      box: u => { const q = project(u.vu, u.vv), o = kbOff(u, t), big = (u.side === 'monster' ? (MON[u.evoShow || u.kind]?.scale || 1) : 1) * (q.s || 1), x0 = Math.max(0, Math.floor(m.a * (q.x + o.x - UNIT * 1.5 * big) + m.e)), y0 = Math.max(0, Math.floor(m.d * (q.y + o.y - UNIT * 3.1 * big) + m.f)), x1 = Math.min(cw, Math.ceil(m.a * (q.x + o.x + UNIT * 1.5 * big) + m.e)), y1 = Math.min(ch, Math.ceil(m.d * (q.y + o.y + UNIT * .7 * big) + m.f)); return x1 - x0 > 4 && y1 - y0 > 4 ? [x0, y0, x1 - x0, y1 - y0] : null },
+      paint: (x, u, dx, dy, k) => { const o = kbOff(u, t), main = g, was = silPass; x.setTransform(m.a * k, 0, 0, m.d * k, m.e * k + dx, m.f * k + dy); x.translate(o.x, o.y); near3d(x, u); g = x; silPass = true; try { drawUnit(u) } finally { g = main; silPass = was } } }) }
     for (const it of order) {
       if (!it.unit) { it.draw(g, t); continue }
       const u = it.unit, o = kbOff(u, t); barU = u; g.save(); g.translate(o.x, o.y);
       if (LIVE()) { if (LIVE().bird() > .5) { drawToken(g, u, t); g.restore(); barU = null; if (u.hp > 0 && !u.deadAt) stSound(u); continue } near3d(g, u) }
       if (u.deadAt && t > u.deadAt && !MON[u.kind]?.loot) { const e = (t - u.deadAt) / 1400; g.globalAlpha = e < .55 ? 1 : Math.max(0, 1 - (e - .55) / .45); if ('filter' in g) { const k = Math.min(1, (t - u.deadAt) / 400); g.filter = 'grayscale(' + (.85 * k).toFixed(2) + ') brightness(' + (1 - .22 * k).toFixed(2) + ')' } }   /* v98.610 · stays solid while it slumps, goes grey, fades only at the end (it used to be see-through at once) */
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
-      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); barU = null; if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
+      if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); barU = null; window.UnitLight?.lay(g, u, dying(u)); if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
     if (stroll) barQ = null; else barsFlush(g);   /* v98.1439 · D1 */
     g.save(); if (LIVE()) g.translate(0, UNIT * .72 * LIVE().bird());   /* seen from above there is no body: marks and effects sit on the portrait */
@@ -3142,17 +3163,15 @@
     if (crU && crU.hp > 0) { const pic = im('assets/fx/plumbob-view.webp'); if (pic || CODE_ART) { const q = project(crU.vu, crU.vv), ko = kbOff(crU, t), big = crU.side === 'monster' ? (MON[crU.evoShow || crU.kind]?.scale || 1) : 1, pw = UNIT * .36, ph = pw * 96 / 64, cy = q.y + ko.y - UNIT * (1.72 * big + .1) + Math.sin(t * .0042 + 1) * UNIT * .05 - (actUnit === crU ? UNIT * .55 : 0);
       if (CODE_ART) GroundArtCode.crystal(g, q.x + ko.x, cy, ph * .8, t, 'view'); else g.drawImage(pic, (Math.floor(t / 85) % 12) * 64, 0, 64, 96, q.x + ko.x - pw / 2, cy - ph / 2, pw, ph) } }
     /* v97.32 · B13: at night the hero and companions carry lanterns — a warm flickering glow at hip height that lights the ground around them */
-    if (NIGHT) { g.save(); g.globalCompositeOperation = 'lighter'; for (const u of FB.allies(st).concat(h)) { if (u.hp <= 0) continue; const q = project(u.vu, u.vv), fl = .85 + .15 * Math.sin(t * .013 + u.id.length) * Math.sin(t * .007), x = q.x + UNIT * .22, y = q.y - UNIT * .55;
-      let gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, UNIT * 1.6); gr.addColorStop(0, `rgba(255,170,80,${.32 * fl})`); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(q.x, q.y, UNIT * 1.6, UNIT * .8, 0, 0, 7); g.fill();
-      gr = g.createRadialGradient(x, y, 0, x, y, UNIT * .42); gr.addColorStop(0, `rgba(255,225,150,${.85 * fl})`); gr.addColorStop(.35, `rgba(255,170,70,${.35 * fl})`); gr.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, UNIT * .42, 0, 7); g.fill() }
-      g.restore() }
+    if (NIGHT) lanterns(false);
+    if (!busy) window.BattleDanger?.label(g, project, UNIT);
     drawSay(g); WALK?.over(g, t);
     /* v97.19 · status icons above the head (sleep, burn, poison, silence, weak, frozen, slowed) */
     g.save(); g.font = '15px AgThai,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center';
     for (const u of st.units) { if (u.hp <= 0 || window.BattleText?.busy(texts, u, t)) continue; const ic = [u.leader ? '👑' : '', ...Object.keys(u.sts || {}).map(k => stiSrc(k) ? { k } : FB.STATUS[k]?.icon), u.stun ? { k: 'stun' } : '', u.slowed ? { k: 'slowed' } : ''].filter(Boolean); if (!ic.length) continue;
       const q = project(u.vu, u.vv), y = q.y - UNIT * 1.95 + Math.sin(t * .004) * 2, w = ic.length * 18 + 6; g.fillStyle = 'rgba(10,14,20,.7)'; g.beginPath(); g.roundRect?.(q.x - w / 2, y - 14, w, 20, 9); g.fill(); ic.forEach((x, k) => { const cx = q.x - w / 2 + 12 + k * 18; if (typeof x === 'string') g.fillText(x, cx, y + 1); else { const pic = im(stiSrc(x.k)); if (pic) g.drawImage(pic, cx - 8, y - 9, 17, 17); else g.fillText('•', cx, y + 1) } }) }
     g.restore();
-    { const rest = () => { chargeDraw(g, t); partDraw(g, t); boltDraw(g, t) }; if (LIVE() && window.FieldImpact) { effects = effects.filter(e => t < e.start + e.duration); FieldImpact.wrap(g, effects, t, list => fxDraw(g, t, list), rest) } else { fxDraw(g, t); rest() } }   /* the 3D place stops the effect where it stands higher, and answers it (js/field-live-hit.js) */
+    { const all = () => { chargeDraw(g, t); partDraw(g, t); boltDraw(g, t) }, rest = () => [...new Set([...glows.filter(x => x.by).map(x => x.by), ...parts.map(p => p.of), ...bolts.map(b => b.of)])].map(of => ({ of, draw: () => { chargeDraw(g, t, of || null); partDraw(g, t, of || null); boltDraw(g, t, of || null) } })); if (LIVE() && window.FieldImpact) { effects = effects.filter(e => t < e.start + e.duration); FieldImpact.wrap(g, effects, t, list => fxDraw(g, t, list), rest()) } else { fxDraw(g, t); all() } }   /* the 3D place stops the effect where it stands higher, and answers it (js/field-live-hit.js) */
     if (CINE) { speedDraw(g, t); atmosphere(g, t0); flashDraw(g) }
     if (texts.length && window.BattleText) {
       const T = g.getTransform(), dpr = devicePixelRatio || 1, bird = LIVE()?.bird() > .5;
@@ -3199,9 +3218,10 @@
   }
   /* v98.1643 · THE LIGHT OF A CHARGE (user 25 Dec 2026: "ให้เกิดที่ปลายมือถ้ามือยื่นออกไป หรือปากมอนสเตอร์ หรือปลายอาวุธที่ยื่นออกไป"): it gathers at the point the fighter's picture holds out (u._palm: notePalm / noteCast)
      — before, a flat glow lay round the feet. It closes in and brightens until the blow leaves. */
-  function chargeDraw(g, t) {
+  /* of: only what belongs to this fighter (js/field-live-hit.js draws them one fighter at a time, so those who stand before him stay before his sparks) */
+  function chargeDraw(g, t, of) {
     for (const x of glows) {
-      const u = x.by, h = u?._palm; if (!h || u.hp <= 0 || u.pose !== 'windup') continue;
+      if (of !== undefined && (x.by || null) !== of) continue; const u = x.by, h = u?._palm; if (!h || u.hp <= 0 || u.pose !== 'windup') continue;
       const e = t - x.t0, k = Math.min(1, Math.max(0, e / x.dur)), p = project(u.vu, u.vv), o = kbOff(u, t), s = p.s || 1, X = p.x + o.x + h.x * s, Y = p.y + o.y + h.y * s, R = UNIT * s;
       g.save(); g.globalCompositeOperation = 'lighter';
       const orb = (r, a, col) => { const q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill() };
@@ -3210,11 +3230,11 @@
       g.restore();
     }
   }
-  function partDraw(g, t) {
+  function partDraw(g, t, of) {
     parts = parts.filter(p => t - p.t0 < p.life);
     g.save(); g.globalCompositeOperation = 'lighter';
     for (const p of parts) {
-      const e = (t - p.t0) / 1000, a = 1 - (t - p.t0) / p.life, x = p.x + p.vx * e, y = p.y + p.vy * e + (p.float ? 0 : 520 * e * e);
+      if (of !== undefined && (p.of || null) !== of) continue; const e = (t - p.t0) / 1000, a = 1 - (t - p.t0) / p.life, x = p.x + p.vx * e, y = p.y + p.vy * e + (p.float ? 0 : 520 * e * e);
       if (p.spark) { const vx = p.vx, vy = p.vy + 1040 * e, l = Math.hypot(vx, vy) || 1, len = 10 + 18 * a; g.strokeStyle = `rgba(${p.col},${a})`; g.lineWidth = p.size; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - vx / l * len, y - vy / l * len); g.stroke() }
       else { g.fillStyle = `rgba(${p.col},${a * .9})`; g.beginPath(); g.arc(x, y, p.size * (.6 + .4 * a), 0, 7); g.fill() }
     }
@@ -3302,6 +3322,6 @@
     return o;
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') padOn = false }, true);
-  window.TownBattle = { floatText, dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, userCam: zoomed => { userCam = true; if (zoomed) wheeled = true }, refocus: () => { cam.set = false; userCam = wheeled = false; userZ = 1 }, camera: () => ({ on: held ? inspectU : cine ? cine.b : shot ? shot.b : lookU || FB.actor(st), user: userCam, close: !!cine, zoom: cam.z / baseZoom() }), tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && Math.abs(vel.x) + Math.abs(vel.y) < 6 && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
+  window.TownBattle = { floatText, dev: { auto: on => { if (on == null) return auto; devAuto = !!on; setAuto(!!on); return auto } }, units: () => st?.units, outline: u => outlineOf(u), userCam: zoomed => { userCam = true; if (zoomed) wheeled = true }, refocus: () => { cam.set = false; userCam = wheeled = false; userZ = 1 }, camera: () => ({ on: held ? inspectU : cine ? cine.b : shot ? shot.b : lookU || FB.actor(st), user: userCam, close: !!cine, zoom: cam.z / baseZoom() }), tint: (u, k) => { if (u && TINT[k]) u.tint = { k, t0: now() } }, calm: () => !!st && !busy && !cine && Math.abs(vel.x) + Math.abs(vel.y) < 6 && st.turn === 'hero' && !anims.length && !effects.length && !texts.length, fx: (k, a, b, o) => fx(k, a, b, o), shiftCam: (dx, dy) => { cam.x += dx; cam.y += dy }, pad: { menuOpen: () => !!(pauseEl || facing), cursor: () => padCur, step: padStep, confirm: padConfirm, target: padTarget, context: padContext, end: () => padReady() && endHeroTurn(), undo: () => !busy && undoWalk(), auto: () => setAuto(!auto), ready: padReady }, pre, active: () => ON, click, draw, state: () => st, reach: () => (busy ? null : reachMap), cells: () => cells, hero: () => st && FB.hero(st), monster: () => st && FB.monster(st), target: id => st && FB.setTarget(st, id),
     act: { undo: undoWalk, walkTo, attackPlan: id => st && FB.autoAttack(st, id), skill: allySkillAct, order: (id, o) => { FB.setOrder(st, id, o); hudSync() }, move: heroMove, end: endHeroTurn, card: (group, i) => { const b = hand?.querySelector(`.fb-card[data-group="${group}"][data-i="${i}"]`); return b ? cardClick(b) : null }, crystal: crystalAct }, busy: () => busy };
 })();

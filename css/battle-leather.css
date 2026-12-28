@@ -26,6 +26,8 @@ html.bl body #fbActions button:disabled{--d:2px;opacity:1;filter:grayscale(.55) 
 html.bl body #fbActions #fbMenu.ico{width:56px;min-width:0;height:56px;background:none}
 html.bl #blTop{position:fixed;right:22px;top:18px;z-index:42;display:flex;gap:12px}
 html.bl body #fbActions #fbAuto.on{filter:brightness(1.1) drop-shadow(0 0 6px #ffd25a) drop-shadow(0 7px 5px #0009)}html.bl body #fbActions #gridBtn:not(.on) .fb-control-art{filter:grayscale(.5) brightness(.8) drop-shadow(0 var(--d) 0 #6a4a26) drop-shadow(0 1.5px 0 #3f1f0a)}
+/* v98.1734 · danger ground: the grid button's own picture with the nine tiles dyed red (js/battle-danger.js) */
+html.bl body #fbActions #dangerBtn .bd-red{position:absolute;left:16.5%;right:16.5%;top:16.5%;bottom:17%;z-index:2;border-radius:8%;pointer-events:none;background:#d8301c;mix-blend-mode:color;opacity:.95}html.bl body #fbActions #dangerBtn:not(.on) .bd-red{opacity:.45}html.bl body #fbActions #dangerBtn.on{filter:brightness(1.1) drop-shadow(0 0 6px #ff7a5a) drop-shadow(0 7px 5px #0009)}
 html.bl #fieldViews{display:none}
 html.bl #blTurn{position:fixed;right:26px;bottom:32px;z-index:41;display:grid;grid-template-columns:54px 112px;gap:12px 16px}
 html.bl body #fbActions #blTurn button{width:54px;height:54px}html.bl body #fbActions #fbCrSt{grid-area:1/1}html.bl body #fbActions #fbCrDraw{grid-area:2/1}html.bl body #fbActions #fbItemBtn{grid-area:3/1}html.bl body #fbActions #fbUndo{grid-area:1/2;justify-self:end}

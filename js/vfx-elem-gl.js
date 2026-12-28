@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const LIB = `
-uniform vec2 u_caster;uniform vec2 u_target;uniform vec4 u_from;
+uniform vec2 u_caster;uniform vec2 u_target;uniform vec4 u_from;uniform float u_own;
 const float GO=.42,HIT=.66;
 // what a fast thing tears out of the air behind it: straight, drawn out along the way, running to a point (b = how far behind the head, y = beside the way, L = the way it has come, h = the height of a person)
 float rush(float b,float y,float L,float h,float t){float l=max(1.,min(L,h*1.75)),k=1.-b/l;if(b<0.||k<=0.)return 0.;float w=h*(.018+.085*k),n=fbm(vec3(b*2.1/h-t*13.,y*24./h,3.));return smoothstep(.40,.70,n+.16*k)*exp(-y*y/(w*w))*k*smoothstep(0.,h*.05,b);}
@@ -77,14 +77,14 @@ void main(){
   float keep=1.-smoothstep(1.15,1.75,el),n=fbm(vec3(px*.030,sd));
   // frost runs over the ground, feathered at its edge
   float an=atan(fp.y,fp.x),R=.72*(1.-exp(-el*7.)),fe=fbm(vec3(fp*4.5,sd)),den=pow(1.-abs(2.*fbm(vec3(fp*7.+sd,3.))-1.),4.);
-  float fr=smoothstep(.10,-.12,r-R+(fe-.5)*.60)*keep*behind;
+  float fr=smoothstep(.10,-.12,r-R+(fe-.5)*.60)*keep*behind*(1.-u_own);
   bg=mix(bg,vec3(.70,.86,.97)*(.60+.40*fe),fr*(.46+.34*den));sum+=pal(.7)*den*fr*.22;
   // the body freezes over
   float ice=me*smoothstep(0.,.10,el)*(1.-smoothstep(.95,1.35,el+n*.35)),v=pow(1.-abs(2.*fbm(vec3(q*8./H,sd))-1.),5.);
   float lum=dot(bg,vec3(.3,.55,.15));bg=mix(bg,vec3(.42,.68,.92)*(.35+1.05*lum)+vec3(.05,.10,.14),ice*.62);
   sum+=pal(.80)*v*ice*.13+pal(.62)*me*max(0.,1.-2.*halo(px,H*.022))*ice*.8*step(.01,me);
   // crystals: the far ones behind the body, the near ones low enough to leave it readable
-  for(int k=0;k<13;k++){
+  if(u_own<.5)for(int k=0;k<13;k++){
    float fi=float(k),back=step(fi,6.5),j=back>.5?fi/6.:(fi-7.)/5.,sx=(j-.5)*2.,b0=hash(fi+sd)*.07;
    float g=el-b0;if(g<0.)continue;float grow=1.-exp(-g*17.)*(cos(g*24.));grow*=1.;
    vec2 root=vec2(sx*H*(.40+.06*hash(fi+5.)),(back>.5?-.055:.085)*H*(1.-.55*sx*sx)+H*.02*hash(fi+6.));
@@ -188,10 +188,10 @@ void main(){
  if(el>=0.&&near>.5){
   // cracks run out from the feet
   float an=atan(fp.y,fp.x),cn=1.-abs(2.*fbm(vec3(cos(an)*2.2+sd,sin(an)*2.2,r*1.1))-1.),reach=.95*(1.-exp(-el*9.));
-  float cr=smoothstep(.90-.10*(1.-r),.985,cn)*smoothstep(reach,reach-.25,r)*behind*(1.-smoothstep(1.2,1.8,el));
+  float cr=smoothstep(.90-.10*(1.-r),.985,cn)*smoothstep(reach,reach-.25,r)*behind*(1.-u_own)*(1.-smoothstep(1.2,1.8,el));
   bg=mix(bg,vec3(.05,.03,.02),cr*.85);sum+=pal(.38)*cr*exp(-el*3.2)*.8;
   // boulders in a ring: 0–5 behind him, 6–13 beside and before him (drawn over his shins), each row nearer and lighter
-  for(int k=0;k<14;k++){
+  if(u_own<.5)for(int k=0;k<14;k++){   // u_own: they stand in the 3D place (js/field-live-stand.js)
    float fi=float(k),back=step(fi,5.5),j=back>.5?fi/5.:fi<7.5?(fi-6.):(fi-8.)/5.,sx=(j-.5)*2.;if(back<.5&&fi>7.5)sx*=.80;
    float arc=sqrt(max(0.,1.-sx*sx)),a=el-.09*hash(fi+sd)-(back>.5?0.:.04);if(a<0.)continue;
    float rise=(1.-exp(-a*15.)*cos(a*17.))*(1.-smoothstep(1.05,1.6,el+.2*hash(fi+3.)));if(rise<.02)continue;
@@ -360,12 +360,12 @@ vec3 stem(float v,float n){float l=.30+.62*sqrt(max(0.,1.-v*v))-.34*v;return mix
  if(el>=0.&&near>.5){
   float wither=smoothstep(1.05,1.6,el),k0=1.-smoothstep(1.25,1.75,el);
   // a warm green breath over the ground, moss under the feet
-  float mn=fbm(vec3(fp*3.6,sd)),R=.80*(1.-exp(-el*6.)),moss=smoothstep(.10,-.14,r-R+(mn-.5)*.55)*behind*k0;
+  float mn=fbm(vec3(fp*3.6,sd)),R=.80*(1.-exp(-el*6.)),moss=smoothstep(.10,-.14,r-R+(mn-.5)*.55)*behind*k0*(1.-u_own);
   bg=mix(bg,vec3(.10,.13,.04)*(.6+1.1*mn),moss*.72);sum+=pal(.34)*moss*smoothstep(.55,.8,mn)*.32+pal(.42)*exp(-r*r*4.)*exp(-el*4.)*behind*.9;
   float bn=fbm(vec3(normalize(rv+.01)*2.4+sd,rr*2.2-el*2.6)),fl=smoothstep(1.,.1,rr/(.18+.72*(1.-exp(-el*9.)))+(bn-.5)*1.35)*exp(-el*6.5);
   sum+=pal(sat(.25+fl))*fl*1.35*mix(1.,.6,me);
   // thorns: crooked spikes from the ground, far ones behind him, near ones before
-  for(int k=0;k<13;k++){
+  if(u_own<.5)for(int k=0;k<13;k++){
    float fi=float(k),back=step(fi,6.5),j=back>.5?fi/6.:(fi-7.)/5.,sx=(j-.5)*2.,arc=sqrt(max(0.,1.-sx*sx)),a=el-.02-hash(fi+sd)*.09;if(a<0.)continue;
    float gw2=(1.-exp(-a*14.)*cos(a*15.))*(1.-smoothstep(1.15,1.6,el+.2*hash(fi+3.)));if(gw2<.03)continue;
    float L=H*(back>.5?.44+.26*hash(fi+4.):.17+.15*hash(fi+4.)+.10*sx*sx)*gw2;vec2 b0=vec2(sx*H*.50+(hash(fi+9.)-.5)*H*.05,(back>.5?-.13*arc:.03+.17*arc)*H),e=q-b0;float u=-e.y/L;if(u<-.02||u>1.)continue;
@@ -463,7 +463,7 @@ vec3 clash(float n){n=fract(n);return n<.42?vec3(1.65,.22,.95):n<.68?vec3(1.75,.
     const pr = prog(k); if (!pr) return false;
     const s = cw / 217, h = (e.h || cw * 1.32 * (e.scale || 1)) * (e.size || 1), H = h / s, C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - h / (e.size || 1) * .5 }, G = e.feet || a, low = root.BattlePolish?.quality === 'low';
     const far = sec * 1000 < HIT + 120 || (k === 'earth' && sec * 1000 < HIT + 1250);   /* after the contact the window stays round the target */
-    return pr.draw(g, { t: sec, s, caster: C, target: T, feet: p, box: far ? null : T, pad: { l: H * 1.7, r: H * 1.7, t: H * (k === 'holy' ? 4.4 : 1.55), b: H * 1.05 }, mask: e.maskCv, res: low ? .7 : 1.25, vec4: { ...V4[k], u_from: [G.x / s, G.y / s, 0, 0] }, u: { u_h: H, u_h1: H, u_seed: (((e.seed || 7) * .6180339) % 1 + 1) % 1 } });
+    return pr.draw(g, { t: sec, s, caster: C, target: T, feet: p, box: far ? null : T, pad: { l: H * 1.7, r: H * 1.7, t: H * (k === 'holy' ? 4.4 : 1.55), b: H * 1.05 }, mask: e.maskCv, res: low ? .7 : 1.25, vec4: { ...V4[k], u_from: [G.x / s, G.y / s, 0, 0] }, u: { u_own: e.own ? 1 : 0, u_h: H, u_h1: H, u_seed: (((e.seed || 7) * .6180339) % 1 + 1) % 1 } });
   }
   root.ElemGL = {
     /* cast(g, e, clock, p, a, cw): the gathering, on its old clock (.18 – .90 s) */

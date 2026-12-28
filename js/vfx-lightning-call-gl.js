@@ -8,7 +8,7 @@
 uniform sampler2D u_mask;uniform float u_hasMask;
 uniform sampler2D u_bg;uniform sampler2D u_noise;
 uniform vec2 u_size;uniform vec2 u_off;uniform vec2 u_caster;uniform vec2 u_target;uniform vec2 u_feet;
-uniform float u_t;uniform float u_hit;uniform float u_blastScale;
+uniform float u_t;uniform float u_hit;uniform float u_blastScale;uniform float u_own;
 varying vec2 v_uv;
 float sat(float x){return clamp(x,0.,1.);}
 float hash(float x){return fract(sin(x*127.1+311.7)*43758.5453);}
@@ -170,7 +170,7 @@ void main(){
  float lead=sat((t-.90)/max(.05,u_hit-.90));
  float stroke=el<.09?0.:el<.20?1.:2.,since=el-(el<.09?0.:el<.20?.09:.20);
  float strike=el>=0.?exp(-since*(stroke<1.5?13.:9.))*(1.-stroke*.20):0.,sd=3.+stroke*17.;
- if(t>=.90&&el<.75){
+ if(u_own<.5&&t>=.90&&el<.75){   // u_own: the bolts and the currents belong to the 3D place (js/field-live-stand.js)
   vec2 A=bolt(px,sA,tA,sd,.17);
   if(el<0.){sum+=chan(A.x,1.3*sk)*lead*lead*.28*step(A.y,lead);}
   else{
@@ -219,10 +219,10 @@ void main(){
   // floor: reflected glow, ring, scorch, crawling currents
   vec2 refl=(px-floorAt)/vec2(230.*sk,72.*sk);bg*=1.+vec3(.35,.8,2.)*bell(refl)*exp(-el*5.);
   vec2 rq=(px-floorAt)/vec2(1.,.33);float rd=length(rq),rf=sk*(40.+190.*(1.-exp(-el*7.)));
-  sum+=vec3(.7,1.7,3.6)*exp(-pow((rd-rf)/(9.*sk),2.))*exp(-el*5.)*.9*farB;
+  sum+=vec3(.7,1.7,3.6)*exp(-pow((rd-rf)/(9.*sk),2.))*exp(-el*5.)*.9*farB*(1.-u_own);
   vec2 sq=(px-floorAt)/vec2(95.*sk,30.*sk);bg*=1.-.5*exp(-dot(sq,sq)*1.6)*sat(el*4.)*(1.-smoothstep(2.0,3.3,el));
   // v98.1544 · currents running out over the floor: a few at a time, each flashes once, branches out from the feet and thins to nothing (was ten zigzags re-rolled 28 times a second)
-  if(el<1.5&&abs(px.x-floorAt.x)<330.*sk&&abs(px.y-floorAt.y)<115.*sk){
+  if(u_own<.5&&el<1.5&&abs(px.x-floorAt.x)<330.*sk&&abs(px.y-floorAt.y)<115.*sk){
    for(int k=0;k<8;k++){
     float j=float(k),ts=el*4.6+hash(j+2.)*.9,id=floor(ts),fr=ts-id;
     float on=step(hash(j*5.3+id*2.1),1.5*exp(-el*1.1))*smoothstep(0.,.10,fr)*pow(1.-fr,1.6);
@@ -297,7 +297,7 @@ void main(){
     const pr = prog(); if (!pr || !a) return false;
     const z = Math.max(1, e.size || 1) ** 2, low = root.BattlePolish?.quality === 'low', s = cw / 217, t = clock(clamp(t01) * LIFE / 1000);
     const C = root.VfxGL.palmOf(e, a, cw), T = { x: p.x, y: p.y - cw * .65 };
-    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 700 * z, r: 520 * z, t: 1150 * z, b: 340 * z }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) * (e.size || 1) ** 1.3 } });
+    return pr.draw(g, { t, s, caster: C, feet: e.feet || a, target: T, pad: { l: 700 * z, r: 520 * z, t: 1150 * z, b: 340 * z }, mask: e.maskCv, res: low ? .8 : 1.5, u: { u_own: e.own ? 1 : 0, u_hit: HIT, u_blastScale: SIZE * (e.scale || 1) * (e.size || 1) ** 1.3 } });
   }
   root.LightningCallGL = { draw, ready: () => !!prog()?.ready(), TIMING: { cast: CAST * 1000, life: LIFE, hit: Math.round(REAL_HIT * 1000) } };
 })(globalThis);

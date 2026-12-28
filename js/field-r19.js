@@ -84,7 +84,7 @@ const LIGHT = { day: { key: 0xffdfb0, power: 3.9, sky: 0xcfd9ee, ground: 0xb9926
 const NIGHT = T.light !== 'day', sun = new THREE.DirectionalLight(LIGHT.key, LIGHT.power), hemi = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.amb), fill = new THREE.DirectionalLight(0xbfd2ff, LIGHT.fill);
 sun.position.set(-26, 62, 34); fill.position.set(40, 30, -10); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = NIGHT ? 7 : 4; { const s = EDGE * 1.42 + 6; Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 190 }) } S.add(sun, sun.target, hemi, fill);
 const GLOWC = { warm: [0xffa850, 26, 7], fire: [0xff7a2e, 34, 8], ember: [0xff5a22, 15, 7], violet: [0xa060ff, 24, 7], moon: [0xbfd4ff, 22, 9] };
-function glow(x, y, z, kind, k = 1) { const [c, p, d] = GLOWC[kind], l = new THREE.PointLight(c, p * k, d, 1.7); l.position.set(x, y, z); root.add(l) }
+function glow(x, y, z, kind, k = 1) { const [c, p, d] = GLOWC[kind], l = new THREE.PointLight(c, p * k, d, 1.7); l.position.set(x, y, z); root.add(l); (API.glows ||= []).push({ x, y, z, r: d, k: Math.min(1, p * k / 34), c: [...new THREE.Color(c)].map(v => Math.pow(v, .6)), fire: kind === 'fire' || kind === 'ember' || kind === 'warm' }) }   /* glows: the fighters take this light too (js/unit-light-gl.js) */
 
 /* every piece carries the cell it belongs to */
 const idOf = (u, v, thing) => [(u + 64) / 255, (v + 64) / 255, thing ? 2 / 255 : 1 / 255], NOID = [0, 0, 0];
@@ -383,8 +383,8 @@ async function build() {
   }
   if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands();
   if (T.hearths) { const fires = {};   /* braziers the player lights (js/town-battle.js): the flame stands there unseen until hearth(u, v, true) */
-    for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), size: 1.15 }) }
-    API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = !!on; FieldLive.ver++ } } }
+    for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; (API.glows ||= []).push(f.glow = { x: cx(u), y: lv(u, v) * LV + 1.4, z: cx(v), r: 8, k: 1, c: [1, .62, .30], fire: true, on: false }); fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), size: 1.15 }) }
+    API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = f.glow.on = !!on; FieldLive.ver++ } } }
   if (T.winches) { for (const w of T.winches) winch(...w); riverChain(T.winches); if (T.pin) pinPost(...T.pin) }
   if (T.tools) workTools(...T.tools);
   for (const [u, v] of T.fires || []) { const c = at(u, v), x = cx(u) + .52, z = cx(v) + .52, y = (c?.level || 0) * LV + swell(x, z); place(KIT.brazier(), x, z, { id: idOf(u, v, 1), y, size: .92 }); glow(x, y + 1.3, z, 'fire', 1.1) } for (const [u, v, y, k] of T.lights || []) glow(cx(u), lv(u, v) * LV + y, cx(v), k);
@@ -430,7 +430,7 @@ function littles() {
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1732'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
+  const { live } = await import('./field-live-gl.js?v=v98.1735'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
   API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1679 · a graphics chip that cannot draw the weather still gets the field on the next try */
     throw Error('live drawing failed') }
   API.ready = true; API.settle(true);
