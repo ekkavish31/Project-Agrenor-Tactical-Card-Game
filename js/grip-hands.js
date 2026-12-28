@@ -13,27 +13,31 @@
     bram: { guard: [-60, 215], 'slash2:1': [200, 60], 'slash2:2': [-105, -50], 'slash2:3': [45, 50], 'slash2:4': [60, 35] },
     sigrid: { guard: [-95, -35], 'slash2:1': [-100, -15], 'slash2:2': [30, 20], 'slash2:3': [45, 45], 'slash2:4': [75, 50] },
     luna: { guard: [-95, -60], 'thrust2:1': [10, 35], 'thrust2:2': [10, 35], 'thrust2:3': [5, 30], 'thrust2:4': [10, 30] },
-    olwen: { guard: [-60, 60], 'thrust2:1': [60, 35], 'thrust2:2': [25, 40], 'thrust2:3': [20, 15], 'thrust2:4': [20, 15] },
+    olwen: { guard: [190, -5], 'thrust2:1': [60, 35], 'thrust2:2': [25, 40], 'thrust2:3': [20, 15], 'thrust2:4': [20, 15] },
     orla: { guard: [-95, -60], 'thrust2:1': [135, 30], 'thrust2:2': [35, 20], 'thrust2:3': [25, 10], 'thrust2:4': [25, 5] },
     kier: { guard: [-95], 'slash:1': [-95], 'slash:2': [50], 'slash:3': [45], 'slash:4': [95] },
     mil: { guard: [-80], 'thrust:1': [30], 'thrust:2': [45], 'thrust:3': [0], 'thrust:4': [60] },
     nadia: { guard: [-85], 'thrust:1': [-30], 'thrust:2': [20], 'thrust:3': [0], 'thrust:4': [25] }
   };
+  /* v98.1728 · WHICH hand, in the picture facing SW: the arm on the viewer's left is the right one, so a pair is R, L · here the pictures with crossed arms.
+     Both thumbs point to the weapon's head, so hand + the side its wrist is on decide what the camera sees: a right hand with its wrist on the right of the shaft (head up) shows the palm side,
+     fingertips over the shaft; the left hand there shows its back, the shaft behind it. The user (28 Dec): "ดูแนวแขน มุมกล้อง ก่อนเลือกใช้มือ และทิศมือ" */
+  const HAND = { 'hero-male|slash2:1': 'LR', 'hero-female|slash2:1': 'LR', 'bram|guard': 'LR' };
   const GLOVE = { 'hero-male': [104, 75, 63], 'hero-female': [110, 78, 68], 'bram': [107, 69, 48], 'sigrid': [104, 72, 55], 'luna': [107, 72, 58], 'olwen': [92, 59, 44], 'orla': [110, 63, 44], 'kier': [116, 82, 71], 'mil': [111, 69, 47], 'nadia': [90, 61, 52] };   /* printed by the tool */
   const KINDS = new Set(['sword', 'knife', 'oldKnife', 'rapier', 'axe', 'hammer', 'log', 'spear', 'staff']);
   const OUT = .013, SIZE = 1.12, RAD = Math.PI / 180;   /* OUT: the shaft lies under the fingers, not in the middle of the fist */
   const pics = {}, pic = who => pics[who] || (pics[who] = Object.assign(new Image(), { src: `assets/tactics/grip-hands/${who}.webp?v=v98.1728` }));
-  const elbows = (who, key, dir) => { const e = ELBOW[who]?.[key]; if (!e || dir === 'NE' || dir === 'NW') return null; pic(who); return dir === 'SE' ? e.map(v => v == null ? v : 180 - v) : e };
-  /* the unit vector from the shaft toward the wrist · an arm in line with the shaft: the wrist goes on top */
-  function side(e, a) {
+  const elbows = (who, key, dir) => { const e = ELBOW[who]?.[key]; if (!e || dir === 'NE' || dir === 'NW') return null; pic(who); pic(who + '-back'); const m = dir === 'SE' ? -1 : 1, r = e.map(v => v == null || m > 0 ? v : 180 - v), h = [...(HAND[who + '|' + key] || 'RL')]; r.m = m; r.hand = e.map(v => v == null ? null : h.shift()); return r };
+  /* the unit vector from the shaft toward the wrist · an arm in line with the shaft: the side this camera sees of a weapon held forward */
+  function side(e, a, m) {
     const r = a * RAD, q = e * RAD, d = [Math.cos(q), -Math.sin(q)]; let n = [Math.cos(r), Math.sin(r)]; const s = d[0] * n[0] + d[1] * n[1];
-    if (Math.abs(s) < .3 ? n[1] > 0 : s < 0) n = [-n[0], -n[1]]; return n;
+    if (Math.abs(s) < .4 ? m < 0 : s < 0) n = [-n[0], -n[1]]; return n;
   }
   /* the anchor's hands and the anchor moved so that the shaft runs under their fingers → { a, hands } | null */
   function hands(a, def) {
     if (!a?.e || !a.who || a.layer !== 'over' || !KINDS.has(def?.wk)) return null; const rest = a.a0 ?? a.a;
-    const H = [[a.x, a.y], ...(a.f || [])].map((p, i) => ({ p, e: a.e[i] })).filter(h => h.e != null); if (!H.length) return null;
-    for (const h of H) { const n = side(h.e, rest); h.wrist = n[0] * Math.cos(rest * RAD) + n[1] * Math.sin(rest * RAD) > 0 ? 1 : -1; h.q = [h.p[0] - n[0] * OUT, h.p[1] - n[1] * OUT] }
+    const H = [[a.x, a.y], ...(a.f || [])].map((p, i) => ({ p, e: a.e[i], hand: a.e.hand?.[i] })).filter(h => h.e != null); if (!H.length) return null;
+    for (const h of H) { const n = side(h.e, rest, a.e.m || 1); h.wrist = n[0] * Math.cos(rest * RAD) + n[1] * Math.sin(rest * RAD) > 0 ? 1 : -1; h.back = (h.hand === 'R') !== (h.wrist * (a.e.m || 1) > 0); h.q = [h.p[0] - n[0] * OUT, h.p[1] - n[1] * OUT] }
     return { a: { ...a, x: H[0].q[0], y: H[0].q[1], f: H.length > 1 ? H.slice(1).map(h => h.q) : undefined, e: undefined }, hands: H };
   }
   /* the old fingers in the glove's colour, so none look out behind the new hand (made once per picture) */
@@ -55,16 +59,16 @@
   }
   /* after the weapon: glove over the old fingers, the weapon again there, the closed hands · false = not ready, the old fist is used */
   function draw(g, img, flipped, a, size, x0, y0, weapon) {
-    const h = pic(a.who); if (!h.complete || !h.naturalWidth || !GLOVE[a.who]) return false; const N = img.naturalWidth || img.width, P = a.hands.map(q => flipped ? [1 - q.p[0], q.p[1]] : q.p), cv = a.who === 'luna' ? null : patch(img, a.who, P);
+    const ok = i => i.complete && i.naturalWidth, palm = pic(a.who), back = pic(a.who + '-back'); if (!ok(palm) || !ok(back) || !GLOVE[a.who]) return false; const N = img.naturalWidth || img.width, P = a.hands.map(q => flipped ? [1 - q.p[0], q.p[1]] : q.p), cv = a.who === 'luna' ? null : patch(img, a.who, P);
     if (cv) { g.save(); if (flipped) { g.translate(2 * x0 + size, 0); g.scale(-1, 1) } g.drawImage(cv, x0, y0, size, size); g.restore() }
     g.save(); g.beginPath(); const R = .052 * 384 / N * size; for (const { p } of a.hands) { g.moveTo(x0 + p[0] * size + R, y0 + p[1] * size); g.arc(x0 + p[0] * size, y0 + p[1] * size, R, 0, 7) } g.clip(); weapon(); g.restore();
     const r = a.a * RAD, t = [Math.sin(r), -Math.cos(r)], px = size / N * .53 * SIZE;
-    for (const { q, e, wrist } of a.hands) {
+    for (const { q, e, wrist, back: b } of a.hands) {
       const u = (q[0] - a.x) * t[0] + (q[1] - a.y) * t[1], n = [Math.cos(r) * wrist, Math.sin(r) * wrist], along = Math.cos(e * RAD) * t[0] - Math.sin(e * RAD) * t[1];
       g.save(); g.translate(x0 + (a.x + t[0] * u) * size, y0 + (a.y + t[1] * u) * size); g.rotate(r); g.scale(-wrist, 1); g.rotate(Math.asin(Math.max(-1, Math.min(1, along))) * .35);
-      g.drawImage(h, -37 * px, -31 * px, 64 * px, 64 * px); g.restore();
+      g.drawImage(b ? back : palm, -37 * px, -31 * px, 64 * px, 64 * px); g.restore();
     }
     return true;
   }
-  root.GripHands = { ELBOW, GLOVE, elbows, hands, draw, preload: who => pic(who) };
+  root.GripHands = { ELBOW, GLOVE, elbows, hands, draw, preload: who => { pic(who); pic(who + '-back') } };
 })(window);

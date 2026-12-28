@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The hand that closes round a shaft (assets/tactics/grip-hands/<who>.webp, 192 px = 64 sheet pixels): one painted hand, Luna's from her rear attack sheet
-(base.webp: wrist to the left, the shaft runs straight up under the four fingers), in everybody's own skin and glove colours.
+(base.webp: the PALM side, a left hand, wrist to the left, the shaft runs straight up under the fingers that curl back to the viewer · base-back.webp: the BACK of a right hand, wrist to the left, the shaft behind it), in everybody's own skin and glove colours.
 The colours are read off the attack pictures round the fists. js/grip-hands.js lays it over the weapon.   python3 tools/characters/grip-hands.py   (from the repo root)"""
 import numpy as np
 from PIL import Image
@@ -38,18 +38,27 @@ def colours(pictures):
     return np.median(np.concatenate(skin), 0), np.median(np.concatenate(glove), 0)
 
 
-base = np.asarray(Image.open(OUT + 'base.webp').convert('RGBA')).astype(np.float32)
-rgb, alpha = base[..., :3], base[..., 3:]
-w = np.clip((rgb[..., 0] - 118) / 40, 0, 1) * np.clip((rgb[..., 0] - rgb[..., 2] - 22) / 18, 0, 1)
-skin0 = np.median(rgb[(w > .9) & (alpha[..., 0] > 240)], 0)
-glove0 = np.median(rgb[(w < .1) & (alpha[..., 0] > 240) & (rgb[..., 0] > 40)], 0)
-for who, entry in WHO.items():
+def bake(base, who, entry, out_name):
+    rgb, alpha = base[..., :3], base[..., 3:]
+    w = np.clip((rgb[..., 0] - 118) / 40, 0, 1) * np.clip((rgb[..., 0] - rgb[..., 2] - 22) / 18, 0, 1)
+    skin0 = np.median(rgb[(w > .9) & (alpha[..., 0] > 240)], 0)
+    glove0 = np.median(rgb[(w < .1) & (alpha[..., 0] > 240) & (rgb[..., 0] > 40)], 0)
     skin, glove = colours([e for e in entry if e != 'full'])
+    light = (rgb @ [.3, .59, .11])[..., None]
+    leather = glove * light / (glove0 @ [.3, .59, .11])
     if 'full' in entry:
-        # fingers and outlines in one leather
-        light = (rgb @ [.3, .59, .11])[..., None]
-        out = glove * light / np.where(rgb[..., :1] > 118, 125, 62)
+        skin, w = glove * 1.12, np.clip((rgb[..., 0] - 90) / 70, 0, 1)   # the fingers in the same leather, a little lighter
+        out = leather * (1 - w[..., None]) + skin * light / (skin0 @ [.3, .59, .11]) * w[..., None]
     else:
-        out = rgb * (skin / skin0) * w[..., None] + rgb * (glove / glove0) * (1 - w[..., None])
-    Image.fromarray(np.dstack([out, alpha]).clip(0, 255).round().astype(np.uint8), 'RGBA').save(OUT + who + '.webp', quality=92, method=6)
+        out = rgb * (skin / skin0) * w[..., None] + leather * (1 - w[..., None])
+    out[..., 1] = np.minimum(out[..., 1], (out[..., 0] + out[..., 2]) / 2 + 3)   # no trace of the green sheet
+    Image.fromarray(np.dstack([out, alpha]).clip(0, 255).round().astype(np.uint8), 'RGBA').save(OUT + out_name + '.webp', quality=92, method=6)
+    return glove
+
+
+read = lambda name: np.asarray(Image.open(OUT + name).convert('RGBA')).astype(np.float32)
+palm, back = read('base.webp'), read('base-back.webp')
+for who, entry in WHO.items():
+    glove = bake(palm, who, entry, who)
+    bake(back, who, entry, who + '-back')
     print(f"'{who}': {[int(v) for v in glove]}")
