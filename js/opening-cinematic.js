@@ -59,9 +59,6 @@
       b.addEventListener('focus',()=>{selected=b});
       b.addEventListener('pointermove',()=>{if(document.activeElement!==b)b.focus({preventScroll:true})});
     }
-    const mist = document.createElement('div');
-    mist.className = 'wind-mist'; mist.setAttribute('aria-hidden','true');
-    main.insertBefore(mist,nav);
     let logoWidth = 600, logoY = 200;
     // These visual options are independent of the game settings / save slots.
     for (const [key,name] of [['ambient','ลมและการเคลื่อนไหว'],['spark','แสงและละออง'],['depth','เลื่อนฉากตามเมาส์']]) {
@@ -77,8 +74,6 @@
       const top = nav.offsetTop / Math.max(1,main.clientHeight)*900;
       logoWidth = Math.max(220, Math.min(645,(top-38)*1506/780));
       logoY = Math.min(202,top/2);
-      mist.style.top = Math.max(0,nav.offsetTop-main.clientHeight*.13)+'px';
-      mist.style.width = (nav.offsetLeft + nav.offsetWidth + main.clientWidth*.15)+'px';
       const w = Math.min(1920,Math.round(main.clientWidth*devicePixelRatio));
       if (w && canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*9/16)}
       request();
@@ -111,8 +106,7 @@
           const a=ease(4.89+i*.12,5.74+i*.12,time);
           b.style.opacity=a;b.style.transform='translateX('+(-15*(1-a))+'%)';
         });
-        mist.style.opacity=ease(4.22,5.22,time);
-        replay.style.opacity=toggle.style.opacity=controls.style.opacity=foot.style.opacity=nav.querySelector('.ts-tools').style.opacity=ease(5.62,6.42,time);
+        controls.style.opacity=foot.style.opacity=nav.querySelector('.ts-tools').style.opacity=ease(5.62,6.42,time);
         hint.style.opacity=.78*ease(.35,.95,time)*ease(4.74,3.52,time);
         if(time>=6.42 && !title.classList.contains('ag-reveal-done')){
           title.classList.add('ag-reveal-done');
@@ -167,8 +161,8 @@
     }).catch(err=>{console.warn('Title animation unavailable',err);fallback()});
     const replay = document.createElement('button');
     replay.className = 'ag-replay';
-    replay.textContent = 'ดูบทเปิด';
-    main.append(replay);
+    replay.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.3 6 M4 5v6h6"/></svg><span>ดูบทเปิด</span>';
+    controls.prepend(replay);
 
     /* v98.172/175 · load order: black gate with a progress bar -> the logo iframe, intro BGM (blob), menu images + font and the whole video
        are loaded first -> "press any key" appears -> the key press unlocks audio and starts the logo with nothing left to load -> the video
