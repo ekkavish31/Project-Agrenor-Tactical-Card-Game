@@ -1,5 +1,5 @@
 {"source":"15af6a2",
-"newer":{"7fdd59e": ["tactics/companion-attacks/bram/slash2-1.webp", "tactics/companion-attacks/bram/slash2-2.webp", "tactics/companion-attacks/bram/slash2-3.webp", "tactics/companion-attacks/bram/slash2-4.webp", "tactics/companion-attacks/sigrid/slash2-2.webp", "tactics/companion-attacks/sigrid/slash2-3.webp", "tactics/companion-attacks/sigrid/slash2-4.webp", "tactics/companion-attacks/nadia/thrust-1.webp", "tactics/companion-attacks/nadia/thrust-2.webp", "tactics/companion-attacks/nadia/thrust-3.webp", "tactics/companion-attacks/nadia/thrust-4.webp"]},
+"newer":{"7fdd59e": ["tactics/companion-attacks/bram/slash2-1.webp", "tactics/companion-attacks/bram/slash2-2.webp", "tactics/companion-attacks/bram/slash2-3.webp", "tactics/companion-attacks/bram/slash2-4.webp", "tactics/companion-attacks/sigrid/slash2-2.webp", "tactics/companion-attacks/sigrid/slash2-3.webp", "tactics/companion-attacks/sigrid/slash2-4.webp", "tactics/companion-attacks/nadia/thrust-1.webp", "tactics/companion-attacks/nadia/thrust-2.webp", "tactics/companion-attacks/nadia/thrust-3.webp", "tactics/companion-attacks/nadia/thrust-4.webp", "tactics/companion-attacks/orla/thrust2-1.webp", "tactics/companion-attacks/orla/thrust2-2.webp", "tactics/companion-attacks/orla/thrust2-3.webp", "tactics/companion-attacks/orla/thrust2-4.webp"]},
 "people":{
 "male":{"ref": "tactics/imported/idle-sw-mwfkzn64-62zu/frame-01.webp", "head": [120, 28, 103, 81], "neck": [184, 104], "face": [170, 88]},
 "bram":{"ref": "tactics/bram_sw_idle.webp", "head": [147, 11, 82, 74], "neck": [202, 88], "face": [180, 66]},
@@ -338,4 +338,9 @@
 ["nadia", "sw", "tactics/companion-attacks/nadia/thrust-3.webp", 122.5, 175.0, 1.0, -4, 9],
 ["nadia", "sw", "tactics/companion-attacks/nadia/thrust-4.webp", 143.5, 161.5, 1.04, -1, 9],
 ["nadia", "sw", "tactics/nadia_sw_windup.webp", 169.5, 135.5, 0.88, -1, 9],
-["nadia", "se", "tactics/nadia_se_windup.webp", 169.5, 135.5, 0.88, -1, 9]]}
+["nadia", "se", "tactics/nadia_se_windup.webp", 169.5, 135.5, 0.88, -1, 9]],
+"soft":[
+["tactics/companion-attacks/orla/thrust2-1.webp", 200, 115, 178, 92, 8],
+["tactics/companion-attacks/orla/thrust2-2.webp", 203, 124, 178, 102, 9],
+["tactics/companion-attacks/orla/thrust2-3.webp", 188, 128, 162, 108, 9],
+["tactics/companion-attacks/orla/thrust2-4.webp", 192, 130, 167, 110, 9]]}

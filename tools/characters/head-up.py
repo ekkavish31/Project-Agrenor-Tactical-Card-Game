@@ -10,6 +10,8 @@ head-up.json  source   = the commit of agrenor-assets with the untouched picture
               people   = head box, neck joint and face centre on one reference picture
               pictures = person, direction, file, centre of the matched head x y, its scale, its own turn, degrees to turn,
                          and (optional) pixels to push the head back over the neck
+              soft     = file, neck x y, face centre x y, degrees: hood and curls all round the face, nothing to cut out;
+                         the turn dies away between the chin and the shoulders instead
 
   python3 tools/characters/head-up.py              pictures into assets/
   python3 tools/characters/head-up.py --out DIR    pictures into DIR
@@ -224,6 +226,26 @@ def make(job):
     (ImageOps.mirror(im) if s.dir == 'se' else im).save(path, quality=95, method=4)
 
 
+def make_soft(job):
+    (path, nx, ny, fx, fy, turn), out = job
+    a = np.array(original(path)).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    Y, X = np.mgrid[:a.shape[0], :a.shape[1]].astype(np.float32)
+    chin = fy + 20
+    end = chin + 6 + 28 * smooth(X, fx - 30, fx - 5)                      # the raised sleeve starts right at the chin
+    fade = (1 - smooth(Y, end - 36, end)) * (1 - smooth(np.hypot(X - fx - 12, Y - fy + 12), 58, 100))
+    t = np.deg2rad(turn) * fade
+    dx, dy, c, n = X - nx, Y - ny, np.cos(t), np.sin(t)
+    sx, sy = nx + dx * c + dy * n, ny - dx * n + dy * c
+    sy += .4 * turn * np.exp(-(((sx - fx) / 32) ** 2 + ((sy - fy) / 24) ** 2) ** 1.5)
+    o = np.clip(cv2.remap(a, sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_CUBIC, borderValue=(0,) * 4), 0, 255)
+    A = o[..., 3:]
+    o = np.dstack([np.where(A > 1, o[..., :3] * 255 / np.maximum(A, 1), 0), A]).clip(0, 255).round().astype(np.uint8)
+    path = os.path.join(out, path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    Image.fromarray(o).save(path, quality=95, method=4)
+
+
 def wear(commit):
     """Everything of the job clothes that sits on the head follows it."""
     file = 'js/job-wear-data.js'
@@ -274,4 +296,5 @@ if __name__ == '__main__':
     else:
         with ProcessPoolExecutor(4) as pool:
             list(pool.map(make, [(r, o.out) for r in DATA['pictures']], chunksize=8))
-        print(len(DATA['pictures']), 'pictures')
+            list(pool.map(make_soft, [(r, o.out) for r in DATA['soft']]))
+        print(len(DATA['pictures']) + len(DATA['soft']), 'pictures')
