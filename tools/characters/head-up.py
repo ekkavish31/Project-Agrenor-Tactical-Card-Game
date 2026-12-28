@@ -6,6 +6,7 @@ The head is cut out as one stiff piece, turned round the neck joint and laid bac
 behind are filled from the clothes beside them. Long hair, ribbons and ponytails turn less and less with the distance.
 
 head-up.json  source   = the commit of agrenor-assets with the untouched pictures (never run on turned ones)
+              newer    = pictures that were redrawn later: commit -> their files
               people   = head box, neck joint and face centre on one reference picture
               pictures = person, direction, file, centre of the matched head x y, its scale, its own turn, degrees to turn,
                          and (optional) pixels to push the head back over the neck
@@ -35,8 +36,11 @@ def smooth(x, a, b):
     return t * t * (3 - 2 * t)
 
 
+NEWER = {p: commit for commit, paths in DATA.get('newer', {}).items() for p in paths}
+
+
 def original(path):
-    raw = subprocess.run(['git', '-C', ASSETS, 'show', f"{DATA['source']}:{path}"], check=True, capture_output=True).stdout
+    raw = subprocess.run(['git', '-C', ASSETS, 'show', f"{NEWER.get(path, DATA['source'])}:{path}"], check=True, capture_output=True).stdout
     return Image.open(io.BytesIO(raw)).convert('RGBA')
 
 
@@ -45,6 +49,7 @@ class Spot:
     def __init__(self, row):
         self.who, self.dir, self.path, self.x, self.y, self.scale, self.own, self.turn = row[:8]
         self.back = row[8] if len(row) > 8 else 0                         # to the right: these people look to the left
+        self.attack = 'attacks' in self.path
         self.person = DATA['people'][self.who]
         x, y, w, h = self.person['head']
         # the centre of the patch the head was found with
@@ -106,8 +111,14 @@ def body_mask(s, a):
     Y, X = np.mgrid[:H, :W]
     if s.who in LONG:
         body[(Y < s.top + s.h * .72) & (X > s.left + s.w * .7)] = 0        # ponytail, ribbon, ends of the head band
-    if s.who in ('sigrid', 'nadia'):                                        # only standing and walking: no arm is there
-        body[(Y < s.chin + 42 * k) & (X < s.left + s.w * .3)] = 0            # the long lock in front of the shoulder
+    if s.who in ('sigrid', 'nadia') and not s.attack:                       # the long lock in front of the shoulder
+        body[(Y < s.chin + 42 * k) & (X < s.left + s.w * .3)] = 0
+    if s.who == 'nadia' and s.attack:                                       # her raised arm starts at the chin: only what is black like the hair
+        lab = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2LAB).astype(np.float32)
+        black = (lab[..., 0] < 95) & (np.hypot(lab[..., 1] - 133, lab[..., 2] - 126) < 9)
+        black = cv2.morphologyEx(black.astype(np.uint8), cv2.MORPH_CLOSE, square(3)) > 0
+        body[(Y < s.chin - 9 * k) & (X < s.left + s.w * .3)] = 0
+        body[black & (Y < s.chin + 12 * k) & (X < s.left + s.w * .3)] = 0
     if s.who in HAIR_MIN_LIGHT:
         lab = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2LAB).astype(np.float32)
         crown = (((X - s.centre[0]) / (s.w * .42)) ** 2 + ((Y - s.top - s.h * .27) / (s.h * .2)) ** 2 < 1) & (alpha > 200) & (lab[..., 0] > 90)
@@ -160,6 +171,8 @@ def turn_head(s, a):
     colour = cv2.GaussianBlur(colour, (0, 0), .8)
     inner = cv2.distanceTransform((alpha > 60).astype(np.uint8), cv2.DIST_L2, 5)
     fill = (piece > 0) & (d < 9 * k + 3) & (inner > np.minimum(d, 5 * k + 2))
+    if s.who in ('sigrid', 'nadia') and s.attack:                           # between the lock and the shoulder there is air
+        fill &= (d < 3) | (X > s.left + s.w * .3)
     base = a.astype(np.float32)
     base[piece > 0] = 0
     soft = cv2.GaussianBlur((fill | (rest > 0)).astype(np.float32), (0, 0), 1)               # no stair steps

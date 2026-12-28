@@ -141,6 +141,7 @@
     window.HeroAttacks?.backFiles().forEach(im);
     for (const pose of ['windup','strike']) im('assets/characters/hero-female/attack/'+pose+'-ne.webp');
     window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); window.BattleText?.preload();
+    for (const { key } of PARTY) { for (const set of Object.values(window.HeroAttacks?.SETS[key] || {})) set.backSrcs?.forEach(im); if (HEALERS.has(key)) for (const d of ['sw', 'ne']) for (const n of [1, 2]) im(healSrc(key, d, n)) }   /* v98.1720 */
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
     for (const { key } of PARTY) if (window.WeaponAnchors?.get(key, 'victory', 'SW')) { im(cheerSrc(key)); im(cheerSrc(key, true)) }
     window.MonsterArt?.preload?.([...new Set(GROUP.map(g => g.kind))], ['idle', 'walk', 'windup', 'strike', 'cast', 'hit', 'down', 'loot']);
@@ -1211,7 +1212,7 @@
   function settle(u, since = Infinity) {
     if (u.side === 'hero' && u.hp > 0 && !u.walking && !st.outcome && ['strike', 'guard'].includes(u.pose)) {
       const t = now(); let until = t + 450; for (const e of effects) if (e.by === u || !e.by && e.start >= since) until = Math.max(until, e.start + e.duration);
-      u._keep = { pose: u.pose, dir: u.dir, act: u._act?.kind === 'cast' ? { ...u._act } : null, until: Math.min(until, t + 4500) };
+      u._keep = { pose: u.pose, dir: u.dir, act: ['cast', 'heal'].includes(u._act?.kind) ? { ...u._act } : null, until: Math.min(until, t + 4500) };
     }
     u.pose = 'idle';
   }
@@ -1377,7 +1378,7 @@
   async function playSkill(r) {
     const a = r.ally; sfx('cast', .5); toast(a.name + ' · ' + r.name);
     if (r.heals) {
-      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); for (const x of r.heals) { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); fx('heal', x.unit, x.unit, { color: '#7fe08a' }); impact(x.unit, 'heal', false); x.unit.flashUntil = 0; floatText(x.unit, '+' + x.heal, '#7fe08a'); x.unit.shown = x.unit.hp; hudSync(); await wait(140) } await wait(500); settle(a, t0) }, { z: 1.4, bars: false, lead: 220, tail: 120 });
+      await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(healPose(a) || 200); for (const x of r.heals) { STAT.healed[statId(a)] = (STAT.healed[statId(a)] || 0) + (x.heal | 0); fx('heal', x.unit, x.unit, { color: '#7fe08a' }); impact(x.unit, 'heal', false); x.unit.flashUntil = 0; floatText(x.unit, '+' + x.heal, '#7fe08a'); x.unit.shown = x.unit.hp; hudSync(); await wait(140) } await wait(500); settle(a, t0); if (a._act?.kind === 'heal') a._act = null }, { z: 1.4, bars: false, lead: 220, tail: 120 });
     } else if (r.shielded.length) {
       await cinematic(a, a, async () => { const t0 = now(); a.pose = 'guard'; await wait(200); for (const x of r.shielded) { fx('shield', x.unit, x.unit, {}); impact(x.unit, 'shield', false); floatText(x.unit, 'GUARD ' + x.guard, '#9cc8ff', true); await wait(140) } shake(6, 220); await wait(500); settle(a, t0) }, { z: 1.5, bars: false, lead: 220, tail: 120 });
     } else {
@@ -1526,7 +1527,7 @@
       else if (s.type === 'blown') { hint(s.text); windFx = { dir: s.dir, t0: now() }; await Promise.all(s.moves.map(m => walkAnim(m.unit, m.path, 6.5, true))) }
       else if (s.type === 'spawn') { const nu = s.unit; nu.shown = nu.hp; nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
       else if (s.type === 'sleep') { floatText(s.unit, '💤 SLEEP — SKIP', '#c8c0ff', true); await wait(420) }
-      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); settle(s.unit) }
+      else if (s.type === 'heal') { s.unit._far = true; s.unit.pose = 'strike'; await wait(healPose(s.unit)); fx('heal', s.target, s.unit, { color: '#7fe08a' }); impact(s.target, 'heal', false); s.target.flashUntil = 0; floatText(s.target, '+' + s.heal, '#7fe08a'); s.target.shown = s.target.hp; hudSync(); await wait(650); settle(s.unit); if (s.unit._act?.kind === 'heal') s.unit._act = null }
       else if (s.type === 'hold') { s.unit.pose = 'guard'; setTimeout(() => { if (s.unit.pose === 'guard') s.unit.pose = 'idle' }, 700) }
     }
     for (const u of st.units) { u.vu = u.u + OF(u); u.vv = u.v + OF(u); if (u.face && u.hp > 0) u.dir = u.face }   /* v97.14: a unit that turned at the end (clever monsters) shows it */
@@ -2505,10 +2506,10 @@
   /* v98.1546 · the weapon TURNS IN THE FIST between two attack pictures instead of snapping to each one: the angle runs from the last picture's to this one's
      (a blow accelerates into the hit, a wind-up eases), keeps drifting back while it is held, and settles after the follow-through. ghosts = the same turn a moment earlier. */
   function swingTurn(u, t, key, an, PR, pose, hold) {
-    const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, '');
-    if (S.key !== key) { const fs0 = ['SE', 'NE'].includes(u.dir) ? 1 : -1; S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? (n === 3 && hold === 1 ? S.to : S.a) : n === 1 && hold === 1 && pose === 'windup' && PR.path !== 'line' ? an.a + fs0 * 45 : null;   /* v98.1700 · a wind-up held on its first picture: the weapon is drawn back into it */
+    const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, ''), line = PR.path === 'line' || /^thrust/.test(set);   /* v98.1720 · in a thrust picture the shaft lies between both fists: it is aimed, never swung back over the shoulder (Luna's staff vanished behind her head) */
+    if (S.key !== key) { const fs0 = ['SE', 'NE'].includes(u.dir) ? 1 : -1; S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? (n === 3 && hold === 1 ? S.to : S.a) : n === 1 && hold === 1 && pose === 'windup' && !line ? an.a + fs0 * 45 : null;   /* v98.1700 · a wind-up held on its first picture: the weapon is drawn back into it */
       S.key = key; S.set = set; S.at = t; S.to = an.a }   /* to: picture 2 of the strike is on screen for 2-3 frames only; the blow goes on from the angle it was drawn for, also when a slow machine showed one frame of it */
-    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, line = PR.path === 'line', lead = window.HeroAttacks?.LEAD_IN || 0, T = n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
+    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, lead = window.HeroAttacks?.LEAD_IN || 0, T = n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
     /* v98.1700 · a hand raised over the shoulder holds the weapon BEHIND the head (about 40° back): upright or leaning forward it read as half a wind-up */
     const fwd = ((fs * an.a + 180) % 360 + 360) % 360 - 180, raised = !line && n === hold && an.y < .34 && Math.abs(fwd) < 80, draw = line ? 2 : raised ? Math.min(75, Math.max(9, fwd + 40)) : 9;
     const ang = tt => { const e = Math.max(0, tt - S.at); let a = an.a;
@@ -2602,12 +2603,15 @@
        set 'slash2:4' = a picture of js/hero-attacks.js · cell [row, column] of the sheet assets/tactics/companion-attacks/<key>.webp · own = the pose of their own picture · x, y = the fist when the picture has no anchor of its own · of = only with these weapons.
      READY_TURN = how each kind of weapon is carried while waiting, degrees clockwise from "tip up", facing right: [toward the camera, away]. A null side = the usual picture. */
   const READY_HOLD = {
-    bram: [{ set: 'slash2:4', a: 38, of: ['hammer', 'axe', 'log'] }, { set: 'slash2:4', a: 38, of: ['hammer', 'axe', 'log'] }],
-    kier: [{ set: 'thrust:1' }, { own: 'guard' }],
+    bram: [{ set: 'slash2:1', a: 60, of: ['hammer', 'axe', 'log'] }, { set: 'slash2:1', a: 62, of: ['hammer', 'axe', 'log'] }],
+    kier: [{ set: 'thrust:1' }, { set: 'slash:4', of: ['sword'] }],
     ren: [{ set: 'bowdraw', a: 0, of: ['bow'] }, { set: 'bowdraw', a: 0, of: ['bow'] }],   /* v98.1689 · at full draw, like the leads: in the wind-up picture the bow stood before his face */
     berg: [{ set: 'bowdraw', a: 0, of: ['bow'] }, { set: 'bowdraw', a: 0, of: ['bow'] }],
-    orla: [{ cell: [1, 0], x: .339, y: .521 }, null],
-    sigrid: [{ cell: [1, 0], x: .3116, y: .497 }, { cell: [1, 2], x: .642, y: .508 }]
+    /* v98.1720 · both fists round the shaft (user, 28 Dec 2026: the weapons were stuffed into guards drawn for empty hands) */
+    sigrid: [{ set: 'slash2:4', a: 48, of: ['axe', 'hammer', 'log'] }, { set: 'slash2:4', a: 30, of: ['axe', 'hammer', 'log'] }],
+    luna: [{ set: 'thrust2:1', a: 78, of: ['staff', 'spear'] }, { set: 'thrust2:1', a: 37, of: ['staff', 'spear'] }],
+    olwen: [{ set: 'thrust2:1', a: 80, of: ['staff', 'spear'] }, { set: 'thrust2:1', a: 28, of: ['staff', 'spear'] }],
+    orla: [{ set: 'thrust2:1', a: 80, of: ['staff', 'spear'] }, { set: 'thrust2:1', a: 37, of: ['staff', 'spear'] }]
   };
   const READY_TURN = { sword: [40, 28], axe: [24, 20], hammer: [24, 20], log: [24, 20], staff: [14, 12], spear: [14, 12], knife: [58, 50], oldKnife: [58, 50], rapier: [52, 44], bow: [0, 6], tome: [0, 0] };
   const CELLS = new WeakMap();   /* sheet → its cells as pictures of their own */
@@ -2622,9 +2626,13 @@
   /* v98.1717 · the won fight: the companions' own cheer, the weapon in the raised fist. Two pictures each (front as SW, rear as NE, the others mirrored) on a canvas 1.25 × the standing one, so the arm fits (tools/cut-victory-poses.py) */
   const CHEER_K = 1.25, cheerSrc = (key, back) => `assets/tactics/${key}_${back ? 'ne' : 'sw'}_victory.webp`;
   function cheerPicture(u, wk) { const pic = im(cheerSrc(u.key, ['NE', 'NW'].includes(u.dir))), at = window.WeaponAnchors?.get(u.key, 'victory', u.dir, wk); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: CHEER_K } : null }
-  function drawReadyHold(g, u, t, p, cheer) {
-    const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(); if (!wk || !WA || !A) return false;
-    const R = cheer ? cheerPicture(u, wk) : readyPicture(u, wk); if (!R) return false; u._drawn = !cheer && READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
+  /* v98.1720 · a healing: the prayer, then the release (healPose starts it; only who has the pictures: Orla) */
+  const HEALERS = new Set(['orla']), PRAY = 420, healSrc = (key, d, n) => `assets/tactics/companion-attacks/${key}/heal-${d}-${n}.webp`;
+  function healPicture(u, t) { const back = ['NE', 'NW'].includes(u.dir), n = t - u._act.at < PRAY ? 1 : 2, pic = im(healSrc(u.key, back ? 'ne' : 'sw', n)), at = window.WeaponAnchors?.get(u.key, 'heal:' + n, u.dir); return pic && at ? { pic, flip: u.dir === 'SE' || u.dir === 'NW', at, k: 1 } : null }
+  function healPose(u) { if (!HEALERS.has(u.key) || !['staff', undefined].includes(u.weapon)) return 0; u._act = { kind: 'heal', at: now() }; u.pose = 'guard'; return PRAY }   /* → how long the prayer takes before the light comes */
+  function drawReadyHold(g, u, t, p, special) {
+    const wk = u.weapon || ALLYW[u.key], WA = window.WeaponAnchors, A = sprites(), cheer = special === 'victory'; if (!wk || !WA || !A) return false;
+    const R = cheer ? cheerPicture(u, wk) : special === 'heal' ? healPicture(u, t) : readyPicture(u, wk); if (!R) return false; u._drawn = !special && READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
     const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * .9375, pm = poseMotion(u, t), an = WA.gripped(R.at, W);
     const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: pic, left, top, w: size, h: size, flip, x: p.x + pm.dx, lift: u.lift });
     g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .5);
@@ -2644,7 +2652,7 @@
       if (tab) { SPR_TABLE = tab; try { drawHero(g, u, t) } finally { SPR_TABLE = null } return }
     }
     const p = project(u.vu, u.vv), back = ['NE', 'NW'].includes(u.dir), flip = ['SW', 'NW'].includes(u.dir), pose = u.hp <= 0 ? 'down' : u.walking ? 'idle' : (['windup', 'strike', 'hit', 'guard'].includes(u.pose) ? u.pose : 'idle');
-    if (!OLDPOSE && u._act?.kind === 'victory' && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p, true)) return;
+    if (!OLDPOSE && ['victory', 'heal'].includes(u._act?.kind) && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p, u._act.kind)) return;
     if (!OLDPOSE && !u._rdy && !u.walking && drawCompanionAttack(g, u, t, p, pose)) return;
     if (!OLDPOSE && u._rdy && !u.walking && u.hp > 0 && drawReadyHold(g, u, t, p)) return;
     /* pose review 26 Dec 2026 · the companions that joined later walk and stand through the same drawing as the first four: the village drawing made them 11–14 % smaller and left their weapon out at every step */

@@ -13,6 +13,7 @@ for (const [char, weapon, name] of [
   ['female', 'sword', 'slash'], ['female', 'spear', 'thrust2'],
   ['kier', 'sword', 'slash'], ['kier', 'spear', 'thrust2'],
   ['bram', 'hammer', 'slash2'], ['luna', 'staff', 'thrust2'], ['mil', 'knife', 'thrust'],
+  ['sigrid', 'axe', 'slash2'], ['nadia', 'knife', 'thrust'], ['olwen', 'staff', 'thrust2'], ['orla', 'staff', 'thrust2'],
   ['male', 'bow', 'bowdraw'], ['male', 'tome', 'read'], ['male', 'log', 'slash2']
 ]) {
   const profile = profiles.get(profiles.kindOf(weapon));
@@ -41,6 +42,10 @@ assert.equal(attacks.pick('female', 'sword', 'strike', 0, profile, 'NE', custom)
 assert.equal(attacks.pick('female', 'sword', 'guard', 0, profile, 'SW'), null);
 assert.equal(attacks.setFor('bram', 'bow'), null);
 assert.equal(attacks.frameInfo('mil', 'slash2:1', 'SW'), null);
+// v98.1720 · seen from behind these play their own rear pictures, and Orla's healing has both of hers in both views
+for (const [char, weapon] of [['bram', 'hammer'], ['kier', 'sword'], ['luna', 'staff'], ['mil', 'knife'], ['sigrid', 'axe'], ['nadia', 'knife'], ['olwen', 'staff'], ['orla', 'staff']])
+  assert.match(attacks.pick(char, weapon, 'strike', 5000, profiles.get(profiles.kindOf(weapon)), 'NW').src, /-ne-4\.webp$/);
+for (const n of [1, 2]) for (const d of ['sw', 'ne']) { assert.ok(fs.existsSync(path.join(root, `assets/tactics/companion-attacks/orla/heal-${d}-${n}.webp`))); assert.ok(anchors.get('orla', 'heal:' + n, d.toUpperCase())) }
 console.log('weapon attack sets PASS');
 // Kier's current standing slot is the reference for replacement poses and public character art.
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/asset-manifest.json'), 'utf8'));

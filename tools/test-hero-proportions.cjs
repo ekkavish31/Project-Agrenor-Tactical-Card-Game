@@ -4,11 +4,16 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
 const w = {}; w.window = w.globalThis = w; vm.createContext(w);
 for (const f of ['js/character-scale-adjust-data.js', 'js/character-scale-adjust.js']) vm.runInContext(read(f), w);
 const F = w.CharScaleAdjust.frameFactor, frame = w.CHARACTER_SCALE_ADJUST.frame, keys = Object.keys(frame);
-/* the sizes are drawn into the picture files themselves; only a picture that would be cut off by the 384 frame may keep a factor */
-assert.ok(keys.length <= 3, 'resize the picture file instead of adding a factor: ' + keys);
+/* the sizes are drawn into the picture files themselves; only a picture that would be cut off by the 384 frame may keep a factor.
+   v98.1720 · a wide pose may sit on a larger canvas instead: its factor is then exactly canvas / 384 (the figure stays at its drawn size), never a correction of the figure */
+const canvas = k => { const b = fs.readFileSync(path.join(root, 'assets', k + '.webp')), t = b.toString('latin1', 12, 16);
+  return t === 'VP8X' ? 1 + b.readUIntLE(24, 3) : t === 'VP8L' ? 1 + (b.readUInt16LE(21) & 0x3fff) : b.readUInt16LE(26) & 0x3fff };
+const wide = new Set(keys.filter(k => fs.existsSync(path.join(root, 'assets', k + '.webp')) && canvas(k) > 384));
+for (const k of wide) assert.equal(frame[k], canvas(k) / 384, k + ' must be canvas / 384');
+assert.ok(keys.length - wide.size <= 3, 'resize the picture file instead of adding a factor: ' + keys.filter(k => !wide.has(k)));
 for (const k of keys) {
   assert.ok(fs.existsSync(path.join(root, 'assets', k + '.webp')), 'no picture for ' + k);
-  assert.ok(frame[k] !== 1 && frame[k] > .85 && frame[k] < 1.25, k + ' ' + frame[k]);
+  assert.ok(wide.has(k) || frame[k] !== 1 && frame[k] > .85 && frame[k] < 1.25, k + ' ' + frame[k]);
   assert.equal(F('assets/' + k + '.webp?v=v98.1'), frame[k]);
 }
 for (const s of ['assets/characters/hero-male/stance/unarmed-sw.webp', 'assets/characters/hero-female/victory/victory-sw-1.webp', '', null]) assert.equal(F(s), 1);
