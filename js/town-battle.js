@@ -114,6 +114,7 @@
   const PARTY = (Q.get('party') ?? (EMBED ? '' : 'bram,luna')).split(',').filter(Boolean).map(x => { const [key, hp, max, order, lv, ctl] = x.split(':'); return ALLY[key] ? { key, hp: +hp || ALLY[key].hp, max: +max || ALLY[key].hp, order: order || 'charge', level: Math.max(1, +lv || 1), control: key !== 'sib' && (ctl === '1' || Q.get('ctl') === '1') } : null }).filter(Boolean);
   /* v98.492 · ?scene=<id>: a FIXED set-piece fight (js/set-pieces.js) — hand-drawn field, fixed starts, scene rules */
   const SCENE = window.SetPieces && Q.get('scene') ? window.SetPieces.get(Q.get('scene')) : null;
+  const WALK = window.DungeonWalk?.on ? window.DungeonWalk : null;   /* v98.1723 · ?walk=: a dungeon room — walked first (js/dungeon-walk.js), fought in second */
   const GROUP = (Q.get('ms') || (EMBED ? MK : [MK, MK, 'bandit'].join(','))).split(',').filter(Boolean).map(x => { const [kind, mult] = x.split('*'); return MON[kind] ? { kind, mult: +mult || HPX } : null }).filter(Boolean);
   const TF = !SCENE && window.TacticFields?.fromQuery(Q) || null, TFP = TF ? window.TacticFields.place(TF, GROUP.map(g => g.kind)) : null;   /* v98.1635 · ?tf=: a random fight on a field with a problem — its own starting cells and posts, all other rules as usual */
   /* v98.281 · status icons = the user's picture set (assets/ui/status/<name>.webp, tools/build-status-icons.py); dedicated painted icons include sleep, silence, stun, shock and weakness */
@@ -257,7 +258,7 @@
     /* v98.1424 · สารานุกรม: บันทึกว่าเจอสัตว์ประหลาดพวกนี้แล้ว (CodexUI อยู่ที่หน้าหลัก — เดินขึ้น parent) */
     try { const ks = [...new Set((st.units || []).filter(u => u.side === 'monster' && u.kind).map(u => u.kind))]; let w = window; for (let i = 0; i < 4 && ks.length; i++) { if (w.CodexUI) { w.CodexUI.see('mon', ks); break } if (w.parent === w) break; w = w.parent } } catch (e) { }
     texts = []; anims = []; effects = []; busy = false; seenUids.clear();
-    if (Q.get('resume') === '1') applyResume(); else makeFlee();
+    if (Q.get('resume') === '1') applyResume(); else if (!WALK) makeFlee();
     if (SCENE) attachScene(); else if (TF && (TF.edge < 3 || auto) && Q.get('resume') !== '1') setTimeout(() => { try { toast(TF.name + ': ' + TF.hint) } catch (e) { } }, 5200);
   }
   if (EDIT) { const sx = document.createElement('style'); sx.textContent = '#fbBar,.fb-show,.fb-fly,.fb-banner,.fb-toast,#fbHand,#fbActions,#fbAlly,#fbHint,#fbIntro,#fbInspect,#fbDuel,#fbItems,#fbQueue,#fbLbTop,#fbLbBot,#fbFace,#fbCoach,#fbHud,#fbPause,#menuBtn{display:none!important}'; document.head.append(sx) }   /* v98.311 · BG editor: no game HUD */
@@ -287,6 +288,9 @@
   /* ---------- v98.357 · the way out of a fight ----------
      No "back to the world map" button and no flee entry in the menu: a fight can be left early only by walking the hero onto the FLEE AREA (3 blue cells, away from the enemies).
      None in the prologue fights (?tut=…), boss fights, escape-objective fights (they have their own exit) or when ?noflee=1. */
+  /* v98.1723 · what a walked room needs of the fight (js/dungeon-walk.js) */
+  const walkApi = () => ({ st: () => st, hero: () => FB.hero(st), allies: () => FB.allies(st), foes: () => FB.monsters(st), cells: () => cells, project: (u, v) => project(u, v), unit: UNIT, dirTo, sfx, camBack: () => { if (userCam) camBack() },
+    busy: on => { busy = on; if (on) reachMap = farMap = farMap2 = null; hudSync() }, look: u => { lookU = u }, text: (u, s) => floatText(u, s), fight: () => { makeFlee(); startTurnShow(true) } });
   function makeFlee() {
     try {
       if (!EMBED || SCENE?.noFlee || Q.get('tut') || Q.get('noflee') === '1' || st.obj?.type === 'escape' || /^บอส/.test(Q.get('title') || '')) return;
@@ -304,7 +308,7 @@
      Only the state of the rules (st) is stored — a few KB of JSON; the field comes back from the same seed, the pictures from the same URL (+ &resume=1). */
   const SNAP_KEY = 'projectA.battleSnap'; let snapT = 0;
   function snapNow() {
-    if (!EMBED || Q.get('sandbox') === '1' || !st || !FB || reported || st.outcome || busy || facing || (st.turn !== 'hero' && !(st.turn === 'ally' && st.cur))) return;   /* v98.1461 · + a companion's turn the player commands (TODO §16) */
+    if (!EMBED || WALK || Q.get('sandbox') === '1' || !st || !FB || reported || st.outcome || busy || facing || (st.turn !== 'hero' && !(st.turn === 'ally' && st.cur))) return;   /* v98.1461 · + a companion's turn the player commands (TODO §16) */
     try {
       const raw = JSON.parse(JSON.stringify(st, (k, v) => (k[0] === '_' || k === 'arena' || k === 'drawn' || k === 'cur' || k === 'active') ? undefined : v));
       if (raw.deck) delete raw.deck.cardEvents; raw.active = st.active && st.active.id; raw.cur = st.turn === 'ally' && st.cur ? st.cur.id : null;
@@ -988,7 +992,7 @@
   /* ---------- v98.573 · battle conversations (js/battle-talk.js) ---------- */
   const TALKED = new Set();
   const BOSS_KIND = !SCENE && !Q.get('tut') && TITLE.startsWith('บอส') ? GROUP[0]?.kind || null : null;   /* v98.1021 · a world-map boss fight with no scene of its own → js/battle-talk.js `bosses` */
-  const scriptOf = key => (SCENE?.talk?.[key]) || (window.BattleTalk?.scripts?.[TUT]?.[key]) || (BOSS_KIND && window.BattleTalk?.bosses?.[BOSS_KIND]?.[key]) || null;
+  const scriptOf = key => (SCENE?.talk?.[key]) || (window.BattleTalk?.scripts?.[TUT]?.[key]) || ((BOSS_KIND || WALK?.boss) && window.BattleTalk?.bosses?.[BOSS_KIND || WALK.boss]?.[key]) || null;
   async function runTalk(lines, focus) {
     if (!lines?.length || !window.BattleTalk || EDIT) return;
     const f = focus && focus.vu !== undefined ? focus : null;
@@ -1586,7 +1590,7 @@
     document.body.append(d); sfx('cast', .3);
     return new Promise(res => { let on = true; const go = () => { if (!on) return; on = false; removeEventListener('keydown', key, true); d.remove(); res() }, key = e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); go() } }; addEventListener('keydown', key, true); d.querySelector('button').onclick = go; d.querySelector('button').focus({ preventScroll: true }) });
   }
-  function report(outcome) { if (reported || !EMBED) return; reported = true; try { localStorage.removeItem(SNAP_KEY) } catch (e) { } try { parent.postMessage({ type: 'agrenor-battle', outcome, hp: FB.hero(st).hp, kills: FB.monsters(st).filter(m => m.hp <= 0 && !m.prop).length, wonBy: st.wonBy || null, buried: !!st.shore?.buried, party: FB.allies(st).map(a => ({ key: a.key, hp: a.hp, order: a.order || 'charge' })), used: st.itemsUsed || {}, goal: (() => { try { return FB.objText(st) } catch (e) { return '' } })(), turns: st.turns, stat: statOut(), evolved: FB.monsters(st).filter(m => m.evolved).map(m => ({ from: m.evoFrom, kind: m.kind, tier: m.evoTier || 1, line: m.evoLine || m.el, dead: m.hp <= 0 })) }, '*') } catch (e) { } }
+  function report(outcome) { if (WALK) return WALK.fought(outcome); if (reported || !EMBED) return; reported = true; try { localStorage.removeItem(SNAP_KEY) } catch (e) { } try { parent.postMessage({ type: 'agrenor-battle', outcome, hp: FB.hero(st).hp, kills: FB.monsters(st).filter(m => m.hp <= 0 && !m.prop).length, wonBy: st.wonBy || null, buried: !!st.shore?.buried, party: FB.allies(st).map(a => ({ key: a.key, hp: a.hp, order: a.order || 'charge' })), used: st.itemsUsed || {}, goal: (() => { try { return FB.objText(st) } catch (e) { return '' } })(), turns: st.turns, stat: statOut(), evolved: FB.monsters(st).filter(m => m.evolved).map(m => ({ from: m.evoFrom, kind: m.kind, tier: m.evoTier || 1, line: m.evoLine || m.el, dead: m.hp <= 0 })) }, '*') } catch (e) { } }
   /* v98.1666 · the victory picture: a companion who stands in front of the hero on the screen (or is hidden by the hero) walks to the nearest free cell beside, and an open lesson card leaves the scene.
      The fight is over, so the step changes no rule. Called at the last blow and again by finish(), for fights that end another way. */
   function victoryView() {
@@ -1606,7 +1610,7 @@
   function finish() {
     victoryView();
     if (st.outcome === 'win') { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'win') }
-    if (EMBED) { const f = hud?.querySelector('#fbFlee'); if (f) f.hidden = true; endTalk().then(() => conditionCheck(st.outcome)).then(() => report(st.outcome)) }   /* v98.996 · no 'ไปต่อ' button: the host opens the Victory report (js/victory-screen.js) over this scene and removes the frame after its Continue */ hudSync(); handSync(); if (st.outcome === 'lose') { banner('DEFEAT…', 'win'); sfx('lose') } else if (!CINE) toast('VICTORY!') }
+    if (EMBED) { const f = hud?.querySelector('#fbFlee'); if (f) f.hidden = true; endTalk().then(() => WALK ? null : conditionCheck(st.outcome)).then(() => report(st.outcome)) }   /* v98.996 · no 'ไปต่อ' button: the host opens the Victory report (js/victory-screen.js) over this scene and removes the frame after its Continue */ hudSync(); handSync(); if (st.outcome === 'lose') { banner('DEFEAT…', 'win'); sfx('lose') } else if (!CINE) toast('VICTORY!') }
   function flash(msg) { floatText(FB.hero(st), msg) }
   /* v98.1582 · the numbers and words over a fighter: js/battle-text.js (one block per blow, in Thai) · o.crit, o.dot ('burn' …) · col / small / big are kept for the callers, the look comes from what happened */
   function floatText(unit, txt, col, small, big, o) { if (unit && window.BattleText) BattleText.push(texts, unit, txt, { ...o, t: now() }) }
@@ -1756,6 +1760,7 @@
     else if (/^[1-9]$/.test(k)) { const b = hand && (window.BattleLeather ? window.BattleLeather.nth(hand, +k - 1) : hand.querySelectorAll('#fbCombat .fb-card')[+k - 1]); if (b) cardClick(b) }
   });
   function click(wp) {
+    if (WALK?.walking) { const q = inv(wp.x, wp.y); return WALK.click({ u: Math.floor(q.u), v: Math.floor(q.v) }, q) }
     if (st && st.turn === 'ally' && !busy && !st.outcome && !facing) return allyClick(wp);
     if (!st || busy || st.outcome || st.turn !== 'hero' || facing) return;
     const g = inv(wp.x, wp.y), to = anchorAt(g);
@@ -2079,6 +2084,7 @@
       if (!a.slide) { u.walking = true; if (len > .01) u.dir = Math.abs(du) >= Math.abs(dv) ? (du > 0 ? 'SE' : 'NW') : (dv > 0 ? 'SW' : 'NE') }
       if (len <= sp) { u.vu = tu; u.vv = tv; a.i++; if (!a.slide) sfx('step', .3) } else { u.vu += du / len * sp; u.vv += dv / len * sp }
     }
+    WALK?.step(dt);
   }
   /* v98.1550 · a fighter's shadow comes from its own picture (js/unit-ground.js). pic = the picture being drawn; the shadows are laid down before anyone is drawn (groundPass), so nobody's shadow
      falls over somebody else's boots — they are one frame old, which cannot be seen. Side canvases (tint, status mask, ghost) get no shadow: it is not part of the body.
@@ -2104,10 +2110,10 @@
   let barQ = null, barU = null;
   function barsFlush(g) { const Q = barQ; barQ = null; if (!Q) return; const placed = Q.filter(b => b.fixed); Q.filter(b => !b.fixed).sort((a, b) => b.by - a.by).forEach(b => { for (let k = 0; k < 6 && placed.some(o => Math.abs(o.x - b.x) < 48 && Math.abs(o.by - b.by) < 8); k++) { b.by -= 8; if (b.u?._bar) b.u._bar.y -= 8 } placed.push(b) }); for (const b of placed) if (!b.fixed) barDraw(g, b.x, b.by, b.frac, b.col) }
   function barDraw(g, x, by, frac, col) { const bw = 46, bx = x - bw / 2; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
-  function bar(g, p, top, frac, col) { if (silPass) return; if (barU && barQ && g === barQ.g) { const T = g.getTransform(), q = project(barU.vu, barU.vv); if (!T.b && !T.c) barU._bar = { x: (p.x * T.a + T.e) / barQ.a - barQ.e - q.x, y: ((top - 8) * T.d + T.f) / barQ.d - barQ.f - q.y } }   /* where the numbers of js/battle-text.js stand */
+  function bar(g, p, top, frac, col) { if (silPass || WALK?.walking) return; if (barU && barQ && g === barQ.g) { const T = g.getTransform(), q = project(barU.vu, barU.vv); if (!T.b && !T.c) barU._bar = { x: (p.x * T.a + T.e) / barQ.a - barQ.e - q.x, y: ((top - 8) * T.d + T.f) / barQ.d - barQ.f - q.y } }   /* where the numbers of js/battle-text.js stand */
     if (barQ && g === barQ.g && (() => { const T = g.getTransform(); return T.a === barQ.a && T.d === barQ.d && !T.b && !T.c })()) { const T = g.getTransform(), fixed = barU?.id === 'hero', e = { u: barU, x: p.x + T.e / T.a - barQ.e, by: top - 8 + T.f / T.d - barQ.f, frac, col, fixed }; barQ.push(e); if (!fixed) return } const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
   /* v98.954 · stamina bar (แรง) directly under the HP bar — only the hero has stamina (u.stamina is a number); same x / width as bar(), 3 px high, gold; empties toward red when low */
-  function staBar(g, p, top, u) { if (silPass) return;
+  function staBar(g, p, top, u) { if (silPass || WALK?.walking) return;
     if (typeof u.stamina !== 'number' || u.hp <= 0) return; const cap = u.stMax || 100, f = Math.max(0, Math.min(1, u.stamina / cap)), bw = 46, bx = p.x - bw / 2, by = top - 8 + 7;
     g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 5); g.fillStyle = f < .2 ? '#e0703a' : '#e8c34a'; g.fillRect(bx, by, bw * f, 3)
   }
@@ -2840,7 +2846,7 @@
   function drawField(g, t0, mode) {
     if (!ready || typeof locations === 'undefined' || !locations.length) return;
     const t = now();
-    if (!st) { if (mode === 'rest') return; build(); hudMake(); handMake(); if (!EDIT) window.BattleLeather?.start({ st: () => st, FB: () => FB, faceFor, stIcon: k => stiHtml(k), jobMedals, resync: () => { hudSync(); handSync() } }); cam.set = false; focusCamera(true); warmThen(arenaReady); if (Q.get('warm') !== '1') startTurnShow(true) }
+    if (!st) { if (mode === 'rest') return; build(); hudMake(); handMake(); if (!EDIT) window.BattleLeather?.start({ st: () => st, FB: () => FB, faceFor, stIcon: k => stiHtml(k), jobMedals, resync: () => { hudSync(); handSync() } }); cam.set = false; focusCamera(true); warmThen(arenaReady); if (WALK) WALK.start(walkApi()); else if (Q.get('warm') !== '1') startTurnShow(true) }
     if (mode !== 'rest') step(t);
     const h = FB.hero(st);
     if (mode !== 'rest') {
@@ -2891,6 +2897,7 @@
       if (wd) for (const [key, k] of cells) { if (k === 'blocked') continue; const [u, v] = key.split(',').map(Number); if (st.rules.leeAt(st, u, v)) continue;
         OV(u, v, () => { const f = (t * .0006) % 1 - .5, a = project(u + .5 + du * (f * .3 - .2), v + .5 + dv * (f * .3 - .2)), b = project(u + .5 + du * (f * .3 + .2), v + .5 + dv * (f * .3 + .2)), an = Math.atan2(b.y - a.y, b.x - a.x); g.save(); g.globalAlpha = .4 + .45 * Math.cos(f * Math.PI); g.strokeStyle = '#2f709c'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.moveTo(b.x - 6 * Math.cos(an - .6), b.y - 6 * Math.sin(an - .6)); g.lineTo(b.x, b.y); g.lineTo(b.x - 6 * Math.cos(an + .6), b.y - 6 * Math.sin(an + .6)); g.stroke(); g.restore() }) }
       for (const c of SCENE.wind.fires) { const lit = N.lit[c.id], aim = N.aim === c.id; OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = aim ? `rgba(255,90,60,${.2 + .2 * pul})` : lit ? 'rgba(255,170,70,.25)' : `rgba(60,150,235,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = aim ? '#ff8a6a' : lit ? '#ffc070' : '#2f86c8'; g.lineWidth = 2.5; g.stroke() }) } }
+    WALK?.ground(g, OV, polyC, t);
     /* v97.22 · objective cells: green exits (escape) · a gold banner cell (defend) */
     if (deploy) for (const c of deploy.cells) OV(c.u, c.v, () => { const on = deploy.pick && deploy.pick.u === c.u && deploy.pick.v === c.v; polyC(g, c.u, c.v); g.fillStyle = on ? 'rgba(255,236,160,.70)' : 'rgba(236,160,40,.42)'; g.fill(); g.strokeStyle = 'rgba(92,52,8,.75)'; g.lineWidth = 4; g.stroke(); g.strokeStyle = '#ffe2a0'; g.lineWidth = 2; g.stroke() });
     if (st.flee?.cells && !st.outcome) for (const c of st.flee.cells) { const pul = .5 + .5 * Math.sin(t * .005); OV(c.u, c.v, () => { polyC(g, c.u, c.v); g.fillStyle = `rgba(90,190,255,${.26 + .2 * pul})`; g.fill(); g.strokeStyle = '#bfe8ff'; g.lineWidth = 2.5; g.stroke() }) }
@@ -2907,7 +2914,7 @@
     if (!busy && !EDIT && st.turn === 'hero' && !st.outcome) { const reachR = Math.max(0, ...st.deck.combat.hand.map((c, i) => !FB.combatBlock(st, i) && !FB.cardRule(c.id)?.self ? FB.reachOf(h, FB.cardRule(c.id)) : 0)); for (const mm of FB.monsters(st)) if (mm.hp > 0 && reachR && FB.dist(h, mm) <= reachR) { polyF(g, mm.u, mm.v, mm.fp || FP); g.strokeStyle = '#ff5a4a'; g.lineWidth = 3; g.stroke() } }
     if (tg) { if (!(cellFrame(g, 'red', tg.u, tg.v, tg.fp || FP) && footRing(g, tg, true, t))) { polyF(g, tg.u, tg.v, tg.fp || FP); g.strokeStyle = '#ffd25a'; g.lineWidth = 3.5; g.setLineDash([6, 4]); g.lineDashOffset = -t * .02; g.stroke(); g.setLineDash([]) } }
     /* v98.1489 · the green cell frames under the hero and the companions were removed (owner 16 Dec 2026); the hero's foot ring on his turn stays */
-    if (st.turn === 'hero' && !st.outcome) footRing(g, h, false, t);
+    if (st.turn === 'hero' && !st.outcome && !WALK?.walking) footRing(g, h, false, t);
     if (padOn && padCur && !busy && st.turn === 'hero' && !st.outcome) { const pu = .55 + .45 * Math.sin(t * .008); poly(g, padCur.u, padCur.v); g.fillStyle = `rgba(255,255,255,${.12 + .1 * pu})`; g.fill(); g.strokeStyle = `rgba(255,255,255,${.7 + .3 * pu})`; g.lineWidth = 3; g.stroke() }   /* v98.21 · stick / pad cursor */
     /* v98.1489 · the facing wedges on the ground (green for our side, red for enemies) were removed (owner 16 Dec 2026); facing still counts for back / side hits */
     if (st.turn === 'ally' && st.cur && st.cur.hp > 0) { if (!footRing(g, st.cur, false, t)) { polyF(g, st.cur.u, st.cur.v); g.strokeStyle = '#ffd25a'; g.lineWidth = 3; g.stroke() } }
@@ -2929,7 +2936,7 @@
     /* a host page (battle-field.html) can hand in standing props so trees/rocks and units overlap by depth */
     /* v96: a host with view depth (battle-field.html) sorts by depth so cells in front of a unit can be drawn over it */
     const extras = window.TownBattleExtras?.() || [], DEP = window.FieldDepth, order = [...st.units.map(u => ({ unit: u, y: project(u.vu, u.vv).y, d: DEP ? DEP(u.vu, u.vv) : 0 })), ...extras].sort(DEP ? (a, b) => (a.d ?? 0) - (b.d ?? 0) : (a, b) => a.y - b.y);
-    const selUnit = inspectU || (st.turn === 'ally' && st.cur ? st.cur : st.turn === 'hero' ? h : null);
+    const stroll = !!WALK?.walking, selUnit = stroll ? null : inspectU || (st.turn === 'ally' && st.cur ? st.cur : st.turn === 'hero' ? h : null);
     /* v98.732 · ONE RULE: units (hero, allies, monsters — any character) are placed against props ONLY by the props' order frames (DepthStyle.walkerInFront), never by a layer number */
     if (window.DepthStyle?.fixWalkers && window.FieldRot && !/[?&]depthfix=0/.test(location.search)) { try { DepthStyle.fixWalkers(order, e => { if (!e.unit) return null; const r = FieldRot(e.unit.vu, e.unit.vv); return { u: r.u, v: r.v } }, e => e.fp || null) } catch (err) { } }
     window.__fieldOrder = order;
@@ -3007,7 +3014,7 @@
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
       if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); barU = null; if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
-    barsFlush(g);   /* v98.1439 · D1 */
+    if (stroll) barQ = null; else barsFlush(g);   /* v98.1439 · D1 */
     g.save(); if (LIVE()) g.translate(0, UNIT * .72 * LIVE().bird());   /* seen from above there is no body: marks and effects sit on the portrait */
     smokeDraw(g, t);
     /* v98.1631 · the levers' names go over the 3D place (rocks and crystals would cut the letters), and step aside for whoever stands there */
@@ -3020,7 +3027,7 @@
     if (!EDIT) for (const c of things) { if (st.units.some(u => u.hp > 0 && u.u === c.u && u.v === c.v)) continue; const p = project(c.u + .5, c.v + .5); g.save(); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(c.name, p.x, p.y + 5); g.fillStyle = '#e6f7ff'; g.fillText(c.name, p.x, p.y + 5); g.restore() }
     if (SCENE?.tide && !EDIT) for (const c of SCENE.tide.levers) { if (st.units.some(u => u.hp > 0 && u.u === c.u && u.v === c.v)) continue; const done = st.tide?.pulled[c.id], p = project(c.u + .5, c.v + .5), s = done ? 'ดึงแล้ว' : c.name; g.save(); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5); g.restore() }
     /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
-    if (window.NamePlate) { const seen = new Set(); for (const u of [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * (2 + (u._rise || 0) * 2.1), { size: 13 }) } catch (e) { } } }
+    if (window.NamePlate) { const seen = new Set(); for (const u of stroll ? [] : [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * (2 + (u._rise || 0) * 2.1), { size: 13 }) } catch (e) { } } }
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
     /* v96: units hidden behind higher ground show through as a ghost in normal colours (Tactics Ogre / Triangle Strategy style) */
     /* v98.1439 · §61 D2: a unit hidden by higher ground in front shows through as a tinted silhouette with a rim (team teal · enemies red) — only where the ground covers it; WebGL (js/battle-ghost-gl.js), no WebGL = nothing */
@@ -3028,14 +3035,14 @@
     for (const u of st.units) if (u._occ && u.hp > 0) { const o = kbOff(u, t); g.save(); g.translate(o.x, o.y); g.globalAlpha = .78; drawUnit(u); g.restore() }
     /* v98.278 · the turn crystal over the head of whoever's turn it is: the user's own 8-frame art (gold = team, silver = monsters) — assets/fx/plumbob-ally|foe.webp, 8 frames of 100×160 (source sheet: art-production/plumbob-crystal-sheet-8x2.webp). No code-drawn glow any more: the picture carries its own light. */
     duelTick(t);
-    if (!st.outcome) { const au = actUnit && actUnit.hp > 0 ? actUnit : FB.queue(st, 1)[0];
+    if (!st.outcome && !stroll) { const au = actUnit && actUnit.hp > 0 ? actUnit : FB.queue(st, 1)[0];
       if (au && au.hp > 0 && !(au.deadAt && t > au.deadAt) && !window.BattleText?.busy(texts, au, t)) { const foe = au.side === 'monster', pic = im('assets/fx/plumbob-' + (foe ? 'foe' : 'ally') + '.webp'), ha = window.HeadArrow?.ready();
         if (ha) { /* v98.662 · whose turn it is = the head arrow (js/head-arrow.js): teal for the team, red for enemies; bobs 20 % of its own length */
           const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1; HeadArrow.draw(g, q.x + ko.x, q.y + ko.y - UNIT * (1.42 * big + (au._rise || 0) * 2.1), UNIT * .74, t, { foe }) }
         else if (pic || CODE_ART) { const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1, ph = UNIT * .98, pw = ph * 100 / 160, bob = Math.sin(t * .0042) * UNIT * .05, cx = q.x + ko.x, cy = q.y + ko.y - UNIT * (1.78 * big + .1) + bob;
           if (CODE_ART) GroundArtCode.crystal(g, cx, cy, ph * .8, t, foe ? 'foe' : 'ally'); else g.drawImage(pic, (Math.floor(t / 110) % 8) * 100, 0, 100, 160, cx - pw / 2, cy - ph / 2, pw, ph) } } }
     /* v98.253 · grey crystal (no ring) over the fighter picked in the queue */
-    const crU = inspectU || pickU;
+    const crU = stroll ? null : inspectU || pickU;
     if (crU && crU.hp > 0) { const pic = im('assets/fx/plumbob-view.webp'); if (pic || CODE_ART) { const q = project(crU.vu, crU.vv), ko = kbOff(crU, t), big = crU.side === 'monster' ? (MON[crU.evoShow || crU.kind]?.scale || 1) : 1, pw = UNIT * .36, ph = pw * 96 / 64, cy = q.y + ko.y - UNIT * (1.72 * big + .1) + Math.sin(t * .0042 + 1) * UNIT * .05 - (actUnit === crU ? UNIT * .55 : 0);
       if (CODE_ART) GroundArtCode.crystal(g, q.x + ko.x, cy, ph * .8, t, 'view'); else g.drawImage(pic, (Math.floor(t / 85) % 12) * 64, 0, 64, 96, q.x + ko.x - pw / 2, cy - ph / 2, pw, ph) } }
     /* v97.32 · B13: at night the hero and companions carry lanterns — a warm flickering glow at hip height that lights the ground around them */
@@ -3043,7 +3050,7 @@
       let gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, UNIT * 1.6); gr.addColorStop(0, `rgba(255,170,80,${.32 * fl})`); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(q.x, q.y, UNIT * 1.6, UNIT * .8, 0, 0, 7); g.fill();
       gr = g.createRadialGradient(x, y, 0, x, y, UNIT * .42); gr.addColorStop(0, `rgba(255,225,150,${.85 * fl})`); gr.addColorStop(.35, `rgba(255,170,70,${.35 * fl})`); gr.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, UNIT * .42, 0, 7); g.fill() }
       g.restore() }
-    drawSay(g);
+    drawSay(g); WALK?.over(g, t);
     /* v97.19 · status icons above the head (sleep, burn, poison, silence, weak, frozen, slowed) */
     g.save(); g.font = '15px AgThai,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center';
     for (const u of st.units) { if (u.hp <= 0 || window.BattleText?.busy(texts, u, t)) continue; const ic = [u.leader ? '👑' : '', ...Object.keys(u.sts || {}).map(k => stiSrc(k) ? { k } : FB.STATUS[k]?.icon), u.stun ? { k: 'stun' } : '', u.slowed ? { k: 'slowed' } : ''].filter(Boolean); if (!ic.length) continue;
