@@ -19,14 +19,23 @@
   const SIDE = {
     bees0:'brookmere-apiary', bees2:'brookmere-apiary', seeds0:'brookmere-seed-cart',
     letters1:'willowshore-fish-stall', nets0:'willowshore-net-yard', nets3:'willowshore-fish-stall',
-    light1:'willowshore-old-pier'
+    light1:'willowshore-old-pier',
+    divers0:'lake-gate', divers1:'lake-wharf', divers2:'lake-gate',
+    fort0:'wall', fort3:'wall', run0:'garrison', run3:'garrison', warm0:'crystal', warm2:'crystal',
+    ore0:'mine-mouth', ore2:'mine-mouth', cart0:'mine-yard', cart1:'mine-yard',
+    winch0:'winch-day', winch1:'bridge', winch2:'winch-night',
+    red0:'saw', red3:'saw', redNew:'saw', red2:'red-cloth', redOld:'red-cloth',
+    raft0:'raft', raft2:'raft', names0:'warden', names4:'warden'
   };
   function sideLocation(step, spokenAt) {
     if (step.villager && spokenAt && (Object.hasOwn(PLACES, spokenAt) || /^npc\d+$/.test(spokenAt))) return village(spokenAt);
     return SIDE[step.id] || step.location || (step.inn ? 'inn' : step.place === 'mouth' ? 'deep-mine' : undefined);
   }
   const TOWNS = { fernvale: 'square', home: 'square', lakenhold: 'lakenhold', willowshore: 'willowshore', deepcairn: 'deepcairn', thornwatch: 'thornwatch', vinehollow: 'vinehollow', northgate: 'northgate', haven: 'haven', brookmere: 'brookmere', nirasa: 'haven', nolasa: 'road', palasa: 'granary', nulasa: 'snow', talmir: 'village-gate', logham: 'forest-camp', raftham: 'forest-stream' };   /* v98.1318 · neighbours' capitals: nearest existing scenes until they have their own */
-  const PLACES = { home: 'home', forge: 'forge', market: 'square', shop: 'square', square: 'fernvale-square', npc10: 'fernvale-elder', npc6: 'fernvale-fisher', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', farm: 'farm', hildaFarm: 'farm', east: 'village-gate', west: 'village-gate', gate: 'village-gate', training: 'forest' };
+  const PLACES = { home: 'home', forge: 'forge', market: 'square', shop: 'shop', square: 'fernvale-square', npc10: 'fernvale-elder', npc6: 'fernvale-fisher', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', farm: 'farm', hildaFarm: 'farm', east: 'village-gate', west: 'village-gate', gate: 'village-gate', training: 'training',
+    npc0: 'may', npc1: 'tom', npc2: 'lin', npc3: 'ken', npc4: 'berg', npc5: 'mira', npc7: 'shep',
+    npc8: 'ella', npc9: 'saf', npc11: 'gus', npc12: 'dork', npc13: 'hilda', npc14: 'bryn', npc15: 'kier' };
+  for (const key of [...Object.values(SIDE), ...Object.values(PLACES)]) IMG[key] ||= painted(key);
   const INTRO = {
     breadHungry: 'square', breadDone: 'square', tomHint: 'square',   /* v98.1316 · the bread tutorial + Tom's hint happen at the market (their own bg = assets/market.webp) */
     opening: 'home', bookExit: 'house', bookFirst: 'house', elderMeet: 'square', goatsLook: 'square', goatsDone: 'square', homeWelcome: 'home',
