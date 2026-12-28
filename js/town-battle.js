@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1736';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1739';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -1194,7 +1194,7 @@
       busy = false;
     }
     walks = []; pend = null; lookU = null; camBack();
-    if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { await battleIntro() } finally { busy = false } }
+    if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { if (window.FieldR19?.grand && LIVE()?.sweep) { bars(true); try { await LIVE().sweep(window.FieldR19.auto ? 2000 : 4200) } finally { bars(false) } } await battleIntro() } finally { busy = false } }
     if (first && Q.get('warm') !== '1' && Q.get('resume') !== '1') { busy = true; hudSync(); try { await openingTalk() } finally { busy = false } }   /* v98.573 · the opening conversation (Disgaea-style window over the field) */
     if (first && TF?.edge === 3 && !auto && !TUT && !st.placed && Q.get('warm') !== '1' && Q.get('resume') !== '1') { st.placed = 1; busy = true; hudSync(); try { await deployStage() } finally { busy = false } }
     if (first) { const al = FB.allies(st).filter(a => a.hp > 0); if (al.length) say(al[Math.floor(Math.random() * al.length)], 'start') }
@@ -1381,6 +1381,7 @@
     if (enhanced) { const tier = BattleVFX.impactTier(o); fx('impactCore', u, o.from, { of: kind, tier, duration: BattleVFX.impactSpec(tier).duration, reducedMotion: !CINE }) }
     if (kind === 'fire' && offensive) smokeUp(u, 750);   /* v98.635 · fire hit → smoke wisps */
     u.flashUntil = now() + (big ? 190 : 120);
+    if (window.FieldMotes && LIVE() && CINE) window.FieldImpact?.stir?.(u, col, o.kill ? 1.7 : big ? 1.35 : .9);   /* v98.1738 · the air round the blow (js/field-motes.js) */
     if (offensive && TINT[kind] && u.hp > 0) u.tint = { k: black ? 'blackfire' : kind, t0: now() };   /* v98.1209 · element tint (fire red · water/ice blue · lightning white) */
     glows.push({ u: u.vu, v: u.vv, col, r: UNIT * (enhanced ? .65 : big ? 1.8 : 1.2), t0: now(), dur: big ? 620 : 420 });
     if (o.sound !== false) { hitSound(kind, { big, crit: o.crit, kill: o.kill }); if (KFX_MELEE.has(kind) || kind === 'arrow') { const n = o.kill ? .8 : o.crit ? .62 : big ? .42 : 0; if (n) window.Sfx?.strike?.('steel', 0, n, 1.06 - .16 * n) } }   /* v98.1656 · a heavy, critical or last blow of a weapon carries the weight of steel */
@@ -2195,7 +2196,7 @@
   let barQ = null, barU = null;
   function barsFlush(g) { const Q = barQ; barQ = null; if (!Q) return; const placed = Q.filter(b => b.fixed); Q.filter(b => !b.fixed).sort((a, b) => b.by - a.by).forEach(b => { for (let k = 0; k < 6 && placed.some(o => Math.abs(o.x - b.x) < 48 && Math.abs(o.by - b.by) < 8); k++) { b.by -= 8; if (b.u?._bar) b.u._bar.y -= 8 } placed.push(b) }); for (const b of placed) if (!b.fixed) barDraw(g, b.x, b.by, b.frac, b.col) }
   function barDraw(g, x, by, frac, col) { const bw = 46, bx = x - bw / 2; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
-  function bar(g, p, top, frac, col) { if (silPass || WALK?.walking) return; if (barU && barQ && g === barQ.g) { const T = g.getTransform(), q = project(barU.vu, barU.vv); if (!T.b && !T.c) barU._bar = { x: (p.x * T.a + T.e) / barQ.a - barQ.e - q.x, y: ((top - 8) * T.d + T.f) / barQ.d - barQ.f - q.y } }   /* where the numbers of js/battle-text.js stand */
+  function bar(g, p, top, frac, col) { if (silPass || WALK?.walking || window.FieldLive?.flying?.()) return; if (barU && barQ && g === barQ.g) { const T = g.getTransform(), q = project(barU.vu, barU.vv); if (!T.b && !T.c) barU._bar = { x: (p.x * T.a + T.e) / barQ.a - barQ.e - q.x, y: ((top - 8) * T.d + T.f) / barQ.d - barQ.f - q.y } }   /* where the numbers of js/battle-text.js stand */
     if (barQ && g === barQ.g && (() => { const T = g.getTransform(); return T.a === barQ.a && T.d === barQ.d && !T.b && !T.c })()) { const T = g.getTransform(), fixed = barU?.id === 'hero', e = { u: barU, x: p.x + T.e / T.a - barQ.e, by: top - 8 + T.f / T.d - barQ.f, frac, col, fixed }; barQ.push(e); if (!fixed) return } const bw = 46, bx = p.x - bw / 2, by = top - 8; g.fillStyle = '#000a'; g.fillRect(bx - 1, by - 1, bw + 2, 7); g.fillStyle = col; g.fillRect(bx, by, bw * Math.max(0, frac), 5) }
   /* v98.954 · stamina bar (แรง) directly under the HP bar — only the hero has stamina (u.stamina is a number); same x / width as bar(), 3 px high, gold; empties toward red when low */
   function staBar(g, p, top, u) { if (silPass || WALK?.walking) return;
@@ -3127,7 +3128,7 @@
       const isSel = u.hp > 0 && (u === selUnit || u === hoverU || u === pickU) && !u.deadAt; if (isSel && SEL_OUTLINE && u.side === 'monster') { g.shadowColor = '#fff'; g.shadowBlur = 6 * (devicePixelRatio || 1) }   /* v98.324 · the selected character: thin white edge + soft aura · v98.632: only on monsters now — the hero and companions have the head arrow instead */
       if (faceDraw && faceDraw.h === u) drawFaceBack(g, t); drawUnit(u); g.restore(); barU = null; window.UnitLight?.lay(g, u, dying(u)); if (u.tint) tintPass(u, t, o, drawUnit); if (stGLon() && u.hp > 0 && !u.deadAt) statusPass(u, t, o); if (u.hp > 0 && !u.deadAt) stSound(u);
     }
-    if (stroll) barQ = null; else barsFlush(g);   /* v98.1439 · D1 */
+    if (stroll || LIVE()?.flying?.()) barQ = null; else barsFlush(g);   /* v98.1439 · D1 */
     g.save(); if (LIVE()) g.translate(0, UNIT * .72 * LIVE().bird());   /* seen from above there is no body: marks and effects sit on the portrait */
     smokeDraw(g, t);
     /* v98.1631 · the levers' names go over the 3D place (rocks and crystals would cut the letters), and step aside for whoever stands there */
@@ -3140,7 +3141,7 @@
     if (!EDIT) for (const c of things) { if (st.units.some(u => u.hp > 0 && u.u === c.u && u.v === c.v)) continue; const p = project(c.u + .5, c.v + .5); g.save(); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(c.name, p.x, p.y + 5); g.fillStyle = '#e6f7ff'; g.fillText(c.name, p.x, p.y + 5); g.restore() }
     if (SCENE?.tide && !EDIT) for (const c of SCENE.tide.levers) { if (st.units.some(u => u.hp > 0 && u.u === c.u && u.v === c.v)) continue; const done = st.tide?.pulled[c.id], p = project(c.u + .5, c.v + .5), s = done ? 'ดึงแล้ว' : c.name; g.save(); g.font = '700 13px AgThai,system-ui'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(10,8,6,.85)'; g.strokeText(s, p.x, p.y + 5); g.fillStyle = done ? '#c9ffd6' : '#e6f7ff'; g.fillText(s, p.x, p.y + 5); g.restore() }
     /* v98.1399 · §42 E1 (ผู้ใช้เลือก ข): ชื่อเหนือหัวด้วย NamePlate เฉพาะหน่วยที่เลือก/ชี้เมาส์/แตะดู */
-    if (window.NamePlate) { const seen = new Set(); for (const u of stroll ? [] : [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * (2 + (u._rise || 0) * 2.1), { size: 13 }) } catch (e) { } } }
+    if (window.NamePlate) { const seen = new Set(); for (const u of stroll || LIVE()?.flying?.() ? [] : [selUnit, hoverU, pickU]) { if (!u || seen.has(u) || !(u.hp > 0) || u.deadAt || !u.name || window.BattleText?.busy(texts, u, t)) continue; seen.add(u); const q = project(u.vu, u.vv); try { NamePlate.draw(g, u.name, q.x, q.y - UNIT * (2 + (u._rise || 0) * 2.1), { size: 13 }) } catch (e) { } } }
     for (const u of st.units) if (u.deadAt && t > u.deadAt) deathFx(g, u, t);   /* v98.610 · grey aura + smoke + the soul leaving the body */
     /* v96: units hidden behind higher ground show through as a ghost in normal colours (Tactics Ogre / Triangle Strategy style) */
     /* v98.1439 · §61 D2: a unit hidden by higher ground in front shows through as a tinted silhouette with a rim (team teal · enemies red) — only where the ground covers it; WebGL (js/battle-ghost-gl.js), no WebGL = nothing */
@@ -3148,7 +3149,7 @@
     for (const u of st.units) if (u._occ && u.hp > 0) { const o = kbOff(u, t); g.save(); g.translate(o.x, o.y); g.globalAlpha = .78; drawUnit(u); g.restore() }
     /* v98.278 · the turn crystal over the head of whoever's turn it is: the user's own 8-frame art (gold = team, silver = monsters) — assets/fx/plumbob-ally|foe.webp, 8 frames of 100×160 (source sheet: art-production/plumbob-crystal-sheet-8x2.webp). No code-drawn glow any more: the picture carries its own light. */
     duelTick(t);
-    if (!st.outcome && !stroll) { const au = actUnit && actUnit.hp > 0 ? actUnit : FB.queue(st, 1)[0];
+    if (!st.outcome && !stroll && !window.FieldLive?.flying?.()) { const au = actUnit && actUnit.hp > 0 ? actUnit : FB.queue(st, 1)[0];
       if (au && au.hp > 0 && !(au.deadAt && t > au.deadAt) && !window.BattleText?.busy(texts, au, t)) { const foe = au.side === 'monster', pic = im('assets/fx/plumbob-' + (foe ? 'foe' : 'ally') + '.webp'), ha = window.HeadArrow?.ready();
         if (ha) { /* v98.662 · whose turn it is = the head arrow (js/head-arrow.js): teal for the team, red for enemies; bobs 20 % of its own length */
           const q = project(au.vu, au.vv), ko = kbOff(au, t), big = foe ? (MON[au.evoShow || au.kind]?.scale || 1) : 1; HeadArrow.draw(g, q.x + ko.x, q.y + ko.y - UNIT * (1.42 * big + (au._rise || 0) * 2.1), UNIT * .74, t, { foe }) }

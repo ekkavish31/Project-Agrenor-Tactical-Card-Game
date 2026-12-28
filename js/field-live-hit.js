@@ -201,6 +201,9 @@ float H=(.75+1.15*lev.x)*(1.-exp(-came*9.))*(.45+.55*near),up=1.-smoothstep(H*.7
   }
   return {
     surf, get drawn() { return drawn }, get on() { return !!cur && cur.a >= 0 && cur.a < cur.F.end + 1.4 },
+    /* the feet of everybody standing, in metres (js/field-motes.js) */
+    crowd: () => fighters().map(({ x, z }) => ({ x, z, y: yAt(x / CELL + .5, z / CELL + .5) })),
+    stir(q, col, k) { window.FieldMotes?.hit((q.vu - .5) * CELL, yAt(q.vu, q.vv) + .9, (q.vv - .5) * CELL, col, k) },
     tick() { const on = this.on, was = dirty; dirty = on; if (on) aim(cur); return on || was },
     /* v98.1734 · the light every running spell throws on the people near it (js/unit-light-gl.js): in the caster's hand, on its way, and the flash that dies away after the hit */
     lights(effects, t) {

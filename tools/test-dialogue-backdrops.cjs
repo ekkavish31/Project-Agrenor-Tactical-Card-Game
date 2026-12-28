@@ -22,7 +22,7 @@ assert.equal(B.resolve({ town: 'lakenhold', service: 'tower' }).key, 'mage-hall'
 assert.notEqual(B.resolve({ town: 'thornwatch', event: 'dragonTale' }).key, 'haven');
 assert.equal(B.resolve({ town: 'haven', event: 'dragonAsh' }).key, 'haven');
 assert.equal(B.resolve({ town: 'lakenhold' }).key, 'lakenhold', 'No sticky event background');
-/* v98.1738 · places of their own: where the talk began decides in Fernvale, the quest step decides in the two other towns */
+/* v98.1739 · places of their own: where the talk began decides in Fernvale, the quest step decides in the two other towns */
 assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'npc10').bg, B.IMG['fernvale-elder']);
 assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'npc6').bg, B.IMG['fernvale-fisher']);
 assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'square').bg, B.IMG['fernvale-square']);

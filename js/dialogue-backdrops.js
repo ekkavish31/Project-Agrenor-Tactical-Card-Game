@@ -14,7 +14,7 @@
   };
   for (const id of 'northgate haven brookmere refugee-camp royal-office deep-mine market-alley teahouse-yard forest-camp royal-library moon-shrine pilgrim-room wheat-field granary war-clinic supply-warehouse forest-stream village-gate vineyard volcanic-crater hot-spring mage-hall museum holding-room army-camp mine-tool-yard deep-mine-inner cathedral'.split(' ')) IMG[id] = painted(id);
   for (const id of ['lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'vinehollow']) IMG[id] = painted(id);
-  /* v98.1738 · eight places of their own (the user's pictures) · in Fernvale the place where the talk began decides: the same quest can be accepted and returned at different places · nets3: she holds a net without a single hole, so not the yard with the torn one */
+  /* v98.1739 · eight places of their own (the user's pictures) · in Fernvale the place where the talk began decides: the same quest can be accepted and returned at different places · nets3: she holds a net without a single hole, so not the yard with the torn one */
   for (const name of ['fernvale-elder','fernvale-fisher','fernvale-square','brookmere-apiary','brookmere-seed-cart','willowshore-old-pier','willowshore-fish-stall','willowshore-net-yard']) IMG[name] = painted(name);
   const SIDE = {
     bees0:'brookmere-apiary', bees2:'brookmere-apiary', seeds0:'brookmere-seed-cart',

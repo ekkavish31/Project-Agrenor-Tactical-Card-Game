@@ -1,4 +1,4 @@
-"""v98.1738 · smooth walks for the twelve monsters of tools/import-monster-walks.py: 4 pictures a step -> 16.
+"""v98.1739 · smooth walks for the twelve monsters of tools/import-monster-walks.py: 4 pictures a step -> 16.
 Between every two painted pictures three are painted by GMFSS (optical flow for drawn art). Flow alone loses a paw that travels far, so the limbs are marked by hand (L)
 and the flow is bent to them; every bone turns, it does not slide. The rear view of the crab has its claw and lifted leg turned as whole pieces.
 All pictures of a sheet then share one size and one pivot. Walks that go 1-2-3-2 store 9 pictures and play them there and back (`indices`).

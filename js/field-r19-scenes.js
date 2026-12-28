@@ -23,7 +23,7 @@
     denMouth: { land: 'forest', light: 'day', leaf: 0xc2c284, path: (u, v) => Math.abs(u - Math.sin(v * .7) * 1.4) < 1.5, far: 'forest', decor: [['trade-trade-chest', 5, -3, -.9, .9]] },
     denHall: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => v > 2 && Math.abs(u) < 2 || u < -3 && v > -2 && v < 5 || u > 3 && v < 4, far: 'cave', moss: ['#6f8038', .8], decor: [['scape-bonfire', -4, 6, .4, .55]], lights: [[-4, 5, 2.4, 'warm'], [0, 7, 2, 'moon'], [-2, -4, 1.4, 'moon'], [4, 0, 1.4, 'moon'], [3, -6, 2, 'warm'], [-6, 2, 1.2, 'moon']] },
     denLair: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 2 && v > -3, far: 'cave', bones: 1, moss: ['#6f8038', .6], decor: [['trade-trade-chest', -4, -5, .7, .95]], lights: [[0, 7, 2, 'moon'], [0, -4, 2.6, 'warm'], [-5, 0, 1.4, 'moon'], [5, 0, 1.4, 'moon'], [0, 2, 1.5, 'warm']] },
-    convoyPass: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => v >= -3 && v <= 1 || u >= 5 && v < 3 || v >= 1 && v < 6 && u <= -2 && u > -6, far: 'pines', decor: [['war-banner', 3, -5, .6, .9], ['street-cart', 4, 4, 1.2, .8]] },
+    convoyPass: { grand: 'gorge', land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => v >= -3 && v <= 1 || u >= 5 && v < 3 || v >= 1 && v < 6 && u <= -2 && u > -6, far: 'pines', decor: [['war-banner', 3, -5, .6, .9], ['street-cart', 4, 4, 1.2, .8]] },
     hungerPit: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 2, far: 'cave', crystals: '#8d5bd0', lights: [[-3, -2, 1.4, 'violet'], [3, -2, 1.4, 'violet'], [0, 6, 1.6, 'warm'], [-6, -5, 1.4, 'violet'], [6, -5, 1.4, 'violet']] },
     rootHall: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.6 && u < 4, far: 'cave', moss: ['#6f8038', .9], decor: [], lights: [[-5, 0, 1.8, 'warm'], [-1, -4, 1.5, 'warm'], [-1, 4, 1.5, 'warm'], [2, 0, 1.4, 'warm'], [5, 0, 2.6, 'moon'], [4, -4, 1.4, 'moon'], [4, 4, 1.4, 'moon']] },
     rootHallSoft: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(v) < 1.6 && u < 4, far: 'cave', moss: ['#6f8038', .9], decor: [], lights: [[-5, 0, 1.8, 'warm'], [-1, -4, 1.5, 'warm'], [-1, 4, 1.5, 'warm'], [2, 0, 1.4, 'warm'], [5, 0, 2.6, 'moon'], [4, -4, 1.4, 'moon'], [4, 4, 1.4, 'moon']] },
@@ -52,9 +52,9 @@
     mouthProp: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => Math.abs(v) < 1.6, far: 'pines' },
     mouthPropHard: { land: 'hills', light: 'day', leaf: 0xf0d890, path: (u, v) => Math.abs(v) < 1.6, far: 'pines' },
     shedSiege: { land: 'forest', light: 'day', leaf: 0xc2c284, pillar: 'hut', path: (u, v) => Math.abs(u) < 1.6 && v > 0, far: 'forest' },
-    dragonLair: { land: 'crater', light: 'ember', path: () => false, far: 'cave', bones: 1, crystals: '#d0532c', lights: [[-7, -3, 1.1, 'ember'], [6, -3, 1.1, 'ember'], [0, 6, 1.5, 'ember'], [0, -7, 1.6, 'ember'], [-4, 3, 1.2, 'ember'], [4, 3, 1.2, 'ember']] },
+    dragonLair: { grand: 'lava', land: 'crater', light: 'ember', path: () => false, far: 'cave', bones: 1, crystals: '#d0532c', lights: [[-7, -3, 1.1, 'ember'], [6, -3, 1.1, 'ember'], [0, 6, 1.5, 'ember'], [0, -7, 1.6, 'ember'], [-4, 3, 1.2, 'ember'], [4, 3, 1.2, 'ember']] },
     campDefense: { calm: 1, land: 'grass', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 4 && Math.abs(v) < 5 || Math.abs(u) < 1.5 || Math.abs(v) < 1.5, far: 'pines', fires: [[-3, 2], [3, -2]], tent: 'sand', lights: [] },
-    moonGuard: { land: 'hills', light: 'night', beyond: '#1a1f2a', pillar: 'shrine', paved: (u, v, l) => l > 0 || Math.abs(u) < 1.5 && v > 1 || Math.abs(v) < 1 && Math.abs(u) > 3, far: 'pines', tint: [.82, .88, .84], fires: [[-5, 6], [5, 6]], lights: [[0, 0, 2.6, 'moon']] },
+    moonGuard: { grand: 'moon', land: 'hills', light: 'night', beyond: '#1a1f2a', pillar: 'shrine', paved: (u, v, l) => l > 0 || Math.abs(u) < 1.5 && v > 1 || Math.abs(v) < 1 && Math.abs(u) > 3, far: 'pines', tint: [.82, .88, .84], fires: [[-5, 6], [5, 6]], lights: [[0, 0, 2.6, 'moon']] },
     festivalRaid: { calm: 1, land: 'town', light: 'night', beyond: '#191b2a', paved: () => true, plank: 1, far: 'houses', garlands: 1, lights: [] },
     trainingYard: { calm: 1, land: 'town', light: 'day', path: () => true, plank: 2, far: 'houses', yard: 1 },
     ruinHut: { land: 'forest', light: 'day', leaf: 0xc2c284, pillar: 'hut', path: (u, v) => Math.abs(u + 2) < 1.6 && v > 2, far: 'forest' },
@@ -79,9 +79,11 @@
   for (const [k, sc] of Object.entries(root.SetPieces?.SCENES || {})) if (sc.look && S[sc.look]) S[k] ||= S[sc.look];
   const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && (id ? root.SetPieces?.get(id) : root.TacticFields?.fromQuery(q)), T = known ? S[id] : wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
   const O3 = root.Only3D; if (O3.test2d(q.get('look') === 'r19')) return;   /* test browsers that did not ask for 3D: a blank ground, quick to draw */
+  /* v98.1736 · every place has something great round it (js/field-grand.js); goatStreet is the user's own map and stays as it is */
+  if (id !== 'goatStreet') T.grand ||= T.light === 'mine' || T.far === 'cave' ? 'cave' : { houses: 'town', meadow: 'vale', forest: 'wood', swamp: 'wood', snow: 'ice', pines: 'crags' }[T.far] || { sand: 'coast', ash: 'ash', stone: 'canyon' }[T.land];
   root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };
   let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* what js/town-battle.js waits for before it lifts the cover */
-  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1734';
+  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1738';
   addEventListener('DOMContentLoaded', () => { if (!O3.webgl()) { A.failed = 'webgl'; O3.fail(Error('WebGL 2')); return } add('js/vendor/three-glb.js' + v).then(() => add('js/field-r19.js' + v, true)).catch(e => { A.failed = 'script'; O3.fail(Object.assign(Error('js/field-r19.js'), { name: 'Load3DError', status: 0 })) }) });
   O3.watch({ done: () => A.ready || !!A.failed });   /* 24 Dec 2026 (user): the fight waits for its 3D place however slow the line is */
 })(window);

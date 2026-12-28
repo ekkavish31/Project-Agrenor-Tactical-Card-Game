@@ -25,3 +25,5 @@
 }
 @media (min-width:861px) and (max-width:1400px){html.field-live body #fbHand{zoom:.8;left:calc(50% + 14px)}}
 @media (min-width:861px) and (max-width:1180px){html.field-live body #fbHand{zoom:.68;left:calc(50% + 26px)}}
+/* v98.1736 · the opening flight over a grand place: nothing but the picture and the two bars */
+body.fl-fly > :not(canvas):not(.fb-lb):not(:has(canvas#world)), body.fl-fly > :not(canvas):not(.fb-lb):not(:has(canvas#world)) * { visibility: hidden !important }
