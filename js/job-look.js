@@ -32,6 +32,15 @@
   const file = src => { let i = files.get(src); if (!i) { i = new Image(); i.src = src; files.set(src, i) } return i };
   const loaded = i => i.complete && i.naturalWidth > 0, failed = i => i.complete && !i.naturalWidth;
   const norm = src => String(src).split('?')[0];
+  /* v98.1733 · a walking picture in between two painted ones (js/walk-between.js) wears what those two wear, halfway: the pieces' places and the cape's mask are taken from both */
+  const mixed = new Map();
+  function entry(key) {
+    const D = data(); if (!D || D[key]) return D?.[key]; const p = root.WalkBetween?.pair(key); if (!p) return; if (mixed.has(key)) return mixed.get(key);
+    const a = D[p[0]], b = D[p[1]]; let e = a; if (a && b && a !== b) { e = { ...a, c2: b.c };
+      if (a.w && b.w) e.w = Object.fromEntries(Object.entries(a.w).map(([id, W]) => [id, W.map((row, r) => row.map((q, i) => { const o = b.w[id]?.[r]?.[i]; return o && o[0] === q[0] ? [...q.slice(0, 5), Math.round((q[5] + o[5]) / 2), Math.round((q[6] + o[6]) / 2)] : q }))]));
+      if (a.s && b.s) e.s = [(a.s[0] + b.s[0]) / 2, (a.s[1] + b.s[1]) / 2] }
+    mixed.set(key, e); return e;
+  }
   function data() { if (root.JOB_WEAR) return root.JOB_WEAR;
     if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1724'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
   const linesOf = L => ORDER.filter(k => L.lines.includes(k)), expert = L => L.lines.length === 1 && L.tier >= 2;
@@ -40,13 +49,13 @@
   const sheets = (L, lead) => ['cape', ...linesOf(L)].map(k => file(DIR + (lead ? 'female-' : 'male-') + k + '.webp'));
   function preload(L, look) { if (!L?.lines?.length) return; data(); sheets(L, look === 'female' ? 1 : 0); if (expert(L)) file(DIR + 'symbol-' + L.lines[0] + '.webp') }
   /* is a worn look still waiting for its files? (a file that cannot be loaded ends the wait) */
-  function busy(src, L) { if (!L?.lines?.length) return false; const D = data(); if (!D) return true; const e = D[norm(src)]; if (!e) return false; if (e.a) return !file(e.a).complete || busy(e.a, L);
+  function busy(src, L) { if (!L?.lines?.length) return false; const D = data(); if (!D) return true; const e = entry(norm(src)); if (!e) return false; if (e.a) return !file(e.a).complete || busy(e.a, L);
     return sheets(L, e.l).some(i => !i.complete) || (expert(L) && !file(DIR + 'symbol-' + L.lines[0] + '.webp').complete) }
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
   function worn(img, src, L) {
     if (!img || !img.complete || !img.naturalWidth || !L.lines.length) return img;
     const key = norm(src), k = key + '|' + L.lines.join() + '|' + L.tier; let c = wornPics.get(k); if (c) return c;
-    const e = data()?.[key]; if (!e) return img; if (e.a) { const o = file(e.a); return loaded(o) ? worn(o, e.a, L) : img }
+    const e = entry(key); if (!e) return img; if (e.a) { const o = file(e.a); return loaded(o) ? worn(o, e.a, L) : img }
     if (busy(src, L)) return img; if (sheets(L, e.l).some(failed)) return img;
     const full = canvas(S, S + HEAD), x = full.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, HEAD, S, S);
     try { if (e.c) dyeCape(x, e, file(DIR + (e.l ? 'female-' : 'male-') + 'cape.webp'), CAPE[L.lines[0]]) } catch (er) { wornPics.set(k, img); return img }
@@ -58,7 +67,8 @@
   }
   /* the cape keeps its folds and gold edge (the mask leaves the edge out); only the cloth takes the colour */
   function dyeCape(x, e, sheet, C) {
-    const [sx, sy, w, h, dx, dy] = e.c, m = canvas(w, h), mx = m.getContext('2d', { willReadFrequently: true }); mx.drawImage(sheet, sx, sy, w, h, 0, 0, w, h);
+    const E = e.c2 ? [e.c, e.c2] : [e.c], dx = Math.min(...E.map(q => q[4])), dy = Math.min(...E.map(q => q[5])), w = Math.max(...E.map(q => q[4] + q[2])) - dx, h = Math.max(...E.map(q => q[5] + q[3])) - dy, m = canvas(w, h), mx = m.getContext('2d', { willReadFrequently: true });
+    mx.globalCompositeOperation = 'lighter'; mx.globalAlpha = 1 / E.length; for (const [sx, sy, qw, qh, qx, qy] of E) mx.drawImage(sheet, sx, sy, qw, qh, qx - dx, qy - dy, qw, qh);
     const M = mx.getImageData(0, 0, w, h).data, d = x.getImageData(dx, dy + HEAD, w, h), q = d.data;
     for (let n = 0; n < q.length; n += 4) { const a = M[n] / 255; if (a < .03 || q[n + 3] < 10) continue; const l = Math.min(1, Math.pow((q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11) / 255, C[3]) * C[4]);
       for (let k = 0; k < 3; k++) { const v = l < .5 ? C[k] * l * 2 : C[k] + (255 - C[k]) * (l - .5) * 2; q[n + k] = q[n + k] * (1 - a) + v * a } }

@@ -34,6 +34,8 @@ After building, check:
 - Weapon grips: a wider body or a scaled head moves the fists. Work out the new grip with `moved()` in `pose-heads.py` and update `js/companion-attacks.js` and `js/weapon-anchors.js`.
 - Neck: a larger head can leave the neck looking long. Lower the head with `down` in `pose-heads.json`.
 - Walks against standing: compare the heights of both, in every folder (`npc/<id>` and `tactics/imported/ally-<id>-walk-*` may be drawn at different sizes).
+- Townspeople made of parts (`js/town-folk-kit.js`): the head is judged with hair and hat (`mass`), not by the bare face. After new heads or bodies run `tools/characters/townsfolk/fit.py`, then look at them in one row with named people.
+- Walks in town: a person with one walking picture needs his legs marked in `js/walk-rig-data.js` for SW and NE (hem, split, `keep` around a held thing); look at it with `tools/characters/walk-rig.cjs`. A set of 8-12 pictures gets its pictures in between from `tools/characters/walk-between.py`; run it again when the painted set changes. `node tools/test-walk-rig.cjs` tells who is missing.
 - Mirrors: SE is SW mirrored and NW is NE mirrored, by the same file name. A standing picture must never land on a walk frame.
 - Weapon grips move with the body in battle pictures: use `moved()` of `pose-heads.py`.
 - Every changed picture needs a new `artRevision` in both manifests, or players keep the old one.
