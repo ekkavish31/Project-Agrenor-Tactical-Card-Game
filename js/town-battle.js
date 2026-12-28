@@ -2649,6 +2649,7 @@
   const CELLS = new WeakMap();   /* sheet → its cells as pictures of their own */
   function sheetCell(sheet, row, col) { let m = CELLS.get(sheet); if (!m) CELLS.set(sheet, m = {}); const n = row * 4 + col; if (!m[n]) { const c = m[n] = document.createElement('canvas'), w = c.width = c.height = sheet.naturalWidth / 4; c.getContext('2d').drawImage(sheet, col * w, row * w, w, w, 0, 0, w, w) } return m[n] }
   function readyPicture(u, wk) {   /* → { pic, flip, at (as shown), k (size of this picture) } | null */
+    if (u._preAtk !== wk) { u._preAtk = wk; const S = window.HeroAttacks?.setFor(u.key, wk); if (S) [...S.srcs, ...(S.backSrcs || [])].forEach(im) }   /* v98.1730 · all eight attack pictures come while the fighter waits: the first blow seen from behind showed the old one-arm picture until they were there */
     const WA = window.WeaponAnchors, CS = window.CharScaleAdjust, right = ['SE', 'NE'].includes(u.dir), back = ['NE', 'NW'].includes(u.dir); let H = READY_HOLD[u.key]?.[back ? 1 : 0]; if (H?.of && !H.of.includes(wk)) H = null;
     const own = H?.own || 'windup', turn = H?.a ?? (READY_TURN[wk] || READY_TURN.sword)[back ? 1 : 0], a = right ? turn : wk === 'bow' ? 180 - turn : -turn;
     if (H?.set) { const f = window.HeroAttacks?.frameInfo(u.key, H.set, u.dir), pic = f && im(f.src), at = WA.get(u.key, f?.anchorKey || H.set, u.dir); return pic && at ? { pic, flip: !!f.flip, at: { ...at, a }, k: CS?.frameFactor?.(f.src) || 1 } : null }

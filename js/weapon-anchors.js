@@ -203,7 +203,7 @@
     const L = def.fixed ? def.scale : a.h || def.scale || .63, T = def.two, r0 = (a.a0 ?? a.a) * Math.PI / 180, tx = Math.sin(r0), ty = -Math.cos(r0), pts = [[a.x, a.y], ...a.f].map(q => [q, q[0] * tx + q[1] * ty]).sort((p, q) => q[1] - p[1]);
     const F = pts[0][0], R = pts[pts.length - 1][0], d = Math.hypot(F[0] - R[0], F[1] - R[1]); if (d < .012) return null;
     const line = Math.atan2(F[0] - R[0], R[1] - F[1]) * 180 / Math.PI, reach = Math.asin(Math.min(1, (a.who ? .012 : .034) / d)) * 180 / Math.PI, off = turn180(a.a - line), ang = a.loose ? a.a : line + Math.max(-reach, Math.min(reach, off)), r = ang * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r);
-    const span = Math.abs((F[0] - R[0]) * ux + (F[1] - R[1]) * uy), low = Math.min(T.butt, def.pivot[1] - (a.s || 0) + span / L), ext = Math.min(def.ext + .4, Math.max(def.ext, span / L - (low - T.top)));
+    const span = Math.abs((F[0] - R[0]) * ux + (F[1] - R[1]) * uy), low = Math.min(T.butt - (a.tail || 0), def.pivot[1] - (a.s || 0) + span / L), ext = Math.min(def.ext + .4, Math.max(def.ext, span / L - (low - T.top)));
     const back = (low - def.pivot[1]) * L - span / 2;   /* from the middle of the two fists to the pivot, toward the tip */
     return { ...a, a: ang, x: (F[0] + R[0]) / 2 + ux * back, y: (F[1] + R[1]) / 2 + uy * back, hx: a.x, hy: a.y, s: 0, ext };
   }
