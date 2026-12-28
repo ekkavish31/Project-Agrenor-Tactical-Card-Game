@@ -2249,7 +2249,7 @@
   function weapon(g, def, hand, left, top, size, angle) {
     const i = im(def.src); if (!i) return;
     const h = size * (def.scale || .63), w = h * def.size[0] / def.size[1];
-    g.save(); g.translate(left + hand[0] * size, top + hand[1] * size); g.rotate(angle * Math.PI / 180); g.drawImage(i, -def.pivot[0] * w, -def.pivot[1] * h, w, h); g.restore();
+    g.save(); g.translate(left + hand[0] * size, top + hand[1] * size); g.rotate(angle * Math.PI / 180); window.WeaponAnchors.shaft(g, i, def, w, h); g.restore();
   }
   /* v97.01: weapons the sprite sheet has no hand anchor for (axe, bow, knife, rapier, spear, tome) use the loose pictures in assets/tactics */
   const WEXTRA = { axe: { pivot: [.412, .8], size: [256, 768], scale: .62 }, knife: { pivot: [.5, .8], size: [256, 512], scale: .34 }, rapier: { pivot: [.5, .81], size: [256, 768], scale: .78 }, spear: { pivot: [.5, .72], size: [256, 1024], scale: 1.1 }, bow: { pivot: [.59, .5], size: [128, 320], scale: .6 }, 'bow-drawn': { pivot: [.8365, .5], size: [318, 320], scale: .6 }, tome: { pivot: [.5, .5], size: [160, 200], scale: .26 }, log: { pivot: [.5, .86], size: [160, 512], scale: .5 } };   /* v98.472 · log = ท่อนไม้ฟืน, the sibling's first weapon */
@@ -2275,7 +2275,7 @@
     const S = actState(u, t), P = floatPos(S, t), h = size * (W.scale || .63), w = h * W.size[0] / W.size[1], x = cx + S.fs * size * P.x, y = top + size * P.y;
     g.save();
     if (P.glow > 0) { const r = size * .22, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,230,170,${.45 * P.glow})`); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over' }
-    g.translate(x, y); g.rotate(S.fs * (['NE', 'NW'].includes(u.dir) && P.a > 0 ? P.a * .4 : P.a) * Math.PI / 180); g.drawImage(i, -W.pivot[0] * w, -W.pivot[1] * h, w, h); g.restore();
+    g.translate(x, y); g.rotate(S.fs * (['NE', 'NW'].includes(u.dir) && P.a > 0 ? P.a * .4 : P.a) * Math.PI / 180); window.WeaponAnchors.shaft(g, i, W, w, h); g.restore();
   }
   /* v98.1192 · the trail follows the REAL path of the weapon tip (positions saved in device pixels while the weapon is drawn): slash = a wide fading crescent · thrust / jab = a thin straight streak with a bright point */
   function tipTrail(g, u, P, t, size) {
@@ -2375,7 +2375,7 @@
     if (window.WeaponAnchors && img) { const i3 = im(W.src), an = i3 && window.WeaponAnchors.stow(u.key || 'hero', wk, dirSrc || u.dir, W, img, !!flipped); if (an) { window.WeaponAnchors.draw(g, i3, W, an, size, left, top); return } } const away = ['NE', 'NW'].includes(u.dir), side = ['SE', 'NE'].includes(u.dir) ? -1 : 1, i2 = im(W.src); if (!i2) return;
     const h = size * (W.scale || .63) * .9, w = h * W.size[0] / W.size[1];
     const tipUp = ['spear', 'staff', 'bow'].includes(wk), flatBack = wk === 'tome';   // blades, hammers: point / edge down · spears (and staves): point up
-    g.save(); g.translate(left + size * (.5 + side * (['knife', 'tome', 'bow'].includes(wk) ? .2 : away ? .06 : .15)), top + size * (flatBack ? .62 : wk === 'knife' ? .52 : tipUp ? .56 : .38)); g.rotate(flatBack ? 0 : (side * (away ? 38 : -38) + (tipUp ? 0 : 180)) * Math.PI / 180); g.drawImage(i2, -W.pivot[0] * w, -W.pivot[1] * h, w, h); g.restore()
+    g.save(); g.translate(left + size * (.5 + side * (['knife', 'tome', 'bow'].includes(wk) ? .2 : away ? .06 : .15)), top + size * (flatBack ? .62 : wk === 'knife' ? .52 : tipUp ? .56 : .38)); g.rotate(flatBack ? 0 : (side * (away ? 38 : -38) + (tipUp ? 0 : 180)) * Math.PI / 180); window.WeaponAnchors.shaft(g, i2, W, w, h); g.restore()
   }
   /* v98.1544 · THE CASTING HAND: where the drawn picture holds out its hand, kept on the unit as an offset from its ground point (u._palm) · js/vfx-gl.js palmOf gathers the spell there.
      o = { p (ground point), T0 (the transform before the picture's own), size, left, top, at {x,y} (a marked point) | aw {an, Wd} + wk (the weapon in the hand) | img + flip (o.left/top hold the shown picture) | mir (the canvas itself is mirrored) (measured from the picture) } */
@@ -2400,7 +2400,7 @@
   /* v98.1643 · battle-check.html: how the weapon was really drawn this frame (u._wp), read by __SANDBOX.look. Off (null) in play. */
   function probeHold(g, u, o) {
     if (!o.aw) return;
-    const A = o.aw.an, W = o.aw.Wd, r = A.a * Math.PI / 180, L = (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94, T = g.getTransform(), px = (x, y) => { const q = T.transformPoint(new DOMPoint(o.left + x * o.size, o.top + y * o.size)); return { x: q.x, y: q.y } };
+    const A = o.aw.an, W = o.aw.Wd, r = A.a * Math.PI / 180, L = window.WeaponAnchors.tipLen(A, W) * .94, T = g.getTransform(), px = (x, y) => { const q = T.transformPoint(new DOMPoint(o.left + x * o.size, o.top + y * o.size)); return { x: q.x, y: q.y } };
     const fist = [A.hx ?? A.x, A.hy ?? A.y], long = o.stance || o.wk === 'staff' || o.wk === 'spear', along = k => [fist[0] + Math.sin(r) * L * k, fist[1] - Math.cos(r) * L * k], reach = long ? [-.4, -.2, 0, .2, .4, .6] : [0];   /* a shaft is held somewhere along its length */
     u._wp = { how: 'hand', pose: u.pose, dir: u.dir, wk: o.wk, fist: px(...fist), tip: px(A.x + Math.sin(r) * L, A.y - Math.cos(r) * L), on: o.img && !o.live /* the living stance draws the arm that holds the weapon by itself */ ? reach.some(k => PROBE.body(o.img, o.flip ? 1 - along(k)[0] : along(k)[0], along(k)[1])) : null };
   }
@@ -2410,7 +2410,7 @@
     let at = o.at; const left = ['SW', 'NW'].includes(u.dir), R = o.img ? reachOf(o.img, left !== !!(o.flip || o.mir)) : null, M = o.T0.inverse().multiply(g.getTransform());
     const shown = q => ({ x: o.flip ? 1 - q.x : q.x, y: q.y }), world = q => { const w = M.transformPoint(new DOMPoint(o.left + q.x * o.size, o.top + q.y * o.size)); return { x: w.x - o.p.x, y: w.y - o.p.y } };
     u._feet = R?.feet ? world(shown(R.feet)) : null;
-    if (!at && o.aw) { const A = o.aw.an, W = o.aw.Wd, tip = !['bow', 'tome'].includes(o.wk), L = tip ? (W.fixed ? W.scale : A.h || W.scale || .63) * (A.k || 1) * W.pivot[1] * .94 : 0, r = A.a * Math.PI / 180; at = { x: A.x + Math.sin(r) * L, y: A.y - Math.cos(r) * L } }
+    if (!at && o.aw) { const A = o.aw.an, W = o.aw.Wd, tip = !['bow', 'tome'].includes(o.wk), L = tip ? window.WeaponAnchors.tipLen(A, W) * .94 : 0, r = A.a * Math.PI / 180; at = { x: A.x + Math.sin(r) * L, y: A.y - Math.cos(r) * L } }
     if (!at && R?.hand) at = shown(R.hand);
     u._palm = at ? world(at) : null; const A = o.aw?.an; u._grip = null; if (A) { const x = A.hx ?? A.x, y = A.hy ?? A.y, r = A.a * Math.PI / 180, q = world({ x, y }), e = world({ x: x + Math.sin(r) * .1, y: y - Math.cos(r) * .1 }), n = Math.hypot(e.x - q.x, e.y - q.y) || 1; u._grip = { ...q, dx: (e.x - q.x) / n, dy: (e.y - q.y) / n } }   /* the hand on the weapon and the way the weapon points: a thrust is drawn along them (js/vfx-melee-gl.js) */
   }
@@ -2447,7 +2447,7 @@
     g.translate(p.x + pm.dx, p.y + pm.dy); g.rotate(pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
     const sword = () => { if (u.weapon && weaponDef(A, u.weapon, u)) weapon(g, weaponDef(A, u.weapon, u), f.right, left, top, size, (f.rotation || 0) + pm.wpn) };
     /* v97.01: standing ready or walking, the weapon is carried on the back (behind the body when facing the camera, over it when facing away); drawn in the hand only for actions */
-    const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance?.anchor && W ? im(W.src) : null;   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
+    const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance?.anchor && W ? im(W.src) : null; if (stW && stance.anchor.f) stance.anchor = window.WeaponAnchors.gripped(stance.anchor, W);   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
     const onBack = () => stowWeapon(g, u, A, u.weapon, left, top, size, i, u.dir, !!f.flipImage);
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
@@ -2531,13 +2531,13 @@
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
        made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
-      const own = x => ({ ...x, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
-      cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped(x, Wd)) || null }
-    if (an.s && !(o && o.direct)) { const near = x => WA.gripped({ ...x, s: an.s }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
+      const own = x => ({ ...x, a0: x.a, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
+      cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped({ ...x, loose: 1 }, Wd)) || null }
+    if ((an.s || an.f) && !(o && o.direct)) { const near = x => WA.gripped({ ...x, s: an.s, f: an.f }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
     return { an: cur, Wd, wi, ghosts, PR, pose };
   }
   /* remember where the weapon tip is on screen (device pixels) for the trail */
-  function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = (A.h || .6) * size * aw.Wd.pivot[1], r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t, c: g.canvas }); if (u._tip.length > 14) u._tip.shift() }   /* v98.1539 · c: the fighter is drawn more than once a frame (field + silhouette / ghost passes on other canvases) — a trail joins only the points of its own canvas (mixing them drew a crescent from off-screen) */
+  function pushTip(g, u, t, aw, size, x0, y0) { const A = aw.an, L = window.WeaponAnchors.tipLen(A, aw.Wd) * size, r = A.a * Math.PI / 180, tp = g.getTransform().transformPoint(new DOMPoint(x0 + A.x * size + Math.sin(r) * L, y0 + A.y * size - Math.cos(r) * L)); (u._tip ||= []).push({ x: tp.x, y: tp.y, t, c: g.canvas }); if (u._tip.length > 14) u._tip.shift() }   /* v98.1539 · c: the fighter is drawn more than once a frame (field + silhouette / ghost passes on other canvases) — a trail joins only the points of its own canvas (mixing them drew a crescent from off-screen) */
   const heroLookOf = u => { try { const c = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male'; return u.key === 'sib' ? (c === 'female' ? 'male' : 'female') : c } catch (e) { return 'male' } };
   /* v98.1546 · the last attack picture melts away under the new one (70 ms) so four pictures read as one movement */
   function poseMelt(u, t, i, flip, size) {

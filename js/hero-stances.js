@@ -17,6 +17,9 @@
     'long:SW': { x: .316, y: .514, a: -74 }, 'long:NE': { x: .68, y: .542, a: 98 },
     'bow:SW': { x: .174, y: .325, a: 180 }, 'bow:NE': { x: .762, y: .331, a: 0 }
   };
+  /* v98.1721 · where the TWO fists close round the shaft in those pictures (from the purple layer): js/weapon-anchors.js lays the shaft through both. Not listed = only one hand shows */
+  const FISTS = { 'male:heavy:SW': [[.345, .592], [.45, .605]], 'male:heavy:NE': [[.70, .587], [.625, .592]], 'male:long:SW': [[.325, .515], [.575, .582]], 'male:long:NE': [[.72, .555], [.635, .543]],
+    'female:heavy:SW': [[.41, .375], [.50, .46]], 'female:long:SW': [[.335, .40], [.645, .55]] };
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
@@ -62,14 +65,15 @@
     if (g === 'tome' || g === 'wand' || g === 'orb') return ok(grip) ? { group:g, src: rev(src), body, held:grip, flip, anchor:null } : null;
     let anchor = (female ? FEMALE_READY : ANCHOR)[key] || null;
     // Offset along the shaft for short hafts and the staff's large crystal, keeping the same weapon scale.
-    if (female && anchor) {
+    const two = ['heavy', 'long'].includes(g) && FISTS[look + ':' + key]; if (anchor && two) anchor = { ...anchor, x: two[0][0], y: two[0][1], f: [two[1]] };
+    else if (female && anchor) {
       const offset = (base === 'SW' ? {staff: .096, axe: -.053, log: -.043} : {staff: .156, spear: .016, hammer: .025})[weapon];
       if (offset) {
         const angle = anchor.a * Math.PI / 180;
         anchor = {...anchor, x:anchor.x + offset*Math.sin(angle), y:anchor.y - offset*Math.cos(angle)};
       }
     }
-    if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
+    if (anchor && flip) anchor = { ...anchor, x: 1 - anchor.x, ...(anchor.f ? { f: anchor.f.map(([x, y]) => [1 - x, y]) } : {}), a: g === 'bow' ? 180 - anchor.a : -anchor.a };   /* v98.1448 · the bow picture is not symmetric (string on its left): mirrored = turned, so the string stays toward the archer · SW was drawn back to front */
     return { group: g, src: rev(src), body, grip: ok(grip) ? grip : null, flip, anchor };
   }
   /* the weapon OVER the body, clipped to the grip layer (drawn into a scratch canvas, then 'destination-in' the grip picture) */
