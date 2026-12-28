@@ -460,8 +460,16 @@
   }
   /* after the hero ends the turn: run the AI units' turns in CT order until the hero is up again. Returns the steps (type 'turn' marks each unit's start) */
   const spent = u => !!(u && u.mystery && (u._rev || (u.hp <= 1 && u.hp < u.maxHp)));
+  /* v98.1720 · what the SCREEN shows of a fight. The rules settle a whole round before its first picture moves, so every step carries `after` = the look of the field once that step has happened;
+     the battle page shows the old look until the blow lands, then the look of that step — never the result of a blow that has not fallen yet (js/town-battle.js cover / reveal). */
+  const LOOK = ['hp', 'maxHp', 'name', 'el', 'stun', 'stunBy', 'slowed', 'guard', 'marks', 'evade', 'counter', 'perch', 'climb', 'mirror', 'focus', 'ambush', 'stamina'];
+  const lookOf = u => { const o = { sts: u.sts && { ...u.sts } }; for (const k of LOOK) o[k] = u[k]; return o };
+  const look = st => ({ units: new Map(st.units.map(u => [u, lookOf(u)])), tiles: st.tiles && Object.fromEntries(Object.entries(st.tiles).map(([k, t]) => [k, { ...t }])), log: st.log.slice(-6), outcome: st.outcome });
+  function stepList(st) {
+    const a = []; Object.defineProperty(a, 'push', { value(...x) { for (const s of x) if (s && !s.after) Object.defineProperty(s, 'after', { value: look(st) }); return Array.prototype.push.apply(a, x) } }); return a;
+  }
   function runCT(st) {
-    const steps = [];
+    const steps = stepList(st);
     for (let guard = 0; guard < 300 && !st.outcome; guard++) {
       const list = st.units.filter(alive), g = new Map(list.map(u => [u, u.ct || 0])), u = pickNext(list, g);
       for (const x of list) x.ct = g.get(x); if (u !== hero(st)) u.ct -= 100; st.active = u;   // the hero pays when his turn ends
@@ -536,7 +544,7 @@
   function aiAct(st, u) { const s = stepClear(st, u); if (!s) return aiAct0(st, u); const m = u.move; u.move = 0; try { return [s, ...aiAct0(st, u)] } finally { u.move = m } }
   function aiAct0(st, u) { if (!u?.slowed) return aiActCore(st, u); const m = u.move; u.move = Math.max(1, m - 2); u.slowed = 0; try { return aiActCore(st, u) } finally { u.move = m } }
   function aiActCore(st, u) {
-    const steps = [], opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
+    const steps = stepList(st), opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
     if (u.stun) { u.stunBy = null; u.stun = 0; steps.push({ unit: u, type: 'stun' }); return steps }
     if (u.side === 'hero' && st.rules?.busy?.(st, u)) { steps.push({ unit: u, type: 'hold' }); return steps }   /* v98.1639 · turning a winch (js/set-pieces.js sc.chain) */
     if (u.side === 'monster' && (u.hold || u.stay) && guardPost(st, u, steps)) return steps;   /* v98.1554 */
@@ -610,7 +618,7 @@
        กลืนกิน: bites the weakest foe within 3 and feeds on it (heals 60 % of the damage, weakens) · หนวดกวาด: everyone within 3 cells (its reach), poison · เสียงเรียกหิว: a fallen สัตว์ทมิฬ gets up at half health (no fallen one → it devours instead) */
     if (u.kind === 'hunger') {
       const k = (Math.floor(u.bossT / 3) - 1) % 3, fallen = st.units.filter(f => f.side === 'monster' && f.kind === 'murk' && f.hp <= 0 && !st.units.some(o => alive(o) && o.u === f.u && o.v === f.v));
-      if (k === 2 && fallen.length) { const f = fallen[0]; f.hp = Math.max(1, Math.round(f.maxHp * .5)); f.shown = f.hp; f.deadAt = 0; f.pose = 'idle'; f.stun = 0; f.revived = (f.revived | 0) + 1;
+      if (k === 2 && fallen.length) { const f = fallen[0]; f.hp = Math.max(1, Math.round(f.maxHp * .5)); f.stun = 0; f.revived = (f.revived | 0) + 1;
         st.log.push(u.name + ' ใช้ เสียงเรียกหิว — ' + f.name + ' ลุกขึ้นอีกครั้ง'); steps.push({ unit: u, type: 'bossSkill', name: 'เสียงเรียกหิว', fx: 'dark', hits: [], revive: [f] }); return true }
       if (k === 1) { const sw = opp.filter(o => dist(o, u) <= 3); if (sw.length) return hitAll(sw, () => .55, 'หนวดกวาด', 'dark', o => inflict(st, o, 'poison', .45)) }
       const t = opp.filter(o => dist(o, u) <= 3).sort((a, b) => a.hp - b.hp)[0];
@@ -785,7 +793,7 @@
   }
   function setOrder(st, id, order) { const a = st.units.find(u => u.id === id && u.side === 'hero' && u !== hero(st)); if (a && ['charge', 'follow', 'guard'].includes(order)) a.order = order; return a }
   /* companions act at the end of the player phase (before endTurn) */
-  function alliesTurn(st) { const steps = []; if (st.outcome || st.turn !== 'hero') return steps; for (const a of allies(st)) { if (!alive(a)) continue; steps.push(...aiAct(st, a)); if (st.outcome) break } return steps }
+  function alliesTurn(st) { const steps = stepList(st); if (st.outcome || st.turn !== 'hero') return steps; for (const a of allies(st)) { if (!alive(a)) continue; steps.push(...aiAct(st, a)); if (st.outcome) break } return steps }
   /* ---------- v98.58 · evolution (วิวัฒน์) — a monster that carries `u.evo` (the next form, built by the host from its monster table) may evolve
      in the middle of the fight. The odds and triggers are HIDDEN from the player: a little each round from round 2 · wounded (≤ 50 % HP) ·
      packmates already fallen · the hero close to death. Once per monster, never a boss, at most 2 per battle. The change eats that monster's turn.
@@ -830,7 +838,7 @@
   }
   /* the enemy phase: every living monster acts in turn, then the player phase starts. Returns the steps (for animation). */
   function monsterTurn(st) {
-    const steps = [];
+    const steps = stepList(st);
     if (st.outcome || st.turn !== 'monster') return steps;
     evoEventPick(st);
     for (const m of monsters(st)) { if (!alive(m) || spent(m)) continue; if (st.evoEventTarget === m.id && m.evo && !m.evolved) { st.evoEventTarget = null; st.evoEventDone = true; st.cur = m; evolveNow(st, m, steps); continue } if (m.sts && tickStatus(st, m, steps)) { steps.push({ unit: m, type: 'sleep' }); continue } if (!alive(m) || st.outcome) { if (st.outcome) break; continue } st.cur = m; if (evolveCheck(st, m, steps)) continue; steps.push(...aiAct(st, m)); letGo(m); if (st.outcome) break }
@@ -1297,6 +1305,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

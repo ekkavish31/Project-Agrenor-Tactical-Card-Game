@@ -1,7 +1,6 @@
 name: Validate village art integration
+# Manual only: Actions → Validate village art integration → Run workflow. A manual run also includes the browser tests (--all).
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

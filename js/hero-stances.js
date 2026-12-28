@@ -247,5 +247,5 @@
     const src = villageFile(pose, base.toLowerCase(), look), im = pic(src); if (!ok(im)) return null;
     return { src: rev(src), flipImage: !!MIR[dir], pose };
   }
-  root.HeroStances = { palmOf, ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(femaleReadyFiles(), actionFiles(), villageFiles(), extraFiles(), gazeFiles, femaleBattleFiles(), villageFiles('female')), waiting, extra, overlay, stanceFiles: () => files().concat(femaleReadyFiles()), actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles(root.HeroVariant?.get?.()).forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
+  root.HeroStances = { FISTS, palmOf, ART_REV, castFocus, BASE, GROUP, ANCHOR, ACTION, ACT_ANCHOR, groupOf, files: () => files().concat(femaleReadyFiles(), actionFiles(), villageFiles(), extraFiles(), gazeFiles, femaleBattleFiles(), villageFiles('female')), waiting, extra, overlay, stanceFiles: () => files().concat(femaleReadyFiles()), actionFiles, villageFiles, VILLAGE, preload: () => { preload(); preloadActions() }, preloadVillage: () => villageFiles(root.HeroVariant?.get?.()).forEach(pic), pick, action, villageIdle, drawUnder, drawOver, breath };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
