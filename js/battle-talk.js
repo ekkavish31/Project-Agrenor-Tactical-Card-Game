@@ -68,7 +68,7 @@
 /* v98.1141 · a full-body speaker (Mip · v98.1723 painted) stands ON the text box instead of sinking behind it: lifted by the box height (--bt-box-h, measured in JS) and no bigger than 34 % of the screen height */
 /* v98.1409 · Mip's portrait doubled (creator 4 Dec: too small) — 68 % of the screen height instead of 34 % · v98.1646 · −30 % (creator 25 Dec: the 256-px picture broke up) → 47.6 % */
 #btTalk .bt-pic:has(img.mip){bottom:calc(var(--bt-box-h,150px) + .9vw - 4vh);height:min(80vh,760px)}
-#btTalk .bt-pic img.mip{width:min(100%,47.6vh);aspect-ratio:1/1}
+#btTalk .bt-pic img.mip{width:min(100%,47.6vh);aspect-ratio:1/1}#btTalk .bt-pic img.mip.big{width:66vh;max-width:none;max-height:none}
 #btTalk .bt-pic .bt-icon{font-size:min(18vh,150px);filter:drop-shadow(0 6px 10px #000c);margin-bottom:10%}
 #btTalk .bt-pic.dim{filter:brightness(.45) saturate(.7)}
 #btTalk .bt-pic img.fit{position:absolute;left:0;right:0;margin:0 auto;width:auto;max-width:none;max-height:none;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
@@ -114,7 +114,7 @@ body:has(#btTalk) #fbCoach{visibility:hidden}
           p = document.createElement('div'); p.className = 'bt-pic ' + side + ' in'; pics.set(w + side, p); slots[side] = p; row.append(p);
         }
         const src = portrait(w, l.pose || l.emo);
-        if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ window.PortraitScale?.apply(im, src); /* v98.1646 */ im.classList.toggle('mip', w === 'mip'); p.replaceChildren(im) }
+        if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { if (!im.dataset.fb) { im.dataset.fb = 1; im.src = src.replace(/-[a-z]+\.webp$/, /portraits\/mom-/.test(src) ? '-calm.webp' : '-neutral.webp') } else if (!im.dataset.fb2) { im.dataset.fb2 = 1; im.src = src.replace(/-[a-z]+\.webp$/, '-surprised.webp') } else im.remove() }; im.src = src; if (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((w === 'mom' ? 'right' : 'left') === (side === 'L' ? 'left' : 'right'))) im.style.transform = 'scaleX(-1)'; /* v98.593 · portraits face the other speaker (painted facing left by default) */ window.PortraitScale?.apply(im, src); /* v98.1646 */ im.classList.toggle('mip', w === 'mip'); im.classList.toggle('big', /mip-(dark|waver)/.test(src)); p.replaceChildren(im) }
         else p.innerHTML = '<span class="bt-icon">' + (bossKind(w) ? (BOSS_ID[bossKind(w)]?.[1] || '👁') : (ICONS[w] || '💬')) + '</span>';
         p.classList.remove('dim'); if (l.shake) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake') }
         setTimeout(() => p.classList.remove('in'), 340);

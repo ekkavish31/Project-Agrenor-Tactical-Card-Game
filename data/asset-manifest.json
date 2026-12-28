@@ -102857,7 +102857,7 @@
     512,
     512
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1723",
    "transparent": true,
    "pivot": [
     0.5,
@@ -102871,33 +102871,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "idle",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6781,
+   "barHeight": 0.8972,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      512,
-      512
+      640,
+      640
      ]
     ],
     "timings": [
@@ -102914,33 +102914,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "walk",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6781,
+   "barHeight": 0.8972,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
       0,
-      512,
-      512
+      640,
+      640
      ]
     ],
     "timings": [
@@ -102957,33 +102957,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "windup",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6781,
+   "barHeight": 0.8972,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
+      640,
       0,
-      512,
-      512
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103000,33 +103000,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "strike",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6781,
+   "barHeight": 0.8972,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1280,
       0,
-      512,
-      512
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103043,33 +103043,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "cast",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6781,
+   "barHeight": 0.8972,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
+      1280,
       0,
-      512,
-      512
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103086,33 +103086,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "SE",
    "pose": "hit",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6781,
+   "barHeight": 0.8972,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
+      1920,
       0,
-      0,
-      512,
-      512
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103132,7 +103132,7 @@
     512,
     512
    ],
-   "artRevision": "v98.1693",
+   "artRevision": "v98.1723",
    "transparent": true,
    "pivot": [
     0.5,
@@ -103146,33 +103146,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "idle",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6719,
+   "barHeight": 0.908,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      512,
-      512,
-      512
+      640,
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103189,33 +103189,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "walk",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6719,
+   "barHeight": 0.908,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
       0,
-      512,
-      512,
-      512
+      640,
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103232,33 +103232,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "windup",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6719,
+   "barHeight": 0.908,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      512,
-      512,
-      512,
-      512
+      640,
+      640,
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103275,33 +103275,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "strike",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6719,
+   "barHeight": 0.908,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
-      512,
-      512,
-      512
+      1280,
+      640,
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103318,33 +103318,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "cast",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6719,
+   "barHeight": 0.908,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      1024,
-      512,
-      512,
-      512
+      1280,
+      640,
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103361,33 +103361,33 @@
    "subject": "Mip ร่างทมิฬ",
    "status": "final",
    "size": [
-    1536,
-    1024
+    2560,
+    1280
    ],
-   "artRevision": "v98.1696",
+   "artRevision": "v98.1723",
    "enemy": "mipDark",
    "view": "NE",
    "pose": "hit",
    "frameSize": [
-    512,
-    512
+    640,
+    640
    ],
    "transparent": true,
    "pivot": [
     0.5,
     0.95
    ],
-   "barHeight": 0.6719,
+   "barHeight": 0.908,
    "animation": {
-    "columns": 3,
+    "columns": 4,
     "rows": 2,
     "frames": 1,
     "regions": [
      [
-      0,
-      512,
-      512,
-      512
+      1920,
+      640,
+      640,
+      640
      ]
     ],
     "timings": [
@@ -103407,7 +103407,7 @@
     512,
     512
    ],
-   "artRevision": "v98.1693"
+   "artRevision": "v98.1723"
   },
   {
    "id": "enemy-stoneScorpion",

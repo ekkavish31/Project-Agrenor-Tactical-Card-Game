@@ -143,6 +143,7 @@
   .cs-actor .art>img.fit{position:absolute;left:0;right:0;margin:0 auto;width:auto;max-width:none;max-height:none;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
   /* v98.1723 · Mip is small: the whole body stands on the text box, not cut at the waist like the people */
   .cs-actor .art>img.mip{width:min(100%,47.6vh);aspect-ratio:1/1;margin-bottom:max(9vh,calc(20vh - 4vh));}
+  .cs-actor .art>img.mip.big{width:66vh;max-width:none;max-height:none;margin-bottom:max(8vh,calc(19vh - 4vh))}   /* v98.1723 · the shadow form is a big beast */
   .cs-actor .art{position:relative;height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;animation:csBreath 3.6s ease-in-out infinite}
   .cs-actor.L .art>canvas,.cs-actor .art>img[data-flip="1"]{transform:scaleX(-1)}
   .cs-actor .art>img,.cs-actor .art>canvas{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 2px rgba(0,0,0,.6)) drop-shadow(0 18px 28px rgba(0,0,0,.55))}
@@ -201,6 +202,7 @@
     if (P) {
       const f = Array.isArray(P[1]) ? (P[1].includes(face) ? face : 'neutral') : (P[1][face] || P[1].neutral), src = portraitFile(P[0], f);
       if (!cur.el || cur.el.tagName !== 'IMG') { art.innerHTML = ''; cur.el = new Image(); cur.el.alt = ''; cur.el.classList.toggle('mip', who === 'mip'); art.append(cur.el) }
+      cur.el.classList.toggle('big', who === 'mip' && /^(dark|waver)$/.test(f));
       if (!cur.el.src.endsWith(src)) { cur.el.style.opacity = '0'; cur.el.onload = () => { cur.el.style.transition = 'opacity .18s'; cur.el.style.opacity = '1' }; cur.el.src = src; if (cur.el.complete && cur.el.naturalWidth) cur.el.onload() }   /* v98.336 · the picture fades in once loaded (no empty stage with an emote floating over it) */
       cur.el.dataset.flip = (window.PortraitFacing ? PortraitFacing.flip(src, side) : ((FACING[P[0]] || 'left') === (side === 'L' ? 'left' : 'right'))) ? '1' : '0';   /* v98.595 · the face direction of EACH picture (js/portrait-facing.js) decides the mirror, not one guess per character */
       window.PortraitScale?.apply(cur.el, src);   /* v98.1646 · both speakers stand at their battle heights (js/portrait-scale.js) */
