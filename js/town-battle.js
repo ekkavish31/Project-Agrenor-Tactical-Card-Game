@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1717';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1722';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -63,6 +63,7 @@
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
     soldier: { name: 'ทหารหลวง', hp: 36, iq: 2, move: 3, atk: 9, scale: 1, fx: 'sword', img: 'soldier', shove: true, el: 'earth' },
     nulethSoldier: { name: 'ทหารลาดตระเวนนูเลท', hp: 34, iq: 2, move: 4, atk: 9, scale: 1, fx: 'sword', img: 'nulethSoldier', spritePortrait: true, shove: true, el: 'water' },
+    fakeCaptain: { name: 'กัปตันปลอม', hp: 34, iq: 2, move: 3, atk: 8, scale: 1, fx: 'sword', img: 'fakeCaptain', spritePortrait: true, shove: true, el: 'earth' },   /* v98.1722 · a rogue in a stolen officer's coat (boss of a roadside dungeon that is not built yet, docs/TODO.md) · numbers are the bandit's until the creator gives his own */
     /* v98.1318 · สัตว์ทมิฬ (Canon: beasts touched by รอยทมิฬ — smoke-dark eyes, hungrier, not evil): infected forms of beasts the land already has.
        Stand-ins: the beast's own picture tinted dusky violet until each has its own art. More of them where the infection is strong (js/world-map.js blightFoe). */
     blightWolf: { name: 'หมาป่าทมิฬ', hp: 30, iq: 1, move: 4, atk: 9, scale: .92, fx: 'knife', img: 'blightWolf', spritePortrait: true, el: 'dark' },
@@ -2716,6 +2717,7 @@
     golem: { 'se-windup': [[.67, .76], [.37, .48]], 'se-strike': [[.69, .64], [.63, .76]], 'ne-windup': [[.66, .62], [.63, .45]], 'ne-strike': [[.67, .48], [.64, .74]] },   /* the fist that strikes */
     soldier: { 'se-windup': [[0.554, 0.135]], 'se-strike': [[0.862, 0.846]], 'ne-windup': [[0.524, 0.041]], 'ne-strike': [[0.965, 0.254]] },   /* tip of the sword · the shield on the rear blow */
     nulethSoldier: { 'se-windup': [[0.562, 0.1]], 'se-strike': [[0.903, 0.827]], 'ne-windup': [[0.534, 0.091]], 'ne-strike': [[0.918, 0.32]] },   /* tip of the sword · the shield on the rear blow */
+    fakeCaptain: { 'se-windup': [[0.434, 0.112]], 'se-strike': [[0.984, 0.791]], 'ne-windup': [[0.574, 0.074]], 'ne-strike': [[0.984, 0.706]] },   /* tip of the sword */
     kobold: { 'se-windup': [[.86, .58], [.38, .28]], 'se-strike': [[.83, .82], [.40, .46]], 'ne-windup': [[.86, .52], [.38, .30]], 'ne-strike': [[.85, .58], [.74, .40]] },   /* head of the pick */
     snowKobold: { 'se-windup': [[.92, .56], [.30, .15]], 'se-strike': [[.30, .15], [.90, .47]], 'ne-windup': [[.90, .50], [.60, .07]], 'ne-strike': [[.60, .07], [.89, .38]] },
     iceStag: { se: [[.83, .44]], ne: [[.81, .43]], 'se-strike': [[.69, .825]], 'ne-strike': [[.73, .63]] }, gladeStag: { se: [[.92, .43]], ne: [[.88, .43]], 'se-strike': [[.72, .55]], 'ne-strike': [[.68, .37]] },   /* muzzle · one still picture per side and the blow */
