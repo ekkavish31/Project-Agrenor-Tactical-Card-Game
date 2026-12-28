@@ -462,7 +462,7 @@
   const spent = u => !!(u && u.mystery && (u._rev || (u.hp <= 1 && u.hp < u.maxHp)));
   /* v98.1720 · what the SCREEN shows of a fight. The rules settle a whole round before its first picture moves, so every step carries `after` = the look of the field once that step has happened;
      the battle page shows the old look until the blow lands, then the look of that step — never the result of a blow that has not fallen yet (js/town-battle.js cover / reveal). */
-  const LOOK = ['hp', 'maxHp', 'name', 'el', 'stun', 'stunBy', 'slowed', 'guard', 'marks', 'evade', 'counter', 'perch', 'climb', 'mirror', 'focus', 'ambush', 'stamina'];
+  const LOOK = ['hp', 'maxHp', 'name', 'el', 'stun', 'stunBy', 'slowed', 'guard', 'marks', 'evade', 'counter', 'perch', 'climb', 'mirror', 'focus', 'ambush', 'stamina', 'bossT'];
   const lookOf = u => { const o = { sts: u.sts && { ...u.sts } }; for (const k of LOOK) o[k] = u[k]; return o };
   const look = st => ({ units: new Map(st.units.map(u => [u, lookOf(u)])), tiles: st.tiles && Object.fromEntries(Object.entries(st.tiles).map(([k, t]) => [k, { ...t }])), log: st.log.slice(-6), outcome: st.outcome });
   function stepList(st) {
@@ -616,27 +616,40 @@
       st.log.push(u.name + ' ใช้ ' + name + ' (' + hits.map(h => h.target.name + ' −' + h.damage).join(', ') + ')'); steps.push({ unit: u, type: 'bossSkill', name, fx, hits }); checkOutcome(st); return true };
     /* v98.489 · ก้อนหิว (boss of the Deepcairn mine · docs/lore/MAIN-STORY-CANON.md A4): it only hungers. Three specials in turn, each announced the turn before —
        กลืนกิน: bites the weakest foe within 3 and feeds on it (heals 60 % of the damage, weakens) · หนวดกวาด: everyone within 3 cells (its reach), poison · เสียงเรียกหิว: a fallen สัตว์ทมิฬ gets up at half health (no fallen one → it devours instead) */
-    if (u.kind === 'hunger') {
-      const k = (Math.floor(u.bossT / 3) - 1) % 3, fallen = st.units.filter(f => f.side === 'monster' && f.kind === 'murk' && f.hp <= 0 && !st.units.some(o => alive(o) && o.u === f.u && o.v === f.v));
-      if (k === 2 && fallen.length) { const f = fallen[0]; f.hp = Math.max(1, Math.round(f.maxHp * .5)); f.stun = 0; f.revived = (f.revived | 0) + 1;
-        st.log.push(u.name + ' ใช้ เสียงเรียกหิว — ' + f.name + ' ลุกขึ้นอีกครั้ง'); steps.push({ unit: u, type: 'bossSkill', name: 'เสียงเรียกหิว', fx: 'dark', hits: [], revive: [f] }); return true }
-      if (k === 1) { const sw = opp.filter(o => dist(o, u) <= 3); if (sw.length) return hitAll(sw, () => .55, 'หนวดกวาด', 'dark', o => inflict(st, o, 'poison', .45)) }
-      const t = opp.filter(o => dist(o, u) <= 3).sort((a, b) => a.hp - b.hp)[0];
-      if (t) { u.face = faceOf(u, t); let fed = 0; const ok = hitAll([t], () => .9, 'กลืนกิน', 'dark', (o, r) => { fed += Math.round((r.damage || 0) * .6); inflict(st, o, 'weak', .6) });
-        if (ok && fed > 0) { u.hp = Math.min(u.maxHp, u.hp + fed); const last = steps[steps.length - 1]; if (last) last.heal = fed; st.log.push(u.name + ' ดูดกลืนพลังชีวิต +' + fed) } return ok }
-    }
     /* v98.511 · มังกรดำจ้าววิญญาณ (Byrexael-Cean · docs/DRAGON-BYREXAEL-TH.md): ลมหายใจไฟดำ (3 ตัวใกล้สุดในระยะ 4 · ไหม้) · เสียงคร่ำครวญของวิญญาณ (ทุกคนในระยะ 6 · ใบ้/อ่อนแรง) · หางฟาด (ใกล้ตัว) */
-    if (u.kind === 'byrexael') {
-      const k = (Math.floor(u.bossT / 3) - 1) % 3;
-      if (k === 0) { const sw = opp.filter(o => dist(o, u) <= 4).sort((a, b) => dist(a, u) - dist(b, u)).slice(0, 3); if (sw.length) { u.face = faceOf(u, sw[0]); return hitAll(sw, () => .85, 'ลมหายใจไฟดำ', 'fire', o => inflict(st, o, 'burn', .75)) } }
-      if (k === 1) { const sw = opp.filter(o => dist(o, u) <= 6); if (sw.length) return hitAll(sw, () => .3, 'เสียงคร่ำครวญของวิญญาณ', 'dark', o => { inflict(st, o, 'silence', .7); inflict(st, o, 'weak', .5) }) }
-      const near = opp.filter(o => dist(o, u) <= 2); if (near.length) return hitAll(near, () => .75, 'หางฟาด', 'blunt');
+    const P = bossPlan(st, u, u.bossT), H = P && P.hits; if (!P) return false;
+    if (P.id === 'call') { const f = P.fallen; f.hp = Math.max(1, Math.round(f.maxHp * .5)); f.stun = 0; f.revived = (f.revived | 0) + 1;
+      st.log.push(u.name + ' ใช้ เสียงเรียกหิว — ' + f.name + ' ลุกขึ้นอีกครั้ง'); steps.push({ unit: u, type: 'bossSkill', name: P.name, fx: 'dark', hits: [], revive: [f] }); return true }
+    if (!H.length) return false; if (P.turn) u.face = faceOf(u, P.turn);
+    if (P.id === 'sweep') return hitAll(H, () => .55, P.name, 'dark', o => inflict(st, o, 'poison', .45));
+    if (P.id === 'devour') { let fed = 0; const ok = hitAll(H, () => .9, P.name, 'dark', (o, r) => { fed += Math.round((r.damage || 0) * .6); inflict(st, o, 'weak', .6) });
+      if (ok && fed > 0) { u.hp = Math.min(u.maxHp, u.hp + fed); const last = steps[steps.length - 1]; if (last) last.heal = fed; st.log.push(u.name + ' ดูดกลืนพลังชีวิต +' + fed) } return ok }
+    if (P.id === 'breath') return hitAll(H, () => .85, P.name, 'fire', o => inflict(st, o, 'burn', .75));
+    if (P.id === 'wail') return hitAll(H, () => .3, P.name, 'dark', o => { inflict(st, o, 'silence', .7); inflict(st, o, 'weak', .5) });
+    if (P.id === 'tail') return hitAll(H, () => .75, P.name, 'blunt');
+    if (P.id === 'blizzard') return hitAll(H, () => .55, P.name, 'ice', o => inflict(st, o, 'freeze', .5));
+    if (P.id === 'rock') return hitAll(H, o => .9 * (1 + .15 * Math.min(4, gap(st, u, o))), P.name, 'earth');
+    return hitAll(H, o => .6 * (gap(st, u, o) >= 1 ? 1.3 : 1), P.name, 'earth');
+  }
+  /* v98.1734 · WHAT THE GREAT SKILL WILL BE and whom it takes, for everyone where he stands now. bossTurn() plays exactly this, and js/battle-danger.js shows it on the ground the turn before.
+     → { id, name, hits, turn (the one it faces) } · T = the boss's own turn number (every third one is a great skill) */
+  function bossPlan(st, u, T) {
+    const opp = opponents(st, u), k = (Math.floor(T / 3) - 1) % 3, within = r => opp.filter(o => dist(o, u) <= r), weakest = r => within(r).sort((a, b) => a.hp - b.hp)[0], P = (id, name, hits, turn) => ({ id, name, hits, turn });
+    if (u.kind === 'hunger') {
+      const fallen = k === 2 && st.units.find(f => f.side === 'monster' && f.kind === 'murk' && f.hp <= 0 && !st.units.some(o => alive(o) && o.u === f.u && o.v === f.v));
+      if (fallen) return { ...P('call', 'เสียงเรียกหิว', []), fallen };
+      if (k === 1) { const sw = within(3); if (sw.length) return P('sweep', 'หนวดกวาด', sw) }
+      const t = weakest(3); if (t) return P('devour', 'กลืนกิน', [t], t);
     }
-    if (u.kind === 'frostQueen') { const t = opp.filter(o => dist(o, u) <= 3).sort((a, b) => a.hp - b.hp)[0]; if (t) { u.face = faceOf(u, t); return hitAll(opp.filter(o => dist(o, t) <= 1), () => .55, 'พายุน้ำแข็ง', 'ice', o => inflict(st, o, 'freeze', .5)) } }
+    if (u.kind === 'byrexael') {
+      if (k === 0) { const sw = within(4).sort((a, b) => dist(a, u) - dist(b, u)).slice(0, 3); if (sw.length) return P('breath', 'ลมหายใจไฟดำ', sw, sw[0]) }
+      if (k === 1) { const sw = within(6); if (sw.length) return P('wail', 'เสียงคร่ำครวญของวิญญาณ', sw) }
+      const near = within(2); if (near.length) return P('tail', 'หางฟาด', near);
+    }
+    if (u.kind === 'frostQueen') { const t = weakest(3); if (t) return P('blizzard', 'พายุน้ำแข็ง', opp.filter(o => dist(o, t) <= 1), t) }
     const low = opp.filter(o => dist(o, u) <= 4 && gap(st, u, o) >= 1).sort((a, b) => gap(st, u, b) - gap(st, u, a))[0];
-    if (low) { u.face = faceOf(u, low); return hitAll([low], o => .9 * (1 + .15 * Math.min(4, gap(st, u, o))), 'ขว้างหินจากที่สูง', 'earth') }
-    const near = opp.filter(o => dist(o, u) <= 2); if (near.length) return hitAll(near, o => .6 * (gap(st, u, o) >= 1 ? 1.3 : 1), 'ทุบพื้น', 'earth');
-    return false;
+    if (low) return P('rock', 'ขว้างหินจากที่สูง', [low], low);
+    return P('slam', 'ทุบพื้น', within(2));
   }
   /* ---------- v97.01 · monster tactics by intelligence (u.iq): 0 brute (nearest foe) · 1 hunts the weak and finishes kills · 2 goes for supports,
      the hero when he is low, focuses wounded foes, keeps out of crossfire, ranged units kite, flees when almost dead · 3 also protects its own
@@ -1305,6 +1318,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
