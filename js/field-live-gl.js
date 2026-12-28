@@ -9,16 +9,17 @@ import { makeQuality } from './town3d/quality.js';
 import { farModels } from './town3d/far-models.js?v=v98.1729';
 import { gpuClock } from './town3d/gpu-clock.js';
 import { nature, shiftOf } from './field-live-air.js';
+import { skyOf, SIDE } from './field-grand.js?v=v98.1736';
 export function live(X) {
-  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT } = X, L = window.FieldLive;
+  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP } = X, SKY = T.grand ? skyOf(THREE, T.grand) : null, L = window.FieldLive;
   const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;
-  root.rotation.y = 0; const ALIVE = !!window.Weather?.on && T.light !== 'mine', wood = []; const CD = { value: new THREE.Vector2(.7, .7) }, FAR = { value: 0 };
+  root.rotation.y = 0; const ALIVE = !!window.Weather?.on && T.light !== 'mine', wood = []; const CD = { value: SIDE.value = new THREE.Vector2(.7, .7) }, FAR = { value: 0 };
   RR.shadowMap.autoUpdate = false; RR.shadowMap.needsUpdate = true; RR.autoClear = false;
 
   /* the land goes on to where the haze closes it */
   { const mat = land.children.find(o => o.userData.ids && o.isMesh).material, A = (R + OUT + .5) * CELL, far = 120, st = [A - .6, A + 1.5, A + 4, A + 8, A + 14, A + 24, A + 42, far], p = [], n = [], ix = [], seg = 96;
     const sq = a => { const x = Math.cos(a), z = Math.sin(a), m = Math.max(Math.abs(x), Math.abs(z)); return [x / m, z / m] };
-    st.forEach((d, j) => { for (let i = 0; i <= seg; i++) { const [x, z] = sq((i + .5) / seg * Math.PI * 2), y = j === 0 ? -.12 : j < 2 ? 0 : Math.sin(x * d * .11 + 1) * Math.cos(z * d * .09) * Math.min(1.6, (d - A) * .06); p.push(x * d, y, z * d); n.push(0, 1, 0) } });
+    st.forEach((d, j) => { for (let i = 0; i <= seg; i++) { const [x, z] = sq((i + .5) / seg * Math.PI * 2), y = j === 0 ? -.12 : j < 2 ? 0 : Math.sin(x * d * .11 + 1) * Math.cos(z * d * .09) * Math.min(1.6, (d - A) * .06); const X1 = x * d, Z1 = z * d; p.push(X1, OUTER ? OUTER(X1, Z1, y, Math.max(Math.abs(X1), Math.abs(Z1)) - EDGE) : y, Z1); n.push(0, 1, 0) } });
     for (let j = 0; j < st.length - 1; j++) for (let i = 0; i < seg; i++) { const a = j * (seg + 1) + i, b = a + seg + 1; ix.push(a, a + 1, b, b, a + 1, b + 1) }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; root.add(m) }
 
@@ -34,27 +35,27 @@ export function live(X) {
         #endif
         vFoot=(modelMatrix*o).xz;}`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFoot;uniform vec2 camSide;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<smoothstep(${(EDGE * .25).toFixed(2)},${(EDGE * .72).toFixed(2)},dot(vFoot,camSide)))discard;`) };
+        if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<smoothstep(${(EDGE * (SKY ? .50 : .25)).toFixed(2)},${(EDGE * .72).toFixed(2)},dot(vFoot,camSide)))discard;`) };
     q.customProgramCacheKey = () => key + '|camside'; q.userData = m.userData; faded.set(m, q); return q }
   for (const t of things) { t.o.visible = true; if (t.far) t.o.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material) }) }
 
   /* a wood round the field, so that the low view does not look out on an empty plain */
   const set = TREES[T.far]; if (set?.length) { const { rr, reseed, pick } = PR; reseed(707); const at = new Map(), all = [];
-    for (let k = 0; k < 900 && all.length < 120; k++) { const a = rr(0, Math.PI * 2), d = EDGE + 8 + Math.pow(rr(0, 1), 1.5) * 46, x = Math.cos(a) * d * 1.15, z = Math.sin(a) * d * 1.15; if (Math.max(Math.abs(x), Math.abs(z)) < EDGE + 7.5 || all.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.4)) continue; const cu = Math.round(x / CELL), cv = Math.round(z / CELL); if (T.path?.(cu, cv)) continue; all.push([x, z]); const [m, s] = pick(set); wood.push({ x, z, y: 0, s, model: m }); (at.get(m) || at.set(m, []).get(m)).push([x, z, s * rr(.8, 1.2), rr(0, 6.3)]) }
+    for (let k = 0; k < 900 && all.length < 120; k++) { const a = rr(0, Math.PI * 2), d = EDGE + 8 + Math.pow(rr(0, 1), 1.5) * 46, x = Math.cos(a) * d * 1.15, z = Math.sin(a) * d * 1.15; if (Math.max(Math.abs(x), Math.abs(z)) < EDGE + 7.5 || all.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.4)) continue; const cu = Math.round(x / CELL), cv = Math.round(z / CELL); if (T.path?.(cu, cv) || KEEP && !KEEP(x, z, Math.max(Math.abs(x), Math.abs(z)) - EDGE)) continue; all.push([x, z]); const [m, s] = pick(set); wood.push({ x, z, y: 0, s, model: m }); (at.get(m) || at.set(m, []).get(m)).push([x, z, s * rr(.8, 1.2), rr(0, 6.3)]) }
     // v98.1719 · in eighths of the ring, near and far apart: what lies behind the camera is not drawn, and what is far gets the lighter model (was all 120 trees in full, 1.4 million triangles, wherever one looked)
     const parts = []; for (const [name, list] of at) { const by = new Map(); for (const q of list) { const k = Math.floor((Math.atan2(q[1], q[0]) / Math.PI + 1) * 4) % 8 + (Math.hypot(q[0], q[1]) > EDGE + 22 ? 8 : 0); (by.get(k) || by.set(k, []).get(k)).push(q) } for (const l of by.values()) parts.push([name, l]) }
-    for (const [name, list] of parts) MODELS[name].traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(MODELS[name].matrixWorld).invert().multiply(o.matrixWorld), I = new THREE.InstancedMesh(o.geometry, fade(o.material), list.length); list.forEach(([x, z, s, r], i) => I.setMatrixAt(i, M.makeRotationY(r).scale(new THREE.Vector3(s, s, s)).setPosition(x, -.05, z).clone().multiply(inv))); I.castShadow = false; I.receiveShadow = false; I.computeBoundingSphere(); I.boundingSphere.radius += 2; root.add(I) }) }
+    for (const [name, list] of parts) MODELS[name].traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(MODELS[name].matrixWorld).invert().multiply(o.matrixWorld), I = new THREE.InstancedMesh(o.geometry, fade(o.material), list.length); list.forEach(([x, z, s, r], i) => I.setMatrixAt(i, M.makeRotationY(r).scale(new THREE.Vector3(s, s, s)).setPosition(x, OUTER ? OUTER(x, z, 0, Math.max(Math.abs(x), Math.abs(z)) - EDGE) - .05 : -.05, z).clone().multiply(inv))); I.castShadow = false; I.receiveShadow = false; I.computeBoundingSphere(); I.boundingSphere.radius += 2; root.add(I) }) }
 
   /* ---------- pictures ---------- */
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
   const [fin, lit] = [0, 1].map(() => new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, colorSpace: THREE.NoColorSpace }));   // the finished picture · the same with the light of a spell on it
   const lvl = (() => { const n = 2 * R + 3, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i - R - 1, v = j - R - 1; d.set([floorAt(u, v)[0], (inside(u, v) ? 1 : 0) + (isWet(X.at(u, v)) ? inside(u, v) ? 1 : .25 : 0), floorAt(u, v)[1], floorAt(u, v)[2]], (j * n + i) * 4) } const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return { t, n } })();
-  const haze = new THREE.Color(NIGHT ? T.beyond : T.haze || '#9b9a72').convertLinearToSRGB(), u = { src: { value: rt.texture }, dep: { value: rt.depthTexture }, fin: { value: fin.texture }, px: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(cam.near, cam.far) }, ppm: { value: 60 }, foc: { value: 0 }, field: { value: 14 }, fdist: { value: 20 }, soft: { value: 1 }, warm: { value: LIGHT.warm }, gain: { value: LIGHT.gain }, haze: { value: haze }, taps: { value: 44 }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() }, lvl: { value: lvl.t }, at: { value: new THREE.Vector4() }, box: { value: new THREE.Vector4() }, side: CD, mid: { value: new THREE.Vector3() }, pv: { value: new THREE.Matrix4() }, aT: { value: 0 }, aW: { value: 0 }, aWind: { value: new THREE.Vector2(1, 0) }, mask: { value: null }, sway: { value: 0 } };
+  const haze = new THREE.Color(NIGHT ? T.beyond : T.haze || '#9b9a72').convertLinearToSRGB(), u = { src: { value: rt.texture }, dep: { value: rt.depthTexture }, fin: { value: fin.texture }, px: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(cam.near, cam.far) }, ppm: { value: 60 }, foc: { value: 0 }, field: { value: 14 }, fdist: { value: 20 }, soft: { value: 1 }, warm: { value: LIGHT.warm }, gain: { value: LIGHT.gain }, haze: { value: haze }, taps: { value: 44 }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, fwd: { value: new THREE.Vector3() }, lvl: { value: lvl.t }, at: { value: new THREE.Vector4() }, box: { value: new THREE.Vector4() }, side: CD, mid: { value: new THREE.Vector3() }, pv: { value: new THREE.Matrix4() }, aT: { value: 0 }, aW: { value: 0 }, aWind: { value: new THREE.Vector2(1, 0) }, mask: { value: null }, sway: { value: 0 }, ...SKY?.uniforms };
   const HEAD = `varying vec2 v;uniform sampler2D src,dep,fin,lvl;uniform vec2 px,nf,side;uniform int taps;uniform float ppm,foc,field,fdist,soft,warm,gain;uniform vec3 haze,eye,fwd,mid;uniform mat4 inv;uniform vec4 at,box;
     float d(vec2 q){float r=texture2D(dep,q).r;return nf.x*nf.y/(nf.y-(nf.y-nf.x)*r);}
     vec3 place(vec2 q){vec4 a=inv*vec4(q*2.-1.,1.,1.);vec3 r=a.xyz/a.w-eye;return eye+r*(d(q)/dot(r,fwd));}`, WAVE = 'uniform mat4 pv;uniform float aT,aW;uniform vec2 aWind;' + shiftOf(ALIVE);
   const quad = (frag, blend) => { const s = new THREE.Scene(), m = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, transparent: !!blend, blending: THREE.NoBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: HEAD + frag }); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; s.add(q); return s }, PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const photo = quad(`
+  const photo = quad((SKY?.glsl || '') + `
     vec3 aces(vec3 c){c*=1.18/.6;mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=A*c;vec3 a=c*(c+.0245786)-.000090537,b=c*(.983729*c+.4329510)+.238081;return clamp(B*(a/b),0.,1.);}
     float coc(float z){return (.42*(1.-exp(-max(z-foc-field,0.)*.07))+.34*smoothstep(field*.72,field*1.5,foc-z))*ppm*soft;}
     vec3 pick(vec2 q,float l){vec3 s=textureLod(src,q,l).rgb;return vec3(s.r>=0.?min(s.r,5.):0.,s.g>=0.?min(s.g,5.):0.,s.b>=0.?min(s.b,5.):0.);}
@@ -65,7 +66,7 @@ export function live(X) {
       float far=1.-smoothstep(1.,6.,me);c*=mix(vec3(1.),vec3(.50,.39,.34),clamp(occ/9.,0.,1.)*.62*far);c*=mix(vec3(1.),vec3(.55,.47,.48),clamp(wide/11.,0.,1.)*.5*far);
       c=aces(c*gain);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));float l=dot(c,vec3(.2126,.7152,.0722));c*=mix(vec3(1.),mix(vec3(.97,.98,1.05),vec3(1.06,1.01,.92),smoothstep(.12,.72,l)),warm);
       c=mix(vec3(l),c,1.03);c=mix(c,sqrt(max(c,0.)),.05)*.97+vec3(.016,.013,.011);
-      vec3 w=place(v);float out1=max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)};c=mix(c,haze,smoothstep(9.,62.,out1)*.94);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
+      vec3 w=place(v);float out1=max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)};${SKY ? 'c=air(c,w,eye,out1,z);' : 'c=mix(c,haze,smoothstep(9.,62.,out1)*.94);'}gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
   /* above the floor of its own cell (or outside the field) */
   const cover = quad(WAVE + `void main(){vec3 w=place(shift(v));vec2 c=floor(w.xz/${CELL}+.5);vec4 q=texture2D(lvl,(c+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});float a=q.g>.5?smoothstep(.10,.19,abs(w.y-q.r-dot(q.ba,w.xz-c*${CELL}))):0.;if(a<.01)discard;gl_FragColor=vec4(texture2D(fin,v).rgb*a,a);}`, 1);
   /* at = foot of the fighter (xyz) + height of the body · box = its rectangle in the big picture */
@@ -110,7 +111,7 @@ export function live(X) {
       CD.value.set(B.near[0], B.near[1]).multiplyScalar(Math.min(1, Math.max(0, (80 - B.el * 57.3) / 12))); if (B.el > 1.35) CD.value.multiplyScalar(.0);
       u.inv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.pv.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.eye.value.fromArray(B.pos); u.fwd.value.fromArray(B.fwd); u.ppm.value = B.f / B.D * pr; u.fdist.value = B.D;
       /* the field's middle is the focus: from there to its far corner everything is sharp */
-      u.foc.value = -(B.pos[0] * B.fwd[0] + B.pos[1] * B.fwd[1] + B.pos[2] * B.fwd[2]); u.field.value = EDGE * 1.05 * Math.cos(B.el) + 1; u.soft.value = Math.min(1, Math.max(0, (60 - B.el * 57.3) / 20));
+      u.foc.value = -(B.pos[0] * B.fwd[0] + B.pos[1] * B.fwd[1] + B.pos[2] * B.fwd[2]); u.field.value = EDGE * 1.05 * Math.cos(B.el) + 1; u.soft.value = Math.min(1, Math.max(0, (60 - B.el * 57.3) / 20)) * (SKY ? .42 : 1);
       const went = ver0 === L.ver ? 0 : slide(); if (went > .6) movedAt = now;
       light = went > (light ? .6 : 2) && QT.mode !== 'high' && !IM.on; let to = rt; shown = fin;
       if (light) { const k = Math.sqrt(LIGHT_DOTS), a = Math.max(1, Math.round(w * k)), b = Math.max(1, Math.round(h * k)); to = smaller().rt; shown = small.fin; if (to.width !== a || to.height !== b) { to.setSize(a, b); shown.setSize(a, b) } u.px.value.set(1 / a, 1 / b); u.ppm.value *= k; u.taps.value = Math.round(u.taps.value * .6) }
