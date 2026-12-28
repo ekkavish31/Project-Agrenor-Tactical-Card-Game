@@ -11,7 +11,8 @@
       bowdraw: { srcs: [BASE + 'bowdraw.webp'] }, read: { srcs: [BASE + 'read.webp'] }
     }
   };
-  const available = { female: ['slash', 'thrust', 'slash2', 'thrust2'], kier: ['slash', 'thrust', 'slash2', 'thrust2'], bram: ['slash', 'slash2'], luna: ['thrust', 'thrust2'], mil: ['slash', 'thrust'] };
+  const available = { female: ['slash', 'thrust', 'slash2', 'thrust2'], kier: ['slash', 'thrust', 'slash2', 'thrust2'], bram: ['slash', 'slash2'], luna: ['thrust', 'thrust2'], mil: ['slash', 'thrust'],
+    sigrid: ['slash2'], nadia: ['thrust'], olwen: ['thrust2'], orla: ['thrust2'] };   /* v98.1720 · four pictures of their own (tools/cut-companion-attacks.py) */
   for (const [char, names] of Object.entries(available)) {
     const base = char === 'female' ? 'assets/characters/hero-female/attack/' : `assets/tactics/companion-attacks/${char}/`;
     SETS[char] = Object.fromEntries(names.map(name => [name, { srcs: sequence(base, name) }]));
@@ -26,6 +27,9 @@
   }
   const bramBase = 'assets/tactics/companion-attacks/bram/';
   for (const name of ['slash', 'slash2']) SETS.bram[name].backSrcs = sequence(bramBase, name + '-ne');
+  /* v98.1720 · seen from behind: their own four pictures. A set without them still uses the character's own rear wind-up / strike picture */
+  for (const [char, name] of Object.entries({ kier: 'slash', luna: 'thrust2', mil: 'thrust', sigrid: 'slash2', nadia: 'thrust', olwen: 'thrust2', orla: 'thrust2' }))
+    Object.assign(SETS[char][name], { backSrcs: sequence(`assets/tactics/companion-attacks/${char}/`, name + '-ne'), backKey: name + '-ne' });
   const castFrames = dir => ['ready', 'ready', 'release', 'release'].map(phase => bramBase + 'cast-' + phase + '-' + dir + '.webp');
   SETS.bram.read = { srcs: castFrames('sw'), backSrcs: castFrames('ne') };
   /* v98.1448 · the male lead's own REAR-VIEW (NE) attack pictures: NE plays them, NW = the same picture mirrored; each has a -grip.webp (the weapon's place, purple)
@@ -38,7 +42,8 @@
      so the fighter stood charging with the weapon in front); picture 2 then opens the strike. In every other set picture 1 leads into picture 2, as drawn. front = SW / SE, back = NE / NW. */
   const HOLD1 = {
     male: { slash2: 'both', thrust2: 'both' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
-    kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' }
+    kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
+    sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
   const holdOf = (char, name, dir) => { const h = HOLD1[owner(char)]?.[name]; return h === 'both' || h === (dir === 'NE' || dir === 'NW' ? 'back' : 'front') ? 1 : 2 };
   const LEAD_IN = .35;   /* share of the strike time picture 2 is shown when the wind-up was held on picture 1 */

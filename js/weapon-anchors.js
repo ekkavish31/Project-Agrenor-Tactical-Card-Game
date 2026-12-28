@@ -16,6 +16,10 @@
   const DEFAULTS = {'kier':{'windup':{'SE':{x:0.6009,y:0.2793,a:-24,h:0.53,layer:'over'},'NE':{x:0.6174,y:0.2447,a:-20,h:0.53,layer:'under'}},'strike':{'SE':{x:0.6297,y:0.646,a:123,h:0.53,layer:'over'},'NE':{x:0.6912,y:0.5709,a:115,h:0.53,layer:'under'}}},'bram':{'windup':{'SE':{x:0.6755,y:0.4522,a:-30,h:0.62,layer:'over'},'NE':{x:0.711,y:0.378,a:-30,h:0.62,layer:'under'}},'strike':{'SE':{x:0.5702,y:0.4576,a:135,h:0.62,layer:'over'},'NE':{x:0.555,y:0.349,a:125,h:0.62,layer:'under'}}},'luna':{'windup':{'SE':{x:0.4543,y:0.4756,a:35,h:0.72,layer:'over'},'NE':{x:0.351,y:0.4415,a:40,h:0.72,layer:'under'}},'strike':{'SE':{x:0.3959,y:0.5044,a:78,h:0.72,layer:'over'},'NE':{x:0.3121,y:0.4657,a:75,h:0.72,layer:'under'}}},'mil':{'windup':{'SE':{x:0.6879,y:0.4693,a:60,h:0.34,layer:'over'},'NE':{x:0.6497,y:0.421,a:60,h:0.34,layer:'under'}},'strike':{'SE':{x:0.7487,y:0.4693,a:95,h:0.34,layer:'over'},'NE':{x:0.7598,y:0.3722,a:85,h:0.34,layer:'under'}}},'hero-male':{'thrust2:1':{'SW':{x:0.5508,y:0.4758,a:-118,layer:'over'}},'thrust2:2':{'SW':{x:0.4244,y:0.4758,a:-110,layer:'over'}},'thrust2:3':{'SW':{x:0.3542,y:0.5017,a:-113,layer:'over'}},'thrust2:4':{'SW':{x:0.3337,y:0.5039,a:-113,layer:'over'}},'slash:1':{'SW':{x:0.3315,y:0.2846,a:-60,layer:'over'}},'slash:2':{'SW':{x:0.3121,y:0.1388,a:-20,layer:'over'}},'slash:3':{'SW':{x:0.2527,y:0.4564,a:-105,layer:'over'}},'slash:4':{'SW':{x:0.6156,y:0.5125,a:-150,layer:'over'}},'thrust:1':{'SW':{x:0.2988,y:0.4137,a:-85,layer:'over'}},'thrust:2':{'SW':{x:0.408,y:0.4523,a:-85,layer:'over'}},'thrust:3':{'SW':{x:0.0763,y:0.4276,a:-92,layer:'over'}},'thrust:4':{'SW':{x:0.1576,y:0.4608,a:-90,layer:'over'}},'windup':{'SE':{x:0.667,y:0.385,a:30,layer:'over'},'NE':{x:0.646,y:0.357,a:30,layer:'under'}},'strike':{'SE':{x:0.815,y:0.385,a:100,layer:'over'},'NE':{x:0.794,y:0.294,a:100,layer:'under'}}},'hero-female':{'windup':{'SE':{x:0.672,y:0.365,a:30,layer:'over'},'NE':{x:0.6475,y:0.3724,a:30,layer:'under'}},'strike':{'SE':{x:0.805,y:0.354,a:100,layer:'over'},'NE':{x:0.8427,y:0.3025,a:100,layer:'under'}}}};
   /* weapons the sprite table has no entry for use the loose pictures in assets/tactics (same numbers as js/town-battle.js WEXTRA) */
   const WEXTRA = { axe: { pivot: [.412, .8], size: [256, 768], scale: .62 }, knife: { pivot: [.5, .8], size: [256, 512], scale: .34 }, rapier: { pivot: [.5, .81], size: [256, 768], scale: .78 }, spear: { pivot: [.5, .72], size: [256, 1024], scale: 1.1 }, bow: { pivot: [.59, .5], size: [128, 320], scale: .6 }, 'bow-drawn': { pivot: [.8365, .5], size: [318, 320], scale: .6 }, tome: { pivot: [.5, .5], size: [160, 200], scale: .26 }, log: { pivot: [.5, .86], size: [160, 512], scale: .5 } };
+  /* v98.1721 · TWO-HANDED weapons, rows = shares of the picture's height: top / butt = the highest and lowest place for a fist · cut = the plain part of the shaft that may be drawn longer · ext = how much longer it always is
+     (user, 28 Dec 2026: the hafts were so short that only one hand was on them). The head, the wrapping and the pommel keep their size. */
+  const TWO = { hammer: { top: .35, butt: .9, cut: [.46, .8], ext: .16 }, axe: { top: .44, butt: .87, cut: [.43, .75], ext: .13 }, log: { top: .15, butt: .88, cut: [.35, .7], ext: 0 },
+    staff: { top: .35, butt: .96, cut: [.5, .74], ext: 0 }, spear: { top: .36, butt: .93, cut: [.38, .62], ext: 0 } };
   /* v98.1448 · the BOW is not the same on both sides (the string is on the left of the picture): it is drawn with the string toward the archer and the curve toward the target,
      so facing left (SW / NW) it is turned 180° and a mirrored direction is NOT the plain mirror (each direction has its own entry). Before, SW drew it back to front. */
   DEFAULTS['hero-male'].bowdraw = { SW: {x:0.2283,y:0.3026,a:180,h:.57,layer:'over'}, NW: {x:0.2283,y:0.3026,a:180,h:.57,layer:'over'}, SE: {x:0.7717,y:0.3026,a:0,h:.57,layer:'over'}, NE: {x:0.7717,y:0.3026,a:0,h:.57,layer:'over'} };
@@ -35,17 +39,17 @@
   const rows = (char, key, dir, list, more) => list.forEach((r, i) => G(char, key + ':' + (i + 1), dir, r[0], r[1], r[2], { ...more, ...(r[3] ? { f: r[3] } : {}) }));
   rows('hero-male', 'slash2', 'SW', [[.387,.1742,-25,[[.3588,.2171]]], [.3185,.5134,-65,[[.291,.5058],[.346,.5299]]], [.3218,.614,-120,[[.311,.6119],[.3542,.6076]]], [.3542,.5924,-145,[[.3326,.5924],[.379,.5881]]]]);
   rows('hero-male', 'thrust2', 'SW', [[.4633,.5266,-120,[[.6231,.4358]]], [.2408,.5622,-111.5,[[.5972,.4218]]], [.1609,.573,-110,[[.5,.4477]]], [.1566,.5827,-112.5,[[.4881,.4456]]]], { s: .36 });
-  rows('hero-male', 'slash2-ne', 'NE', [[.6436,.1594,43], [.6853,.4988,58], [.7392,.5865,141], [.6664,.6073,152]], { layer: 'under' });
-  rows('hero-male', 'thrust2-ne', 'NE', [[.643,.51,62], [.79,.367,58], [.79,.405,57], [.833,.393,59]], { layer: 'under', s: .30 });
+  rows('hero-male', 'slash2-ne', 'NE', [[.6436,.1594,43], [.805,.435,60,[[.762,.46]]], [.7392,.5865,141], [.6664,.6073,152]], { layer: 'under' });
+  rows('hero-male', 'thrust2-ne', 'NE', [[.643,.51,62], [.79,.385,54,[[.576,.55]]], [.79,.405,57], [.833,.393,59]], { layer: 'under', s: .30 });
   rows('hero-female', 'slash', 'SW', [[.42,.222,0], [.32,.345,-45], [.25,.595,-120], [.3,.692,-140]]);
   rows('hero-female', 'thrust', 'SW', [[.413,.448,-90], [.3,.41,-90], [.193,.405,-90], [.373,.455,-90]]);
-  rows('hero-female', 'slash2', 'SW', [[.345,.239,-10,[[.334,.295]]], [.405,.447,-40], [.323,.58,-110,[[.35,.572]]], [.318,.67,-140,[[.345,.66]]]]);
+  rows('hero-female', 'slash2', 'SW', [[.345,.239,-10,[[.334,.295]]], [.405,.447,-40,[[.436,.478]]], [.323,.58,-110,[[.35,.572]]], [.318,.67,-140,[[.345,.66]]]]);
   rows('hero-female', 'thrust2', 'SW', [[.375,.443,-73,[[.643,.523]]], [.255,.436,-76,[[.66,.539]]], [.175,.427,-76,[[.66,.545]]], [.323,.47,-77,[[.63,.539]]]], { s: .36 });
   // Rear-view heroine frames have their own grip positions. G mirrors the NW grip.
   rows('hero-female', 'slash-ne', 'NE', [[.72,.26,53],[.68,.16,12],[.752,.374,96],[.72,.47,141]]);
-  rows('hero-female', 'slash2-ne', 'NE', [[.65,.174,43],[.71,.45,58],[.714,.57,141],[.69,.554,152]]);
+  rows('hero-female', 'slash2-ne', 'NE', [[.65,.174,43],[.742,.424,52,[[.717,.452]]],[.714,.57,141],[.69,.554,152]]);
   rows('hero-female', 'thrust-ne', 'NE', [[.676,.277,74],[.616,.34,78],[.774,.33,80],[.765,.29,84]]);
-  rows('hero-female', 'thrust2-ne', 'NE', [[.60,.49,62],[.714,.393,58],[.764,.417,57],[.79,.405,59]], {layer:'under',s:.30});
+  rows('hero-female', 'thrust2-ne', 'NE', [[.60,.49,62],[.735,.388,54.5,[[.526,.537]]],[.764,.417,57],[.79,.405,59]], {layer:'under',s:.30});
   G('hero-female','bowdraw','SW',.245,.32,180);
   G('hero-female','bowdraw-ne','NE',.72,.32,0,{layer:'under'});
   DEFAULTS['hero-female'].bowdraw.SE.a = 0;
@@ -59,10 +63,27 @@
   G('hero-female','read-ne','NE',.69,.33,0,{layer:'under'});
   rows('bram', 'slash', 'SW', [[0.5977,0.4468,68], [0.6054,0.1243,-8], [0.613,0.5875,-125], [0.507,0.544,-90]]);
   rows('bram', 'slash', 'NE', [[0.5894,0.4698,-60], [0.7371,0.1002,26], [0.8068,0.5361,115], [0.7931,0.5869,132]], { layer: 'under' });
-  rows('bram', 'slash2', 'SW', [[.61,.06,28], [.6366,.1972,42], [0.6673,0.5769,-127], [.489,.511,-100]]);
-  rows('bram', 'slash2', 'NE', [[.47,.064,10], [.3791,.2051,-25], [0.79,0.5795,128], [.75,.46,100]], { layer: 'under' });
+  /* v98.1720 · Bram's new pictures (ready, wind-up, hit, follow-through) on a 480 px canvas, factor 1.25: both fists on the shaft, the hammer's head behind him at the wind-up */
+  rows('bram', 'slash2', 'SW', [[.405, .5375, -60, [[.645, .675]]], [.4125, .255, 98, [[.6125, .3325]]], [.1625, .6675, -80, [[.295, .7025]]], [.22, .725, -90, [[.3625, .7425]]]]);
+  rows('bram', 'slash2', 'NE', [[.68, .48, 63, [[.347, .647]]], [.625, .25, -98, [[.46, .295]]], [.875, .625, 78, [[.757, .653]]], [.825, .7375, 92, [[.71, .742]]]], { layer: 'under' });
   rows('kier', 'thrust2', 'SW', [[0.2815,0.481,-79,[[0.6686,0.5599]]],[0.223,0.4839,-83,[[0.6896,0.5475]]],[0.1417,0.4839,-83.5,[[0.6835,0.5504]]],[0.2964,0.5095,-83,[[0.6748,0.557]]]], { s: .36 });
-  for (const n of [1, 2, 3, 4]) DEFAULTS.luna['thrust2:' + n].SW.s = .36;
+  /* v98.1720 · the companions' new four-picture sets: fists read off the pictures. Sigrid's stand on a 480 px canvas (factor 1.25, js/character-scale-adjust-data.js) · heal = Orla's prayer and release */
+  rows('kier', 'slash-ne', 'NE', [[0.683, 0.202, -6], [0.742, 0.26, 42], [0.817, 0.396, 92], [0.723, 0.619, 140]], { layer: 'under' });
+  rows('luna', 'thrust2-ne', 'NE', [[0.735, 0.295, 38, [[.625, .435]]], [0.833, 0.27, 51, [[.625, .44]]], [0.868, 0.262, 52, [[.685, .405]]], [0.868, 0.268, 53, [[.675, .415]]]], { layer: 'under', s: .30 });
+  rows('mil', 'thrust-ne', 'NE', [[0.677, 0.535, 72], [0.823, 0.375, 74], [0.892, 0.323, 72], [0.844, 0.344, 76]], { layer: 'under' });
+  rows('sigrid', 'slash2', 'SW', [[0.4765, 0.2617, 20, [[0.456, 0.3171]]], [0.3234, 0.5585, -45, [[0.3613, 0.6104]]], [0.2665, 0.6658, -78, [[0.306, 0.7052]]], [0.3295, 0.6771, -95, [[0.3734, 0.7082]]]]);
+  rows('sigrid', 'slash2-ne', 'NE', [[0.588, 0.242, -8, [[.593, .297]]], [0.695, 0.472, 35, [[.69, .53]]], [0.7638, 0.608, 70, [[.737, .66]]], [0.714, 0.6453, 88, [[.7, .69]]]], { layer: 'under' });
+  rows('nadia', 'thrust', 'SW', [[0.417, 0.61, -82], [0.24, 0.569, -88], [0.079, 0.552, -90], [0.156, 0.5625, -90]]);
+  rows('nadia', 'thrust-ne', 'NE', [[0.652, 0.546, 72], [0.765, 0.423, 74], [0.931, 0.371, 72], [0.817, 0.417, 74]], { layer: 'under' });
+  rows('olwen', 'thrust2', 'SW', [[0.4125, 0.6, -84, [[0.54, 0.604]]], [0.256, 0.604, -89, [[0.5, 0.6]]], [0.15, 0.577, -91, [[0.51, 0.569]]], [0.173, 0.604, -91, [[0.506, 0.598]]]], { s: .36 });
+  rows('olwen', 'thrust2-ne', 'NE', [[0.74, 0.433, 27, [[.67, .575]]], [0.802, 0.427, 50, [[.63, .57]]], [0.875, 0.406, 50, [[.71, .545]]], [0.86, 0.42, 50.5, [[.69, .56]]]], { layer: 'under', s: .30 });
+  rows('orla', 'thrust2', 'SW', [[0.4904, 0.4964, -95, [[0.5924, 0.4762]]], [0.3153, 0.4907, -91, [[0.5, 0.4868]]], [0.1893, 0.4608, -92.5, [[0.5241, 0.4464]]], [0.1994, 0.483, -93, [[0.526, 0.4666]]]], { s: .36 });
+  rows('orla', 'thrust2-ne', 'NE', [[0.7405, 0.3464, 38, [[.645, .47]]], [0.8146, 0.2819, 49.6, [[.62, .45]]], [0.8511, 0.2617, 57, [[.58, .44]]], [0.8752, 0.2665, 59, [[.58, .45]]]], { layer: 'under', s: .30 });
+  G('orla', 'heal:1', 'SW', 0.2855, 0.3521, -4, { s: .3 });
+  G('orla', 'heal:2', 'SW', 0.2956, 0.2925, -4, { s: .3 });
+  G('orla', 'heal:1', 'NE', 0.7044, 0.2963, 4, { layer: 'under', s: .3 });
+  G('orla', 'heal:2', 'NE', 0.7347, 0.2963, 4, { layer: 'under', s: .3 });
+  [[.605, .473], [.566, .466], [.615, .46], [.594, .46]].forEach((f, i) => Object.assign(DEFAULTS.luna['thrust2:' + (i + 1)].SW, { s: .36, f: [f] }));   /* v98.1721 · her rear fist */
   for (const poses of Object.values(DEFAULTS)) for (const [pose, dirs] of Object.entries(poses)) {
     if (!/^(slash2?|thrust2?):[1-4]$|^(bowdraw|read)$/.test(pose)) continue;
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});
@@ -89,6 +110,8 @@
     'hero-female': [[null, null, [.65, .334], [.65, .43]], [null, null, [.65, .335], [.72, .43]]]
   };
   const FIST_OWN = { mil: { SW: { windup: [.35, .525] } }, berg: { NW: { windup: [.29, .49], strike: [.20, .33], guard: [.28, .305], hit: [.29, .43] } } };
+  /* v98.1721 · a block with a TWO-HANDED weapon: the shaft lies across, through both raised fists (user, 28 Dec 2026: "ถือด้ามครบสองมือจริง ๆ"): [the hand nearer the head of the weapon, the other], facing SW, ':back' = facing NW */
+  const GUARD2 = { 'hero-male': [[.365, .30], [.415, .345]], 'hero-female': [[.384, .312], [.422, .347]], 'hero-male:back': [[.395, .255], [.425, .295]], 'hero-female:back': [[.375, .31], [.41, .35]], bram: [[.39, .262], [.522, .29]], sigrid: [[.32, .30], [.4, .325]], luna: [[.405, .365], [.51, .365]], orla: [[.365, .355], [.455, .378]], olwen: [[.424, .594], [.54, .505]] };
   const HAND_POSES = ['windup', 'strike', 'guard', 'hit', 'victory'];
   const TURN = {   /* [SE, NE] × HAND_POSES */
     blade: [[-20, 118, 18, 40, 16], [-10, 100, 18, 40, 16]], heavy: [[-35, 128, 10, 45, 14], [-25, 112, 10, 45, 14]], shaft: [[60, 97, 10, 24, 14], [45, 62, 10, 24, 14]],
@@ -100,6 +123,7 @@
   function hold(char, pose, dir, wk) {
     const n = HAND_POSES.indexOf(pose), H = HOLD[char]; if (n < 0 || !H || !MIR[dir]) return null;
     const back = dir === 'NE' || dir === 'NW', left = dir === 'SW' || dir === 'NW', kind = TURN_OF[wk || CLASS_WEAPON[char]] || 'blade', own = FIST_OWN[char]?.[dir]?.[pose], fist = own || H[back ? 1 : 0][n]; if (!fist) return null; const [fx, fy] = fist, t = TURN[kind][back ? 1 : 0][n];
+    const two = TWO[wk || CLASS_WEAPON[char]] && pose === 'guard' && GUARD2[char + (back ? ':back' : '')]; if (two) { const m = x => left ? x : 1 - x, [[x, y], [p, q]] = two; return { x: m(x), y, a: Math.atan2(m(x) - m(p), q - y) * 180 / Math.PI, layer: back ? 'under' : 'over', f: [[m(p), q]] } }
     return { x: left && !own ? 1 - fx : fx, y: fy, a: left ? (kind === 'bow' ? 180 - t : -t) : t, layer: back ? 'under' : 'over', ...(kind === 'shaft' ? { s: .16 } : {}) };   /* a bow facing left is turned round (the string toward the archer), never mirrored */
   }
   for (const char of Object.keys(HOLD)) for (const pose of HAND_POSES) if (HOLD[char][0][HAND_POSES.indexOf(pose)]) (DEFAULTS[char] ||= {})[pose] = Object.fromEntries(Object.keys(MIR).map(d => [d, hold(char, pose, d)]));
@@ -138,7 +162,7 @@
      Before: sword 0.63 (¾ of him) · rapier 0.78 (0.9) · spear 1.1 (1¼ — taller than him). The same length in every picture, direction, stance, swing and on the back:
      a size stored with a hand anchor (the editor's h, the old per-pose values) no longer changes it. */
   const SCALE = { knife: .24, oldKnife: .22, 'oldKnife-sheathed': .22, sword: .43, rapier: .48, axe: .47, hammer: .45, log: .45, spear: .84, staff: .63, bow: .52, 'bow-drawn': .52, tome: .26 };
-  const sized = (key, def) => def && SCALE[key] != null ? { ...def, scale: SCALE[key], fixed: true } : def;
+  const sized = (key, def) => def && SCALE[key] != null ? { ...def, scale: SCALE[key], fixed: true, ...(TWO[key] ? { two: TWO[key], ext: TWO[key].ext } : {}) } : def;
   const defFor = (wk, A) => sized(wk, (A?.equipment?.[wk]) || (WEXTRA[wk] ? { src: `assets/tactics/${wk}.webp`, ...WEXTRA[wk] } : null));
   /* v98.1677 · a recipe's own picture (assets/tactics/<recipe>.webp) is drawn on its kind's frame, but the frame may be WIDER (the same extra on both sides: broad axe heads)
      or TALLER at the bottom (TALL × the kind's height: a long pommel, the knife's hanging charm) → the kind's numbers for that picture: same grip, same length */
@@ -149,13 +173,37 @@
     const k = TALL[id] || 1, [W, H] = def.size, h = H * k, w = h * nw / nh;
     return { ...def, src, size: [w, h], pivot: [MID.has(id) ? .5 : (def.pivot[0] * W + (w - W) / 2) / w, def.pivot[1] / k], scale: (def.scale || .63) * k };
   }
+  /* v98.1721 · the picture with its pivot at 0,0 in the current transform, h px long + the longer shaft of a two-handed weapon (e = share of h) */
+  function shaft(g, img, def, w, h, e = def.two ? def.ext : 0) {
+    if (!e) g.drawImage(img, -def.pivot[0] * w, -def.pivot[1] * h, w, h);
+    else {   /* the shaft longer by e: the head moves out, everything below the cut stays in the hands */
+      const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, [c0, c1] = def.two.cut, x = -def.pivot[0] * w, y = -def.pivot[1] * h, o = 1 / H;
+      g.drawImage(img, 0, (c0 - o) * H, W, (c1 - c0 + 2 * o) * H, x, y + (c0 - o - e) * h, w, (c1 - c0 + e + 2 * o) * h);
+      g.drawImage(img, 0, 0, W, c0 * H, x, y - e * h, w, c0 * h); g.drawImage(img, 0, c1 * H, W, (1 - c1) * H, x, y + c1 * h, w, (1 - c1) * h);
+    }
+  }
+  /* pivot → tip, in the frame's own size */
+  const tipLen = (a, def) => (def.fixed ? def.scale : a.h || def.scale || .63) * (a.k || 1) * (def.pivot[1] + (def.two ? a.ext ?? def.ext : 0));
   /* draw the weapon picture `img` (def = {pivot,size,scale}) held at `a` in a frame of `size` px whose top-left is (x0, y0) in the current canvas transform */
   function draw(g, img, def, a, size, x0, y0) {
-    const h = size * (def.fixed ? def.scale * (a.k || 1) : (a.h || def.scale || .63)), w = h * def.size[0] / def.size[1];
-    g.save(); g.translate(x0 + a.x * size, y0 + a.y * size); g.rotate(a.a * Math.PI / 180); g.drawImage(img, -def.pivot[0] * w, -def.pivot[1] * h, w, h); g.restore();
+    const h = size * (def.fixed ? def.scale * (a.k || 1) : (a.h || def.scale || .63)), w = h * def.size[0] / def.size[1], e = def.two ? a.ext ?? def.ext : 0;
+    g.save(); g.translate(x0 + a.x * size, y0 + a.y * size); g.rotate(a.a * Math.PI / 180);
+    shaft(g, img, def, w, h, e);
+    g.restore();
   }
   /* v98.1546 · the anchor with its grip moved back along the shaft by s (needs the weapon's own length) → what draw() and the tip maths use; hx, hy = the fist it was measured at */
-  const gripped = (a, def) => { if (!a?.s) return a; const r = a.a * Math.PI / 180, L = (def.fixed ? def.scale : a.h || def.scale || .63) * a.s; return { ...a, hx: a.x, hy: a.y, x: a.x - Math.sin(r) * L, y: a.y + Math.cos(r) * L, s: 0 } };
+  const turn180 = d => ((d + 180) % 360 + 360) % 360 - 180;
+  /* v98.1721 · both fists ON the shaft: the line runs between them, the angle may leave that line only as far as the fingers reach, the lower fist stays above the butt,
+     and the shaft is drawn a little longer when the hands are farther apart than it reaches. a.a = the angle now (a swing), a.a0 = the picture's own. a.loose (the smear behind a blow) keeps its angle. */
+  function twoHands(a, def) {
+    const L = def.fixed ? def.scale : a.h || def.scale || .63, T = def.two, r0 = (a.a0 ?? a.a) * Math.PI / 180, tx = Math.sin(r0), ty = -Math.cos(r0), pts = [[a.x, a.y], ...a.f].map(q => [q, q[0] * tx + q[1] * ty]).sort((p, q) => q[1] - p[1]);
+    const F = pts[0][0], R = pts[pts.length - 1][0], d = Math.hypot(F[0] - R[0], F[1] - R[1]); if (d < .012) return null;
+    const line = Math.atan2(F[0] - R[0], R[1] - F[1]) * 180 / Math.PI, reach = Math.asin(Math.min(1, .034 / d)) * 180 / Math.PI, off = turn180(a.a - line), ang = a.loose ? a.a : line + Math.max(-reach, Math.min(reach, off)), r = ang * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r);
+    const span = Math.abs((F[0] - R[0]) * ux + (F[1] - R[1]) * uy), low = Math.min(T.butt, def.pivot[1] - (a.s || 0) + span / L), ext = Math.min(def.ext + .4, Math.max(def.ext, span / L - (low - T.top)));
+    const back = (low - def.pivot[1]) * L - span / 2;   /* from the middle of the two fists to the pivot, toward the tip */
+    return { ...a, a: ang, x: (F[0] + R[0]) / 2 + ux * back, y: (F[1] + R[1]) / 2 + uy * back, hx: a.x, hy: a.y, s: 0, ext };
+  }
+  const gripped = (a, def) => { const both = def?.two && a?.f?.length && twoHands(a, def); if (both) return both; if (!a?.s) return a; const r = a.a * Math.PI / 180, L = (def.fixed ? def.scale : a.h || def.scale || .63) * a.s; return { ...a, hx: a.x, hy: a.y, x: a.x - Math.sin(r) * L, y: a.y + Math.cos(r) * L, s: 0 } };
   /* the fingers in front of the handle: the body picture again, only inside a small disc at each fist (after a weapon drawn OVER the body) */
   function fistDraw(g, img, flipped, a, size, x0, y0) {
     if (!img || a.layer !== 'over') return; const own = [a.hx ?? a.x, a.hy ?? a.y], r = size * .038;
@@ -277,5 +325,5 @@
       g.drawImage(e.c, x0, y0, size, size);
     } catch (er) { }
   }
-  root.WeaponAnchors = { hold, gripped, fistDraw, SCALE, sized, ownDef, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
+  root.WeaponAnchors = { TWO, shaft, tipLen, hold, gripped, fistDraw, SCALE, sized, ownDef, cat, CAT, coverGet, coverOwn, coverSet, coverMask, coverDraw, CKEY, heroStow, heroWeapon, landmarks, stowRel, stowDefault, stow, KEY, MIR, DEFAULTS, WEXTRA, get, set, source, lookup, defFor, draw, user };
 })(globalThis);
