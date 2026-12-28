@@ -404,7 +404,7 @@
   function hit(e) {
     let w; try { w = world(e) } catch (x) { return null }
     let best = null, bd = 1e9;
-    for (const list of objs.values()) for (const o of list) { const p = project(o.u, o.v), dx = Math.abs(w.x - p.x), dy = w.y - p.y; if (dx < 30 && dy < 14 && dy > -56) { const d = dx + Math.abs(dy + 20); if (d < bd) { bd = d; best = o } } }
+    for (const list of objs.values()) for (const o of list) { const p = project(o.u, o.v), dx = Math.abs(w.x - p.x), dy = w.y - p.y; if (dx < 30 && dy < 14 && dy > -56) { const d = dx + Math.abs(dy + 20); if (d < bd && !root.V3DShim?.api?.()?.covered?.(root.V3DShim.toX(o.u),root.V3DShim.toZ(o.v))) { bd = d; best = o } } }   /* v98.1721 · not through a house */
     return best;
   }
   root.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY } }, true);
