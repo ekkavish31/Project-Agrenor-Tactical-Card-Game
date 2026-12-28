@@ -3,7 +3,8 @@
    2) a soft shadow of the character's own outline, thrown the same way as the shadows of the field's fence, plants and trees.
       Outdoors by day only; at night, in a mine and indoors there is no sun: feet() = the contact spots over a faint wide oval. The 3D towns cast the second one with their own sun (js/town3d/actors3d.js).
    Everything is read from the picture that is being drawn, once per picture, so walk frames and attack poses need no data of their own.
-   UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1) } */
+   UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1),
+   mid + tilt (optional, v98.1736) = where the middle of the body stands in the picture (0..1) and which side of it is nearer: a long step has one foot on the ground line, and a shadow hinged at that foot jumps about while the monster walks } */
 (() => {
   /* the sun stands at (-26, 62, 34), the camera at 45° / 30°: one px of height throws UP px of shadow, one px of width lies along SIDE */
   const SUN = { up: [.79, -.053], side: [.13, .5] }, INK = '24,20,12', N = 96;
@@ -42,14 +43,14 @@
   function draw(g, s) {
     const { up: UP, side: SIDE } = window.UnitGround.sun;   // the free battle camera (js/field-live.js) turns the sun with the view
     const r = read(s); if (!r) return false; const sun = s.sun ?? 1;
-    const fl = s.flip ? -1 : 1, X = v => s.x + fl * (s.left + v * s.w), Y = v => s.y + s.top + v * s.h, up = Math.max(0, s.lift || 0), a = (s.a ?? 1) * (up ? .7 : 1), side = r.tilt * fl;
+    const fl = s.flip ? -1 : 1, cx = s.mid ?? r.cx, X = v => s.x + fl * (s.left + v * s.w), Y = v => s.y + s.top + v * s.h, up = Math.max(0, s.lift || 0), a = (s.a ?? 1) * (up ? .7 : 1), side = (s.tilt || r.tilt) * fl;
     if (sun < 1) { const w = s.w * .2 * (up ? .8 : 1); g.save(); g.globalAlpha = .3 * (1 - sun) * a; g.drawImage(blob(), X(r.cx) - w, Y(r.cy) + up - w * .42, w * 2, w * .84); g.restore() }
     if (sun > 0) {
     g.save(); g.imageSmoothingEnabled = true;
     const back = r.mass * s.w * .42;
     /* thrown shadow: the outline laid on the ground, hinged at the middle of the feet; in the air it slides away along the sun */
-    g.globalAlpha = .8 * a * sun; g.translate(X(r.cx) + UP[0] * up, Y(r.cy) - back + up + UP[1] * up); g.transform(SIDE[0] * side, SIDE[1] * side, -UP[0], -UP[1], 0, 0); if (fl < 0) g.scale(-1, 1);
-    g.drawImage(r.o, -(r.cx + r.pad) * s.w, -(r.cy + r.padY) * s.h, s.w * (1 + 2 * r.pad), s.h * (1 + 2 * r.padY)); g.restore() }
+    g.globalAlpha = .8 * a * sun; g.translate(X(cx) + UP[0] * up, Y(r.cy) - back + up + UP[1] * up); g.transform(SIDE[0] * side, SIDE[1] * side, -UP[0], -UP[1], 0, 0); if (fl < 0) g.scale(-1, 1);
+    g.drawImage(r.o, -(cx + r.pad) * s.w, -(r.cy + r.padY) * s.h, s.w * (1 + 2 * r.pad), s.h * (1 + 2 * r.padY)); g.restore() }
     if (!up) { g.save(); const b = blob(); for (const f of r.f) { const m = r.mass && f.r === r.mass, w = Math.max(6, f.r * s.w * (m ? 1.15 : 1.6)), h = w * (m ? .34 : .46), x = X(f.x) + w * (m ? .03 : .1), y = Y(f.y) - h * (m ? .72 : .12); g.globalAlpha = .92 * a; g.drawImage(b, x - w, y - h, w * 2, h * 2) } g.restore() }
     return true;
   }

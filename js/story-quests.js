@@ -67,7 +67,11 @@ function talkStep(o){return {tag:'real',...o,talk:o.talk,check:d=>!!d.talked,act
 const PLACE_BG={forge:{bg:'assets/forge.webp'},market:{bg:'assets/market.webp'},shop:{bg:'assets/market.webp'},square:{bg:'assets/market.webp'},inn:{art:'innHall'},guild:{art:'guildHall'},temple:{art:'temple'},healer:{art:'hearth'}};
 let TALK_NPC=null;
 function talkNpcOf(id){if(!TALK_NPC){TALK_NPC={};for(const s of STEPS)if((s.talk||s.npc)&&s.outro&&typeof s.outro==='string')TALK_NPC[s.outro]=s.talk||s.npc}return TALK_NPC[id]||null}
-function sceneAt(id){const sc=D().SCENES[id];if(!sc||sc.mode==='S')return sc;try{const npc=talkNpcOf(id);if(!npc)return sc;const at=String(npcPlace(npc)||'');
+function spokenPlace(id) {
+  const match = /^place:(?:in:)?([^:]+)$/.exec(scene());
+  return match ? match[1] : npcPlace(id);
+}
+function sceneAt(id){const sc=D().SCENES[id];if(!sc||sc.mode==='S')return sc;try{const npc=talkNpcOf(id);if(!npc)return sc;const at=String(spokenPlace(npc)||'');
   if(root.DialogueBackdrops)return root.DialogueBackdrops.intro(id,sc,at);
   let o=PLACE_BG[at];if(!o){o=npc==='hilda'?{art:'hildaFarm'}:{bg:'assets/market.webp'}}   /* v98.617 · outdoors in the village = the painted market square (owner's request), not the code-drawn countryside */   /* her own farm / a house door → outdoors */
   return {...sc,art:o.art||null,bg:o.bg||null}}catch(e){return sc}}
@@ -279,7 +283,7 @@ async function enterFight(){const step=cur();if(!step?.onSpot)return;const d=dat
 function itemUsed(key,msg){const step=cur();if(!step||step.id!=='bread'||!/^ใช้/.test(msg||''))return;const d=dataOf(step);if(!d.ate){d.ate=true;doSave();setTimeout(()=>tick().catch(()=>{}),1700)}}
 /* v98.1184 · the player's story phase for loading-screen tips (js/game-loader.js): 0 = day 1 daytime · 1 = day 1 evening (chest / deck) · 2 = day 2–3 festival · 3 = after the raid → leaving · 4 = free play / done */
 function phase(){try{const st=story();if(!st)return 0;if(st.mode!=='active')return 4;const i=st.i,B=id=>{const k=byId(id);return k<0?1e9:k};return i<B('homeWelcome')?0:i<=B('sleep1')?1:i<B('raid')?2:i<B('expedition')?3:4}catch(e){return 0}}
-function talked(id){const step=cur();if(!step){const c=crHome();if(c&&!c.spot&&c.who===id)V().crRun=c.id;else{const q=sqHome().find(x=>x.villager===id);if(!q)return false;V().sqRun=q.id}doSave();setTimeout(()=>{try{root.VillageTown?.resumeWorld?.()}catch(e){}},400);return true}const d=dataOf(step);if(step.talk===id&&!d.talked){d.talked=true;doSave();setTimeout(()=>tick().catch(()=>{}),50);return true}return false}
+function talked(id){const step=cur();if(!step){const c=crHome();if(c&&!c.spot&&c.who===id)V().crRun=c.id;else{const q=sqHome().find(x=>x.villager===id);if(!q)return false;V().sqRun=q.id;V().sqSpokenAt=spokenPlace(id)||null}doSave();setTimeout(()=>{try{root.VillageTown?.resumeWorld?.()}catch(e){}},400);return true}const d=dataOf(step);if(step.talk===id&&!d.talked){d.talked=true;doSave();setTimeout(()=>tick().catch(()=>{}),50);return true}return false}
 /* lanterns are made at the forge's anvil like any other station work (village-place.html joins actions with `with` to that station) */
 /* v98.1022 · the glowing crystals are a card in the book (bag.glowCrystal); an old save's counter (story.crystals) is moved into the bag once */
 function crystalBag(){const v=V(),b=v.bag||(v.bag={});if(v.story&&v.story.crystals>0){b.glowCrystal=(b.glowCrystal||0)+v.story.crystals;v.story.crystals=0}return b}

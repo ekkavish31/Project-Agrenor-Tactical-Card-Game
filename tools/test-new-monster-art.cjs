@@ -14,4 +14,10 @@ const clip=M.resolveClip(kind,dir,pose);assert(clip,kind+' '+dir+' '+pose);asser
 const [w,h]=size(root+'/'+registry.find(a=>a.id===clip.id).file);const frame=M.frame(kind,dir,{pose},pose==='down'?0:1,0,kind+dir+pose);assert(frame);assert(frame.sx>=0&&frame.sy>=0&&frame.sx+frame.sw<=w&&frame.sy+frame.sh<=h);assert(frame.pivot[1]>0&&frame.pivot[1]<=1);assert(frame.renderHeight>0);
 const a=registry.find(a=>a.id===clip.id);assert(fs.existsSync(root+'/'+a.file));assert.deepEqual(JSON.parse(JSON.stringify(a)),j.assets.find(x=>x.id===a.id));n++;
 }for(const suffix of ['.webp','-back.webp'])assert(fs.existsSync(root+'/assets/enemies/'+kind+suffix));assert(fs.existsSync(root+'/assets/cards/portraits/en-'+kind+'.webp'));}
+/* v98.1736 · twelve walks: a monster keeps its size and its line on the ground when it starts to walk (standing picture = 512x768, drawn as high as renderHeight 1) */
+const walks=['blightWolf','blightBat','nulethSoldier','blightApe','charger','forestBear','iceStag','thornHog','swampCroc','leech','sandCrab','sandCentipede'];
+for(const kind of walks){await M.prepare(kind);for(const dir of ['SE','SW','NE','NW']){const clip=M.resolveClip(kind,dir,'walk');assert(clip,kind+' '+dir+' walk');assert.equal(clip.mirror,dir==='SW'||dir==='NW');
+const a=registry.find(a=>a.id===clip.id),an=a.animation,[w,h]=size(root+'/'+a.file);assert.deepEqual([w,h],[2048,512]);assert.equal(an.renderHeights.length,4);assert.equal(an.pivots.length,4);
+for(let i=0;i<4;i++){const f=M.frame(kind,dir,{walking:true},1,i*an.timings[0]*2+1,kind+dir);if(!i)continue;assert.equal(f.frame,i);assert.equal(f.sx,i*512);assert.equal(f.renderHeight,an.renderHeights[i]);assert(Math.abs(f.renderHeight*f.barHeight-1)<.001,'the HP bar must stand where it stands over the standing picture');assert(f.renderHeight>.5&&f.renderHeight<1.1);assert(f.pivot[0]>.35&&f.pivot[0]<.6)}
+assert(Math.max(...an.renderHeights)/Math.min(...an.renderHeights)<1.26)}n+=4}
 console.log(n+' monster view/pose routes passed; both registries and fallback files present');})().catch(e=>{console.error(e);process.exitCode=1});

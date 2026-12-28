@@ -129219,6 +129219,1750 @@
     "loop": false,
     "impactMs": 0
    }
+  },
+  {
+   "id": "enemy-anim-blightWolf-se-walk",
+   "file": "assets/enemies/walk/blightWolf-se.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "blightWolf",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.498,
+    0.9615
+   ],
+   "barHeight": 1.23,
+   "renderHeight": 0.813,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8382,
+     0.813,
+     0.8382,
+     0.813
+    ],
+    "pivots": [
+     [
+      0.4963,
+      0.9339
+     ],
+     [
+      0.498,
+      0.9615
+     ],
+     [
+      0.4983,
+      0.9203
+     ],
+     [
+      0.4961,
+      0.9615
+     ]
+    ],
+    "barHeights": [
+     1.193,
+     1.23,
+     1.193,
+     1.23
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-blightWolf-ne-walk",
+   "file": "assets/enemies/walk/blightWolf-ne.webp",
+   "category": "enemy-animations",
+   "subject": "หมาป่าทมิฬ · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "blightWolf",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.498,
+    0.9182
+   ],
+   "barHeight": 1.17,
+   "renderHeight": 0.8547,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.7914,
+     0.8547,
+     0.7914,
+     0.8547
+    ],
+    "pivots": [
+     [
+      0.4841,
+      0.9578
+     ],
+     [
+      0.498,
+      0.9182
+     ],
+     [
+      0.486,
+      0.9382
+     ],
+     [
+      0.498,
+      0.9319
+     ]
+    ],
+    "barHeights": [
+     1.2636,
+     1.17,
+     1.2636,
+     1.17
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-blightBat-se-walk",
+   "file": "assets/enemies/walk/blightBat-se.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "blightBat",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.7775
+   ],
+   "barHeight": 1.2201,
+   "renderHeight": 0.8196,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     45,
+     45,
+     45,
+     45
+    ],
+    "loop": true,
+    "renderHeights": [
+     1.0245,
+     0.8196,
+     1.0245,
+     0.8196
+    ],
+    "pivots": [
+     [
+      0.5302,
+      0.7271
+     ],
+     [
+      0.501,
+      0.7775
+     ],
+     [
+      0.5302,
+      0.7544
+     ],
+     [
+      0.501,
+      0.7775
+     ]
+    ],
+    "barHeights": [
+     0.9761,
+     1.2201,
+     0.9761,
+     1.2201
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-blightBat-ne-walk",
+   "file": "assets/enemies/walk/blightBat-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ค้างคาวทมิฬ · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "blightBat",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4991,
+    0.7651
+   ],
+   "barHeight": 1.3988,
+   "renderHeight": 0.7149,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     45,
+     45,
+     45,
+     45
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8936,
+     0.7149,
+     0.8936,
+     0.7149
+    ],
+    "pivots": [
+     [
+      0.5418,
+      0.7011
+     ],
+     [
+      0.4991,
+      0.7651
+     ],
+     [
+      0.5418,
+      0.7324
+     ],
+     [
+      0.4991,
+      0.7651
+     ]
+    ],
+    "barHeights": [
+     1.1191,
+     1.3988,
+     1.1191,
+     1.3988
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-se-walk",
+   "file": "assets/enemies/walk/nulethSoldier-se.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "nulethSoldier",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9548
+   ],
+   "barHeight": 1.063,
+   "renderHeight": 0.9407,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     70,
+     70,
+     70,
+     70
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.9407,
+     0.9407,
+     0.9407,
+     0.9407
+    ],
+    "pivots": [
+     [
+      0.5107,
+      0.9528
+     ],
+     [
+      0.501,
+      0.9548
+     ],
+     [
+      0.501,
+      0.9528
+     ],
+     [
+      0.5107,
+      0.9508
+     ]
+    ],
+    "barHeights": [
+     1.063,
+     1.063,
+     1.063,
+     1.063
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-nulethSoldier-ne-walk",
+   "file": "assets/enemies/walk/nulethSoldier-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ทหารลาดตระเวนนูเลท · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "nulethSoldier",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4993,
+    0.9548
+   ],
+   "barHeight": 1.068,
+   "renderHeight": 0.9363,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     70,
+     70,
+     70,
+     70
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.9363,
+     0.9363,
+     0.9363,
+     0.9363
+    ],
+    "pivots": [
+     [
+      0.4993,
+      0.9528
+     ],
+     [
+      0.4993,
+      0.9548
+     ],
+     [
+      0.4993,
+      0.9528
+     ],
+     [
+      0.4993,
+      0.9509
+     ]
+    ],
+    "barHeights": [
+     1.068,
+     1.068,
+     1.068,
+     1.068
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-blightApe-se-walk",
+   "file": "assets/enemies/walk/blightApe-se.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "blightApe",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9551
+   ],
+   "barHeight": 1.1357,
+   "renderHeight": 0.8805,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8805,
+     0.8805,
+     0.8805,
+     0.8805
+    ],
+    "pivots": [
+     [
+      0.5166,
+      0.9532
+     ],
+     [
+      0.501,
+      0.9551
+     ],
+     [
+      0.5283,
+      0.9532
+     ],
+     [
+      0.5127,
+      0.9512
+     ]
+    ],
+    "barHeights": [
+     1.1357,
+     1.1357,
+     1.1357,
+     1.1357
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-blightApe-ne-walk",
+   "file": "assets/enemies/walk/blightApe-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ลิงทมิฬ · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "blightApe",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9549
+   ],
+   "barHeight": 1.0878,
+   "renderHeight": 0.9193,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.9193,
+     0.9193,
+     0.9193,
+     0.9193
+    ],
+    "pivots": [
+     [
+      0.4814,
+      0.951
+     ],
+     [
+      0.501,
+      0.9549
+     ],
+     [
+      0.4893,
+      0.9529
+     ],
+     [
+      0.4854,
+      0.951
+     ]
+    ],
+    "barHeights": [
+     1.0878,
+     1.0878,
+     1.0878,
+     1.0878
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-charger-se-walk",
+   "file": "assets/enemies/walk/charger-se.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "charger",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9553
+   ],
+   "barHeight": 1.1633,
+   "renderHeight": 0.8596,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     58,
+     58,
+     58,
+     58
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8266,
+     0.8596,
+     0.8266,
+     0.8596
+    ],
+    "pivots": [
+     [
+      0.5204,
+      0.9536
+     ],
+     [
+      0.5,
+      0.9553
+     ],
+     [
+      0.5204,
+      0.9516
+     ],
+     [
+      0.5,
+      0.9553
+     ]
+    ],
+    "barHeights": [
+     1.2098,
+     1.1633,
+     1.2098,
+     1.1633
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-charger-ne-walk",
+   "file": "assets/enemies/walk/charger-ne.webp",
+   "category": "enemy-animations",
+   "subject": "หมูป่าพุ่งชน · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "charger",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9549
+   ],
+   "barHeight": 1.0812,
+   "renderHeight": 0.9249,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     58,
+     58,
+     58,
+     58
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8893,
+     0.9249,
+     0.8808,
+     0.9249
+    ],
+    "pivots": [
+     [
+      0.4911,
+      0.9512
+     ],
+     [
+      0.5,
+      0.9549
+     ],
+     [
+      0.5133,
+      0.9512
+     ],
+     [
+      0.5,
+      0.9549
+     ]
+    ],
+    "barHeights": [
+     1.1245,
+     1.0812,
+     1.1353,
+     1.0812
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-forestBear-se-walk",
+   "file": "assets/enemies/walk/forestBear-se.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "forestBear",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9548
+   ],
+   "barHeight": 1.0653,
+   "renderHeight": 0.9387,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     80,
+     80,
+     80,
+     80
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.9203,
+     0.9387,
+     0.9114,
+     0.9387
+    ],
+    "pivots": [
+     [
+      0.5303,
+      0.9529
+     ],
+     [
+      0.5,
+      0.9548
+     ],
+     [
+      0.5093,
+      0.953
+     ],
+     [
+      0.5,
+      0.9548
+     ]
+    ],
+    "barHeights": [
+     1.0866,
+     1.0653,
+     1.0972,
+     1.0653
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-forestBear-ne-walk",
+   "file": "assets/enemies/walk/forestBear-ne.webp",
+   "category": "enemy-animations",
+   "subject": "หมีป่า · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "forestBear",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5,
+    0.9548
+   ],
+   "barHeight": 1.0732,
+   "renderHeight": 0.9318,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     80,
+     80,
+     80,
+     80
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.9508,
+     0.9318,
+     0.9508,
+     0.9318
+    ],
+    "pivots": [
+     [
+      0.5069,
+      0.9527
+     ],
+     [
+      0.5,
+      0.9548
+     ],
+     [
+      0.5108,
+      0.9527
+     ],
+     [
+      0.5,
+      0.9548
+     ]
+    ],
+    "barHeights": [
+     1.0517,
+     1.0732,
+     1.0517,
+     1.0732
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-iceStag-se-walk",
+   "file": "assets/enemies/walk/iceStag-se.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "iceStag",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5004,
+    0.9541
+   ],
+   "barHeight": 0.9438,
+   "renderHeight": 1.0596,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     70,
+     70,
+     70,
+     70
+    ],
+    "loop": true,
+    "renderHeights": [
+     1.0189,
+     1.0596,
+     1.0092,
+     1.0596
+    ],
+    "pivots": [
+     [
+      0.5194,
+      0.9524
+     ],
+     [
+      0.5004,
+      0.9541
+     ],
+     [
+      0.508,
+      0.9524
+     ],
+     [
+      0.5004,
+      0.9541
+     ]
+    ],
+    "barHeights": [
+     0.9815,
+     0.9438,
+     0.9909,
+     0.9438
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-iceStag-ne-walk",
+   "file": "assets/enemies/walk/iceStag-ne.webp",
+   "category": "enemy-animations",
+   "subject": "กวางหิมะเขาน้ำแข็ง · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "iceStag",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4994,
+    0.9541
+   ],
+   "barHeight": 0.9438,
+   "renderHeight": 1.0595,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     70,
+     70,
+     70,
+     70
+    ],
+    "loop": true,
+    "renderHeights": [
+     1.0595,
+     1.0595,
+     1.0387,
+     1.0595
+    ],
+    "pivots": [
+     [
+      0.4955,
+      0.9522
+     ],
+     [
+      0.4994,
+      0.9541
+     ],
+     [
+      0.5022,
+      0.9523
+     ],
+     [
+      0.4994,
+      0.9541
+     ]
+    ],
+    "barHeights": [
+     0.9438,
+     0.9438,
+     0.9627,
+     0.9438
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-thornHog-se-walk",
+   "file": "assets/enemies/walk/thornHog-se.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "thornHog",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9581
+   ],
+   "barHeight": 1.705,
+   "renderHeight": 0.5865,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.5533,
+     0.5865,
+     0.5533,
+     0.5865
+    ],
+    "pivots": [
+     [
+      0.4982,
+      0.9547
+     ],
+     [
+      0.501,
+      0.9581
+     ],
+     [
+      0.508,
+      0.9547
+     ],
+     [
+      0.501,
+      0.9581
+     ]
+    ],
+    "barHeights": [
+     1.8073,
+     1.705,
+     1.8073,
+     1.705
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-thornHog-ne-walk",
+   "file": "assets/enemies/walk/thornHog-ne.webp",
+   "category": "enemy-animations",
+   "subject": "เม่นหนามเหล็ก · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "thornHog",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4989,
+    0.9583
+   ],
+   "barHeight": 1.744,
+   "renderHeight": 0.5734,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.5309,
+     0.5734,
+     0.5359,
+     0.5734
+    ],
+    "pivots": [
+     [
+      0.5113,
+      0.9551
+     ],
+     [
+      0.4989,
+      0.9583
+     ],
+     [
+      0.5261,
+      0.955
+     ],
+     [
+      0.4989,
+      0.9583
+     ]
+    ],
+    "barHeights": [
+     1.8836,
+     1.744,
+     1.866,
+     1.744
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-swampCroc-se-walk",
+   "file": "assets/enemies/walk/swampCroc-se.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "swampCroc",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9548
+   ],
+   "barHeight": 1.0622,
+   "renderHeight": 0.9414,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     80,
+     80,
+     80,
+     80
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8881,
+     0.9414,
+     0.9052,
+     0.9414
+    ],
+    "pivots": [
+     [
+      0.5072,
+      0.9531
+     ],
+     [
+      0.501,
+      0.9548
+     ],
+     [
+      0.567,
+      0.9511
+     ],
+     [
+      0.501,
+      0.9548
+     ]
+    ],
+    "barHeights": [
+     1.126,
+     1.0622,
+     1.1047,
+     1.0622
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-swampCroc-ne-walk",
+   "file": "assets/enemies/walk/swampCroc-ne.webp",
+   "category": "enemy-animations",
+   "subject": "จระเข้บึง · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "swampCroc",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5002,
+    0.9551
+   ],
+   "barHeight": 1.1305,
+   "renderHeight": 0.8846,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     80,
+     80,
+     80,
+     80
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8672,
+     0.8846,
+     0.8846,
+     0.8846
+    ],
+    "pivots": [
+     [
+      0.5173,
+      0.9533
+     ],
+     [
+      0.5002,
+      0.9551
+     ],
+     [
+      0.5784,
+      0.9532
+     ],
+     [
+      0.5002,
+      0.9551
+     ]
+    ],
+    "barHeights": [
+     1.1531,
+     1.1305,
+     1.1305,
+     1.1305
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-leech-se-walk",
+   "file": "assets/enemies/walk/leech-se.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "leech",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.5002,
+    0.9556
+   ],
+   "barHeight": 1.2317,
+   "renderHeight": 0.8119,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     95,
+     95,
+     95,
+     95
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8119,
+     0.8119,
+     0.8119,
+     0.8119
+    ],
+    "pivots": [
+     [
+      0.4982,
+      0.9517
+     ],
+     [
+      0.5002,
+      0.9556
+     ],
+     [
+      0.3674,
+      0.9537
+     ],
+     [
+      0.5002,
+      0.9556
+     ]
+    ],
+    "barHeights": [
+     1.2317,
+     1.2317,
+     1.2317,
+     1.2317
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-leech-ne-walk",
+   "file": "assets/enemies/walk/leech-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ปลิงยักษ์ · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "leech",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4992,
+    0.9556
+   ],
+   "barHeight": 1.2276,
+   "renderHeight": 0.8146,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     95,
+     95,
+     95,
+     95
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.8146,
+     0.8146,
+     0.8146,
+     0.8146
+    ],
+    "pivots": [
+     [
+      0.5002,
+      0.9517
+     ],
+     [
+      0.4992,
+      0.9556
+     ],
+     [
+      0.4045,
+      0.9537
+     ],
+     [
+      0.4992,
+      0.9556
+     ]
+    ],
+    "barHeights": [
+     1.2276,
+     1.2276,
+     1.2276,
+     1.2276
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-sandCrab-se-walk",
+   "file": "assets/enemies/walk/sandCrab-se.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "sandCrab",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4992,
+    0.9556
+   ],
+   "barHeight": 1.2197,
+   "renderHeight": 0.8199,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.7883,
+     0.8199,
+     0.7808,
+     0.8199
+    ],
+    "pivots": [
+     [
+      0.4715,
+      0.9519
+     ],
+     [
+      0.4992,
+      0.9556
+     ],
+     [
+      0.5109,
+      0.9539
+     ],
+     [
+      0.4992,
+      0.9556
+     ]
+    ],
+    "barHeights": [
+     1.2686,
+     1.2197,
+     1.2807,
+     1.2197
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-sandCrab-ne-walk",
+   "file": "assets/enemies/walk/sandCrab-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ปูก้ามยักษ์ · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "sandCrab",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.501,
+    0.9565
+   ],
+   "barHeight": 1.399,
+   "renderHeight": 0.7148,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     65,
+     65,
+     65,
+     65
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.777,
+     0.7148,
+     0.777,
+     0.7148
+    ],
+    "pivots": [
+     [
+      0.4966,
+      0.952
+     ],
+     [
+      0.501,
+      0.9565
+     ],
+     [
+      0.5122,
+      0.952
+     ],
+     [
+      0.501,
+      0.9565
+     ]
+    ],
+    "barHeights": [
+     1.287,
+     1.399,
+     1.287,
+     1.399
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-sandCentipede-se-walk",
+   "file": "assets/enemies/walk/sandCentipede-se.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · เดิน · SE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "sandCentipede",
+   "view": "SE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4998,
+    0.9585
+   ],
+   "barHeight": 1.7727,
+   "renderHeight": 0.5641,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     55,
+     55,
+     55,
+     55
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.6001,
+     0.5641,
+     0.6001,
+     0.5641
+    ],
+    "pivots": [
+     [
+      0.4941,
+      0.9559
+     ],
+     [
+      0.4998,
+      0.9585
+     ],
+     [
+      0.5156,
+      0.954
+     ],
+     [
+      0.4998,
+      0.9585
+     ]
+    ],
+    "barHeights": [
+     1.6664,
+     1.7727,
+     1.6664,
+     1.7727
+    ]
+   }
+  },
+  {
+   "id": "enemy-anim-sandCentipede-ne-walk",
+   "file": "assets/enemies/walk/sandCentipede-ne.webp",
+   "category": "enemy-animations",
+   "subject": "ตะขาบทราย · เดิน · NE",
+   "status": "final",
+   "size": [
+    2048,
+    512
+   ],
+   "artRevision": "v98.1736",
+   "enemy": "sandCentipede",
+   "view": "NE",
+   "pose": "walk",
+   "frameSize": [
+    512,
+    512
+   ],
+   "transparent": true,
+   "pivot": [
+    0.4989,
+    0.9584
+   ],
+   "barHeight": 1.759,
+   "renderHeight": 0.5685,
+   "animation": {
+    "columns": 4,
+    "rows": 1,
+    "frames": 4,
+    "timings": [
+     55,
+     55,
+     55,
+     55
+    ],
+    "loop": true,
+    "renderHeights": [
+     0.6048,
+     0.5685,
+     0.5801,
+     0.5685
+    ],
+    "pivots": [
+     [
+      0.4947,
+      0.9539
+     ],
+     [
+      0.4989,
+      0.9584
+     ],
+     [
+      0.5235,
+      0.9543
+     ],
+     [
+      0.4989,
+      0.9584
+     ]
+    ],
+    "barHeights": [
+     1.6534,
+     1.759,
+     1.7238,
+     1.759
+    ]
+   }
+  },
+  {
+   "id": "dialogue-bg-fernvale-elder",
+   "file": "assets/scenes/dialogue/fernvale-elder.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Fernvale · the porch of elder Oren's house (npc10)",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
+  },
+  {
+   "id": "dialogue-bg-fernvale-fisher",
+   "file": "assets/scenes/dialogue/fernvale-fisher.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Fernvale · Joe the fisherman's house (npc6)",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
+  },
+  {
+   "id": "dialogue-bg-fernvale-square",
+   "file": "assets/scenes/dialogue/fernvale-square.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Fernvale · the fountain square",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
+  },
+  {
+   "id": "dialogue-bg-brookmere-apiary",
+   "file": "assets/scenes/dialogue/brookmere-apiary.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Brookmere · bee yard (bees0, bees2)",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
+  },
+  {
+   "id": "dialogue-bg-brookmere-seed-cart",
+   "file": "assets/scenes/dialogue/brookmere-seed-cart.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Brookmere · the cart with eight seed sacks (seeds0)",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
+  },
+  {
+   "id": "dialogue-bg-willowshore-fish-stall",
+   "file": "assets/scenes/dialogue/willowshore-fish-stall.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Willowshore · Greta's fish stall (letters1, nets3)",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
+  },
+  {
+   "id": "dialogue-bg-willowshore-net-yard",
+   "file": "assets/scenes/dialogue/willowshore-net-yard.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Willowshore · net mending yard (nets0)",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
+  },
+  {
+   "id": "dialogue-bg-willowshore-old-pier",
+   "file": "assets/scenes/dialogue/willowshore-old-pier.webp",
+   "category": "scenes",
+   "status": "final",
+   "size": [
+    1672,
+    941
+   ],
+   "transparent": false,
+   "subject": "Willowshore · the old pier at night (light1)",
+   "usedIn": "DialogueBackdrops · dialogue/event/service location",
+   "artRevision": "v98.1736"
   }
  ],
  "studioReviews": {

@@ -14,8 +14,19 @@
   };
   for (const id of 'northgate haven brookmere refugee-camp royal-office deep-mine market-alley teahouse-yard forest-camp royal-library moon-shrine pilgrim-room wheat-field granary war-clinic supply-warehouse forest-stream village-gate vineyard volcanic-crater hot-spring mage-hall museum holding-room army-camp mine-tool-yard deep-mine-inner cathedral'.split(' ')) IMG[id] = painted(id);
   for (const id of ['lakenhold', 'willowshore', 'deepcairn', 'thornwatch', 'vinehollow']) IMG[id] = painted(id);
+  /* v98.1736 · eight places of their own (the user's pictures) · in Fernvale the place where the talk began decides: the same quest can be accepted and returned at different places · nets3: she holds a net without a single hole, so not the yard with the torn one */
+  for (const name of ['fernvale-elder','fernvale-fisher','fernvale-square','brookmere-apiary','brookmere-seed-cart','willowshore-old-pier','willowshore-fish-stall','willowshore-net-yard']) IMG[name] = painted(name);
+  const SIDE = {
+    bees0:'brookmere-apiary', bees2:'brookmere-apiary', seeds0:'brookmere-seed-cart',
+    letters1:'willowshore-fish-stall', nets0:'willowshore-net-yard', nets3:'willowshore-fish-stall',
+    light1:'willowshore-old-pier'
+  };
+  function sideLocation(step, spokenAt) {
+    if (step.villager && spokenAt && (Object.hasOwn(PLACES, spokenAt) || /^npc\d+$/.test(spokenAt))) return village(spokenAt);
+    return SIDE[step.id] || step.location || (step.inn ? 'inn' : step.place === 'mouth' ? 'deep-mine' : undefined);
+  }
   const TOWNS = { fernvale: 'square', home: 'square', lakenhold: 'lakenhold', willowshore: 'willowshore', deepcairn: 'deepcairn', thornwatch: 'thornwatch', vinehollow: 'vinehollow', northgate: 'northgate', haven: 'haven', brookmere: 'brookmere', nirasa: 'haven', nolasa: 'road', palasa: 'granary', nulasa: 'snow', talmir: 'village-gate', logham: 'forest-camp', raftham: 'forest-stream' };   /* v98.1318 · neighbours' capitals: nearest existing scenes until they have their own */
-  const PLACES = { home: 'home', forge: 'forge', market: 'square', shop: 'square', square: 'square', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', farm: 'farm', hildaFarm: 'farm', east: 'village-gate', west: 'village-gate', gate: 'village-gate', training: 'forest' };
+  const PLACES = { home: 'home', forge: 'forge', market: 'square', shop: 'square', square: 'fernvale-square', npc10: 'fernvale-elder', npc6: 'fernvale-fisher', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', farm: 'farm', hildaFarm: 'farm', east: 'village-gate', west: 'village-gate', gate: 'village-gate', training: 'forest' };
   const INTRO = {
     breadHungry: 'square', breadDone: 'square', tomHint: 'square',   /* v98.1316 · the bread tutorial + Tom's hint happen at the market (their own bg = assets/market.webp) */
     opening: 'home', bookExit: 'house', bookFirst: 'house', elderMeet: 'square', goatsLook: 'square', goatsDone: 'square', homeWelcome: 'home',
@@ -65,6 +76,6 @@
     const key = place ? village(place) : INTRO[id];
     return key && IMG[key] ? { ...scene, art: null, bg: IMG[key], dialogueLocation: { map: 'fernvale', place: place || key, scene: id } } : scene;
   }
-  root.DialogueBackdrops = { IMG, TOWNS, PLACES, INTRO, EVENTS, SERVICES, resolve, intro, village };
+  root.DialogueBackdrops = { IMG, TOWNS, PLACES, INTRO, EVENTS, SERVICES, resolve, intro, village, sideLocation };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DialogueBackdrops;
 })(typeof window !== 'undefined' ? window : globalThis);

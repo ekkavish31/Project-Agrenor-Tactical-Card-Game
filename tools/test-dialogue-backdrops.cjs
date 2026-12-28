@@ -22,6 +22,14 @@ assert.equal(B.resolve({ town: 'lakenhold', service: 'tower' }).key, 'mage-hall'
 assert.notEqual(B.resolve({ town: 'thornwatch', event: 'dragonTale' }).key, 'haven');
 assert.equal(B.resolve({ town: 'haven', event: 'dragonAsh' }).key, 'haven');
 assert.equal(B.resolve({ town: 'lakenhold' }).key, 'lakenhold', 'No sticky event background');
+/* v98.1736 · places of their own: where the talk began decides in Fernvale, the quest step decides in the two other towns */
+assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'npc10').bg, B.IMG['fernvale-elder']);
+assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'npc6').bg, B.IMG['fernvale-fisher']);
+assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'square').bg, B.IMG['fernvale-square']);
+{ const side = Object.fromEntries(require('../js/side-quests.js').STEPS.map(s => [s.id, s])), at = (id, spoken) => B.sideLocation(side[id], spoken);
+  for (const [id, key] of Object.entries({ bees0: 'brookmere-apiary', bees2: 'brookmere-apiary', seeds0: 'brookmere-seed-cart', letters1: 'willowshore-fish-stall', nets0: 'willowshore-net-yard', nets3: 'willowshore-fish-stall', light1: 'willowshore-old-pier' })) { assert.ok(side[id], id); assert.equal(at(id), key); assert.ok(B.IMG[key]) }
+  assert.equal(at('bees1'), 'forest'); assert.equal(at('letters2', 'npc6'), 'fernvale-fisher'); assert.equal(at('letters2', 'inn'), 'inn'); assert.equal(at('letters2'), 'square');
+  for (const s of Object.values(side)) { const k = B.sideLocation(s); assert.ok(!k || B.IMG[k], s.id + ' ' + k) } }
 // New Game slides and dialogue words are not rewritten by the backdrop resolver.
 const original = { bg: 'original.webp', lines: [{ text: 'test', bg: B.IMG.house }], flags: { keep: true } };
 const fixed = B.intro('opening', original); assert.equal(fixed.lines, original.lines); assert.equal(fixed.flags, original.flags); assert.equal(original.bg, 'original.webp');
