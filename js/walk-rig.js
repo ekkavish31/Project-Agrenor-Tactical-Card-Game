@@ -1,4 +1,4 @@
-/* v98.1732 · WALK RIG — a full, smooth step cycle out of ONE standing picture (Arze, 28 Dec 2026: "ยังเดินแบบกระตุกกระตุก … เฟรมน้อยเกินไป").
+/* v98.1733 · WALK RIG — a full, smooth step cycle out of ONE standing picture (Arze, 28 Dec 2026: "ยังเดินแบบกระตุกกระตุก … เฟรมน้อยเกินไป").
    Most townspeople have one walking picture only, so the game showed contact, standing, contact, standing: always the same foot in front. Here the two legs of the standing
    picture are bent and swung one after the other under the hem: the foot on the ground slides back evenly (so it stays on its spot in the world while the body moves on),
    the other one is lifted and brought forward. The upper body only rises and sways a little; face, clothes and what the hands hold stay as painted.

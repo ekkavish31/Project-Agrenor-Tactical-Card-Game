@@ -21,7 +21,11 @@
   const EXTRA = {
     'village-3d': [U('hud/compass-frame'), U('hud/compass-rose')],
     'world-map': ['chest', 'foe', 'lair', 'lore', 'prize', 'spring'].map(n => A + 'icons/exploration/' + n + '.webp'),
-    'battle-field': [...['atk', 'fusion', 'refresh', 'speed', 'target', 'time-back', 'time', 'def', 'burst', 'power', 'fire', 'shuriken', 'arrow', 'nature', 'skull', 'heal', 'crown'].map(n => A + 'icons/pack/' + n + '.webp'), U('bar-green'), U('bar-yellow'), U('battle-bar'), U('battle-panel'), U('gem-on'), U('gem-off'),
+    'battle-field': [
+      // The deck is dealt dynamically. These small frames must be decoded before the first hand.
+      ...'plain wind water ice earth fire nature light dark chaos fusion'.split(' ').flatMap(kind =>
+        ['cost-', 'mini-'].map(prefix => A + 'cards/frame/' + prefix + kind + '.webp')),
+      ...['atk', 'fusion', 'refresh', 'speed', 'target', 'time-back', 'time', 'def', 'burst', 'power', 'fire', 'shuriken', 'arrow', 'nature', 'skull', 'heal', 'crown'].map(n => A + 'icons/pack/' + n + '.webp'), U('bar-green'), U('bar-yellow'), U('battle-bar'), U('battle-panel'), U('gem-on'), U('gem-off'),
       ...['auto-play', 'crystal-absorb', 'crystal-redraw', 'discard-pile', 'draw-pile', 'end-turn', 'grid', 'menu', 'undo-move', 'view'].map(n => U('battle-actions/' + n)), ...['portrait-gem', 'portrait-grey', 'portrait-gold', 'portrait-blue'].map(n => U('frames/' + n)), U('hud/compass-frame'), U('hud/compass-rose'), U('hud/rot-left'), U('hud/rot-right')]
   };
   const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';

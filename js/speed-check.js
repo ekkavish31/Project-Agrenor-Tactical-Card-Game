@@ -111,7 +111,7 @@
     }
     show('⏱ กำลังวัด… (ประมาณ 10 วินาที) อย่าสลับแท็บ'); await wait(300);
     const b2 = median([bench2d(), bench2d(), bench2d()]); const gl = benchGL(); const glMs = gl ? median([benchGL().ms, gl.ms, benchGL().ms]) : null;
-    gpuClocks(k => k.start()); const town0 = townDrawn(), S = await sample(5000), gpu3d = gpuLine(), line3d = scenes3d(town0, S.secs);
+    gpuClocks(k => k.start()); const town0 = sceneCounts(), S = await sample(5000), gpu3d = gpuLine(), line3d = scenes3d(town0, S.secs);
     const big = lt.filter(x => x[1] > 300), blocked = big.reduce((a, x) => a + x[1], 0) / 1000, lastEnd = (big.length ? Math.max(...big.map(x => x[0] + x[1])) : 0) / 1000, drawn = (window.__townDrawnAt || 0) / 1000;
     const dts = S.dts.slice().sort((a, b) => a - b), pct = q => dts.length ? dts[Math.min(dts.length - 1, Math.floor(dts.length * q))] : 0, worst = pct(0.99), jank = dts.filter(x => x > 50).length;
     /* v98.104 · experiments: the same fps with the CSS effects hidden, to see whether the compositor (not our JS) is the limit */
@@ -195,19 +195,38 @@
   function pages() { const out = [], walk = w => { try { w.document; out.push(w); for (let i = 0; i < w.frames.length; i++) walk(w.frames[i]) } catch (e) { } }; walk(window); return out }
   const fightPage = () => pages().find(w => { if (!/battle-field\.html/.test(w.location.pathname)) return false; const f = w.frameElement; if (!f) return true; const r = f.getBoundingClientRect(); return r.width > 40 && r.height > 40 && f.ownerDocument.defaultView.getComputedStyle(f).visibility !== 'hidden' });
   function scene() { let s = location.pathname.split('/').pop() || 'index.html'; try { if (fightPage() || document.getElementById('tacticsLayer')?.classList.contains('fullbattle')) s += ' (มีฉากต่อสู้)' } catch (e) { } return s }
-  const townDrawn = () => { try { return pages().find(w => w.V3D?.drawn)?.V3D.drawn() ?? null } catch (e) { return null } };
-  function scenes3d(before, secs) {   // what the 3D pages did while the frames were counted
-    const o = [], n = townDrawn(); try { const w = pages().find(w => w.V3D?.QT); if (n != null && before != null) o.push('เมืองวาด ' + n1((n - before) / secs) + ' ครั้ง/วิ' + (w ? ' (คุณภาพ ' + w.V3D.QT.name() + ')' : '')) } catch (e) { }
-    try { const L = fightPage()?.FieldLive, g = L?.on && L.gl; if (g) o.push('สนามต่อสู้ ' + n1(g.stats.fps || 0) + ' fps · ' + Math.round((g.stats.tris || 0) / 1000) + ' พันสามเหลี่ยม · ' + g.stats.calls + ' ชิ้น · ' + g.picture().width + '×' + g.picture().height + ' จุด · คุณภาพ ' + g.quality.name()) } catch (e) { }
+  // Compare actual draws over the same time window as the page frame sample.
+  function sceneCounts() {
+    const counts = new Map();
+    for (const w of pages()) try {
+      const room = w.Place3D?.room, field = w.FieldLive?.gl;
+      if (w.V3D?.drawn) counts.set(w.V3D, w.V3D.drawn());
+      if (room) counts.set(room, room.drawn);
+      if (field) counts.set(field, field.stats.frames || 0);
+    } catch {}
+    return counts;
+  }
+  function scenes3d(before, secs) {
+    const o = [], after = sceneCounts();
+    const rate = obj => after.has(obj) && before.has(obj) ? (after.get(obj) - before.get(obj)) / secs : 0;
+    for (const w of pages()) try {
+      const room = w.Place3D?.room, town = w.V3D;
+      if (rate(town)) o.push('เมืองวาด ' + n1(rate(town)) + ' ครั้ง/วิ (คุณภาพ ' + (town.QT?.name() || '—') + ')');
+      if (rate(room)) o.push('ภายใน ' + n1(rate(room)) + ' fps · คุณภาพ ' + w.Place3D.QT.name());
+    } catch {}
+    try {
+      const L = fightPage()?.FieldLive, g = L?.on && L.gl;
+      if (g) o.push('สนามต่อสู้ ' + n1(rate(g)) + ' fps (ช่วงล่าสุด ' + n1(g.stats.fps || 0) + ' รอบ/วิ) · ' + Math.round((g.stats.tris || 0) / 1000) + ' พันสามเหลี่ยม · ' + g.stats.calls + ' ชิ้น · ' + g.picture().width + '×' + g.picture().height + ' จุด · คุณภาพ ' + g.quality.name());
+    } catch {}
     return 'ฉาก 3D: ' + (o.join(' · ') || '—');
   }
   /* v98.1719 · what the graphics card itself spends on each part of the 3D picture (js/town3d/gpu-clock.js): the browser's own frame times cannot tell */
-  const gpuClocks = f => { const o = []; for (const w of pages()) try { for (const [name, k] of [['เมือง', w.V3D?.LENS?.clock], ['สนามต่อสู้', w.FieldLive?.gl?.clock]]) if (k) o.push([name, f(k), w]) } catch (e) { } return o };
+  const gpuClocks = f => { const o = []; for (const w of pages()) try { for (const [name, k] of [['เมือง', w.V3D?.LENS?.clock], ['ภายใน', w.Place3D?.room?.LENS?.clock], ['สนามต่อสู้', w.FieldLive?.gl?.clock]]) if (k) o.push([name, f(k), w]) } catch (e) { } return o };
   const PART = { shadow: 'เงา', scene: 'ฉาก', lens: 'เลนส์/เบลอ', people: 'ตัวละครและวางภาพ' };
   /* 28 Dec 2026 · how often the still town's shadow was drawn since the town opened, and why (js/town3d/still-shadow.js) */
   const shadowLine = H => H?.stats?.why ? ' · เงาวาดใหม่ทั้งเมือง ' + H.stats.full + ' ครั้ง เฉพาะส่วน ' + H.stats.moved + ' ครั้ง (เดิน ' + H.stats.why.walk + ' แดดเลื่อน ' + H.stats.why.sun + ' ของขยับ ' + H.stats.why.change + ')' : '';
   function gpuLine() {
-    const o = []; for (const [name, r, w] of gpuClocks(k => k.stop())) if (r) { const sum = Object.values(r.parts).reduce((a, b) => a + b, 0), L = w.V3D?.LENS, F = w.V3D?.FAR; o.push(name + ' ' + n1(sum) + ' ms/ภาพ (' + Object.entries(r.parts).map(([k, v]) => (PART[k] || k) + ' ' + n1(v)).join(' · ') + ')' + (name === 'เมือง' && L?.stats ? ' · ' + Math.round(L.stats.tris / 1000) + ' พันสามเหลี่ยม · ' + L.stats.calls + ' ชิ้น · ' + L.dots.join('×') + ' จุด' : '') + (F && F.stats.made < F.stats.todo ? ' · โมเดลเบาทำแล้ว ' + F.stats.made + '/' + F.stats.todo : '') + shadowLine(w.V3D?.SHADOW)) }
+    const o = []; for (const [name, r, w] of gpuClocks(k => k.stop())) if (r?.n) { const scene = name === 'ภายใน' ? w.Place3D.room : w.V3D, sum = Object.values(r.parts).reduce((a, b) => a + b, 0), L = scene?.LENS, F = scene?.FAR || scene?.LOD; o.push(name + ' ' + n1(sum) + ' ms/ภาพ (' + Object.entries(r.parts).map(([k, v]) => (PART[k] || k) + ' ' + n1(v)).join(' · ') + ')' + (L?.stats ? ' · ' + Math.round(L.stats.tris / 1000) + ' พันสามเหลี่ยม · ' + L.stats.calls + ' ชิ้น · ' + L.dots.join('×') + ' จุด' : '') + (F && F.stats.made < F.stats.todo ? ' · โมเดลเบาทำแล้ว ' + F.stats.made + '/' + F.stats.todo : '') + shadowLine(scene?.SHADOW)) }
     return 'การ์ดจอ: ' + (o.join(' · ') || 'เบราว์เซอร์นี้ไม่บอกเวลา');
   }
   const n1 = x => (Math.round(x * 10) / 10).toFixed(1);

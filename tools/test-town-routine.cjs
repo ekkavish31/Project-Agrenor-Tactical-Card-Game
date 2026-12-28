@@ -25,4 +25,23 @@ for (const realm of ['aldren', ...Object.keys(F.REALMS)]) {
 for (const spots of [T.fromPlaces([{ id: 'inn' }, { id: 'npc1' }], o => ({ u: o.id === 'inn' ? 5 : -5, v: 3 }), { u: 0, v: 0 }, () => false), town(['road'], 0), []]) { const A = T.create({ spots, random }); for (const p of roster('aldren')) for (let h = 0; h < 24; h += .5) { const g = A.next(p, h); ok(!g || isFinite(g.u), 'poor map'); if (g) { p.u = g.u; p.v = g.v; A.arrive(p) } } }
 /* a person of the story at the square stands somewhere and is freed again */
 { const heart = { u: 8, v: 40 }, A = T.create({ spots: town(), random, heart }), a = { id: 'finn', ...heart }, g = A.square(a); ok(g && g.stay >= 14 && Math.hypot(g.u - 8, g.v - 40) < 17, 'a place at the square'); A.arrive(a); A.leave(a); ok(!A.groups.size, 'and it is free again') }
+// The evening shift used to send all 40 walkers to the same central fountain.
+// Keep the story cast's square free while several other districts have seats.
+{
+  const heart = { u: 0, v: 0 }, people = F.roster(), spots = [];
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8;
+    spots.push({ kind: 'square', u: 8 * Math.cos(a), v: 8 * Math.sin(a), fu: 0, fv: 0 });
+    for (const r of [30, 52]) {
+      const u = r * Math.cos(a), v = r * Math.sin(a);
+      spots.push({ kind: 'seat', u, v, fu: u, fv: v + 1 });
+      spots.push({ kind: 'door', of: 'house', free: true, id: 'house-' + r + '-' + i, u: u + 3, v });
+    }
+  }
+  const A = T.create({ spots, random, hero: () => heart, heart });
+  const plans = people.map(n => A.next({ ...n, ...heart }, 18));
+  ok(plans.every(g => g && isFinite(g.u)), 'everyone has a destination');
+  ok(plans.filter(g => Math.hypot(g.u, g.v) < 14).length <= 8, 'evening groups spread beyond the fountain');
+  ok(A.square({ id: 'story', ...heart }), 'room remains for a named villager');
+}
 console.log(`town routine: ${n} checks passed`);

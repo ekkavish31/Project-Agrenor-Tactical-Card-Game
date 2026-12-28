@@ -52,7 +52,7 @@
       const a = villageStand?.villageStand && villageStand.status === 'final' && villageStand.file ? villageStand : tacticsStand || villageStand;
       const w = W[d.toUpperCase()];
       if (a && a.status === 'final' && a.file) S[d + '-stand'] = load(a.file + (a.artRevision ? '?r=' + a.artRevision : ''));
-      /* v98.1732 · a walk with pictures in between (js/walk-between.js) is twice as long; the other side of it is the same walk mirrored, unless that side was painted on its own */
+      /* v98.1733 · a walk with pictures in between (js/walk-between.js) is twice as long; the other side of it is the same walk mirrored, unless that side was painted on its own */
       const play = (srcs, t) => { const more = root.WalkBetween?.of(srcs), twin = (d === 'se' || d === 'nw') && doubled[MIR[d]]; if (!more && twin) { info.wn[d] = 0; ms[d] = ms[MIR[d]]; return } (more || srcs).forEach((s, i) => { S[d + '-walk' + (i + 1)] = load(s) }); doubled[d] = !!more; info.wn[d] = (more || srcs).length; ms[d] = more ? t / 2 : t };
       if (w && w.frames && w.frames.length) play(w.frames.map(f => { const fa = A.get(f.assetId); return (fa?.file || f.src) + (fa?.artRevision ? '?r=' + fa.artRevision : '') }), w.frames[0].ms || 100);
       else {
@@ -72,7 +72,7 @@
   const LINEUP_ALLY = new Set(['darren', 'helga', 'ingrid', 'corvin', 'mierris', 'lorrik', 'serrien', 'vik', 'irene', 'torben', 'graven', 'tess', 'ash', 'pell', 'hugo', 'pim', 'pip', 'finn', 'berg', 'ken', 'shep', 'vera', 'bram', 'luna', 'kier', 'mil', 'ren', 'nadia', 'sigrid', 'orla', 'olwen', 'may', 'tom', 'lin', 'guard', 'oren', 'joe', 'ella', 'mother', 'hilda', 'marta', 'gus', 'mira', 'saf', 'bryn', ...FOLK.map(f => f.id)]);   /* every picture-based person is sized by the lineup rule */
   const allyK = () => CharSize.VILLAGE_HERO_PX * CharSize.DRAW.ally / CharSize.DRAW.hero / CharSize.NPC_CANVAS_K;   /* v98.264 · numbers live in js/char-size.js */
   function pic(S, d, k) { const own = S[d + '-' + k]; if (ready(own)) return { im: own, flip: false }; const m = S[MIR[d] + '-' + k]; return ready(m) ? { im: m, flip: true } : null }
-  /* v98.1732 · someone with a single walking picture walks by js/walk-rig.js: 16 pictures of a whole step cycle, left and right foot in turn, made from the standing one */
+  /* v98.1733 · someone with a single walking picture walks by js/walk-rig.js: 16 pictures of a whole step cycle, left and right foot in turn, made from the standing one */
   const rigged = (L, d) => root.WalkRig?.of(L.sprite, d === 'sw' || d === 'se' ? 'sw' : 'ne', FOLK_BODY[L.sprite]);
   /* v98.152 · ONE shadow for every walker (village, battle-in-village, interiors): a soft wide oval + a darker contact core right under the feet, both sized by the character's scale */
   function contactShadow(g, x, y, s) { g.save(); g.fillStyle = 'rgba(20,16,10,.17)'; g.beginPath(); g.ellipse(x, y, 19 * s, 7.6 * s, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(20,16,10,.34)'; g.beginPath(); g.ellipse(x, y, 11 * s, 4.2 * s, 0, 0, 7); g.fill(); g.restore() }

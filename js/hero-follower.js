@@ -40,7 +40,7 @@
     const tg = trail.length > 1 && plen >= gap ? target(gap) : pos, du = tg.u - pos.u, dv = tg.v - pos.v, dist = Math.hypot(du, dv), k = Math.min(1, dt * 14);
     const nu = pos.u + du * k, nv = pos.v + dv * k, step = Math.hypot(nu - pos.u, nv - pos.v);
     if (step > 1e-4) { head = [nu - pos.u, nv - pos.v]; dir = o.face(head[0], head[1], dir) } else if (o.turning && head) dir = o.face(head[0], head[1], dir);   /* o.turning: the 3D town's camera turns while everybody stands */
-    pos.u = nu; pos.v = nv; if (o.stride) gait += step / o.stride;   /* v98.1732 · o.stride (cells one step cycle covers): the legs follow the ground walked, not the clock */
+    pos.u = nu; pos.v = nv; if (o.stride) gait += step / o.stride;   /* v98.1733 · o.stride (cells one step cycle covers): the legs follow the ground walked, not the clock */
     moving = step / Math.max(dt, 1e-3) > .35 ? 1 : (moving > 0 ? moving - dt * 6 : 0);   // short grace so it does not flicker between walk and idle
     const m = build(); if (!m || (!root.TownArt && !o.drawFn)) return [];
     const p = o.project(pos.u, pos.v);

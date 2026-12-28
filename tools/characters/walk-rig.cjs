@@ -1,4 +1,4 @@
-/* v98.1732 · see how a walk made by js/walk-rig.js looks: one row per person, the standing picture first, then every second picture of the step cycle. Use it after a change in js/walk-rig-data.js.
+/* v98.1733 · see how a walk made by js/walk-rig.js looks: one row per person, the standing picture first, then every second picture of the step cycle. Use it after a change in js/walk-rig-data.js.
    node tools/characters/walk-rig.cjs <out.png> <id-sw|id-ne,...> [zoom = 1]     e.g. gus-sw,cook-ne   (a body of js/town-folk-kit.js is found by its own name; the person with the same name: npc:gus-sw) */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), ROOT = path.join(__dirname, '../..'), [, , out, list, zoom = '1'] = process.argv;
 if (!out || !list) { console.log('node tools/characters/walk-rig.cjs <out.png> <id-sw,id-ne,...> [zoom]'); process.exit(1) }

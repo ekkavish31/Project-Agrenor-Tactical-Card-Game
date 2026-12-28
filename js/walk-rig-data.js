@@ -1,4 +1,4 @@
-/* v98.1732 · WALK RIG DATA — where the legs begin on the standing pictures that js/walk-rig.js makes walk. Read by eye on the enlarged pictures; look at the result with node tools/characters/walk-rig.cjs.
+/* v98.1733 · WALK RIG DATA — where the legs begin on the standing pictures that js/walk-rig.js makes walk. Read by eye on the enlarged pictures; look at the result with node tools/characters/walk-rig.cjs.
    KIT = bodies of the unnamed townspeople (js/town-folk-kit.js) · NPC = people with one walking picture · sw / ne = the view
    hem = the lower edge of the clothes over the legs [x, y, x, y, …] · split = the line between the legs, at the hem and at the floor · hip = where the legs swing (none = 205) · feet = [left, right] the feet may not be looked for past these (a staff beside them)
    keep = the outline of something held beside the legs (a pan, a broom), it stays with the body

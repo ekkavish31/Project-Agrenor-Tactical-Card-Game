@@ -1,4 +1,4 @@
-"""v98.1732 · in-between pictures for the walks that have 8-12 painted pictures (lead, companions, named people).
+"""v98.1733 · in-between pictures for the walks that have 8-12 painted pictures (lead, companions, named people).
 A picture is painted halfway between every two neighbours (optical flow, RIFE), so a walk of 12 shows 24. Where the head jumps from picture to picture
 the painted ones are evened out first: only the upper body is moved, the feet stay where they are.
   python3 tools/characters/walk-between.py <list.json> <folder with vsrife/> [--only name-dir,...] [--check]
