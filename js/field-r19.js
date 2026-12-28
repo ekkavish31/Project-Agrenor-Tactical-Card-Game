@@ -10,6 +10,7 @@ import { isFlora, floraMaterial, FIELD_PLANTS } from './town3d/flora3d.js';
 import { makeProps } from './field-r18-props.js';
 import { makeKit } from './field-r19-kit.js';
 import { makeLands, OWN_MODELS } from './field-r19-lands.js';
+import { outer, keep, raise } from './field-grand.js?v=v98.1738';
 
 const T = window.FieldR19, API = window.FieldR18, { THREE, GLTFLoader } = window.THREE3;
 const HW = 28 * window.FIELD_K, CELL = 1.592, P = HW * Math.SQRT2 / CELL, R = T.map.R, EDGE = (R + .5) * CELL, OUT = 10;
@@ -65,7 +66,10 @@ function topF(u, v, x, z) {
   const L = topAt(u, v, x, z), c = near(u, v); if (!SOFT || c.ramp || c.mat === 2 || isPlank(c)) return L; const r = .74, X = max(-CELL / 2, min(CELL / 2, x - cx(u))), Z = max(-CELL / 2, min(CELL / 2, z - cx(v))), a = abs(X) - CELL / 2 + r, b = abs(Z) - CELL / 2 + r, d = hypot(a, b) - r; if (a <= 0 || b <= 0 || d <= 0) return L;
   const A = near(u + (X < 0 ? -1 : 1), v), B = near(u, v + (Z < 0 ? -1 : 1)); if ([A, B].some(q => q.ramp || q.water || q.mat === 2 || isPlank(q) || q.level < L + .06)) return L; const top = min(A.level, B.level); if (!c.water && top - L > .8) return L; const t = cl(d / .24); return L + (top - L) * t * t * (3 - 2 * t);
 }
-function hIn(u, v, x, z) {
+/* v98.1736 · a grand place (js/field-grand.js): how the land goes on more than two metres beyond the field */
+const OUTER = outer[T.grand], KEEP = keep[T.grand];
+function hIn(u, v, x, z) { const h = hField(u, v, x, z), o = OUTER ? max(abs(x), abs(z)) - EDGE : 0; return o > 2 ? OUTER(x, z, h, o) : h }
+function hField(u, v, x, z) {
   const sq = round2(u, v, x, z, -1); if (sq) { [x, z] = sq; if (max(abs(x - cx(u)), abs(z - cx(v))) > CELL / 2) { const a = x > cx(u) ? 1 : -1, b = z > cx(v) ? 1 : -1; const A = topF(u + a, v, x, z), B = topF(u, v + b, x, z), t = cl((abs(x - cx(u)) - abs(z - cx(v))) / .3 + .5); return (B + (A - B) * t) * LV } }
   const L = topF(u, v, x, z); let h = L * LV; if (L > BED) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const n = topF(u + a, v + b, x, z); if (n >= L - .06) continue; const d = hypot(max(0, abs(x - cx(u + a)) - CELL / 2), max(0, abs(z - cx(v + b)) - CELL / 2)) - wornIn(u, v, a, b, x, z), w = (L - n > 1 ? ashlar(near(u, v)) ? .16 : .30 : SOFT && L - n < .8 && !isPlank(near(u, v)) && near(u, v).mat < 3 ? .40 : .15) * (.7 + .6 * nz(x * 1.9 + 7, z * 1.9)); if (d < w) h = min(h, (n + (L - n) * (1 - pow(1 - max(0, d) / w, 2.6))) * LV) }
   return h + (near(u, v).water || near(u, v).mat === 2 ? 0 : swell(x, z)) + (isPlank(near(u, v)) && !near(u, v).mat ? -.05 : (nz(x * 1.1, z * 1.1) - .5) * .05 * (abs(x) > EDGE + 1 || abs(z) > EDGE + 1 ? 5 : 1));
@@ -381,7 +385,7 @@ async function build() {
     if (COVER === 'mushrooms') { place(KIT.mushrooms(s), x, z, { id, y, size: 1.05 }); put('rock', [x - .35, y + .14, z - .3], [.34, .26, .28], [0, s * 6, 0], tone(), id) } else if (COVER === 'shards') { for (let i = 0; i < 5; i++) { const a = i * 1.3 + s * 6, q = rr(.17, .36); put('rock', [x + cos(a) * .36, y + q * .7, z + sin(a) * .36], [q * .72, q * 1.35, q * .7], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(1.05), id) } }
     else { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + s * 6; place(model('plant-tall-grass'), x + cos(a) * .34, z + sin(a) * .34, { id, y, turn: a, size: rr(.80, 1.02), shade: T.leaf || 0xd0cc98 }) } place(model('plant-bush'), x + .1, z - .1, { id, y, turn: s * 6, size: .20, shade: T.leaf }) }
   }
-  if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands();
+  if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands(); if (T.grand) raise(T.grand, { THREE, PR, KIT, place, EDGE, tone, glow, NIGHT, model, root, T, things, H, trees: (TREES[T.far] || []).map(t => t[0]), taken: (x, z) => { const u = round(x / CELL), v = round(z / CELL), c = near(u, v); return isWet(c) || c.mat === 2 || !!T.path?.(u, v) && max(abs(u), abs(v)) < R + 8 } });
   if (T.hearths) { const fires = {};   /* braziers the player lights (js/town-battle.js): the flame stands there unseen until hearth(u, v, true) */
     for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; (API.glows ||= []).push(f.glow = { x: cx(u), y: lv(u, v) * LV + 1.4, z: cx(v), r: 8, k: 1, c: [1, .62, .30], fire: true, on: false }); fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), size: 1.15 }) }
     API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = f.glow.on = !!on; FieldLive.ver++ } } }
@@ -409,8 +413,8 @@ function outskirts() {
   (T.yonder || []).forEach(([n, size], i) => { reseed(700 + i + round(at(0, 0).seed * 999)); const t = rr(-.7, .7) * EDGE, d = EDGE + 2.3, [x, z] = [[t, -d], [-d, t], [d, t], [t, d]][floor(rnd() * 4)]; far(model(n), x, z, { turn: rr(0, 6.28), size }) });   /* what travellers left beyond the field */
   reseed(91);
   if (T.far === 'houses') { let i = 0; const D = EDGE + 3.9; for (let side = 0; side < 4; side++) for (const t of R > 5 ? [-.62, .06, .72] : [-.55, .5]) { const a = side * Math.PI / 2, lx = t * EDGE, x = side === 0 ? lx : side === 1 ? D : side === 2 ? -lx : -D, z = side === 0 ? -D : side === 1 ? lx : side === 2 ? D : -lx, n = HOUSES[i++ % HOUSES.length], door = n === 'building-house-tall-half' ? -Math.PI / 2 : 0; far(model(n), x, z, { y: 0, turn: -a + door, size: .86 }); if (NIGHT) { const g = side === 0 ? [x, z + 3.6] : side === 1 ? [x - 3.6, z] : side === 2 ? [x, z - 3.6] : [x + 3.6, z]; if (i % 2) glow(g[0], 2, g[1], 'warm', .7) } } }
-  const set = TREES[T.far]; if (set?.length) { let n = 0; for (let k = 0; k < 400 && n < (T.far === 'forest' ? 54 : T.far === 'houses' ? 12 : 36); k++) { const x = rr(-EDGE - 8, EDGE + 8), z = rr(-EDGE - 8, EDGE + 8), o = max(abs(x), abs(z)) - EDGE; if (o < (T.far === 'houses' ? 7.6 : 1.1) || o > 7 || things.some(t => t.far && hypot(t.x - x, t.z - z) < (T.far === 'forest' ? 2.3 : 2.9))) continue; const [m, s] = pick(set); far(model(m), x, z, { turn: rr(0, TAU), size: s * rr(.8, 1.12), shade: NIGHT ? 0xb8c4d8 : undefined }); n++ }
-    for (let k = 0; k < 46; k++) { const x = rr(-EDGE - 7, EDGE + 7), z = rr(-EDGE - 7, EDGE + 7), o = max(abs(x), abs(z)) - EDGE; if (o < .9 || o > 7 || T.cliff === 'ashlar' && near(round(x / CELL), round(z / CELL)).level > 1) continue; const own = T.snow || rnd() < .4, n = own ? shrub(rnd()) : rnd() < .35 ? 'plant-bush-flowers' : 'plant-bush'; place(model(n), x, z, { turn: rr(0, 6), size: own ? rr(1.0, 1.7) : rr(.36, .62), far: o < 2.2 }) } }
+  const set = TREES[T.far]; if (set?.length) { let n = 0; for (let k = 0; k < 400 && n < (T.far === 'forest' ? 54 : T.far === 'houses' ? 12 : 36); k++) { const x = rr(-EDGE - 8, EDGE + 8), z = rr(-EDGE - 8, EDGE + 8), o = max(abs(x), abs(z)) - EDGE; if (o < (T.far === 'houses' ? 7.6 : 1.1) || o > 7 || KEEP && !KEEP(x, z, o) || things.some(t => t.far && hypot(t.x - x, t.z - z) < (T.far === 'forest' ? 2.3 : 2.9))) continue; const [m, s] = pick(set); far(model(m), x, z, { turn: rr(0, TAU), size: s * rr(.8, 1.12), shade: NIGHT ? 0xb8c4d8 : undefined }); n++ }
+    for (let k = 0; k < 46; k++) { const x = rr(-EDGE - 7, EDGE + 7), z = rr(-EDGE - 7, EDGE + 7), o = max(abs(x), abs(z)) - EDGE; if (o < .9 || o > 7 || KEEP && o > 2 && !KEEP(x, z, o) || T.cliff === 'ashlar' && near(round(x / CELL), round(z / CELL)).level > 1) continue; const own = T.snow || rnd() < .4, n = own ? shrub(rnd()) : rnd() < .35 ? 'plant-bush-flowers' : 'plant-bush'; place(model(n), x, z, { turn: rr(0, 6), size: own ? rr(1.0, 1.7) : rr(.36, .62), far: o < 2.2 }) } }
   if (T.far !== 'houses') for (let k = 0; k < 90; k++) { const x = rr(-EDGE - 8, EDGE + 8), z = rr(-EDGE - 8, EDGE + 8), o = max(abs(x), abs(z)) - EDGE, q = rr(.18, T.far === 'cave' ? 1.0 : .62); if (o < q + .5) continue; KIT.put('rock', [x, H(x, z) + q * .35, z], [q * 1.2, q * rr(.7, 1.1), q], [rr(-.1, .1), rr(0, 6), rr(-.1, .1)], tone(), NOID) }
   if (T.yard) { const y = R - .1; far(model('war-archery-target'), cx(-2), -EDGE + .8, { turn: 0, size: 1, y: 0 }); far(model('war-archery-target'), cx(2), -EDGE + .8, { turn: 0, size: 1, y: 0 }); far(model('hero-weapon-rack'), -EDGE + .8, cx(-1), { turn: 1.57, size: .9, y: 0 }); far(model('war-training-dummy'), -EDGE + .8, cx(2), { turn: 1.57, size: .9, y: 0 }) }
 }
@@ -430,7 +434,7 @@ function littles() {
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1735'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT });
+  const { live } = await import('./field-live-gl.js?v=v98.1738'), gl = live({ THREE, S, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP });
   API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1679 · a graphics chip that cannot draw the weather still gets the field on the next try */
     throw Error('live drawing failed') }
   API.ready = true; API.settle(true);
