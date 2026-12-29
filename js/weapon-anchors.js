@@ -25,7 +25,7 @@
   DEFAULTS['hero-male'].bowdraw = { SW: {x:0.2283,y:0.3026,a:180,h:.57,layer:'over'}, NW: {x:0.2283,y:0.3026,a:180,h:.57,layer:'over'}, SE: {x:0.7717,y:0.3026,a:0,h:.57,layer:'over'}, NE: {x:0.7717,y:0.3026,a:0,h:.57,layer:'over'} };
   /* v98.1448 · grips of the male lead's REAR-VIEW attack pictures (js/hero-attacks.js backKey · read from each picture's purple guide · NW = mirror of NE).
      Layer 'under': the weapon goes behind the body and the part the purple guide shows in front is drawn over it again (HeroStances.drawOver). Weapon size = the SW size. */
-  Object.entries({'slash-ne:1':[0.758,0.2199,53,0.63],'slash-ne:2':[0.6977,0.1022,12,0.63],'slash-ne:3':[0.8063,0.373,96,0.63],'slash-ne:4':[0.7871,0.502,141,0.63],'thrust-ne:1':[0.7372,0.1978,74,0.78],'thrust-ne:2':[0.6998,0.2938,78,0.78],'thrust-ne:3':[0.8679,0.2685,80,0.78],'thrust-ne:4':[0.8403,0.1972,84,0.78],'slash2-ne:1':[0.608,0.1842,43,0.62],'slash2-ne:2':[0.6853,0.4552,58,0.62],'slash2-ne:3':[0.7392,0.5865,141,0.62],'slash2-ne:4':[0.6664,0.6073,152,0.62],'thrust2-ne:1':[0.6,0.49,62,1.1],'thrust2-ne:2':[0.79,0.365,58,1.1],'thrust2-ne:3':[0.815,0.345,57,1.1],'thrust2-ne:4':[0.835,0.335,59,1.1],'read-ne':[0.775,0.285,8,0.26]}).forEach(([k, [x, y, a, h]]) => { DEFAULTS['hero-male'][k] = { NE: {x, y, a, h, layer:'under'} } });
+  Object.entries({'slash-ne:1':[0.758,0.2199,53,0.63],'slash-ne:2':[0.6977,0.1022,12,0.63],'slash-ne:3':[0.8063,0.373,96,0.63],'slash-ne:4':[0.7871,0.502,118,0.63],'thrust-ne:1':[0.7372,0.1978,74,0.78],'thrust-ne:2':[0.6998,0.2938,78,0.78],'thrust-ne:3':[0.8679,0.2685,80,0.78],'thrust-ne:4':[0.8403,0.1972,84,0.78],'slash2-ne:1':[0.608,0.1842,43,0.62],'slash2-ne:2':[0.6853,0.4552,58,0.62],'slash2-ne:3':[0.7392,0.5865,141,0.62],'slash2-ne:4':[0.6664,0.6073,152,0.62],'thrust2-ne:1':[0.6,0.49,62,1.1],'thrust2-ne:2':[0.79,0.365,58,1.1],'thrust2-ne:3':[0.815,0.345,57,1.1],'thrust2-ne:4':[0.835,0.335,59,1.1],'read-ne':[0.775,0.285,8,0.26]}).forEach(([k, [x, y, a, h]]) => { DEFAULTS['hero-male'][k] = { NE: {x, y, a, h, layer:'under'} } });
   DEFAULTS['hero-male']['bowdraw-ne'] = { NE: {x:0.733,y:0.2891,a:0,h:.57,layer:'under'}, NW: {x:0.267,y:0.2891,a:180,h:.57,layer:'under'} };
   DEFAULTS['hero-male'].read = { SW: {x:0.4891,y:0.4388,a:0,h:.26,layer:'over'} };
   // Image-specific grips for the four-frame weapon sets.
@@ -46,7 +46,7 @@
   rows('hero-female', 'slash2', 'SW', [[.345,.239,-10,[[.334,.295]]], [.405,.447,-40,[[.436,.478]]], [.323,.58,-110,[[.35,.572]]], [.318,.67,-140,[[.345,.66]]]]);
   rows('hero-female', 'thrust2', 'SW', [[.375,.443,-73,[[.643,.523]]], [.255,.436,-76,[[.66,.539]]], [.175,.427,-76,[[.66,.545]]], [.323,.47,-77,[[.63,.539]]]], { s: .36 });
   // Rear-view heroine frames have their own grip positions. G mirrors the NW grip.
-  rows('hero-female', 'slash-ne', 'NE', [[.72,.26,53],[.68,.16,12],[.752,.374,96],[.72,.47,141]]);
+  rows('hero-female', 'slash-ne', 'NE', [[.72,.26,53],[.68,.16,12],[.752,.374,96],[.72,.47,118]]);
   rows('hero-female', 'slash2-ne', 'NE', [[.65,.174,43],[.742,.424,52,[[.717,.452]]],[.714,.57,141],[.69,.554,152]]);
   rows('hero-female', 'thrust-ne', 'NE', [[.676,.277,74],[.616,.34,78],[.774,.33,80],[.765,.29,84]]);
   rows('hero-female', 'thrust2-ne', 'NE', [[.60,.49,62],[.735,.388,54.5,[[.526,.537]]],[.764,.417,57],[.79,.405,59]], {layer:'under',s:.30});
