@@ -538,9 +538,9 @@ const SCENES={
   {who:'clerk',text:'เสร็จ ท่าที่ซับซ้อนกว่านี้ต้องใช้เครื่องมือของที่ที่ใหญ่กว่านี้ ข้าไม่รู้ว่าที่ไหน แต่ถ้าเจ้าเดินทางไกลต่อไป สักวันอาจเจอ'},
   {face:'happy',who:'S',text:'ขอบคุณนะ ฟรีดา'},
   {who:'clerk',text:'ดูแลสมุดดี ๆ ล่ะ ข้าไม่อยากเริ่มนับหนึ่งให้ใครอีก'},
-  {bg:B.market,tint:'dawn',fx:['motes'],text:'เช้าวันใหม่ Elukhor ลอยค้างเหนือขอบฟ้าเหมือนทุกเช้า ส่องแสงอุ่นลงมาบนเฟิร์นเวลที่ยังมีร่องรอยของคืนเทศกาล'},
+  {bg:root.DialogueBackdrops?.IMG['fernvale-square']||B.market,tint:'dawn',fx:['motes'],text:'เช้าวันใหม่ Elukhor ลอยค้างเหนือขอบฟ้าเหมือนทุกเช้า ส่องแสงอุ่นลงมาบนเฟิร์นเวลที่ยังมีร่องรอยของคืนเทศกาล'},
   {who:'hero',text:'จดหมายบอกว่า "ส่งไปที่เมือง"... สักวันข้าต้องไปให้ถึง'},
-  {bg:B.home,tint:'dawn',text:'ตอนก้าวออกมาหน้าบ้าน มีบางอย่างตัวเล็ก ๆ สีน้ำตาลอ่อนนั่งอยู่บนขอบรั้ว หางพันรอบเท้า ประกายสีฟ้าวาบเบา ๆ ที่คอมัน'},
+  {bg:B.houseFront,tint:'dawn',text:'ตอนก้าวออกมาหน้าบ้าน มีบางอย่างตัวเล็ก ๆ สีน้ำตาลอ่อนนั่งอยู่บนขอบรั้ว หางพันรอบเท้า ประกายสีฟ้าวาบเบา ๆ ที่คอมัน'},
   {face:'think',who:'sib',text:'นั่น… ตัวที่เจ้าเล่าเมื่อวันเทศกาลหรือเปล่า ที่วิ่งหนีไปจากถนนตลาด'},
   {who:'hero',text:'มันไม่ได้มาร้าย… เหมือนแค่อยากอยู่ใกล้ ๆ'},
   {text:'สัตว์ตัวเล็กตัวนั้นกระโดดลงจากรั้ว วิ่งตามหลังคุณมาเงียบ ๆ ระยะที่ไม่ใกล้ไม่ไกล'},
@@ -579,7 +579,8 @@ function contestScene(days){const lines=[{face:'happy',who:'marta',text:'ฮิ�
  else if(days===2)lines.push({burst:{x:.5,y:.5,hue:45,n:70,speed:4},who:'elder',text:'ป้ามาร์ธาเหมือนทุกปี! แต่รองชนะเลิศคือฮิลดา ฟักทองลูกนี้ไม่เลวเลย ขอบใจ{hero}ที่ช่วยดูแลนะ'},{text:'ฮิลดาแบ่งเงินรางวัลรองชนะเลิศให้{hero} 30 เหรียญ'});
  else lines.push({face:'neutral',who:'elder',text:'ป้ามาร์ธาเหมือนทุกปี... ส่วนของฮิลดา... เอ่อ... ขนาดเท่ากำปั้นพอดี'},{face:'happy',who:'pip',shake:true,text:'ฮ่า ๆ ๆ ๆ!'},{text:'ฮิลดาให้เงินปลอบใจ{hero} 10 เหรียญ (ปีหน้าดูแลทุกวันนะ)'});
  lines.push({tint:'dusk',fx:['lanterns','motes'],text:'งานดำเนินไปจนพระอาทิตย์เริ่มลับขอบฟ้า...'});
- return {bg:B.market,pan:'in',tint:'day',fx:['lanterns','motes'],lines}}
+ const scene={bg:B.market,pan:'in',tint:'day',fx:['lanterns','motes'],lines};
+ return root.DialogueBackdrops?.intro('contest',scene)||scene}
 
 for(const id of Object.keys(SCENES))SCENES[id]=root.DialogueBackdrops?.intro(id,SCENES[id])||SCENES[id];
 root.STORY_DATA={B,SPEAKERS,SCENES,contestScene};

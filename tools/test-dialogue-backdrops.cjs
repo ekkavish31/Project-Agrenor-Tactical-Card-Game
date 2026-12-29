@@ -15,6 +15,14 @@ assert.equal(STORY_DATA.SCENES.guildFirst.bg, B.IMG.guild);
 assert.equal(STORY_DATA.SCENES.kierAdmitted.bg, B.IMG.healer);
 assert.equal(STORY_DATA.SCENES.kierHurt.bg, B.IMG['forest-stream']);
 assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'market').bg, B.IMG.square);
+// The pumpkin judging spot and following attack are in the open plaza, away from the indoor market.
+for(const days of [1,2,3]) assert.equal(STORY_DATA.contestScene(days).bg,B.IMG['fernvale-square']);
+for(const id of ['raid','awaken']) assert.equal(STORY_DATA.SCENES[id].bg,B.IMG['fernvale-square']);
+for(const id of ['breadHungry','tomStall','soldOne']) assert.equal(STORY_DATA.SCENES[id].bg,B.IMG.square);
+assert.equal(B.resolve({town:'fernvale'}).src,B.IMG['fernvale-square']);
+assert.equal(B.resolve({town:'fernvale',place:'market'}).src,B.IMG.square);
+const finaleChanges=STORY_DATA.SCENES.finale.lines.filter(l=>l.bg).map(l=>l.bg);
+assert.deepEqual(finaleChanges.slice(-2),[B.IMG['fernvale-square'],B.IMG.house]);
 assert.equal(B.intro('seeds', STORY_DATA.SCENES.seeds, 'npc9').bg, B.IMG.saf);
 assert.equal(B.village('npc99'), 'door');
 assert.equal(B.resolve({ town: 'northgate', event: 'sickRefugee' }).key, 'refugee-camp');

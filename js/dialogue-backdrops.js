@@ -31,7 +31,7 @@
     if (step.villager && spokenAt && (Object.hasOwn(PLACES, spokenAt) || /^npc\d+$/.test(spokenAt))) return village(spokenAt);
     return SIDE[step.id] || step.location || (step.inn ? 'inn' : step.place === 'mouth' ? 'deep-mine' : undefined);
   }
-  const TOWNS = { fernvale: 'square', home: 'square', lakenhold: 'lakenhold', willowshore: 'willowshore', deepcairn: 'deepcairn', thornwatch: 'thornwatch', vinehollow: 'vinehollow', northgate: 'northgate', haven: 'haven', brookmere: 'brookmere', nirasa: 'haven', nolasa: 'road', palasa: 'granary', nulasa: 'snow', talmir: 'village-gate', logham: 'forest-camp', raftham: 'forest-stream' };   /* v98.1318 · neighbours' capitals: nearest existing scenes until they have their own */
+  const TOWNS = { fernvale: 'fernvale-square', home: 'fernvale-square', lakenhold: 'lakenhold', willowshore: 'willowshore', deepcairn: 'deepcairn', thornwatch: 'thornwatch', vinehollow: 'vinehollow', northgate: 'northgate', haven: 'haven', brookmere: 'brookmere', nirasa: 'haven', nolasa: 'road', palasa: 'granary', nulasa: 'snow', talmir: 'village-gate', logham: 'forest-camp', raftham: 'forest-stream' };   /* v98.1318 · neighbours' capitals: nearest existing scenes until they have their own */
   const PLACES = { home: 'home', forge: 'forge', market: 'square', shop: 'shop', square: 'fernvale-square', npc10: 'fernvale-elder', npc6: 'fernvale-fisher', inn: 'inn', guild: 'guild', healer: 'healer', temple: 'temple', farm: 'farm', hildaFarm: 'farm', east: 'village-gate', west: 'village-gate', gate: 'village-gate', training: 'training',
     npc0: 'may', npc1: 'tom', npc2: 'lin', npc3: 'ken', npc4: 'berg', npc5: 'mira', npc7: 'shep',
     npc8: 'ella', npc9: 'saf', npc11: 'gus', npc12: 'dork', npc13: 'hilda', npc14: 'bryn', npc15: 'kier' };
@@ -41,9 +41,9 @@
     opening: 'home', bookExit: 'house', bookFirst: 'house', elderMeet: 'square', goatsLook: 'square', goatsDone: 'square', homeWelcome: 'home',
     pumpkinDone: 'farm', seeds: 'farm', tomStall: 'square', stallDone: 'square', day2: 'home', guardTalk: 'village-gate',
     crystal: 'mine', gusLantern: 'forge', lanternsDone: 'workshop', craftDone: 'forge', hireDone: 'square', day3: 'square',
-    soldOne: 'square', raid: 'square', awaken: 'square', plate: 'square', safTalk: 'healer', sibSwordIntro: 'forge',
+    soldOne: 'square', raid: 'fernvale-square', awaken: 'fernvale-square', plate: 'square', safTalk: 'healer', sibSwordIntro: 'forge',
     sibSwordDone: 'forge', sigLight: 'guild', potionsDone: 'healer', kierHurt: 'forest-stream', kierAdmitted: 'healer', homeKier: 'square',
-    departure: 'forest', camp: 'camp', guildFirst: 'guild', home: 'house', finale: 'home', contest: 'square', farmGift: 'house', farmReady: 'farm'
+    departure: 'forest', camp: 'camp', guildFirst: 'guild', home: 'house', finale: 'home', contest: 'fernvale-square', farmGift: 'house', farmReady: 'farm'
   };
   const EVENTS = {
     gravenPartner: 'supply-warehouse', gravenCart: 'road', supplyLedger: 'royal-office', gusOrders: null, darrenArmor: 'deep-mine', jobWatch: 'deep-mine', jobHunt: 'forest-camp', jobMagus: 'royal-library', jobWarden: 'refugee-camp', jobEye: 'northgate',
