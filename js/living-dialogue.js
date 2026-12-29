@@ -4,8 +4,17 @@
   'use strict';
   const base = 'assets/scenes/dialogue/';
   const painted = ['fernvale-square','forest-stream','willowshore-old-pier'];
+  // Keep the original shared images for cards, inventory and the world map.
+  const interiors=['home.webp','forge.webp','generated-village/inn.webp','generated-village/guild.webp',
+    'generated-village/healer.webp','scenes/dialogue/shop.webp','generated-village/temple.webp','market.webp'];
   function profile(src) {
     const file = String(src || '').split(/[?#]/)[0];
+    const room=interiors.findIndex(f=>file==='assets/'+f);
+    if(room>=0){
+      const name=interiors[room].split('/').pop().split('.')[0];
+      const key=base+'living/fv-'+name;
+      return {scene:room+3,images:[key+'.webp',key+'-back.webp',key+'-mask.webp']};
+    }
     const scene = painted.findIndex(id => file === base + id + '.webp');
     if (scene < 0) return null;
     const prefix = base + 'living/' + painted[scene] + '-';
@@ -31,6 +40,48 @@ float noise(vec2 p){vec3 b=fract(p.xyx*vec3(.1031,.103,.0973));b+=dot(b,b.yzx+33
 float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(noise(i),noise(i+vec2(1,0)),f.x),mix(noise(i+vec2(0,1)),noise(i+1.),f.x),f.y);}
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c)*p;}
 vec2 afloat(vec2 p){vec2 o=vec2(645,360);return o+rot(p-o-boat,-roll);}
+// Coordinates are in the painted room's 768 x 432 layout.
+vec3 interior(vec2 p){
+ vec2 a=.8*p,q=p-fp*.69;
+ bool pendant=scene==5||scene==9;
+ if(pendant){
+  float x=scene==9?384.:(a.x<279.?209.:(a.x>479.?575.:384.));
+  vec2 pivot=vec2(x*1.25,0.);
+  q=pivot+rot(p-pivot,.022*sin(1.47*t+x)+.007*gust);
+ }
+ float mask=m(q);
+ vec3 c=mix(texture(plate,p/S).rgb,src(q),mask);
+ float flicker=.55+.23*sin(8.*t)+.17*sin(13.*t+.5)+.08*cos(t*4.);
+ vec3 amber=vec3(1.,.48,.13);
+ if(scene<=5){
+  vec2 hearth=scene==3?vec2(323,255):scene==4?vec2(282,225):vec2(75,234);
+  vec2 d=a-hearth;
+  float fire=G(d,vec2(scene==5?14.:26.,20.));
+  float energy=soft(vec2(d.x*.37,d.y*.19+t*6.));
+  c+=amber*((energy-.38)*.53*fire+.17*G(d,vec2(68.,60.))*flicker);
+  c+=amber*.12*G(d-vec2(0.,53.),vec2(59.,17.))*flicker;
+ }
+ if(pendant){
+  float light=G(a-vec2(384.,67.),vec2(67.,51.));
+  if(scene==5)light+=G(a-vec2(209.,82.),vec2(40,33))+G(a-vec2(575.,82.),vec2(40,33));
+  c+=light*amber*(.085+flicker*.08);
+ }
+ if(scene==6){
+  c+=amber*(G(a-vec2(210,274),vec2(25,28))+G(a-vec2(457,222),vec2(15,18))+G(a-vec2(321,223),vec2(15,18)))*(.1+.1*flicker);
+ }
+ if(scene==8){
+  float glint=pow(max(0.,sin(a.x*.077+a.y*.06-t*1.58)),22.);
+  c+=glint*G(a-vec2(350,194),vec2(162,51))*vec3(.13,.144,.138)*smoothstep(.62,1.,c.r);
+ }
+ if(scene>=7||scene==3){
+  float k=a.x+.48*a.y;
+  float sun=.5+.24*sin(.037*k+.36*t)+.16*sin(.13*k+.044*t)+.1*sin(.069*k-t*.43);
+  float shaft=pow(sun,3.)*(G(a-vec2(166.,198.),vec2(128.,228.))+G(a-vec2(674.,218.),vec2(131.,176.)));
+  c+=vec3(1.,.83,.46)*shaft*(scene==9?.19:.108);
+ }
+ return c;
+}
+
 vec3 base(vec2 p){
  vec3 c=src(p);
  if(scene==0){
@@ -92,6 +143,10 @@ vec3 leaves(vec3 c,vec2 p,vec2 o,vec2 dim,float angle,float depth){
 void main(){
  vec2 uv=gl_FragCoord.xy/size;uv.y=1.-uv.y;
  vec2 p=(uv-.5)*S/zoom+S*.5+cam;
+ if(scene>=3){
+  vec2 d=uv-.5;
+  frag=vec4(interior(p)*(1.-.27*dot(d,d)),1.);return;
+ }
  float x=p.x,y=p.y;
  float water=scene==0?0.:texture(cut,p/S).g;
  float w=0.,h=0.,a=0.;
@@ -171,7 +226,7 @@ out float spin;
 float hash(float k){return fract(sin(k*73.294+14.12)*4421.97);}
 void main(){
  float i=float(gl_VertexID), k=hash(i), u=fract(t*(.028+.048*k)+hash(i+502.));
- bool night=scene==2,petal=i<19.&&!night;
+ bool night=scene==2,petal=i<19.&&scene<2;
  float x=hash(i+31.)*1100.-80.+u*(petal?142.:44.)+13.*sin(t*1.7+i);
  float y=petal?u*610.-30.+sin(t*2.+i)*11.:(1.-u)*530.;
  float alpha=.47+.39*sin(t*2.+i);
@@ -277,6 +332,8 @@ void main(){
     stop();
     const config=profile(src), request=generation;
     if(!config || !host || host.closest('.cs-semi'))return;
+    // The same painting remains as a still on systems without WebGL.
+    if(config.scene>=3)host.style.backgroundImage='url("'+config.images[0]+'"),'+host.style.backgroundImage;
     try{
       const motion=root.matchMedia('(prefers-reduced-motion: reduce)');
       if(motion.matches || !init()) return;
@@ -286,6 +343,9 @@ void main(){
       if(request!==generation || motion.matches || !host.isConnected || gl.isContextLost()) return;
       current={scene:config.scene,textures:[],time:0,last:performance.now(),motion};
       images.forEach(upload);
+      if(images.length===3){
+        gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,current.textures[0]);
+      }
       draw(0,config.scene);
       if(gl.getError()!==gl.NO_ERROR)throw Error('texture upload');
       host.appendChild(canvas);
