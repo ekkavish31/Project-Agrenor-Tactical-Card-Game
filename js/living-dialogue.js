@@ -6,11 +6,36 @@
   const rooms={home:'home',forge:'forge',inn:'inn',guild:'guild',healer:'healer',shop:'shop',temple:'temple',square:'market'};
   // [sprite, x, y, width, height, pivotX, pivotY, peak degrees, period in seconds]
   const layers={
+    'red-cloth':[
+      ['parts/red-cloth-1',90,142,92,142,140,153,1.55,6.2],
+      ['parts/red-cloth-2',180,159,58,106,209,165,2.05,5.7],
+      ['parts/red-cloth-3',238,166,72,120,274,172,1.86,6.8],
+      ['parts/red-cloth-4',309,168,55,101,337,173,2.12,5.9],
+      ['parts/red-cloth-5',362,161,61,102,390,168,1.88,6.4],
+      ['parts/red-cloth-6',421,151,44,92,441,159,2.03,5.5]
+    ],
+    'moon-shrine':[
+      ['parts/moon-shrine-1',132,104,56,90,160,106,3.05,8.3],
+      ['parts/moon-shrine-2',306,151,39,97,326,157,2.3,6.1],
+      ['parts/moon-shrine-3',864,150,41,104,884,157,2.66,6.8]
+    ],
+    'wall':[
+      ['parts/wall-1',140,103,42,92,160,105,3.75,6.7]
+    ],
+    'inn':[
+      ['parts/inn-1',219,31,85,94,261,34,1.52,7.1],
+      ['parts/inn-2',403,0,156,130,480,4,1.27,8.6],
+      ['parts/inn-3',675,31,85,94,718,34,1.7,7.9]
+    ],
+    'temple':[
+      ['parts/temple-1',456,5,51,95,481,7,1.63,8.8]
+    ],
     'fernvale-square':[['fernvale-square-branch',689,-47,301,201,972,-27,2.35,7.4]],
     'forest-stream':[['forest-stream-branch',-40,-39,376,188,-10,-15,2.1,6.7]],
     'willowshore-old-pier':[['willowshore-old-pier-branch',644,-49,358,239,980,-29,2.8,8.1]]
   };
-  const plates={};
+  // Stationary, transparent restorations cover just the original hanging objects.
+  const plates={'red-cloth':'parts/red-cloth-back','moon-shrine':'parts/moon-shrine-back','wall':'parts/wall-back','inn':'parts/inn-back','temple':'parts/temple-back'};
   function profile(src){
     const file=String(src||'').split(/[?#]/)[0];
     const id=Object.keys(root.DialogueBackdrops?.IMG||{}).find(k=>root.DialogueBackdrops.IMG[k]===file);
