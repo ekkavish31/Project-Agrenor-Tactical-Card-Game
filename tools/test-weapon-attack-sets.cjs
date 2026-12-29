@@ -107,7 +107,8 @@ console.log('Kier attack poses inherit approved standing scale PASS');
     const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
     assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], who + ' ' + dir);
     for (const p of seen.slice(-4, -1)) { assert.ok(p.e >= Q.strikeMs); assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src);
-      const a = ctx.WeaponAnchors.get(who, p.anchorKey, dir), b = ctx.WeaponAnchors.get(who, p.keyBase + ':4', dir); assert.equal(a?.x, b?.x, who + ' ' + p.anchorKey + ' ' + dir); assert.ok(Number.isFinite(a?.x)) }
+      const a = ctx.WeaponAnchors.get(who, p.anchorKey, dir), b = ctx.WeaponAnchors.get(who, p.keyBase + ':4', dir); assert.ok(Math.hypot(a?.x - b?.x, a?.y - b?.y) < .03, who + ' ' + p.anchorKey + ' ' + dir); assert.ok(Math.abs(a.a - b.a) < 65) }   // v98.1761 · the fist may swing on a little, the blade goes past picture 4 and comes back
+    const g = n => ctx.WeaponAnchors.get(who, seen.at(-1).keyBase + ':' + n, dir).a; assert.notEqual(g(5), g(4), who + ' ' + dir + ': the weapon follows through')
   }
   assert.equal(attacks.pick('male', 'sword', 'strike', 200, profiles.get('slash'), 'SW').n, 4);
   console.log('in-between slash pictures PASS');

@@ -3,7 +3,7 @@
    2) a soft shadow of the character's own outline, thrown the same way as the shadows of the field's fence, plants and trees.
       Outdoors by day only; at night, in a mine and indoors there is no sun: feet() = the contact spots over a faint wide oval. The 3D towns cast the second one with their own sun (js/town3d/actors3d.js).
    Everything is read from the picture that is being drawn, once per picture, so walk frames and attack poses need no data of their own.
-   UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1),
+   UnitGround.draw(g, s) · UnitGround.feet(g, s) → false when the picture cannot be read (the caller draws its plain oval) · s = { img, sx, sy, sw, sh (crop, optional), x, y (where the feet point is), left, top, w, h (picture box relative to x, y), flip, lift, a, sun (0..1), rot (lean, radians), stride (attack picture: look for a far boot),
    mid + tilt (optional, v98.1736) = where the middle of the body stands in the picture (0..1) and which side of it is nearer: a long step has one foot on the ground line, and a shadow hinged at that foot jumps about while the monster walks } */
 (() => {
   /* the sun stands at (-26, 62, 34), the camera at 45° / 30°: one px of height throws UP px of shadow, one px of width lies along SIDE */
@@ -12,7 +12,7 @@
   function read(s) {
     const iw = s.img.naturalWidth || s.img.width, ih = s.img.naturalHeight || s.img.height, sx = s.sx || 0, sy = s.sy || 0, sw = s.sw || iw, sh = s.sh || ih;
     let per = cache.get(s.img); if (!per) cache.set(s.img, per = new Map());
-    const key = sx + ',' + sy + ',' + sw + ',' + sh; if (per.has(key)) return per.get(key);
+    const key = sx + ',' + sy + ',' + sw + ',' + sh + (s.stride ? ',s' : ''); if (per.has(key)) return per.get(key);
     let r = null;
     try {
       const c = document.createElement('canvas'), W = c.width = N, H = c.height = Math.max(8, Math.round(N * sh / sw)), x = c.getContext('2d', { willReadFrequently: true });
@@ -25,6 +25,11 @@
         let x0 = W, x1 = 0; for (let i = 0; i < W; i++) if (low[i] >= 0) { x0 = Math.min(x0, i); x1 = i }
         const near = (bot - top) * (x1 - x0 > (bot - top) * .85 ? .24 : .1), feet = []; let run = null;
         for (let i = 0; i <= W; i++) { const on = i < W && low[i] >= bot - near; if (on) { run = run || { a: i, b: i, y: 0 }; run.b = i; run.y = Math.max(run.y, low[i]) } else if (run) { if (run.b - run.a >= 2) feet.push(run); run = null } }
+        /* v98.1761 · stride (attack pictures): in a deep lunge the far boot is drawn higher than the rule above allows, so it got no contact spot and hung in the air. With one foot found, the lowest point well to the side of it is the other */
+        if (s.stride && feet.length === 1) {
+          const q = feet[0], tall = bot - top, gap = tall * .12; let m = -1; for (let i = 0; i < W; i++) if ((i < q.a - gap || i > q.b + gap) && low[i] > m) m = low[i];
+          if (m >= bot - tall * .2) { run = null; for (let i = 0; i <= W; i++) { const on = i < W && (i < q.a - 1 || i > q.b + 1) && low[i] >= m - tall * .035; if (on) { run = run || { a: i, b: i, y: 0 }; run.b = i; run.y = Math.max(run.y, low[i]) } else if (run) { if (run.y === m && run.b - run.a >= 3) { feet.push(run); break } run = null } } feet.sort((a, b) => a.a - b.a) }
+        }
         if (feet.length) {
           const f = feet.map(q => ({ x: (q.a + q.b + 1) / 2 / W, y: (q.y + 1) / H, r: (q.b - q.a + 1) / 2 / W }));
           /* the outline in shadow ink, small (scaling it up is the blur), fading towards the head */
@@ -63,6 +68,8 @@
     const { up: UP, side: SIDE } = window.UnitGround.sun;   // the free battle camera (js/field-live.js) turns the sun with the view
     const r = read(s); if (!r) return false; const sun = s.sun ?? 1;
     const fl = s.flip ? -1 : 1, X = v => s.x + fl * (s.left + v * s.w), Y = v => s.y + s.top + v * s.h, up = Math.max(0, s.lift || 0), a = (s.a ?? 1) * (up ? .7 : 1);
+    /* v98.1761 · rot: the picture leans about its feet, so the feet turn with it on the ground */
+    g.save(); if (s.rot) { g.translate(s.x, s.y); g.rotate(s.rot); g.translate(-s.x, -s.y) }
     if (sun < 1) { const w = s.w * .2 * (up ? .8 : 1); g.save(); g.globalAlpha = .3 * (1 - sun) * a; g.drawImage(blob(), X(r.cx) - w, Y(r.cy) + up - w * .42, w * 2, w * .84); g.restore() }
     if (sun > 0) {
     g.save(); g.imageSmoothingEnabled = true;
@@ -70,7 +77,7 @@
     /* thrown shadow: from each foot along the ground; in the air it slides away along the sun */
     const c = cast(r, fl, s.h / s.w, UP, SIDE, s.tilt); g.globalAlpha = .8 * a * sun; g.translate(X(r.cx) + UP[0] * up, Y(r.cy) - back + up + UP[1] * up); g.drawImage(c.cv, c.x * s.w, c.y * s.w, c.w * s.w, c.h * s.w); g.restore() }
     if (!up) { g.save(); const b = blob(); for (const f of r.f) { const m = r.mass && f.r === r.mass, w = Math.max(6, f.r * s.w * (m ? 1.15 : 1.6)), h = w * (m ? .34 : .46), x = X(f.x) + w * (m ? .03 : .1), y = Y(f.y) - h * (m ? .72 : .12); g.globalAlpha = .92 * a; g.drawImage(b, x - w, y - h, w * 2, h * 2) } g.restore() }
-    return true;
+    g.restore(); return true;
   }
   window.UnitGround = { sun: SUN, draw, feet: (g, s) => draw(g, { ...s, sun: 0 }) };
 })();

@@ -50,6 +50,8 @@
   for (const [who, base] of [['male', BASE], ['female', heroine]]) Object.assign(SETS[who].slash, { mid: [5, 6, 7].map(i => `${base}slash-${i}.webp`), backMid: [5, 6, 7].map(i => `${base}slash-ne-${i}.webp`) });
   for (const [who, name] of [['kier', 'slash'], ['bram', 'slash2']]) { const at = `assets/tactics/companion-attacks/${who}/${name}-`; Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${at}${i}.webp`), backMid: [5, 6, 7].map(i => `${at}ne-${i}.webp`) }) }
   const MID = { after: 65, ms: [50, 60, 75] };
+  /* v98.1761 · sets whose body goes on into the blow after it has landed (js/town-battle.js poseTarget); the male lead's front slash does it in the pictures */
+  const FOLLOW = { after: 40, ms: 330, sets: new Set(['male-ne', 'female', 'female-ne', 'kier', 'kier-ne', 'bram', 'bram-ne']) };
   const midFiles = () => Object.values(SETS).flatMap(sets => Object.values(sets).flatMap(s => [...(s.mid || []), ...(s.backMid || [])]));
   function midAt(set, frames, past) {   /* past = ms since the blow landed */
     const f = frames[2], list = f.back ? set.backMid : f.src === set.srcs[2] ? set.mid : null; if (!list || past < MID.after || !list.map(x => probe(x, true)).every(Boolean)) return null;
@@ -119,5 +121,5 @@
     const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
     return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, MID, midFiles, frameInfo, backFiles, hasBack };
+  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, MID, FOLLOW, midFiles, frameInfo, backFiles, hasBack };
 })(globalThis);

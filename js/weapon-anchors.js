@@ -90,6 +90,13 @@
   [[.605, .473], [.566, .466], [.615, .46], [.594, .46]].forEach((f, i) => Object.assign(DEFAULTS.luna['thrust2:' + (i + 1)].SW, { s: .36, f: [f] }));   /* v98.1721 · her rear fist */
   /* v98.1760 · Kier's and Bram's in-between pictures: the fists lie where picture 4 has them */
   for (const n of [5, 6, 7]) for (const [who, set] of [['kier', 'slash'], ['kier', 'slash-ne'], ['bram', 'slash2']]) DEFAULTS[who][set + ':' + n] = Object.fromEntries(Object.entries(DEFAULTS[who][set + ':4']).map(([d, v]) => [d, { ...v }]));
+  /* v98.1761 · THE BLADE SWINGS ON past the end of the blow, then tips back up into picture 4 (user, 30 Dec 2026, of the male lead's front slash: "ฟันเสร็จ ดาบกระดกขึ้นนิดนึง ดูเป็นธรรมชาติ"; every other set held one angle and looked stiff).
+     [x, y, a] of pictures 5, 6, 7 · in the rear pictures the arm itself swings on, so the fist moves too · Bram's two fists lie on one shaft: only a small bounce */
+  for (const [who, set, dir, list] of [
+    ['hero-male', 'slash-ne', 'NE', [[.767, .521, 190], [.775, .515, 172], [.784, .506, 153]]], ['hero-female', 'slash-ne', 'NE', [[.707, .492, 190], [.712, .485, 172], [.717, .476, 153]]],
+    ['kier', 'slash-ne', 'NE', [[.706, .633, 187], [.712, .629, 170], [.719, .623, 152]]], ['hero-female', 'slash', 'SW', [[.3, .692, -188], [.3, .692, -170], [.3, .692, -151]]],
+    ['kier', 'slash', 'SW', [[.4226, .7717, -166], [.4226, .7717, -146], [.4226, .7717, -122]]], ['bram', 'slash2', 'SW', [[.22, .725, -95], [.22, .725, -83], [.22, .725, -88]]], ['bram', 'slash2', 'NE', [[.825, .7375, 97], [.825, .7375, 85], [.825, .7375, 90]]]])
+    list.forEach(([x, y, a], i) => { const D = DEFAULTS[who][set + ':' + (5 + i)], m = dir === 'NE' ? 'NW' : 'SE'; Object.assign(D[dir], { x, y, a }); if (D[m]) Object.assign(D[m], { x: 1 - x, y, a: -a }) });   // the mirrored side too, where it was already written
   for (const poses of Object.values(DEFAULTS)) for (const [pose, dirs] of Object.entries(poses)) {
     if (!/^(slash2?|thrust2?):[1-7]$|^(bowdraw|read)$/.test(pose)) continue;
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});
