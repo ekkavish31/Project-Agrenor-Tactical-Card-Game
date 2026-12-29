@@ -136827,6 +136827,62 @@
    "subject": "ลูกศรเวท — ภาพเต็มใบ",
    "usedIn": "CardFace / a-spell",
    "artRevision": "v98.1752"
+  },
+  {
+   "id": "card-full-sprint",
+   "file": "assets/cards/full/art-sprint.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "เร่งวิ่ง — ภาพเต็มใบ",
+   "usedIn": "CardFace / m-sprint",
+   "artRevision": "v98.1753"
+  },
+  {
+   "id": "card-full-pull",
+   "file": "assets/cards/full/art-pull.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ตะขอดึง — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-pull",
+   "artRevision": "v98.1753"
+  },
+  {
+   "id": "card-full-dive",
+   "file": "assets/cards/full/art-dive.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "กระโจนฟาด — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-dive",
+   "artRevision": "v98.1753"
+  },
+  {
+   "id": "card-full-formation",
+   "file": "assets/cards/full/art-formation.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "จู่โจมประสาน — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-formation",
+   "artRevision": "v98.1753"
   }
  ],
  "studioReviews": {
