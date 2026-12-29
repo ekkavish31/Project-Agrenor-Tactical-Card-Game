@@ -154,6 +154,21 @@ window.UNIT_CARD_ART={
       1200
     ]
   },
+  "en-fakeCaptain": {
+    "src": "assets/cards/portraits/en-fakeCaptain.webp",
+    "legacy": [
+      "assets/enemies/fakeCaptain.webp"
+    ],
+    "ctCrop": [
+      0.48,
+      0.18,
+      0.5
+    ],
+    "ctSize": [
+      1200,
+      900
+    ]
+  },
   "en-bandit": {
     "src": "assets/cards/portraits/en-bandit.webp",
     "legacy": [

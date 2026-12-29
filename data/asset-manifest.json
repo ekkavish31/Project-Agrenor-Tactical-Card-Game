@@ -136645,6 +136645,20 @@
    },
    "status": "final",
    "artRevision": "v98.1741"
+  },
+  {
+   "id": "card-en-fakeCaptain",
+   "file": "assets/cards/portraits/en-fakeCaptain.webp",
+   "category": "unit-card-art",
+   "status": "final",
+   "size": [
+    1200,
+    900
+   ],
+   "transparent": false,
+   "subject": "กัปตันปลอม — ภาพการ์ด",
+   "usedIn": "การ์ดยูนิต / หน้าต่อสู้",
+   "artRevision": "v98.1749"
   }
  ],
  "studioReviews": {
