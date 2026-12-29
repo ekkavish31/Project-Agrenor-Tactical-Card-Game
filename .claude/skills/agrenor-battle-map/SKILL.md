@@ -81,6 +81,8 @@ so all ten scenes were made without one new asset file.
 
 ### Grand places (v98.1738)
 
+The walls round the field sink to a 20 cm kerb while they stand between the camera and the fight (`js/field-live-low.js`, user 28 Dec 2026: nothing at the front edge may cover the fight). It works by itself for every blocked cell that rises above the floor beside it, and for the land behind it; closed cells in the middle stay tall as cover. Check a new place with the camera turned to all 4 sides.
+
 Every place but `goatStreet` has a `grand` kind, chosen from its `far` / `land` / `light` at the end of `js/field-r19-scenes.js` (write `grand:` in `S[id]` to choose another). It puts giants, a sky and far mountains round the field (`js/field-grand.js`), gives the low view 18° with a wider lens, and opens the fight with a flight over the place (`FieldLive.sweep`).
 A new kind needs a row in `LOOKS` and in `SETS` of `js/field-motes.js` (what floats in the air), `outer` and `keep` if the land differs, and its part of `raise()`. Build cliffs with `crag()` / `wall()` (stones like the field's own), never one big stretched shape; ask `free()` before placing and `clear()` the trees there. Everything stands outside the field and thins out on the camera's side; only what lies away from the sun throws a shadow, so none falls on the fight.
 Flat sheets (falls, beams) must use `LIT`, which hides them on the camera's side: a sheet beside the camera fills the whole picture.
