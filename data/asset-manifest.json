@@ -136883,6 +136883,62 @@
    "subject": "จู่โจมประสาน — ภาพเต็มใบ",
    "usedIn": "CardFace / a-formation",
    "artRevision": "v98.1753"
+  },
+  {
+   "id": "card-full-tide",
+   "file": "assets/cards/full/art-tide.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "คลื่นซัด — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-tide",
+   "artRevision": "v98.1754"
+  },
+  {
+   "id": "card-full-evade",
+   "file": "assets/cards/full/art-evade.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ก้าวหลบ — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-evade",
+   "artRevision": "v98.1754"
+  },
+  {
+   "id": "card-full-firstAid",
+   "file": "assets/cards/full/art-firstAid.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ยาฉุกเฉิน — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-firstAid",
+   "artRevision": "v98.1754"
+  },
+  {
+   "id": "card-full-counter",
+   "file": "assets/cards/full/art-counter.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ท่าสวนกลับ — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-counter",
+   "artRevision": "v98.1754"
   }
  ],
  "studioReviews": {
