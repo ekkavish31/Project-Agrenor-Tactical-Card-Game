@@ -4,7 +4,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'), fs
 const root=path.resolve(__dirname,'..');
 const B=require('../js/dialogue-backdrops.js');
 require('../js/living-dialogue.js');
-const keys=['fernvale-square','forest-stream','willowshore-old-pier'];
+const keys=['fernvale-square','forest-stream','willowshore-old-pier','home','forge','inn','guild','healer','shop','temple','square'];
 for(const key of keys){
  const p=LivingDialogue.profile(B.IMG[key]);
  assert.ok(p,key);
@@ -32,7 +32,7 @@ assert.equal(LivingDialogue.profile('unlisted.webp'),null);
    assert.equal(await page.locator('.cs-bg canvas').count(),1);
    await page.mouse.move(820,350);
    const snap=()=>page.locator('.cs-bg canvas').screenshot({type:'jpeg',quality:88});
-   const start=await snap();await page.waitForTimeout(370);const next=await snap();
+   const start=await snap();await page.waitForTimeout(310);const next=await snap();
    assert(!start.equals(next),'motion '+key);
    if(process.env.LIVING_QA)fs.writeFileSync(path.join(process.env.LIVING_QA,key+'.jpg'),next);
    await finish();console.log('PASS',key);
