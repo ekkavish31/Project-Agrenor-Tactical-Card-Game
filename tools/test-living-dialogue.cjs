@@ -4,12 +4,15 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'), fs
 const root=path.resolve(__dirname,'..');
 const B=require('../js/dialogue-backdrops.js');
 require('../js/living-dialogue.js');
-const keys=['fernvale-square','forest-stream','willowshore-old-pier','home','forge','inn','guild','healer','shop','temple','square'];
+const keys=Object.keys(B.IMG);
+const samples=new Map();
 for(const key of keys){
  const p=LivingDialogue.profile(B.IMG[key]);
  assert.ok(p,key);
+ if(!samples.has(p.scene))samples.set(p.scene,key);
  for(const file of p.images)assert.ok(fs.existsSync(path.join(root,file)),file);
 }
+console.log("PASS profiles and files",keys.length,"backdrops",samples.size,"profiles");
 assert.equal(LivingDialogue.profile('unlisted.webp'),null);
 (async()=>{
  const executablePath=process.env.CHROMIUM_PATH || chromium.executablePath();
@@ -20,14 +23,14 @@ assert.equal(LivingDialogue.profile('unlisted.webp'),null);
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('http://scene/**',route=>{
    const name=new URL(route.request().url()).pathname.slice(1);
-   if(!name)return route.fulfill({contentType:'text/html',body:'<meta charset=utf-8><link rel=stylesheet href="css/story.css"><link rel=stylesheet href="css/thai-font.css"><body style="margin:0"><script src="js/dialogue-fx.js"></script><script src="js/living-dialogue.js"></script><script src="js/story-fx.js"></script>'});
+   if(!name)return route.fulfill({contentType:'text/html',body:'<meta charset=utf-8><link rel=stylesheet href="css/story.css"><link rel=stylesheet href="css/thai-font.css"><body style="margin:0"><script src="js/dialogue-fx.js"></script><script src="js/dialogue-backdrops.js"></script><script src="js/living-dialogue.js"></script><script src="js/story-fx.js"></script>'});
    const file=path.resolve(root,name);
    return file.startsWith(root+path.sep)&&fs.existsSync(file)?route.fulfill({path:file}):route.abort();
   });
   await page.goto('http://scene/');
   const play=(key,mode='F')=>page.evaluate(([bg,mode])=>{window.done=Cutscene.play({bg,mode,lines:[{text:'…'}]})},[B.IMG[key],mode]);
   const finish=async()=>{await page.keyboard.press('Escape');await page.evaluate(()=>window.done);assert.equal(await page.locator('.cs-bg canvas').count(),0)};
-  for(const key of keys){
+  for(const key of process.env.LIVING_ALL?keys:samples.values()){
    await play(key);await page.waitForSelector('.cs-bg canvas',{timeout:18000});
    assert.equal(await page.locator('.cs-bg canvas').count(),1);
    await page.mouse.move(820,350);
@@ -38,12 +41,12 @@ assert.equal(LivingDialogue.profile('unlisted.webp'),null);
    await finish();console.log('PASS',key);
   }
   await page.emulateMedia({reducedMotion:'reduce'});
-  await play(keys[0]);await page.waitForSelector('.cs-bg[data-src$="fernvale-square.webp"]',{state:'attached'});
+  await play('fernvale-square');await page.waitForSelector('.cs-bg[data-src$="fernvale-square.webp"]',{state:'attached'});
   assert.equal(await page.locator('.cs-bg canvas').count(),0);await finish();
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await play(keys[0],'S');await page.waitForSelector('.cs-semi',{state:'attached'});
+  await play('fernvale-square','S');await page.waitForSelector('.cs-semi',{state:'attached'});
   assert.equal(await page.locator('.cs-bg canvas').count(),0);await finish();
-  await page.evaluate(async bg=>{const a=document.querySelector('.cs-bg');const pending=LivingDialogue.show(a,bg);LivingDialogue.stop();await pending},B.IMG[keys[0]]);
+  await page.evaluate(async bg=>{const a=document.querySelector('.cs-bg');const pending=LivingDialogue.show(a,bg);LivingDialogue.stop();await pending},B.IMG['fernvale-square']);
   assert.equal(await page.locator('.cs-bg canvas').count(),0);
   assert.deepEqual(errors,[]);console.log('PASS reduced, live map, cancellation and cleanup');
  }finally{await browser.close()}

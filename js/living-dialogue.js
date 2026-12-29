@@ -7,6 +7,37 @@
   // Keep the original shared images for cards, inventory and the world map.
   const interiors=['home.webp','forge.webp','generated-village/inn.webp','generated-village/guild.webp',
     'generated-village/healer.webp','scenes/dialogue/shop.webp','generated-village/temple.webp','market.webp'];
+  // Shared foregrounds, selected by exact dialogue ID. Never apply to arbitrary CGs.
+  const settings=[
+    ['ivy', 'house farm door road forest ruins coast swamp brookmere teahouse-yard forest-camp granary village-gate hot-spring lakenhold willowshore thornwatch fernvale-elder fernvale-fisher brookmere-apiary willowshore-fish-stall willowshore-net-yard lake-gate winch-day bridge saw red-cloth raft training tom ken shep bryn'],
+    ['fernvale-square-branch','vinehollow hilda'],
+    ['forest-stream-branch','refugee-camp wheat-field brookmere-seed-cart quarry army-camp deepcairn mine-tool-yard mine-yard'],
+    ['willowshore-old-pier-branch','moon-shrine vineyard winch-night lake-wharf'],
+    ['pine','snow'],
+    ['crags','mine deep-mine deep-mine-inner'],
+    ['crags','volcanic-crater'],
+    ['lantern','royal-office royal-library pilgrim-room war-clinic supply-warehouse mage-hall museum holding-room cathedral crystal warden may lin berg mira ella saf gus dork kier workshop'],
+    ['lantern','northgate haven market-alley wall garrison mine-mouth'],
+    ['willowshore-old-pier-branch','camp']
+  ];
+  // Hearth centres and reflected light regions measured on the 960 x 540 cover crop.
+  const fires={camp:[489,362], workshop:[150,166], may:[157,207], lin:[789,295], 'winch-night':[727,77]};
+  const ripples={
+    'hot-spring':[538,305,235,43], 'winch-day':[773,299,169,38],
+    'winch-night':[155,291,130,80], 'lake-wharf':[653,286,180,38],
+    raft:[662,250,180,25], bryn:[796,388,102,29], coast:[767,197,165,43]
+  };
+  function setting(file){
+    const all=root.DialogueBackdrops?.IMG;
+    if(!all)return null;
+    for(const [i,[prop,ids]] of settings.entries()){
+      const id=ids.split(' ').find(k=>all[k]===file);
+      if(!id)continue;
+      const variant=Array.from(id).reduce((v,c)=>(v*31+c.charCodeAt(0))%997,0)/997;
+      return {scene:i+11, images:[file,base+'living/'+prop+'.webp'],variant,fire:fires[id],water:ripples[id]};
+    }
+    return null;
+  }
   function profile(src) {
     const file = String(src || '').split(/[?#]/)[0];
     const room=interiors.findIndex(f=>file==='assets/'+f);
@@ -16,7 +47,7 @@
       return {scene:room+3,images:[key+'.webp',key+'-back.webp',key+'-mask.webp']};
     }
     const scene = painted.findIndex(id => file === base + id + '.webp');
-    if (scene < 0) return null;
+    if (scene < 0) return setting(file);
     const prefix = base + 'living/' + painted[scene] + '-';
     return {scene, images:[file, prefix+'back.webp', prefix+'mask.webp', prefix+'branch.webp']};
   }
@@ -79,6 +110,57 @@ vec3 interior(vec2 p){
   float shaft=pow(sun,3.)*(G(a-vec2(166.,198.),vec2(128.,228.))+G(a-vec2(674.,218.),vec2(131.,176.)));
   c+=vec3(1.,.83,.46)*shaft*(scene==9?.19:.108);
  }
+ return c;
+}
+
+uniform float variation;
+uniform vec2 fire;
+uniform vec4 waterZone;
+vec3 setting(vec2 p){
+ vec2 uv=p/S;
+ if(scene==20)uv.y=(uv.y-.5)*.84375+.5; // camp is a 3:2 painting
+ vec3 c=texture(art,uv).rgb;
+ float pulse=.52+.22*sin(7.7*t)+.12*cos(14.1*t)+.12*cos(4.8*t);
+ vec3 amber=vec3(1.,.45,.09);
+ if(fire.x>0.){
+  vec2 d=p-fire;
+  float heat=soft(d*vec2(.13,.085)+vec2(0.,t*5.));
+  c+=amber*((heat-.4)*.64*G(d,vec2(39,33))+.2*pulse*G(d,vec2(86,65)));
+ }
+ if(waterZone.z>0.){
+  vec2 d=(p-waterZone.xy)/waterZone.zw;
+  float fade=1.-smoothstep(.54,1.,length(d));
+  float wave=sin(p.y*.75+t*3.+2.*sin(p.x*.093-t*1.7))+sin(p.x*.12+t*2.-p.y*1.21);
+  c+=vec3(.57,.83,1.)*fade*(.036*wave+.29*pow(max(0.,wave*.5),6.));
+ }
+ bool lampProp=scene==18||scene==19;
+ bool cave=scene==16||scene==17;
+ bool dark=scene==14||scene==20;
+ float phase=variation*6.28;
+ vec2 pos=vec2(variation<.5?p.x:S.x-p.x,p.y);
+ pos+=vec2(variation<.5?cam.x:-cam.x,cam.y)*1.28;
+ vec2 dims=vec2(textureSize(plate,0));
+ float width=lampProp?83.+variation*33.:240.+variation*119.;
+ vec2 scale=width*dims/dims.x;
+ vec2 anchor=lampProp?vec2(858.+34.*sin(phase),-21.):vec2(985.,-32.);
+ float swing=lampProp?.047*sin(t*1.4+phase)+gust*.014:cave?0.:gust*.029+.017*sin(phase+t);
+ vec2 q=rot(pos-anchor,swing)/scale+vec2(lampProp?.5:1.,0.);
+ if(scene==13)q.x=1.-q.x;
+ if(scene==17){
+  float smoke=soft(p*.013+vec2(-t*.13,t*.23));
+  c+=amber*G(p-vec2(533.,234.),vec2(335.,130.))*(.35*smoke+.062*pulse);
+ }else if(!dark && !cave && !lampProp){
+  float shade=soft(p*.014+vec2(t*.39,.3*gust));
+  c*=1.+.096*(shade-.5);
+ }
+ if(min(q.x,q.y)>=0.&&max(q.x,q.y)<=1.){
+  vec4 layer=texture(plate,q);
+  if(dark)layer.rgb*=vec3(.63,.73,.93);
+  if(cave)layer.rgb*=scene==17?vec3(.93,.47,.36):vec3(.62,.64,.71);
+  if(lampProp)layer.rgb*=.85+.17*pulse;
+  c=mix(c,layer.rgb,layer.a);
+ }
+ if(lampProp)c+=amber*(.09+.12*pulse)*G(q-vec2(.5,.61),vec2(.52,.32));
  return c;
 }
 
@@ -145,7 +227,7 @@ void main(){
  vec2 p=(uv-.5)*S/zoom+S*.5+cam;
  if(scene>=3){
   vec2 d=uv-.5;
-  frag=vec4(interior(p)*(1.-.27*dot(d,d)),1.);return;
+  frag=vec4((scene>=11?setting(p):interior(p))*(1.-.27*dot(d,d)),1.);return;
  }
  float x=p.x,y=p.y;
  float water=scene==0?0.:texture(cut,p/S).g;
@@ -226,16 +308,19 @@ out float spin;
 float hash(float k){return fract(sin(k*73.294+14.12)*4421.97);}
 void main(){
  float i=float(gl_VertexID), k=hash(i), u=fract(t*(.028+.048*k)+hash(i+502.));
- bool night=scene==2,petal=i<19.&&scene<2;
+ bool night=scene==2||scene==14, snow=scene==15, cinder=scene==17;
+ bool petal=i<19.&&(scene<2||scene==12||scene==13);
  float x=hash(i+31.)*1100.-80.+u*(petal?142.:44.)+13.*sin(t*1.7+i);
  float y=petal?u*610.-30.+sin(t*2.+i)*11.:(1.-u)*530.;
  float alpha=.47+.39*sin(t*2.+i);
  if(night){y=260.+175.*hash(i+61.)-32.*u+7.*cos(t+i);x=62.+x*.57;}
+ if(snow){y=u*560.-10.; x+=44.*u;}
+ if(cinder){y=287.-u*270.;x+=67.*u;}
  vec2 p=(vec2(x,y)-cam*(1.+k))/vec2(960,540);
  gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
- gl_PointSize=petal?6.+k*10.:(night?7.+k*8.:2.+k*2.);
+ gl_PointSize=petal?6.+k*10.:(night?7.+k*8.:snow?3.+k*6.:2.+k*2.);
  spin=petal?i+t*(1.36+k):-1.;
- pigment=vec4(petal?(scene==0?vec3(1.,.72,.64):vec3(.98,.67,.25)):vec3(1.,.89,.52),sin(3.14159*u)*(petal?.9:alpha));
+ pigment=vec4(petal?(scene==0||scene==12?vec3(1.,.72,.64):vec3(.98,.67,.25)):snow?vec3(.91,.97,1.):cinder?vec3(1.,.35,.06):vec3(1.,.89,.52),sin(3.14159*u)*(petal?.9:alpha));
 }`;
   const dustFragment = `#version 300 es
 precision highp float;
@@ -268,7 +353,7 @@ void main(){
     gl.useProgram(p);
     const uniform=key=>gl.getUniformLocation(p,key);
     ['art','plate','cut','branch'].forEach((k,i)=>gl.uniform1i(uniform(k),i));
-    return {p,...Object.fromEntries('size cam boat fp scene t roll lamp gust zoom'.split(' ').map(k=>[k,uniform(k)]))};
+    return {p,...Object.fromEntries('size cam boat fp scene t roll lamp gust zoom variation fire waterZone'.split(' ').map(k=>[k,uniform(k)]))};
   }
   function init(){
     if(canvas) return !!gl && !!dust && !gl.isContextLost();
@@ -296,6 +381,9 @@ void main(){
     const wave=sin(.86*t+.3)+.4*sin(2.14*t-.7)+.24*sin(3.07*t+2);
     const x=9*sin(t*.337-1.27)+point[0]*9,y=3*cos(.48*t+.8)+point[1]*4;
     gl.useProgram(view.p);
+    gl.uniform1f(view.variation,current.variation||0);
+    gl.uniform2fv(view.fire,current.fire||[0,0]);
+    gl.uniform4fv(view.waterZone,current.water||[0,0,0,0]);
     gl.uniform2f(view.size,canvas.width,canvas.height);
     gl.uniform2f(view.cam,x,y); gl.uniform1f(view.t,t); gl.uniform1i(view.scene,i);
     gl.uniform2f(view.fp,-x*(i===0?.27:.42),-y*(i===0?.22:.44));
@@ -306,7 +394,7 @@ void main(){
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.useProgram(dust.p); gl.uniform1f(dust.t,t); gl.uniform2f(dust.cam,x,y); gl.uniform1i(dust.scene,i);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    gl.drawArrays(gl.POINTS,0,i===2?28:64);gl.disable(gl.BLEND);
+    gl.drawArrays(gl.POINTS,0,i===2||i===14?28:i===15?157:64);gl.disable(gl.BLEND);
   }
   function mouse(e){target[0]=e.clientX/innerWidth*2-1;target[1]=e.clientY/innerHeight*2-1}
   function stop(){
@@ -333,7 +421,7 @@ void main(){
     const config=profile(src), request=generation;
     if(!config || !host || host.closest('.cs-semi'))return;
     // The same painting remains as a still on systems without WebGL.
-    if(config.scene>=3)host.style.backgroundImage='url("'+config.images[0]+'"),'+host.style.backgroundImage;
+    if(config.scene>=3 && config.scene<=10)host.style.backgroundImage='url("'+config.images[0]+'"),'+host.style.backgroundImage;
     try{
       const motion=root.matchMedia('(prefers-reduced-motion: reduce)');
       if(motion.matches || !init()) return;
@@ -341,10 +429,10 @@ void main(){
         const img=new Image();img.src=url;await img.decode();return img;
       }));
       if(request!==generation || motion.matches || !host.isConnected || gl.isContextLost()) return;
-      current={scene:config.scene,textures:[],time:0,last:performance.now(),motion};
+      current={...config,textures:[],time:0,last:performance.now(),motion};
       images.forEach(upload);
-      if(images.length===3){
-        gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,current.textures[0]);
+      for(let i=images.length;i<4;i++){
+        gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,current.textures[0]);
       }
       draw(0,config.scene);
       if(gl.getError()!==gl.NO_ERROR)throw Error('texture upload');
