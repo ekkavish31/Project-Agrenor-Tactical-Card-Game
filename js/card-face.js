@@ -15,6 +15,7 @@
   const FULL = 'assets/cards/full/', FRAME = 'assets/cards/frame/', RANKS = { common: 1, good: 1, rare: 1, epic: 1, legend: 1 };
   // A full illustration is tied to the shipped source. Keep replacement images from the editor.
   const CAST = {
+    backstab: 'tactic-backstab', ambush: 'tactic-ambush',
     tide: 'tactic-tide', evade: 'tactic-evade', firstAid: 'tactic-firstAid', counter: 'tactic-counter',
     pull: 'tactic-pull', dive: 'tactic-dive', formation: 'tactic-formation',
     skill: 'tactic-skill', spell: 'tactic-spell',
