@@ -34,7 +34,7 @@
     'bram|slash2:4|0': [[-.035, -.003], [-.028, -.02], [-.015, -.033], [-.015, -.05], [.042, -.044], [.038, -.013], [.034, .004], [.03, .016], [.004, .034], [-.027, .018]],
     'bram|slash2:4|1': [[-.033, -.001], [-.027, -.027], [.001, -.04], [.042, -.03], [.047, .004], [.038, .025], [.018, .034], [.004, .028], [-.013, .013], [-.028, .007]]
   };
-  for (const n of [5, 6, 7]) for (const h of [0, 1]) OWN[`bram|slash2:${n}|${h}`] = OWN[`bram|slash2:4|${h}`];   /* v98.1759 · the same fists */
+  for (const n of [5, 6, 7]) for (const h of [0, 1]) OWN[`bram|slash2:${n}|${h}`] = OWN[`bram|slash2:4|${h}`];   /* v98.1760 · the same fists */
   const HAND_SIZE = { bram: 1.1 };
   const GLOVE = { 'hero-male': [104, 75, 63], 'hero-female': [110, 78, 68], 'bram': [107, 69, 48], 'sigrid': [104, 72, 55], 'luna': [107, 72, 58], 'olwen': [92, 59, 44], 'orla': [110, 63, 44], 'kier': [116, 82, 71], 'mil': [111, 69, 47], 'nadia': [90, 61, 52] };   /* printed by the tool */
   const KINDS = new Set(['sword', 'knife', 'oldKnife', 'rapier', 'axe', 'hammer', 'log', 'spear', 'staff']);

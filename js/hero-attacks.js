@@ -45,7 +45,7 @@
     kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
     sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
-  /* v98.1759 · in-between pictures of the follow-through (5–7: the cape flies and settles, the arm crosses), played after picture 3 has landed and before picture 4.
+  /* v98.1760 · in-between pictures of the follow-through (5–7: the cape flies and settles, the arm crosses), played after picture 3 has landed and before picture 4.
      mid = seen from the front, backMid = from behind (both mirrored for the other side); MID = how long picture 3 stays after the blow, then each of them (ms). */
   for (const [who, base] of [['male', BASE], ['female', heroine]]) Object.assign(SETS[who].slash, { mid: [5, 6, 7].map(i => `${base}slash-${i}.webp`), backMid: [5, 6, 7].map(i => `${base}slash-ne-${i}.webp`) });
   for (const [who, name] of [['kier', 'slash'], ['bram', 'slash2']]) { const at = `assets/tactics/companion-attacks/${who}/${name}-`; Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${at}${i}.webp`), backMid: [5, 6, 7].map(i => `${at}ne-${i}.webp`) }) }

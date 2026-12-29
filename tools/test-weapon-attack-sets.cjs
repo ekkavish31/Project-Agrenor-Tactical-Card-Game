@@ -83,7 +83,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust.js'),'
 for(const pose of ['slash','thrust','slash2','thrust2'])for(const dir of ['SW','SE','NE','NW'])assert.equal(context.CharScaleAdjust.poseFactor('kier',pose,null,dir),context.CharScaleAdjust.poseFactor('kier','idle',null,dir));
 console.log('Kier attack poses inherit approved standing scale PASS');
 
-/* v98.1759 · the in-between pictures of the leads' slash: only after the blow has landed, in order, each with its file, its grip and its outfit, then picture 4 · not there yet → the four pictures as before */
+/* v98.1760 · the in-between pictures of the leads' slash: only after the blow has landed, in order, each with its file, its grip and its outfit, then picture 4 · not there yet → the four pictures as before */
 {
   const ctx = vm.createContext({ localStorage: { getItem: () => null }, Image: class { set src(v) { this.onload?.() } } });
   for (const file of ['attack-profiles.js', 'hero-attacks.js', 'weapon-anchors.js', 'offhand.js', 'job-wear-data.js']) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8').replace(/window\.JOB_WEAR/, 'globalThis.JOB_WEAR'), ctx);

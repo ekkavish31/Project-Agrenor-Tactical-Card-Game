@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Job outfits on the in-between pictures of the two leads' slash (assets/characters/hero-<male|female>/attack/slash[-ne]-5…7.webp, v98.1759).
+"""Job outfits on the in-between pictures of the two leads' slash (assets/characters/hero-<male|female>/attack/slash[-ne]-5…7.webp, v98.1760).
 Each wears what the last picture of its set (slash-4 / slash-ne-4) wears, moved to where the head and shoulders are, and has its own cape mask (the cape flies):
 writes assets/ui/jobs/wear/<lead>-cape-slash.webp (the six masks side by side) and the twelve rows of js/job-wear-data.js. Safe to run again.
     python3 tools/characters/attack-between-wear.py   (from the repo root, assets/ present)"""
