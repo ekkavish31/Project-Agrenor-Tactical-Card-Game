@@ -11,7 +11,7 @@
     'hero-female': { guard: [-100, -30], 'stance:heavy': [-100, 25], 'stance:long': [-20, 80], 'slash:1': [-115], 'slash:2': [-35], 'slash:3': [45], 'slash:4': [50], 'slash:5': [50], 'slash:6': [50], 'slash:7': [50], 'thrust:1': [60], 'thrust:2': [-20], 'thrust:3': [0], 'thrust:4': [20],
       'slash2:1': [-50, -85], 'slash2:2': [0, 20], 'slash2:3': [55, 40], 'slash2:4': [80, 80], 'thrust2:1': [45, 80], 'thrust2:2': [5, 90], 'thrust2:3': [5, 115], 'thrust2:4': [20, 60] },
     bram: { guard: [-60, 215], 'slash2:1': [200, 'own'], 'slash2:2': ['own', 'own'], 'slash2:3': ['own', 'own'], 'slash2:4': ['own', 'own'], 'slash2:5': ['own', 'own'], 'slash2:6': ['own', 'own'], 'slash2:7': ['own', 'own'] },
-    sigrid: { guard: [-95, -35], 'slash2:1': [-100, -15], 'slash2:2': [30, 20], 'slash2:3': [45, 45], 'slash2:4': [75, 50] },
+    sigrid: { guard: [-95, -35], 'slash2:1': [-100, -15], 'slash2:2': [30, 20], 'slash2:3': [45, 45], 'slash2:4': [75, 50], 'slash2:5': [75, 50], 'slash2:6': [75, 50], 'slash2:7': [75, 50] },
     luna: { guard: [-95, -60], 'thrust2:1': [10, 35], 'thrust2:2': [10, 35], 'thrust2:3': [5, 30], 'thrust2:4': [10, 30] },
     olwen: { guard: [190, -5], 'thrust2:1': [60, 35], 'thrust2:2': [25, 40], 'thrust2:3': [20, 15], 'thrust2:4': [20, 15] },
     orla: { guard: [-95, -60], 'thrust2:1': [135, 30], 'thrust2:2': [35, 20], 'thrust2:3': [25, 10], 'thrust2:4': [25, 5] },

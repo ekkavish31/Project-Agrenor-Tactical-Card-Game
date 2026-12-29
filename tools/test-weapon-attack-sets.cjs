@@ -90,8 +90,8 @@ console.log('Kier attack poses inherit approved standing scale PASS');
   const H = ctx.HeroAttacks, P = ctx.AttackProfiles.get('slash');
   for (const look of ['male', 'female']) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
     for (let i = 0; i < 40; i++) H.pick(look, 'sword', 'strike', 5000, P, dir);   // pictures "load"
-    for (let e = 0; e < P.strikeMs + H.MID.after - 60; e += 5) H.pick(look, 'sword', 'strike', e, P, dir);
-    H.pick(look, 'sword', 'strike', P.strikeMs + H.MID.after, P, dir); H.pick(look, 'sword', 'strike', P.strikeMs + H.MID.after, P, dir);
+    for (let e = 0; e < P.strikeMs + H.GROUPS.slash.after - 60; e += 5) H.pick(look, 'sword', 'strike', e, P, dir);
+    H.pick(look, 'sword', 'strike', P.strikeMs + H.GROUPS.slash.after, P, dir); H.pick(look, 'sword', 'strike', P.strikeMs + H.GROUPS.slash.after, P, dir);
     const seen = []; for (let e = 0; e < 700; e += 5) { const p = H.pick(look, 'sword', 'strike', e, P, dir); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
     assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], look + ' ' + dir);
     for (const p of seen.slice(-4, -1)) {
@@ -102,8 +102,8 @@ console.log('Kier attack poses inherit approved standing scale PASS');
   }
   /* Kier and Bram: the same, their first outfit piece is painted in the pictures */
   vm.runInContext('var window = globalThis;' + fs.readFileSync(path.join(root, 'js/companion-wear-data.js'), 'utf8'), ctx);
-  for (const [who, weapon] of [['kier', 'sword'], ['bram', 'hammer']]) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
-    const Q = ctx.AttackProfiles.get(ctx.AttackProfiles.kindOf(weapon)), at = e => H.pick(who, weapon, 'strike', e, Q, dir); for (let i = 0; i < 3; i++) at(Q.strikeMs + H.MID.after);
+  for (const [who, weapon] of [['kier', 'sword'], ['bram', 'hammer'], ['sigrid', 'axe']]) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
+    const Q = ctx.AttackProfiles.get(ctx.AttackProfiles.kindOf(weapon)), at = e => H.pick(who, weapon, 'strike', e, Q, dir); for (let i = 0; i < 3; i++) at(Q.strikeMs + H.groupOf(who === 'kier' ? 'slash' : 'slash2').after);
     const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
     assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], who + ' ' + dir);
     for (const p of seen.slice(-4, -1)) { assert.ok(p.e >= Q.strikeMs); assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src);
@@ -111,5 +111,9 @@ console.log('Kier attack poses inherit approved standing scale PASS');
     const g = n => ctx.WeaponAnchors.get(who, seen.at(-1).keyBase + ':' + n, dir).a; assert.notEqual(g(5), g(4), who + ' ' + dir + ': the weapon follows through')
   }
   assert.equal(attacks.pick('male', 'sword', 'strike', 200, profiles.get('slash'), 'SW').n, 4);
+  /* v98.1761 · one hand and two hands are separate groups: a fighter holding the other kind of weapon gets none of this one's pictures or timing */
+  assert.deepEqual([H.GROUPS.slash.hands, H.GROUPS.slash2.hands], [1, 2]);
+  for (const [who, one, two] of [['male', true, false], ['female', true, false], ['kier', true, false], ['bram', false, true], ['sigrid', false, true]]) { assert.equal(!!H.setFor(who, 'sword', 'slash')?.mid && H.setFor(who, 'sword', 'slash').name === 'slash', one, who + ' one hand'); assert.equal(!!H.setFor(who, 'axe', 'slash')?.mid, two, who + ' two hands') }
+  assert.equal(H.followOf('male', 'sword', null, 'SW'), null); assert.equal(H.followOf('male', 'sword', null, 'NE'), H.GROUPS.slash.follow); assert.equal(H.followOf('bram', 'hammer', null, 'SW'), H.GROUPS.slash2.follow); assert.equal(H.followOf('male', 'axe', null, 'NE'), null);
   console.log('in-between slash pictures PASS');
 }

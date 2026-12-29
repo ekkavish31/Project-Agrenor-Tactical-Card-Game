@@ -46,14 +46,20 @@
     sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
   /* v98.1760 · in-between pictures of the follow-through (5–7: the cape flies and settles, the arm crosses), played after picture 3 has landed and before picture 4.
-     mid = seen from the front, backMid = from behind (both mirrored for the other side); MID = how long picture 3 stays after the blow, then each of them (ms). */
-  for (const [who, base] of [['male', BASE], ['female', heroine]]) Object.assign(SETS[who].slash, { mid: [5, 6, 7].map(i => `${base}slash-${i}.webp`), backMid: [5, 6, 7].map(i => `${base}slash-ne-${i}.webp`) });
-  for (const [who, name] of [['kier', 'slash'], ['bram', 'slash2']]) { const at = `assets/tactics/companion-attacks/${who}/${name}-`; Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${at}${i}.webp`), backMid: [5, 6, 7].map(i => `${at}ne-${i}.webp`) }) }
-  const MID = { after: 65, ms: [50, 60, 75] };
-  /* v98.1761 · sets whose body goes on into the blow after it has landed (js/town-battle.js poseTarget); the male lead's front slash does it in the pictures */
-  const FOLLOW = { after: 40, ms: 330, sets: new Set(['male-ne', 'female', 'female-ne', 'kier', 'kier-ne', 'bram', 'bram-ne']) };
+     mid = seen from the front, backMid = from behind (both mirrored for the other side) */
+  /* v98.1761 · TWO GROUPS, each with its own timing (user, 30 Dec 2026: "ฟัน/ทุบมือเดียว … ยกเว้น Bram กับ Sigrid ที่ฟัน/ทุบสองมือ ต้องจัดกลุ่มแยกกัน"). A fighter may be in both: put the pictures 5–7 and rear 5–7 in the folder and the name in `who`.
+     after / ms = how long picture 3 stays after the blow, then pictures 5, 6, 7 · follow = the body goes on into the blow and comes back (js/town-battle.js poseTarget): from when, how long, px, radians · still = sides whose pictures do that already */
+  const GROUPS = {
+    slash: { hands: 1, who: ['male', 'female', 'kier'], after: 65, ms: [50, 60, 75], follow: { after: 40, ms: 330, px: 5, rot: .07 }, still: ['male:front'] },
+    slash2: { hands: 2, who: ['bram', 'sigrid'], after: 65, ms: [60, 70, 85], follow: { after: 40, ms: 380, px: 6, rot: .085 }, still: [] }
+  };
+  const dirOf = who => who === 'male' ? BASE : who === 'female' ? heroine : `assets/tactics/companion-attacks/${who}/`;
+  for (const [name, G] of Object.entries(GROUPS)) for (const who of G.who) Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${dirOf(who)}${name}-${i}.webp`), backMid: [5, 6, 7].map(i => `${dirOf(who)}${name}-ne-${i}.webp`) });
+  const groupOf = name => GROUPS[name.replace(/-ne$/, '')] || GROUPS.slash;
+  function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (!set?.mid) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
   const midFiles = () => Object.values(SETS).flatMap(sets => Object.values(sets).flatMap(s => [...(s.mid || []), ...(s.backMid || [])]));
   function midAt(set, frames, past) {   /* past = ms since the blow landed */
+    const MID = groupOf(set.name);
     const f = frames[2], list = f.back ? set.backMid : f.src === set.srcs[2] ? set.mid : null; if (!list || past < MID.after || !list.map(x => probe(x, true)).every(Boolean)) return null;
     let e = past - MID.after, i = 0; while (i < list.length && e >= MID.ms[i]) e -= MID.ms[i++]; if (i >= list.length) return null;
     return { ...f, src: list[i], grip: f.back ? frames[3].grip : null, n: 5 + i };
@@ -121,5 +127,5 @@
     const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
     return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, MID, FOLLOW, midFiles, frameInfo, backFiles, hasBack };
+  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };
 })(globalThis);

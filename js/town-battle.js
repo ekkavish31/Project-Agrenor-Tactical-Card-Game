@@ -2336,7 +2336,6 @@
     }
     return Object.assign(m, { dx: fs * d, dy: up * d * .4 + hop, rot: fs * lean });
   }
-  const F_DX = P => P.shake > 8 ? 6 : 5, F_ROT = P => P.shake > 8 ? .085 : .07;   /* how far the body goes on after the blow (px, radians) */
   function poseTarget(u, t) {
     if (u.side === 'monster') return monsterMotion(u, t);
     const name = u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle';
@@ -2354,8 +2353,8 @@
     }
     if (name === 'windup') { const k = ease(e / (PRF?.windMs || 200)); const h = 1 - Math.exp(-Math.max(0, e - 160) / 260), up = ['NE', 'NW'].includes(u.dir) ? 1 : -1;   /* v98.1546 · the coil keeps sinking while the blow is held (it stood still for up to half a second), one step back along the ground */
       Object.assign(m, { dx: -fs * (8 * k + 5 * h), dy: up * (2.5 * k + 1.5 * h), rot: -fs * (.10 * k + .05 * h), wpn: -fs * 75 * k }) }
-    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); const up = ['NE', 'NW'].includes(u.dir) ? -1 : 1, hop = (up < 0 ? -2 : -4) * Math.sin(Math.PI * Math.min(1, e / PRF.strikeMs)), F = window.HeroAttacks?.FOLLOW, f = F?.sets.has(((u.side === 'hero' && (u.key === 'sib' || u === FB.hero(st)) && heroLookOf(u)) || u.key) + (up < 0 ? '-ne' : '')) ? Math.max(0, e - PRF.strikeMs - F.after) : 0, s = f && f < F.ms ? Math.sin(Math.PI * Math.sqrt(f / F.ms)) * (1 - f / F.ms * .4) : 0;   /* v98.1761 · the weight goes on into the blow and comes back (it stood dead still while the cloth settled) */
-      Object.assign(m, { dx: b.dx + fs * F_DX(PRF) * s, dy: up * (Math.abs(b.dx) + F_DX(PRF) * s) * .4 + hop, hop, rot: b.rot + fs * F_ROT(PRF) * s, wpn: fs * (-75 + 170 * k) * d }) }
+    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); const up = ['NE', 'NW'].includes(u.dir) ? -1 : 1, hop = (up < 0 ? -2 : -4) * Math.sin(Math.PI * Math.min(1, e / PRF.strikeMs)), F = window.HeroAttacks?.followOf(u.side === 'hero' && (u.key === 'sib' || u === FB.hero(st)) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir) || { px: 0, rot: 0 }, f = F.px ? Math.max(0, e - PRF.strikeMs - F.after) : 0, s = f && f < F.ms ? Math.sin(Math.PI * Math.sqrt(f / F.ms)) * (1 - f / F.ms * .4) : 0;   /* v98.1761 · the weight goes on into the blow and comes back (it stood dead still while the cloth settled) */
+      Object.assign(m, { dx: b.dx + fs * F.px * s, dy: up * (Math.abs(b.dx) + F.px * s) * .4 + hop, hop, rot: b.rot + fs * F.rot * s, wpn: fs * (-75 + 170 * k) * d }) }
     else if (name === 'strike') { const k = ease(e / 90), d = 1 - ease((e - 220) / 320); Object.assign(m, { dx: fs * 18 * k * d, dy: -2 * k * d, rot: fs * .17 * k * d, wpn: fs * (-75 + 170 * k) * d }) }
     else if (name === 'hit') { const k = Math.exp(-e / 170); Object.assign(m, { dx: -fs * 9 * k, rot: -fs * .13 * k }) }
     else if (name === 'guard') { const k = ease(e / 130); Object.assign(m, { dx: -fs * 3 * k, wpn: -fs * 40 * k }) }
@@ -2625,7 +2624,7 @@
     const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, ''), line = PR.path === 'line' || /^thrust/.test(set);   /* v98.1720 · in a thrust picture the shaft lies between both fists: it is aimed, never swung back over the shoulder (Luna's staff vanished behind her head) */
     if (S.key !== key) { const fs0 = ['SE', 'NE'].includes(u.dir) ? 1 : -1; S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? (n === 3 && hold === 1 ? S.to : S.a) : n === 1 && hold === 1 && pose === 'windup' && !line ? an.a + fs0 * 45 : null;   /* v98.1700 · a wind-up held on its first picture: the weapon is drawn back into it */
       S.key = key; S.set = set; S.at = t; S.to = an.a }   /* to: picture 2 of the strike is on screen for 2-3 frames only; the blow goes on from the angle it was drawn for, also when a slow machine showed one frame of it */
-    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, lead = window.HeroAttacks?.LEAD_IN || 0, T = n > 4 ? window.HeroAttacks.MID.ms[n - 5] : n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
+    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, lead = window.HeroAttacks?.LEAD_IN || 0, T = n > 4 ? window.HeroAttacks.groupOf(set).ms[n - 5] : n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
     /* v98.1700 · a hand raised over the shoulder holds the weapon BEHIND the head (about 40° back): upright or leaning forward it read as half a wind-up */
     const fwd = ((fs * an.a + 180) % 360 + 360) % 360 - 180, raised = !line && n === hold && an.y < .34 && Math.abs(fwd) < 80, draw = line ? 2 : raised ? Math.min(75, Math.max(9, fwd + 40)) : 9;
     const ang = tt => { const e = Math.max(0, tt - S.at); let a = an.a;

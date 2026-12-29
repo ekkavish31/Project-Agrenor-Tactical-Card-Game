@@ -34,8 +34,8 @@
   // Interpolate premultiplied colours to avoid a dark fringe around the silhouette.
   function fit(ctx, key) {
     const w = ctx.canvas.width, pose = stance(key);
-    const drawn = /\/companion-attacks\/bram\/slash2-(ne-)?[5-7]\.webp/.exec(key);   /* v98.1760 · the in-between pictures were drawn from picture 4 as it stands here: nothing to bend, only how far the feet went down */
-    if (drawn && w === 480) return poses.bram[drawn[1] ? 7 : 3][0] / w;
+    const drawn = /\/companion-attacks\/(bram|sigrid)\/slash2-(ne-)?[5-7]\.webp/.exec(key);   /* v98.1760 · the in-between pictures were drawn from picture 4 as it stands here: nothing to bend, only how far the feet went down */
+    if (drawn && w === 480) return poses[drawn[1]][drawn[2] ? 7 : 3][0] / w;
     if (!pose || w !== 480 || w !== ctx.canvas.height) return 0;
     const [dy, dx, hip, mid] = pose, ankle = 418;
     try {
