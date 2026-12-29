@@ -15,12 +15,13 @@
   const FULL = 'assets/cards/full/', FRAME = 'assets/cards/frame/', RANKS = { common: 1, good: 1, rare: 1, epic: 1, legend: 1 };
   // A full illustration is tied to the shipped source. Keep replacement images from the editor.
   const CAST = {
+    pull: 'tactic-pull', dive: 'tactic-dive', formation: 'tactic-formation',
     skill: 'tactic-skill', spell: 'tactic-spell',
     rest: 'tactic-rest', push: 'tactic-push', mend: 'tactic-mend',
     attack: 'tactic-attack', guard: 'tactic-guard', line: 'tactic-line', snipe: 'skills/snipe',
     frost: 'tactic-frost', whirl: 'tactic-whirl', flame: 'tactic-flame'
   };
-  const MOVE_ART = { step: 'tactic-step', walk: 'tactic-walk', run: 'tactic-run' };
+  const MOVE_ART = { step: 'tactic-step', walk: 'tactic-walk', run: 'tactic-run', sprint: 'tactic-sprint' };
   const sister = () => { try { return (root.HeroVariant?.get?.() || localStorage.getItem('projectA.heroVariant')) === 'female' } catch (e) { return false } };
   let LOOK = 'full'; try { const w = new URLSearchParams(root.location?.search).get('card'); if (w === 'paper' || w === 'full') LOOK = w } catch (e) { }
   const SYMBOLS = { atk: 'พลังโจมตี', target: 'ระยะ', def: 'ป้องกัน', heal: 'ฟื้นเลือด', bolt: 'ฟื้นแรง', speed: 'เดิน', push: 'ผลักถอย', pull: 'ดึงเข้าหา', behind: 'โบนัสตีจากหลัง', leap: 'กระโจนเข้าหา', evade: 'หลบ', burst: 'โดนหลายเป้า', fire: 'โอกาสติดไหม้', ice: 'โอกาสแช่แข็ง', skull: 'โอกาสติดพิษ', hp: 'พลังชีวิต' };
