@@ -15,9 +15,11 @@
   const FULL = 'assets/cards/full/', FRAME = 'assets/cards/frame/', RANKS = { common: 1, good: 1, rare: 1, epic: 1, legend: 1 };
   // A full illustration is tied to the shipped source. Keep replacement images from the editor.
   const CAST = {
+    rest: 'tactic-rest', push: 'tactic-push', mend: 'tactic-mend',
     attack: 'tactic-attack', guard: 'tactic-guard', line: 'tactic-line', snipe: 'skills/snipe',
     frost: 'tactic-frost', whirl: 'tactic-whirl', flame: 'tactic-flame'
   };
+  const MOVE_ART = { walk: 'tactic-walk' };
   const sister = () => { try { return (root.HeroVariant?.get?.() || localStorage.getItem('projectA.heroVariant')) === 'female' } catch (e) { return false } };
   let LOOK = 'full'; try { const w = new URLSearchParams(root.location?.search).get('card'); if (w === 'paper' || w === 'full') LOOK = w } catch (e) { }
   const SYMBOLS = { atk: 'พลังโจมตี', target: 'ระยะ', def: 'ป้องกัน', heal: 'ฟื้นเลือด', bolt: 'ฟื้นแรง', speed: 'เดิน', push: 'ผลักถอย', pull: 'ดึงเข้าหา', behind: 'โบนัสตีจากหลัง', leap: 'กระโจนเข้าหา', evade: 'หลบ', burst: 'โดนหลายเป้า', fire: 'โอกาสติดไหม้', ice: 'โอกาสแช่แข็ง', skull: 'โอกาสติดพิษ', hp: 'พลังชีวิต' };
@@ -108,7 +110,7 @@
   function html(c, opt = {}) {
     const el = element(c), paper = PAPERS.includes(el) ? el : 'plain', a = c.art || {}, src = a.data || a.src || opt.fallbackArt, k = cost(c), T = typeLine(c), L = lines(c);
     const fit = a.fit || (['enemy', 'unit'].includes(c.family) ? 'contain' : 'cover');
-    const full = LOOK === 'full', original = full && c.family === 'action' && CAST[c.ref];
+    const full = LOOK === 'full', original = full && (c.family === 'action' ? CAST[c.ref] : c.family === 'move' && MOVE_ART[c.ref]);
     const shown = original && src === `assets/cards/${original}.webp`
       ? FULL + 'art-' + c.ref + (c.ref === 'flame' ? (sister() ? '-female' : '-male') : '') + '.webp' : src;
     const pic = src ? `<img src="${esc(shown)}" alt="" draggable="false" loading="lazy" style="object-fit:${fit};${c.family === 'action' && FOCUS[c.ref] != null ? `object-position:${FOCUS[c.ref]}% 50%;` : ''}transform:translate(${num(a.x)}%,${num(a.y)}%) rotate(${num(a.rot)}deg) scale(${(a.scale || 1) * (a.flipX ? -1 : 1)},${a.scale || 1})">` : `<span class="cf-noart">${opt.noArt || 'ยังไม่มีภาพ'}</span>`;

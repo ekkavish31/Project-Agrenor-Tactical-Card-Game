@@ -136715,6 +136715,62 @@
    "subject": "เล็งไกล — ภาพเต็มใบ",
    "usedIn": "CardFace / a-snipe",
    "artRevision": "v98.1750"
+  },
+  {
+   "id": "card-full-rest",
+   "file": "assets/cards/full/art-rest.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ตั้งลมหายใจ — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-rest",
+   "artRevision": "v98.1751"
+  },
+  {
+   "id": "card-full-push",
+   "file": "assets/cards/full/art-push.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ผลักกระแทก — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-push",
+   "artRevision": "v98.1751"
+  },
+  {
+   "id": "card-full-mend",
+   "file": "assets/cards/full/art-mend.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "สมานแผล — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-mend",
+   "artRevision": "v98.1751"
+  },
+  {
+   "id": "card-full-walk",
+   "file": "assets/cards/full/art-walk.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "เดินหน้า — ภาพเต็มใบ",
+   "usedIn": "CardFace / m-walk",
+   "artRevision": "v98.1751"
   }
  ],
  "studioReviews": {
