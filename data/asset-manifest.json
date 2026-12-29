@@ -136939,6 +136939,34 @@
    "subject": "ท่าสวนกลับ — ภาพเต็มใบ",
    "usedIn": "CardFace / a-counter",
    "artRevision": "v98.1754"
+  },
+  {
+   "id": "card-full-backstab",
+   "file": "assets/cards/full/art-backstab.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "แทงข้างหลัง — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-backstab",
+   "artRevision": "v98.1755"
+  },
+  {
+   "id": "card-full-ambush",
+   "file": "assets/cards/full/art-ambush.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ซุ่มโจมตี — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-ambush",
+   "artRevision": "v98.1755"
   }
  ],
  "studioReviews": {

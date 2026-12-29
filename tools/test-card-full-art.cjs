@@ -3,10 +3,12 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const shipped = JSON.parse(read('data/asset-manifest.json')).assets;
-const refs = ['attack', 'guard', 'line', 'snipe', 'frost', 'whirl', 'flame', 'rest', 'push', 'mend', 'walk', 'step', 'run', 'skill', 'spell', 'sprint', 'pull', 'dive', 'formation', 'tide', 'evade', 'firstAid', 'counter'];
+const refs = ['attack', 'guard', 'line', 'snipe', 'frost', 'whirl', 'flame', 'rest', 'push', 'mend', 'walk', 'step', 'run', 'skill', 'spell', 'sprint', 'pull', 'dive', 'formation', 'tide', 'evade', 'firstAid', 'counter', 'backstab', 'ambush'];
 const decks = require('../js/tactics-decks.js');
-for (const group of Object.values(decks.STARTER)) {
-  for (const ref of Object.keys(group)) assert.ok(refs.includes(ref), 'Missing starter art coverage: ' + ref);
+for (const deck of ['STARTER', 'DEFAULT']) {
+  for (const group of Object.values(decks[deck])) {
+    for (const ref of Object.keys(group)) assert.ok(refs.includes(ref), 'Missing ' + deck + ' art coverage: ' + ref);
+  }
 }
 const art = html => html.match(/class="cf-art"><img src="([^"]+)"/)[1];
 for (const look of ['full', 'paper']) {
