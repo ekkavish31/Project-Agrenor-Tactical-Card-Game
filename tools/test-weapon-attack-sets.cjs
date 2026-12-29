@@ -82,3 +82,33 @@ vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust-data.j
 vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust.js'),'utf8'),context);
 for(const pose of ['slash','thrust','slash2','thrust2'])for(const dir of ['SW','SE','NE','NW'])assert.equal(context.CharScaleAdjust.poseFactor('kier',pose,null,dir),context.CharScaleAdjust.poseFactor('kier','idle',null,dir));
 console.log('Kier attack poses inherit approved standing scale PASS');
+
+/* v98.1759 · the in-between pictures of the leads' slash: only after the blow has landed, in order, each with its file, its grip and its outfit, then picture 4 · not there yet → the four pictures as before */
+{
+  const ctx = vm.createContext({ localStorage: { getItem: () => null }, Image: class { set src(v) { this.onload?.() } } });
+  for (const file of ['attack-profiles.js', 'hero-attacks.js', 'weapon-anchors.js', 'offhand.js', 'job-wear-data.js']) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8').replace(/window\.JOB_WEAR/, 'globalThis.JOB_WEAR'), ctx);
+  const H = ctx.HeroAttacks, P = ctx.AttackProfiles.get('slash');
+  for (const look of ['male', 'female']) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
+    for (let i = 0; i < 40; i++) H.pick(look, 'sword', 'strike', 5000, P, dir);   // pictures "load"
+    for (let e = 0; e < P.strikeMs + H.MID.after - 60; e += 5) H.pick(look, 'sword', 'strike', e, P, dir);
+    H.pick(look, 'sword', 'strike', P.strikeMs + H.MID.after, P, dir); H.pick(look, 'sword', 'strike', P.strikeMs + H.MID.after, P, dir);
+    const seen = []; for (let e = 0; e < 700; e += 5) { const p = H.pick(look, 'sword', 'strike', e, P, dir); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
+    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], look + ' ' + dir);
+    for (const p of seen.slice(-4, -1)) {
+      assert.ok(p.e >= P.strikeMs, 'the blow lands on picture 3');
+      assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.JOB_WEAR[p.src]?.w, 'outfit ' + p.src); assert.ok(fs.existsSync(path.join(root, 'assets/ui/jobs/wear/' + ctx.JOB_WEAR[p.src].cf + '.webp')));
+      const a = ctx.WeaponAnchors.get('hero-' + look, p.anchorKey, dir); assert.ok(Number.isFinite(a?.x), look + ' ' + p.anchorKey + ' ' + dir); assert.ok(ctx.OffHand.HAND[look][p.anchorKey]);
+    }
+  }
+  /* Kier and Bram: the same, their first outfit piece is painted in the pictures */
+  vm.runInContext('var window = globalThis;' + fs.readFileSync(path.join(root, 'js/companion-wear-data.js'), 'utf8'), ctx);
+  for (const [who, weapon] of [['kier', 'sword'], ['bram', 'hammer']]) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
+    const Q = ctx.AttackProfiles.get(ctx.AttackProfiles.kindOf(weapon)), at = e => H.pick(who, weapon, 'strike', e, Q, dir); for (let i = 0; i < 3; i++) at(Q.strikeMs + H.MID.after);
+    const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
+    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], who + ' ' + dir);
+    for (const p of seen.slice(-4, -1)) { assert.ok(p.e >= Q.strikeMs); assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src);
+      const a = ctx.WeaponAnchors.get(who, p.anchorKey, dir), b = ctx.WeaponAnchors.get(who, p.keyBase + ':4', dir); assert.equal(a?.x, b?.x, who + ' ' + p.anchorKey + ' ' + dir); assert.ok(Number.isFinite(a?.x)) }
+  }
+  assert.equal(attacks.pick('male', 'sword', 'strike', 200, profiles.get('slash'), 'SW').n, 4);
+  console.log('in-between slash pictures PASS');
+}

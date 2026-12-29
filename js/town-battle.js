@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1755';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1759';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -140,7 +140,7 @@
     await Promise.all(Object.keys(want).filter(s => !window[want[s]]).map(loadScript));
     FB = window.FlatBattle; TD = window.TacticsDecks; ready = !!(FB && TD);
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
-    window.HeroAttacks?.backFiles().forEach(im);
+    window.HeroAttacks?.backFiles().forEach(im); window.HeroAttacks?.midFiles().forEach(im);
     for (const pose of ['windup','strike']) im('assets/characters/hero-female/attack/'+pose+'-ne.webp');
     window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); PARTY.forEach(q => window.JobLook?.preloadAlly(q.key, JobLook.tierOf(q.level))); window.BattleText?.preload();
     for (const { key } of PARTY) { for (const set of Object.values(window.HeroAttacks?.SETS[key] || {})) set.backSrcs?.forEach(im); if (HEALERS.has(key)) for (const d of ['sw', 'ne']) for (const n of [1, 2]) im(healSrc(key, d, n)) }   /* v98.1720 */
@@ -2620,7 +2620,7 @@
     const S = u._sw ||= {}, n = +(/:(\d)$/.exec(key)?.[1] || 0), set = key.replace(/:\d$/, ''), line = PR.path === 'line' || /^thrust/.test(set);   /* v98.1720 · in a thrust picture the shaft lies between both fists: it is aimed, never swung back over the shoulder (Luna's staff vanished behind her head) */
     if (S.key !== key) { const fs0 = ['SE', 'NE'].includes(u.dir) ? 1 : -1; S.from = S.key && S.set === set && t - S.last < 200 && n > 1 ? (n === 3 && hold === 1 ? S.to : S.a) : n === 1 && hold === 1 && pose === 'windup' && !line ? an.a + fs0 * 45 : null;   /* v98.1700 · a wind-up held on its first picture: the weapon is drawn back into it */
       S.key = key; S.set = set; S.at = t; S.to = an.a }   /* to: picture 2 of the strike is on screen for 2-3 frames only; the blow goes on from the angle it was drawn for, also when a slow machine showed one frame of it */
-    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, lead = window.HeroAttacks?.LEAD_IN || 0, T = n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
+    S.last = t; const fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1, lead = window.HeroAttacks?.LEAD_IN || 0, T = n > 4 ? window.HeroAttacks.MID.ms[n - 5] : n === 2 && pose === 'strike' ? PR.strikeMs * lead : n === 3 ? Math.max(45, PR.strikeMs * (hold === 1 ? .8 - lead : .8)) : 150;
     /* v98.1700 · a hand raised over the shoulder holds the weapon BEHIND the head (about 40° back): upright or leaning forward it read as half a wind-up */
     const fwd = ((fs * an.a + 180) % 360 + 360) % 360 - 180, raised = !line && n === hold && an.y < .34 && Math.abs(fwd) < 80, draw = line ? 2 : raised ? Math.min(75, Math.max(9, fwd + 40)) : 9;
     const ang = tt => { const e = Math.max(0, tt - S.at); let a = an.a;

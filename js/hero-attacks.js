@@ -45,14 +45,25 @@
     kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
     sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
+  /* v98.1759 · in-between pictures of the follow-through (5–7: the cape flies and settles, the arm crosses), played after picture 3 has landed and before picture 4.
+     mid = seen from the front, backMid = from behind (both mirrored for the other side); MID = how long picture 3 stays after the blow, then each of them (ms). */
+  for (const [who, base] of [['male', BASE], ['female', heroine]]) Object.assign(SETS[who].slash, { mid: [5, 6, 7].map(i => `${base}slash-${i}.webp`), backMid: [5, 6, 7].map(i => `${base}slash-ne-${i}.webp`) });
+  for (const [who, name] of [['kier', 'slash'], ['bram', 'slash2']]) { const at = `assets/tactics/companion-attacks/${who}/${name}-`; Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${at}${i}.webp`), backMid: [5, 6, 7].map(i => `${at}ne-${i}.webp`) }) }
+  const MID = { after: 65, ms: [50, 60, 75] };
+  const midFiles = () => Object.values(SETS).flatMap(sets => Object.values(sets).flatMap(s => [...(s.mid || []), ...(s.backMid || [])]));
+  function midAt(set, frames, past) {   /* past = ms since the blow landed */
+    const f = frames[2], list = f.back ? set.backMid : f.src === set.srcs[2] ? set.mid : null; if (!list || past < MID.after || !list.map(x => probe(x, true)).every(Boolean)) return null;
+    let e = past - MID.after, i = 0; while (i < list.length && e >= MID.ms[i]) e -= MID.ms[i++]; if (i >= list.length) return null;
+    return { ...f, src: list[i], grip: f.back ? frames[3].grip : null, n: 5 + i };
+  }
   const holdOf = (char, name, dir) => { const h = HOLD1[owner(char)]?.[name]; return h === 'both' || h === (dir === 'NE' || dir === 'NW' ? 'back' : 'front') ? 1 : 2 };
   const LEAD_IN = .35;   /* share of the strike time picture 2 is shown when the wind-up was held on picture 1 */
   const gripOf = src => src.replace(/\.webp$/, '-grip.webp');
   const backState = new Map();   // src → true (loaded) / false (missing or loading)
-  function probe(src) {
+  function probe(src, plain) {
     if (backState.has(src)) return backState.get(src);
     backState.set(src, false);
-    if (typeof Image === 'function') { const i = new Image(); i.onload = () => backState.set(src, true); i.src = src; const gi = new Image(); gi.src = gripOf(src) }
+    if (typeof Image === 'function') { const i = new Image(); i.onload = () => backState.set(src, true); i.src = src; if (!plain) { const gi = new Image(); gi.src = gripOf(src) } }
     return false;
   }
   const hasBack = set => !set.checkBack || set.backSrcs.map(probe).every(Boolean);
@@ -100,8 +111,13 @@
     const hold = holdOf(char, set.name, dir);
     const n = frames.length === 1 ? 1 : pose === 'windup' ? (hold === 1 || elapsed < profile.windMs * .45 ? 1 : 2)
       : hold === 1 && elapsed < profile.strikeMs * LEAD_IN ? 2 : (elapsed < profile.strikeMs + profile.hold * .5 ? 3 : 4);
+    if (pose === 'strike' && frames.length === 4 && set.mid) {
+      const m = midAt(set, frames, elapsed - profile.strikeMs),
+        k = frames[2].back && set.backKey ? set.backKey : set.name;
+      if (m) return { ...m, hold, name: set.name, keyBase: k, anchorKey: k + ':' + m.n };
+    }
     const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
     return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, frameInfo, backFiles, hasBack };
+  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, MID, midFiles, frameInfo, backFiles, hasBack };
 })(globalThis);
