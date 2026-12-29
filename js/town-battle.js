@@ -63,7 +63,7 @@
     /* v98.1033 · round A monsters (docs/PROPOSAL-CARDS-MONSTERS-ITEMS-TH.md §4) — stand-in pictures from existing sprites until their own are painted */
     soldier: { name: 'ทหารหลวง', hp: 36, iq: 2, move: 3, atk: 9, scale: 1, fx: 'sword', img: 'soldier', shove: true, el: 'earth' },
     nulethSoldier: { name: 'ทหารลาดตระเวนนูเลท', hp: 34, iq: 2, move: 4, atk: 9, scale: 1, fx: 'sword', img: 'nulethSoldier', spritePortrait: true, shove: true, el: 'water' },
-    fakeCaptain: { name: 'กัปตันปลอม', hp: 34, iq: 2, move: 3, atk: 8, scale: 1, fx: 'sword', img: 'fakeCaptain', spritePortrait: true, shove: true, el: 'earth' },   /* v98.1722 · a rogue in a stolen officer's coat (boss of a roadside dungeon that is not built yet, docs/TODO.md) · numbers are the bandit's until the creator gives his own */
+    fakeCaptain: { name: 'กัปตันปลอม', hp: 34, iq: 2, move: 3, atk: 8, scale: 1, fx: 'sword', img: 'fakeCaptain', shove: true, el: 'earth' },   /* v98.1722 · a rogue in a stolen officer's coat (boss of a roadside dungeon that is not built yet, docs/TODO.md) · numbers are the bandit's until the creator gives his own */
     /* v98.1318 · สัตว์ทมิฬ (Canon: beasts touched by รอยทมิฬ — smoke-dark eyes, hungrier, not evil): infected forms of beasts the land already has.
        Stand-ins: the beast's own picture tinted dusky violet until each has its own art. More of them where the infection is strong (js/world-map.js blightFoe). */
     blightWolf: { name: 'หมาป่าทมิฬ', hp: 30, iq: 1, move: 4, atk: 9, scale: .92, fx: 'knife', img: 'blightWolf', spritePortrait: true, el: 'dark' },
