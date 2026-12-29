@@ -136771,6 +136771,62 @@
    "subject": "เดินหน้า — ภาพเต็มใบ",
    "usedIn": "CardFace / m-walk",
    "artRevision": "v98.1751"
+  },
+  {
+   "id": "card-full-step",
+   "file": "assets/cards/full/art-step.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ก้าวระวัง — ภาพเต็มใบ",
+   "usedIn": "CardFace / m-step",
+   "artRevision": "v98.1752"
+  },
+  {
+   "id": "card-full-run",
+   "file": "assets/cards/full/art-run.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "วิ่ง — ภาพเต็มใบ",
+   "usedIn": "CardFace / m-run",
+   "artRevision": "v98.1752"
+  },
+  {
+   "id": "card-full-skill",
+   "file": "assets/cards/full/art-skill.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ท่าโจมตีหนัก — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-skill",
+   "artRevision": "v98.1752"
+  },
+  {
+   "id": "card-full-spell",
+   "file": "assets/cards/full/art-spell.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ลูกศรเวท — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-spell",
+   "artRevision": "v98.1752"
   }
  ],
  "studioReviews": {

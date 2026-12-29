@@ -3,14 +3,18 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const shipped = JSON.parse(read('data/asset-manifest.json')).assets;
-const refs = ['attack', 'guard', 'line', 'snipe', 'frost', 'whirl', 'flame', 'rest', 'push', 'mend', 'walk'];
+const refs = ['attack', 'guard', 'line', 'snipe', 'frost', 'whirl', 'flame', 'rest', 'push', 'mend', 'walk', 'step', 'run', 'skill', 'spell'];
+const decks = require('../js/tactics-decks.js');
+for (const group of Object.values(decks.STARTER)) {
+  for (const ref of Object.keys(group)) assert.ok(refs.includes(ref), 'Missing starter art coverage: ' + ref);
+}
 const art = html => html.match(/class="cf-art"><img src="([^"]+)"/)[1];
 for (const look of ['full', 'paper']) {
   const window = { location: { search: '?card=' + look }, FlatBattle: require('../js/flat-battle.js') };
   vm.runInNewContext(read('js/card-face.js'), { window, URLSearchParams });
   for (const ref of refs) {
     const src = shipped.find(a => a.id === 'tactic-card-' + ref).file;
-    const move = ref === 'walk';
+    const move = Object.hasOwn(decks.MOVE, ref);
     const c = { family: move ? 'move' : 'action', ref, id: (move ? 'm-' : 'a-') + ref, art: { src } };
     for (const hero of ['male', 'female']) {
       window.HeroVariant = { get: () => hero };
