@@ -12,7 +12,12 @@
   /* the pictures that show the character of the card (tools/cards/full-face.html) and the frames (tools/cards/build-frames.cjs: raised gold on leather, the material of the back); a card whose picture was changed in the editor keeps its own */
   /* v98.1691 · the card shows about 60 % of a 7:5 picture's width: where to look when the person or the point of the picture is not in the middle (0 = left edge, 100 = right edge) */
   const FOCUS = { sunfall: 8, mixCS: 64, mixRCS: 72, mixRMS: 62, mixRG: 38, mixRCG: 100, mixMG: 78, mixWR: 38, mixWCS: 62, moonless: 62 };
-  const FULL = 'assets/cards/full/', FRAME = 'assets/cards/frame/', RANKS = { common: 1, good: 1, rare: 1, epic: 1, legend: 1 }, CAST = { frost: () => 'art-frost', whirl: () => 'art-whirl', flame: () => 'art-flame-' + (sister() ? 'female' : 'male') };
+  const FULL = 'assets/cards/full/', FRAME = 'assets/cards/frame/', RANKS = { common: 1, good: 1, rare: 1, epic: 1, legend: 1 };
+  // A full illustration is tied to the shipped source. Keep replacement images from the editor.
+  const CAST = {
+    attack: 'tactic-attack', guard: 'tactic-guard', line: 'tactic-line', snipe: 'skills/snipe',
+    frost: 'tactic-frost', whirl: 'tactic-whirl', flame: 'tactic-flame'
+  };
   const sister = () => { try { return (root.HeroVariant?.get?.() || localStorage.getItem('projectA.heroVariant')) === 'female' } catch (e) { return false } };
   let LOOK = 'full'; try { const w = new URLSearchParams(root.location?.search).get('card'); if (w === 'paper' || w === 'full') LOOK = w } catch (e) { }
   const SYMBOLS = { atk: 'พลังโจมตี', target: 'ระยะ', def: 'ป้องกัน', heal: 'ฟื้นเลือด', bolt: 'ฟื้นแรง', speed: 'เดิน', push: 'ผลักถอย', pull: 'ดึงเข้าหา', behind: 'โบนัสตีจากหลัง', leap: 'กระโจนเข้าหา', evade: 'หลบ', burst: 'โดนหลายเป้า', fire: 'โอกาสติดไหม้', ice: 'โอกาสแช่แข็ง', skull: 'โอกาสติดพิษ', hp: 'พลังชีวิต' };
@@ -91,13 +96,21 @@
   }
   const text = c => c.paperText ?? baseText(c);
   const rich = t => esc(t).replace(/\{(\w+)\}/g, (m, k) => sym(k, 'in') || m);
-  function lines(c) { const L = String(text(c)).split('\n').map(x => x.trim()).filter(Boolean), X = extras(c); for (let i = 0; i < X.length; i += 2) L.push(X.slice(i, i + 2).join(' · ')); return L }
+  function lines(c) {
+    const L = String(text(c)).split('\n').map(x => x.trim()).filter(Boolean);
+    // Some shipped labels already end with a rule, e.g. snipe's status chance.
+    const X = extras(c).filter(rule => !L.some(line => line === rule || line.endsWith(' ' + rule)));
+    for (let i = 0; i < X.length; i += 2) L.push(X.slice(i, i + 2).join(' · '));
+    return L;
+  }
 
   /* ---------- html ---------- */
   function html(c, opt = {}) {
     const el = element(c), paper = PAPERS.includes(el) ? el : 'plain', a = c.art || {}, src = a.data || a.src || opt.fallbackArt, k = cost(c), T = typeLine(c), L = lines(c);
     const fit = a.fit || (['enemy', 'unit'].includes(c.family) ? 'contain' : 'cover');
-    const full = LOOK === 'full', cast = full && c.family === 'action' && CAST[c.ref], shown = cast && src === `assets/cards/tactic-${c.ref}.webp` ? FULL + cast() + '.webp' : src;
+    const full = LOOK === 'full', original = full && c.family === 'action' && CAST[c.ref];
+    const shown = original && src === `assets/cards/${original}.webp`
+      ? FULL + 'art-' + c.ref + (c.ref === 'flame' ? (sister() ? '-female' : '-male') : '') + '.webp' : src;
     const pic = src ? `<img src="${esc(shown)}" alt="" draggable="false" loading="lazy" style="object-fit:${fit};${c.family === 'action' && FOCUS[c.ref] != null ? `object-position:${FOCUS[c.ref]}% 50%;` : ''}transform:translate(${num(a.x)}%,${num(a.y)}%) rotate(${num(a.rot)}deg) scale(${(a.scale || 1) * (a.flipX ? -1 : 1)},${a.scale || 1})">` : `<span class="cf-noart">${opt.noArt || 'ยังไม่มีภาพ'}</span>`;
     if (full) {
       const row = stats(c), one = ([s, v]) => `<b>${sym(s)}${esc(v)}</b>`, side = row.length > 1 ? row.slice(0, 2) : [];
