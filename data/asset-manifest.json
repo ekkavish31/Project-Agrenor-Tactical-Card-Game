@@ -136659,6 +136659,62 @@
    "subject": "กัปตันปลอม — ภาพการ์ด",
    "usedIn": "การ์ดยูนิต / หน้าต่อสู้",
    "artRevision": "v98.1749"
+  },
+  {
+   "id": "card-full-attack",
+   "file": "assets/cards/full/art-attack.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "โจมตีด้วยอาวุธ — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-attack",
+   "artRevision": "v98.1750"
+  },
+  {
+   "id": "card-full-guard",
+   "file": "assets/cards/full/art-guard.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "ตั้งรับ — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-guard",
+   "artRevision": "v98.1750"
+  },
+  {
+   "id": "card-full-line",
+   "file": "assets/cards/full/art-line.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "แทงทะลวง — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-line",
+   "artRevision": "v98.1750"
+  },
+  {
+   "id": "card-full-snipe",
+   "file": "assets/cards/full/art-snipe.webp",
+   "category": "tactic-cards",
+   "status": "final",
+   "size": [
+    738,
+    860
+   ],
+   "transparent": false,
+   "subject": "เล็งไกล — ภาพเต็มใบ",
+   "usedIn": "CardFace / a-snipe",
+   "artRevision": "v98.1750"
   }
  ],
  "studioReviews": {
