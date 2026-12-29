@@ -208,7 +208,9 @@ void main(){float hide=1.-texture2D(u_mask,scr).a*u_hasMask*mix(.25,1.,back),o,h
         for (const S of o.spray || []) if (S) spray(S, [sizeX, sizeY], [offX, offY], F.x / s, F.y / s, hasMask);
         if (glow) shine(glow, w, h, mood, [minX * s * m.a + m.e < x0 ? 0 : 1, maxX * s * m.a + m.e > x1 ? 0 : 1, maxY * s * m.d + m.f > y1 ? 0 : 1, minY * s * m.d + m.f < y0 ? 0 : 1], hasMask, o.add);
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = o.lightOnly || (glow && o.add) ? 'lighter' : 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.shadowColor = 'transparent';   /* v98.1706 · no shadow: the window is a full rectangle, so the white edge of a pointed-at monster was drawn round the whole window of its aura · o.add: only the light is laid over, so the scene keeps its full sharpness under a small, cheap picture */
-        g.drawImage(glc, 0, GH - h, w, h, x0, y0, cwid, chei); g.restore();
+        /* v98.1748 · the outermost pixels of the window are left out, except where it ends at the canvas: enlarged, they mixed with what lies beside them on the shared canvas and drew a thin frame round the effect */
+        const KX = cwid / w, KY = chei / h, il = minX * s * m.a + m.e < x0 ? 0 : 2, ir = maxX * s * m.a + m.e > x1 ? 0 : 2, it = minY * s * m.d + m.f < y0 ? 0 : 2, ib = maxY * s * m.d + m.f > y1 ? 0 : 2;
+        g.drawImage(glc, il, GH - h + it, w - il - ir, h - it - ib, x0 + il * KX, y0 + it * KY, cwid - (il + ir) * KX, chei - (it + ib) * KY); g.restore();
         return true;
       } catch (err) { P.broken = true; try { console.warn('VfxGL', err.message || err) } catch (_) { } return false }
     };
