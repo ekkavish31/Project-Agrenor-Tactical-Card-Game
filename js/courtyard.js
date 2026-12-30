@@ -282,6 +282,22 @@ function Garden(scene,img,background){
      x+=22*sin(.115*t+phase)+5*sin(.2*t+.3*phase);
      y+=1.25*sin(.21*t+.1*phase);
    }
+   if(group==='fruit'||group==='vine'){
+     // The fruit hangs from its stem. Its weight damps and delays the same gust.
+     const fruit=group==='fruit',u=t-(fruit?.46:.14);
+     const gust=breeze(u,x);
+     angle-=amp*(.92*gust+(fruit?.12:.29)*sin((fruit?2.4:3.7)*u+phase));
+   }
+   if(group==='water'){
+     const f=(t/2.45+a.phase*.381966)%1;
+     alpha*=sin(f*Math.PI)**2;
+     x+=6*(f-.5);y+=1.4*(f-.5);
+   }
+   if(group==='lantern'||group==='candle'){
+     const flicker=.09*sin(6.1*t)+.057*sin(11.7*t+.7)+.035*sin(17.2*t+1.3);
+     if(a.asset==='wick')angle+=amp*(.58*sin(5.7*t)+.49*sin(9.6*t+1.2));
+     else alpha*=.82+(group==='candle'?1:.8)*flicker;
+   }
    if(group==='tips'){
      // Only the loose heads move. Each origin is fixed to its own twine.
      angle+=amp*(.77*breeze(t-.21,x)+.22*sin(3.9*t+phase));
