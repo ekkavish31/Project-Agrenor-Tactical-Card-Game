@@ -48,6 +48,27 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
+   if(key==='wheat-field'||key==='granary'){
+    // Compare identical samples on the actual receivers. Other layers still move.
+    const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
+     const sheet=new Image();sheet.src=atlas;await sheet.decode();
+     const render=CourtyardArt.painter(base,sheet,id);
+     const c=document.createElement('canvas');c.width=1168;c.height=657;
+     const ctx=c.getContext('2d',{willReadFrequently:true});
+     const patches=id==='wheat-field'?[[679,558,252,92]]:[[345,445,110,45],[540,173,181,77],[885,120,199,84]];
+     const sample=(t,opt)=>{
+       render(ctx,t,opt);
+       return patches.map(rect=>ctx.getImageData(...rect).data);
+     };
+     const count=(a,b)=>a.map((p,i)=>p.reduce((n,v,j)=>n+(j%4===0&&Math.abs(v-b[i][j])>2?1:0),0));
+     const off={hidden:new Set(['sun'])},a=sample(0,off),b=sample(2.5,off);
+     const on=sample(0),later=sample(2.5),baseOnly=sample(0,{baseOnly:true});
+     return {off:count(a,b),on:count(on,later),base:count(a,baseOnly)};
+    },{id:key,atlas:p.atlas});
+    console.log(key,'shadow samples',changes);
+    assert.ok(changes.off.every(n=>n===0)&&changes.base.every(n=>n===0));
+    assert.ok(changes.on.every(n=>n>40));
+   }
    if(p.atlas){
     const delta=await host.locator('canvas.cs-courtyard').evaluate(async (canvas,id)=>{
       const ctx=canvas.getContext('2d'),s=canvas.width/1168;
