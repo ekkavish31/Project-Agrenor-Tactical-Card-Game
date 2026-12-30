@@ -63,6 +63,15 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      if(id==='brookmere-seed-cart')return {
+        vine:diff(290,108,70,89),towel:diff(980,244,73,50),wheat:diff(857,153,240,55),
+        fixed:[diff(495,292,41,32),diff(576,151,67,46),diff(893,236,44,6),diff(231,277,20,30)]};
+      if(id==='wheat-field')return {
+        tips:diff(962,266,173,49),stalks:diff(50,226,526,52),boughs:diff(15,8,159,66),
+        fixed:[diff(953,173,110,59),diff(778,250,31,11),diff(486,381,180,41),diff(994,358,22,13)]};
+      if(id==='granary')return {
+        cloth:diff(115,172,153,76),pans:diff(68,286,112,58),flowers:diff(9,424,43,62),
+        fixed:[diff(126,293,5,44),diff(690,292,65,65),diff(948,356,47,43),diff(1116,387,39,31)]};
       if(id==='brookmere-apiary')return {
         leaves:diff(212,22,124,67),wheat:diff(800,202,250,31),lavender:diff(10,435,112,105),
         fixed:[diff(530,202,40,16),diff(408,205,65,23),diff(1038,116,8,29),diff(120,247,16,18),diff(914,255,82,5)]};
