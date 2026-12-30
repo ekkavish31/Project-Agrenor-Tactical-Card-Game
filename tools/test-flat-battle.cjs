@@ -233,6 +233,19 @@ test('party: skills cost a crystal, have a cooldown, frost stuns, wall shields n
   B.endTurn(st); const steps = B.monsterTurn(st); assert.equal(steps[0].type, 'stun');
   assert.equal(b.cd, 2);
 });
+test('v98.1779 · what Bram\'s quests unlock: the opening guard, the sure weakness, the open door', () => {
+  const team = learn => [{ u: 1, v: 0, key: 'bram', name: 'บรัม', hp: 54, maxHp: 54, atk: 12, def: 0, learn }, { u: 5, v: 5, key: 'luna', name: 'ลูน่า', hp: 44, maxHp: 44, atk: 11, range: 4 }], foes = [{ u: 3, v: 0, hp: 40, maxHp: 40, atk: 20 }];
+  const none = mkM({ allies: team(), monsters: foes }); assert.equal(B.hero(none).guard, 0); assert.equal(B.skillsOf(B.allies(none)[0]).length, 1); assert.equal(B.allySkill(none, 'ally0', 'gate').ok, false);
+  const st = mkM({ allies: team(['count', 'calm', 'gate']), monsters: foes }), [b, l] = B.allies(st), m = B.monster(st), h = B.hero(st);
+  assert.equal(h.guard, 4); assert.equal(l.guard, 0); assert.equal(b.guard, 0);                       // only who stands beside him
+  assert.deepEqual(B.skillsOf(b).map(x => x.id), ['wall', 'calm', 'gate']);
+  const c = B.allySkill(st, b.id, 'calm'); assert.equal(c.ok, true); assert.ok(m.sts.weak); assert.equal(m.hp, 40); assert.equal(B.crystals(st), 1); assert.equal(B.allySkill(st, b.id, 'gate').ok, false);   // one shared cooldown
+  const s2 = mkM({ allies: team(['gate']), monsters: [{ u: 0, v: 1, hp: 40, maxHp: 40, atk: 20 }] }), b2 = B.allies(s2)[0], h2 = B.hero(s2); s2.rng = () => .99;
+  assert.equal(B.allySkill(s2, b2.id, 'gate').ok, true); const at = [b2.u, b2.v]; B.alliesTurn(s2); assert.deepEqual([b2.u, b2.v], at);   // he stays
+  B.endTurn(s2); const hp = h2.hp, bp = b2.hp, step = B.monsterTurn(s2).find(x => x.type === 'attack' && x.target === h2);
+  if (step) { assert.equal(h2.hp, hp); assert.equal(step.notes.took.unit, b2); assert.equal(bp - b2.hp, step.notes.took.damage); assert.ok(step.notes.took.damage <= 14) } else assert.fail('the foe should strike the hero');
+  if (s2.turn !== 'hero') B.endTurn(s2); assert.equal(!!b2.shelter, false);                            // one round
+});
 test('recruits: a healer companion mends the most hurt friend; mendAll heals the party; flame splashes', () => {
   const st = mkM({ allies: [{ u: 1, v: 0, key: 'orla', name: 'ออร์ลา', hp: 40, maxHp: 40, atk: 7, range: 3, healer: true }, { u: 0, v: 1, key: 'olwen', name: 'โอลเวน', hp: 36, maxHp: 36, atk: 14, range: 4 }],
     monsters: [{ u: 3, v: 2, hp: 40, maxHp: 40 }, { u: 4, v: 2, hp: 40, maxHp: 40 }, { u: 8, v: 8, hp: 40, maxHp: 40 }] });
