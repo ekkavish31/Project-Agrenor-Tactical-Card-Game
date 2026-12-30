@@ -13,7 +13,7 @@ const PICK = HARD ? ['ส่งให้สมาคม', 'เปลือกไ
   await p.route(/battle-field\.html/, r => { const u = r.request().url(); if (/warm=1/.test(u)) return r.fulfill({ contentType: 'text/html', body: '' }); const sc = /scene=(\w+)/.exec(u)?.[1] || ''; fights.push(sc || /[?&]m=(\w+)/.exec(u)[1]);
     r.fulfill({ contentType: 'text/html', body: `<script>parent.postMessage({type:'agrenor-battle-ready'},'*');setTimeout(()=>parent.postMessage({type:'agrenor-battle',outcome:'win',hp:60,kills:3,party:[],used:{},turns:4,goal:'',wonBy:${/rootHall/.test(sc) ? `'${HARD ? 'fell' : 'shore'}'` : 'null'},buried:false},'*'),700)</script>` }) });
   try {
-    await p.goto(B + 'world-map.html'); await p.waitForFunction(() => window.WorldMap && window.SideQuests, null, { timeout: 40000 });
+    await p.addInitScript(() => Object.defineProperty(window, 'TrackWalks', { get: () => null, set() { } })); /* signs by their list here; walked in tools/e2e-track-walks.cjs */ await p.goto(B + 'world-map.html'); await p.waitForFunction(() => window.WorldMap && window.SideQuests, null, { timeout: 40000 });
     await p.evaluate(() => { const g = WorldState.game(); g.village.story = { mode: 'done' }; MainStory.check(g); (g.village.character ||= {}).level = 8; MainStory.check(g); MainStory.set(g, 'ruinStudy', 3); WorldState.commit(); const S = WorldMap.state(); S.food = 99; S.gold = 0; S.maxHp = S.hp = 120; Math.random = () => .99; WorldMap.revealAll();
       const t = WorldMap.world().towns.find(t => t.id === 'thornwatch'); S.pos = { c: t.c - 1, r: t.r } });
     const pump = async (until, label, ms = 90000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(until)) return true;
