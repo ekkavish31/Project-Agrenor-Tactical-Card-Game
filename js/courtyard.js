@@ -251,11 +251,13 @@ function Garden(scene,img,background){
      g.restore();
    }
    g.save();
-   g.globalCompositeOperation='destination-in';
+   // Window light passes through the gaps between leaves. It cannot darken the floor.
+   g.globalCompositeOperation=plane.daylight?'source-out':'destination-in';
    g.drawImage(img[plane.asset],0,0,plane.w,plane.h);
    g.restore();
    ctx.save();
-   ctx.globalAlpha=plane.alpha;
+   if(plane.daylight)ctx.globalCompositeOperation='screen';
+   ctx.globalAlpha=plane.alpha*(plane.daylight ? .91+.065*sin(.62*t)+.025*sin(1.49*t):1);
    ctx.drawImage(g.canvas,plane.x,plane.y,plane.w,plane.h);
    ctx.restore();
  }
@@ -300,6 +302,32 @@ function Garden(scene,img,background){
      const f=(t/a.period+a.phase*.381966)%1;
      alpha*=sin(f*Math.PI)**2;
      x+=a.dx*(f-.5);y+=a.dy*(f-.5);
+   }
+   if(group==='hearth'){
+     // Dissolve adjacent paintings in light space. The iron guard is a separate foreground cutout.
+     const frame=t*10+.18*sin(3*t),step=Math.floor(frame),f=frame-step;
+     const mix=(a.frame-step%12+12)%12;
+     if(mix>1)continue;
+     ctx.save();
+     ctx.globalCompositeOperation='lighter';
+     ctx.globalAlpha=alpha*(mix===0?1-f:f);
+     ctx.drawImage(tex[i],x-w*px,y-h*py,w,h);
+     ctx.restore();continue;
+   }
+   if(group==='firelight'){
+     const pulse=.8+.09*sin(t*7.3)+.06*sin(t*13.1+.23)+.05*sin(t*5.1);
+     alpha*=pulse;
+     ctx.globalCompositeOperation='screen';
+   }
+   if(group==='palm')angle+=amp*(.83*breeze(t*.68,x)+.24*sin(2.1*t+phase));
+   if(group==='pennant'||group==='valance'||group==='banner'||group==='drapes'){
+     // The seam is pinned. The heavier panels lag behind the gust along the beam.
+     const flag=group==='pennant',u=t-(flag?0:.24);
+     const wind=.86*breeze(u,x)+.21*sin(u*(flag?4.6:2.5)+phase);
+     const swing=amp*wind*rad;
+     ctx.save();ctx.translate(x,y);ctx.rotate(tilt*rad);
+     ctx.transform(flip?-1:1,0,sin(swing),cos(swing),0,0);
+     ctx.drawImage(tex[i],-px*w,-py*h,w,h);ctx.restore();continue;
    }
    if(group==='fruit'||group==='vine'){
      // The fruit hangs from its stem. Its weight damps and delays the same gust.
