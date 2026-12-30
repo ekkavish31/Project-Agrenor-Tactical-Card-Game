@@ -2,14 +2,24 @@
    JobsUI.open() · การ์ดอาชีพปัจจุบัน + รายการอาชีพ + รายละเอียด · "เลือกก่อนแล้วกดปุ่ม" เปลี่ยนอาชีพ · กฎ: js/progression.js (JOBS · setJob · addMix · jobTier)
    v98.1675 · สายหลัก + ผสมได้อีก 2 สาย · บอกว่าอยู่ทางไหน (Expert สายเดียว · ผสม 2 · ผสม 3) และขั้น Basic / Advance / Expert ของแต่ละสาย
    v98.1681 · แผนผังเส้นทาง: เลือกสายจากแท่น แล้วเห็นทางไปต่อทั้งสามแบบ (เก่งสายเดียว · ผสม 2 · ผสม 3) · ทางที่ยังไม่เคยเดินขึ้น ??? พร้อมเงื่อนไข · ปุ่มเดียวใส่ทั้งเส้นทาง (Progression.wearPath)
-   อาชีพเก็บเฉพาะตัวเอก (Progression.jobsOf) เพื่อนร่วมทีมยังไม่มีอาชีพ · คลาส CSS ขึ้นต้น ju- กันชนกับ CSS ของเกม · DOM/CSS ล้วน */
+   v98.1780 · ทุกคนในทีมมีอาชีพ: แถบคนด้านบนเลือกว่ากำลังดูของใคร (Progression.personOf) · สายที่เขายังไม่ยอมเป็นขึ้นคำพูดของเขา · สายที่ถึงเลเวลแล้วแต่ยังไม่ได้เลื่อนขั้นบอกเควสและที่ไป · คลาส CSS ขึ้นต้น ju- กันชนกับ CSS ของเกม · DOM/CSS ล้วน */
 (function () {
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MODN = { power: 'การ์ดอาวุธ', spell: 'การ์ดธาตุ', armor: 'เกราะ', hp: 'HP', crit: 'คริติคอล' };
   const ORDER = ['warrior', 'ranger', 'mage', 'cleric', 'rogue', 'guardian', 'adventurer'];
+  let who = 'hero';   /* whose lines the page shows */
   let sel = null, node = '', pair = '', fresh = '';   /* sel = the line whose tree is shown · node = what the panel under it explains ('0' '1' '2' a tier, or a mix id) · pair = the 2-line mix whose 3-line branches are open · fresh = a mix just found */
-  const G = () => { try { return typeof s !== 'undefined' ? s : window.WorldState?.game?.() } catch (e) { return window.WorldState?.game?.() } };
+  const G0 = () => { try { return typeof s !== 'undefined' ? s : window.WorldState?.game?.() } catch (e) { return window.WorldState?.game?.() } };
+  const G = () => { const g = G0(), P = window.Progression; if (!g || who === 'hero' || !P?.personOf) return g; if (!P.teamKeys(g).includes(who)) { who = 'hero'; return g } return P.personOf(g, who) || g };
+  const woman = () => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } };
+  const nameOf = (g, key) => { const v = g.village; return key === 'hero' ? v.heroName || (woman() ? 'น้องสาว' : 'พี่ชาย') : key === 'sib' ? v.siblingName || (woman() ? 'พี่ชาย' : 'น้องสาว') : [...(v.party || []), ...(v.bench || [])].find(m => m.key === key)?.name || key };
+  const faceOf = key => 'assets/portraits/' + (key === 'hero' || key === 'sib' ? 'hero-' + ((key === 'hero') === woman() ? 'female' : 'male') : key) + '-neutral.webp';
+  /* everyone of the team, with the class worn now and a mark when a line waits for its promotion */
+  function teamHtml(P, g0) {
+    const K = P.teamKeys(g0); if (K.length < 2) return '';
+    return `<div class="ju-team" role="tablist" aria-label="เลือกคนในทีม">${K.map(k => { const p = P.personOf(g0, k), up = ORDER.some(id => P.JOBS[id].titles && P.promotion(p, id)); return `<button class="ju-who ${k === who ? 'on' : ''}" role="tab" aria-selected="${k === who}" data-who="${esc(k)}"><img src="${faceOf(k)}" alt=""><span><b>${esc(nameOf(g0, k))}</b><small>${esc(P.className(p))}</small></span>${up ? '<i title="พร้อมเลื่อนขั้น">⬆</i>' : ''}</button>` }).join('')}</div>`;
+  }
   function modChips(m) {
     const e = Object.entries(m || {}); if (!e.length) return '<span class="ju-muted">ไม่มี</span>';
     return e.map(([k, v]) => `<span class="ju-chip ${v > 0 ? 'up' : 'dn'}">${MODN[k] || k} <b>${v > 0 ? '+' : '−'}${k === 'crit' ? Math.round(Math.abs(v) * 100) + '%' : Math.abs(v)}</b></span>`).join('') }
@@ -22,6 +32,8 @@
 #jobsUI .ju-x:hover{transform:scale(1.12)}
 #jobsUI .ju-x{position:absolute;right:0;top:-6px;width:40px;height:40px;min-height:0;padding:0;margin:0;border:0;border-radius:0;font-size:0;color:transparent;background:url(assets/ui/close-x.webp) center/contain no-repeat;box-shadow:none;cursor:pointer;filter:drop-shadow(0 1px 2px #0008);transition:transform .12s}
 #jobsUI .ju-pn{width:min(1260px,calc(100vw - 16px))}
+#jobsUI .ju-team{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#jobsUI .ju-who{position:relative;display:flex;align-items:center;gap:8px;min-height:0;margin:0;padding:3px 14px 3px 3px;border:0;border-radius:99px;background:#fff5d5aa;box-shadow:inset 0 0 0 1.5px #b79a68;color:#3a2412;font:inherit;text-align:left;cursor:pointer}#jobsUI .ju-who:hover{background:#fff3cf}#jobsUI .ju-who.on{background:#ffe9a8;box-shadow:inset 0 0 0 2.5px #a8331f}#jobsUI .ju-who:focus-visible{outline:2px solid #7a3b1d;outline-offset:2px}#jobsUI .ju-who img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#5a4630}#jobsUI .ju-who b,#jobsUI .ju-who small{display:block;line-height:1.25;white-space:nowrap}#jobsUI .ju-who b{font-size:14.5px}#jobsUI .ju-who small{font-size:12.5px;color:#765a36}#jobsUI .ju-who i{font-style:normal;color:#a8331f;font-size:16px}
+#jobsUI .ju-up{grid-column:1/-1;padding:8px 12px;border-radius:8px;background:#ffe9a8;box-shadow:inset 0 0 0 1.5px #b9761c;font-size:14px}
 #jobsUI .ju-body{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:16px}
 #jobsUI .ju-left{display:flex;flex-direction:column;gap:8px;min-width:0}
 #jobsUI .ju-stage{position:relative;aspect-ratio:1240/1060;border-radius:12px;overflow:hidden;border:3px solid #7a5526;box-shadow:inset 0 0 0 2px #e3bd6a,inset 0 0 60px #120a18cc,0 3px 10px #0005;background:radial-gradient(75% 60% at 50% 46%,#7f8fb0 0,#4c5a80 45%,#241f3c 100%)}
@@ -129,7 +141,11 @@
   const kit = () => ['js/grip-hands.js', 'js/weapon-anchors.js', 'js/hero-stances.js', 'js/offhand.js'].forEach((src, n) => { if (window[['GripHands', 'WeaponAnchors', 'HeroStances', 'OffHand'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
   function paintHero(cv, P, g, tries = 0) {
     if (!cv?.isConnected) return; const again = () => { if (tries < 80) setTimeout(() => paintHero(cv, P, g, tries + 1), 100) }, HS = window.HeroStances, WA = window.WeaponAnchors; if (!HS || !WA) return again();
-    const b = P.battleHero(g, P.recipes), look = window.HeroVariant?.get?.() === 'female' ? 'female' : 'male', wk = b.weapon || 'knife', OH = b.offhand && window.OffHand, O = OH?.valid(b.offhand) ? b.offhand : null; if (b.offhand && !OH) return again();
+    if (g.who && g.who !== 'sib') {   /* a companion: his battle picture with his class's pieces, once they are here */
+      const src = 'assets/tactics/' + g.who + '_se_guard.webp', i = need(src), J = window.JobLook; if (!i) return again(); if (!i.naturalWidth) return;
+      const body = J?.ally ? J.ally(i, src, g.who, P.jobTier(g)) : i; if (body === i && J?.ally && !J.allyReady?.()) again();
+      const c = cv.getContext('2d'), k = cv.width / HERO_W, S = FRAME * k; c.clearRect(0, 0, cv.width, cv.height); c.drawImage(body, HX * k, HY * k, S, S); J?.over?.(c, body, HX * k, HY * k, S); cv.dataset.ready = g.who; return }
+    const sib = g.who === 'sib', b = sib ? { weapon: g.team.village.sibGear?.kind || 'log', look: null } : P.battleHero(g, P.recipes), look = woman() !== sib ? 'female' : 'male', wk = b.weapon || 'knife', OH = b.offhand && window.OffHand, O = OH?.valid(b.offhand) ? b.offhand : null; if (b.offhand && !OH) return again();
     const st = O && OH.stance(look, O, 'SW') || (O && tries < 40 ? null : HS.pick(look, wk, 'SW')); if (!st) return again();
     /* what the left hand holds (js/offhand.js), as in the battle */
     const off = O && st.off, od = off && O.hold === 'dual' ? (d => d && O.art ? { ...d, src: 'assets/tactics/' + O.art + '.webp' } : d)(WA.defFor(O.wk, typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES : null)) : null, oi = off ? (od ? need(od.src) : O.art ? need('assets/tactics/' + O.art + '.webp') : false) : false; if (oi === null) return again();
@@ -146,7 +162,7 @@
     const lv = id => P.jobLevel(g, id);
     const prop = id => { const [x, y, w] = PROP[id], why = P.jobWhy(g, id); return `<button class="ju-line ${why ? 'lock' : L.includes(id) ? 'worn' : 'off'} ${id === sel ? 'sel' : ''}" data-sel="${id}" style="left:${x}%;top:${y}%;width:${w}%" aria-label="${esc(P.JOBS[id].name)}" title="${esc(P.JOBS[id].name + (why ? ' · ' + why : ' · Lv.' + lv(id)) + ' · ดูเส้นทาง')}"><img src="assets/ui/jobs/line-${id}.webp" alt=""></button>` };
     const tag = id => { const [x, y] = TAG[id], why = P.jobWhy(g, id); return `<span class="ju-tag ${why ? 'lock' : L.includes(id) ? 'worn' : ''}" style="left:${x / 12.4}%;top:${y / 10.6}%">${why ? '🔒 ' : ''}${esc(P.JOBS[id].name)}${why ? '' : ' <b>Lv.' + lv(id) + '</b>'}</span>` };
-    const all = Object.keys(PROP), light = lights(L, P.tierOf(P.jobLevel(g, L[0])));
+    const all = Object.keys(PROP), light = lights(L, L.length ? P.rankOf(g, L[0]) : 0);
     return `<div class="ju-stage"><div class="ju-scene"><img class="bg" src="assets/ui/jobs/stage-plain.webp" alt="">${light.back}${all.filter(k => !FRONT.includes(k)).map(k => prop(k)).join('')}
       <canvas class="ju-hero" width="${HERO_W * 2}" height="${HERO_H * 2}" style="left:50%;top:53.4%"></canvas>${light.front}${FRONT.map(prop).join('')}${all.map(tag).join('')}</div>
       <div class="ju-name"><b>${esc(P.className(g))}</b></div></div>`;
@@ -161,10 +177,10 @@
   /* one node's state: worn now · found · ready (never worn, but it can be now) · locked */
   function info(P, g, id) {
     const m = P.MIX[id], lines = linesOf(P, id), L = P.jobLines(g);
-    if (m) { const on = same(L, lines), known = P.mixFound(g, id), open = P.pathOpen(g, lines), miss = P.pathNeeds(g, lines).filter(n => !n.ok);
-      return { m, lines, known, open, on, st: on ? 'on' : known ? 'known' : open ? 'ready' : 'lock', name: known ? m.name : '???', sub: on ? 'อาชีพตอนนี้' : known && open ? 'ค้นพบแล้ว' : open ? 'พร้อมค้นพบ' : miss.length ? 'ต้องมี ' + P.JOBS[miss[miss.length - 1].line].name + ' Lv.' + miss[miss.length - 1].lv : P.jobWhy(g, sel) || 'ยังเดินไม่ได้' } }
-    const n = +id, J = P.JOBS[sel], lv = P.jobLevel(g, sel), known = n === 0 || P.tierFound(g, sel, n), on = L.length === 1 && L[0] === sel && P.tierOf(lv) === n, why = P.jobWhy(g, sel);
-    return { n, lines, known, open: P.pathOpen(g, lines), on, st: on ? 'on' : known && !why ? 'known' : 'lock', name: known ? J.titles[n] : '???', sub: on ? 'อาชีพตอนนี้' : why && !n ? '🔒 ' + why : known ? P.TIER_TH[n] : 'ต้องถึง Lv.' + [1, P.JOB_ADV, P.JOB_EXPERT][n] };
+    if (m) { const on = same(L, lines), known = P.mixFound(g, id), open = P.pathOpen(g, lines), miss = P.pathNeeds(g, lines).filter(n => !n.ok), shut = lines.find(k => P.closedWhy(g, k));
+      return { m, lines, known, open, on, st: on ? 'on' : known ? 'known' : open ? 'ready' : 'lock', name: known ? m.name : '???', sub: on ? 'อาชีพตอนนี้' : known && open ? 'ค้นพบแล้ว' : open ? 'พร้อมค้นพบ' : shut ? '🔒 ยังไม่ยอมเป็น ' + P.JOBS[shut].name : miss.length ? (miss[miss.length - 1].quest ? 'ต้องเลื่อนขั้น ' + P.JOBS[miss[miss.length - 1].line].name + ' ก่อน' : 'ต้องมี ' + P.JOBS[miss[miss.length - 1].line].name + ' Lv.' + miss[miss.length - 1].lv) : P.jobWhy(g, sel) || 'ยังเดินไม่ได้' } }
+    const n = +id, J = P.JOBS[sel], lv = P.jobLevel(g, sel), known = n === 0 || P.tierFound(g, sel, n), on = L.length === 1 && L[0] === sel && P.rankOf(g, sel) === n, why = P.jobWhy(g, sel);
+    return { n, lines, known, open: P.pathOpen(g, lines), on, st: on ? 'on' : known && !why ? 'known' : 'lock', name: known ? J.titles[n] : '???', sub: on ? 'อาชีพตอนนี้' : why && !n ? '🔒 ' + (P.closedWhy(g, sel) ? 'ยังไม่ยอมเป็น' : why) : known ? P.TIER_TH[n] : P.promotion(g, sel)?.n === n ? '⬆ ทำเควสเลื่อนขั้น' : 'ต้องถึง Lv.' + [1, P.JOB_ADV, P.JOB_EXPERT][n] };
   }
   /* the tree of the chosen line: its own three tiers along the top, the five 2-line mixes below, and the four 3-line mixes that grow out of the open one */
   function treeHtml(P, g) {
@@ -195,26 +211,28 @@
     const i = info(P, g, node), J = P.JOBS[sel], L = P.jobLines(g), lv = P.jobLevel(g, sel), why = P.jobWhy(g, sel), jp = P.jobsOf(g).jobs[sel]?.jp || 0, max = lv >= P.JOB_MAX, need = P.jobNeed(lv);
     const worn = same(L, i.lines), main = worn && L[0] === sel, needs = P.pathNeeds(g, i.lines);
     const label = main ? '✓ ใช้อยู่' : !i.open ? '🔒 ยังเดินไม่ได้' : worn ? 'ตั้ง ' + J.name + ' เป็นสายหลัก' : i.m ? i.known ? 'เป็น ' + i.name : 'ค้นพบเส้นทางนี้' : 'เดินสาย ' + J.name;
-    const go = `<div class="go"><button class="ju-btn hot" data-wear="1" ${main || !i.open ? 'disabled' : ''}>${esc(label)}</button>${L.length ? '<button class="ju-btn" data-off="1">วางสายทั้งหมด</button>' : ''}</div>`;
-    const need1 = needs.length ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย ' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
+    const go = `<div class="go"><button class="ju-btn hot" data-wear="1" ${main || !i.open ? 'disabled' : ''}>${esc(label)}</button></div>`;
+    const need1 = needs.length ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : n.quest ? ' <small>ผ่านเควส "' + esc(n.quest) + '" ก่อน</small>' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย ' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
     const sample = i.known && sampleNames[node] ? `<canvas hidden class="ju-sample" width="288" height="448" style="width:72px;height:112px;flex:none" title="ตัวอย่างชุดบน${sampleNames[node]} · แสดงภาพเท่านั้น" aria-label="ตัวอย่างชุดบน${sampleNames[node]}"></canvas>` : '';
     const head = (name, desc) => `<div class="tt">${orb(i.lines, i.known)}${sample}<div class="ju-grow"><b>${esc(name)}</b><div class="ju-muted">${desc}</div></div></div>${go}`;
     if (i.m) return `<div class="ju-det">${head(i.name, i.known ? esc(i.m.desc) : esc(i.lines.map(k => P.JOBS[k].name).join(' + ')) + ' · ' + (i.open ? 'พร้อมแล้ว ลองเดินดูถึงจะรู้ว่าเป็นอะไร' : 'ทำเงื่อนไขให้ครบก่อน'))}${need1}
       <div class="ju-gain two full">${i.known ? gain(art(node), D[node]?.name || node, 'การ์ดประจำอาชีพ · ' + cardText(node)) + gain(TRAIT, 'พาสซีฟ', P.traitText(i.m)) : gain(QQ, '???', 'การ์ดประจำอาชีพ', true) + gain(QQ, '???', 'พาสซีฟประจำอาชีพ', true)}</div></div>`;
-    const cards = J.cards.map((k, n) => lv >= P.CARD_LV[n] ? gain(art(k), D[k]?.name || k, 'ได้แล้ว · Lv.' + P.CARD_LV[n]) : gain(QQ, '???', 'การ์ด Lv.' + P.CARD_LV[n], true)).join('');
+    const up = P.promotion(g, sel), cards = J.cards.map((k, n) => lv >= P.CARD_LV[n] ? gain(art(k), D[k]?.name || k, 'ได้แล้ว · Lv.' + P.CARD_LV[n]) : gain(QQ, '???', 'การ์ด Lv.' + P.CARD_LV[n], true)).join('');
     return `<div class="ju-det">${head(i.name, i.known ? esc(J.desc) + ' · พาสซีฟ ' + esc(J.tierText[i.n]) : 'ไปให้ถึง Lv.' + [1, P.JOB_ADV, P.JOB_EXPERT][i.n] + ' ถึงจะรู้')}
-      <div class="ju-row full"><b>Lv.${lv}</b><div class="ju-bar ju-grow" style="--c:${J.col}"><i style="width:${max ? 100 : Math.min(100, jp / need * 100)}%"></i></div><span class="ju-muted">${why ? '🔒 ' + esc(why) : max ? 'เลเวลสูงสุด' : 'แต้มอาชีพ ' + jp + ' / ' + need}</span>${modChips(J.mods)}</div><div class="ju-gain full">${cards}</div></div>`;
+      <div class="ju-row full"><b>Lv.${lv}</b><div class="ju-bar ju-grow" style="--c:${J.col}"><i style="width:${max ? 100 : Math.min(100, jp / need * 100)}%"></i></div><span class="ju-muted">${why ? '🔒 ' + esc(why) : max ? 'เลเวลสูงสุด' : 'แต้มอาชีพ ' + jp + ' / ' + need}</span>${modChips(J.mods)}</div>${up ? `<div class="ju-up">⬆ <b>พร้อมเลื่อนเป็น ${up.name}</b> · เควส "${esc(up.quest)}" · ${esc(up.text)} · ทำครั้งเดียวได้ทั้งทีม</div>` : ''}${g.who ? `<p class="ju-hint full">${esc(allyText(P, g, i.n))}</p>` : `<div class="ju-gain full">${cards}</div>`}</div>`;
   }
+  /* what a line does for a companion: he keeps his own weapon and skill, the class changes his figures */
+  const allyText = (P, g, n) => P.innateOf(g, g.who) === sel ? 'สายประจำตัว · ค่าพลังเริ่มต้นรวมขั้น Basic ไว้แล้ว ขั้นนี้ให้ ' + P.JOBS[sel].tierText[n] : 'ใช้อาวุธและท่าประจำตัวเดิม สายนี้เปลี่ยนค่าพลังและพาสซีฟของเขา';
   /* the lines worn now, how far each has come, and what the marks of the tree mean */
   function nowHtml(P, g, L) {
-    const line = (k, n) => { const lv = P.jobLevel(g, k), jp = P.jobsOf(g).jobs[k]?.jp || 0, max = lv >= P.JOB_MAX, next = [P.JOB_ADV, P.JOB_EXPERT][P.tierOf(lv)];
-      return `<div class="ju-ln">${medal(k)}<div class="ju-grow"><b>${esc(P.JOBS[k].name)} Lv.${lv}</b> ${n || L.length < 2 ? '' : '<em>สายหลัก</em>'}<div class="ju-bar" style="--c:${P.JOBS[k].col}"><i style="width:${max ? 100 : Math.min(100, jp / P.jobNeed(lv) * 100)}%"></i></div><span class="ju-muted">${next ? 'อีก ' + (next - lv) + ' เลเวลถึง ' + P.TIER_TH[P.tierOf(next)] : 'ถึง Expert แล้ว'}</span></div></div>` };
+    const line = (k, n) => { const lv = P.jobLevel(g, k), jp = P.jobsOf(g).jobs[k]?.jp || 0, max = lv >= P.JOB_MAX, next = [P.JOB_ADV, P.JOB_EXPERT][P.tierOf(lv)], up = P.promotion(g, k);
+      return `<div class="ju-ln">${medal(k)}<div class="ju-grow"><b>${esc(P.JOBS[k].name)} Lv.${lv}</b> ${n || L.length < 2 ? '' : '<em>สายหลัก</em>'}<div class="ju-bar" style="--c:${P.JOBS[k].col}"><i style="width:${max ? 100 : Math.min(100, jp / P.jobNeed(lv) * 100)}%"></i></div><span class="ju-muted">${up ? '⬆ พร้อมเลื่อนเป็น ' + up.name : next ? 'อีก ' + (next - lv) + ' เลเวลถึง ' + P.TIER_TH[P.tierOf(next)] : 'ถึง Expert แล้ว'}</span></div></div>` };
     return `<div class="ju-now"><h4>${L.length ? 'สายที่เดินอยู่' : 'ยังไม่เลือกสาย'}</h4>${L.map(line).join('')}<p class="ju-hint">${L.length ? 'ชนะแล้วแต้มอาชีพเข้า ' + esc(P.JOBS[L[0]].name) + (L.length > 1 ? ' ซึ่งเป็นสายหลัก' : '') + ' · เปลี่ยนอาชีพได้ฟรีนอกการต่อสู้' : 'กดอาวุธบนแท่นเพื่อดูว่าสายนั้นไปต่อทางไหนได้ แล้วกดปุ่มเดินสายทางขวา'}</p></div>
       <div class="ju-key"><span><i class="ju-orb"></i>ค้นพบแล้ว</span><span><i class="ju-orb q rd">?</i>พร้อมค้นพบ</span><span><i class="ju-orb q">?</i>เงื่อนไขยังไม่ครบ</span></div>`;
   }
   /* the tree opens on what is worn when that line is in it, else on the line itself */
   function pick(P, g, id) { sel = P.JOBS[id]?.titles ? id : 'warrior'; const L = P.jobLines(g), mine = L.includes(sel), m = mine && P.mixOf(L), other = ORDER.find(k => k !== sel);
-    pair = mixId([sel, mine && L.length > 1 ? L.find(k => k !== sel) : other]); node = m ? m.id : String(P.tierOf(P.jobLevel(g, sel))) }
+    pair = mixId([sel, mine && L.length > 1 ? L.find(k => k !== sel) : other]); node = m ? m.id : String(P.rankOf(g, sel)) }
   let key = null;
   function close() { removeEventListener('keydown', key, true); key = null; document.getElementById('jobsUI')?.remove() }
   function draw() {
@@ -222,16 +240,16 @@
     if (!sel) pick(P, g, P.jobsOf(g).job);
     const D = window.TacticsDecks?.COMBAT || {}, L = P.jobLines(g), n = P.foundCount(g), d = document.createElement('div'); d.id = 'jobsUI';
     d.innerHTML = `<div class="ju-pn" role="dialog" aria-label="อาชีพ"><button class="ju-x" data-x="1" title="ปิด (Esc)" aria-label="ปิด">✕</button><div class="ju-rib"><b>เส้นทางอาชีพ</b></div><div class="ju-count">ค้นพบ <b>${n.n} / ${n.all}</b><div class="ju-bar"><i style="width:${n.n / n.all * 100}%"></i></div></div>
-      <div class="ju-body"><div class="ju-left">${stageHtml(P, g, L)}${nowHtml(P, g, L)}</div><div>${treeHtml(P, g)}${detailHtml(P, g, D)}</div></div></div>`;
+      ${P.teamKeys ? teamHtml(P, G0()) : ''}<div class="ju-body"><div class="ju-left">${stageHtml(P, g, L)}${nowHtml(P, g, L)}</div><div>${treeHtml(P, g)}${detailHtml(P, g, D)}</div></div></div>`;
     old?.remove(); document.body.append(d); fresh = ''; kit(); paintSample(d.querySelector('.ju-sample'), node); paintHero(d.querySelector('.ju-hero'), P, g); d.querySelector('.ju-pn').scrollTop = was; d.querySelector(back)?.focus({ preventScroll: true });
     if (!key) addEventListener('keydown', key = e => { if (!document.getElementById('jobsUI')) return close(); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }, true);
     const keep = () => { try { save() } catch (er) { window.WorldState?.commit?.() } };
     d.onclick = e => { const t = e.target; if (t === d || t.closest('[data-x]')) return close();
       const it = t.closest('[data-sel]'); if (it) { pick(P, g, it.dataset.sel); return draw() }
       const nd = t.closest('[data-node]'); if (nd) { node = nd.dataset.node; if (P.MIX[node]?.lines.length === 2) pair = node; return draw() }
-      if (t.closest('[data-off]')) { P.setJob(g, 'adventurer'); keep(); window.StoryToast?.('วางสายทั้งหมดแล้ว', 'quest'); return draw() }
+      const wb = t.closest('[data-who]'); if (wb) { who = wb.dataset.who; sel = null; return draw() }
       const b = t.closest('[data-wear]'); if (!b || b.disabled) return; const r = P.wearPath(g, linesOf(P, node)); if (!r) return;
-      if (r.fresh) fresh = node; if (!r.mix) node = String(P.tierOf(P.jobLevel(g, sel))); keep(); window.StoryToast?.((r.fresh ? 'ค้นพบอาชีพใหม่: ' : 'เปลี่ยนอาชีพเป็น ') + P.className(g), 'quest'); draw() };
+      if (r.fresh) fresh = node; if (!r.mix) node = String(P.rankOf(g, sel)); keep(); window.StoryToast?.((r.fresh ? 'ค้นพบอาชีพใหม่: ' : 'เปลี่ยนอาชีพเป็น ') + P.className(g), 'quest'); draw() };
   }
-  window.JobsUI = { open: id => { sel = null; const P = window.Progression, g = G(); if (P && g && typeof id === 'string' && P.JOBS[id]) pick(P, g, id); draw() } };
+  window.JobsUI = { open: (id, person) => { sel = null; who = typeof person === 'string' ? person : 'hero'; const P = window.Progression, g = G(); if (P && g && typeof id === 'string' && P.JOBS[id]) pick(P, g, id); draw() } };
 })();

@@ -881,7 +881,7 @@
         ctx.rep('garrison', 1, 'ไม่ยุ่งเรื่องผู้หนีทัพ'); return edwinEnd(g, 'caught', 'ignore') } },
     /* Guardian · "เวรยามคืนหนึ่ง" (takes the place of the crossroad 'jobWatch' for whoever holds the seal): sq_guard2 0 → 1 (the night is over, the report waits) → 2 (over).
        sq_watch 'post' | 'mine' = where you stood in the second watch · sq_watchHeard = you know it is not the wind · sq_watchHurt = the sleepwalker fell · sq_watchStamp 'wind' | 'knock' | 'none' */
-    { id: 'watch0', quest: 'เวรยามคืนหนึ่ง', person: 'เซอร์ดาร์เรนหน้าปากเหมือง', town: 'deepcairn', offer: true, walk: true, on: g => at(g, 'release') && !at(g, 'climax') && !!root.Progression?.hasSeal?.(g, 'guardian') && num(root.Progression.jobLevel?.(g, 'guardian')) >= 2 && !fl(g, 'guard2') && !fl(g, 'watch') && !story(g, 'r3Job'),
+    { id: 'watch0', quest: 'เวรยามคืนหนึ่ง', person: 'เซอร์ดาร์เรนหน้าปากเหมือง', town: 'deepcairn', offer: true, walk: true, on: g => at(g, 'release') && !at(g, 'climax') && !!root.Progression?.hasSeal?.(g, 'guardian') && num(root.Progression.teamLevel?.(g, 'guardian')) >= 2 && !fl(g, 'guard2') && !fl(g, 'watch') && !story(g, 'r3Job'),
       goal: 'ยืนเวรแทนทหารที่ป่วยหนึ่งคืน', hint: 'เซอร์ดาร์เรนอยู่หน้าปากเหมืองดีปแคร์น',
       async play(g, ctx) { return watchNight(g, ctx) } },
     /* the third watch was lost: it can be stood again */
@@ -905,8 +905,8 @@
     { id: 'mumLate', quest: 'แม่ที่ป่วย', person: 'บรัมหน้าประตูเหนือ', town: 'lakenhold', walk: true, on: g => num(fl(g, 'bram3')) === 1 && mumLate(g), goal: 'ครบสามวันแล้ว ไปที่ประตูเหนือ', hint: 'หน้าประตูเมืองชอราซา',
       async play(g, ctx) { await ctx.scene('แม่ที่ป่วย', [tell('หน้าวิหารข้างประตูมีเทียนเล่มใหม่หนึ่งเล่ม'), say('sqCandle', 'ยายหลับไปเมื่อคืนก่อน ไม่เจ็บ แกถามถึงลูกครั้งเดียว แล้วบอกว่าไม่เป็นไร เขาคงติดเวร'), ...(travels(g, 'bram') ? [tell('บรัมเคาะประตูไม้หนึ่งครั้ง แล้วยืนรออยู่นาน ไม่มีใครเคาะตอบ')] : [])]); set(g, 'mum', 'missed'); set(g, 'bram3', 2); return 'done' } },
     /* Guardian · "โล่สองบาน": sq_guard3 0 → 1 (the line is made) → 2 (the night is over). sq_pairs 0..5 = pairs that fit (the workers who come later) · sq_pairHelp = one more pair stands after a lost night */
-    { id: 'pair0', quest: 'โล่สองบาน', person: 'โบดิลกับกองประตูตู้', town: 'deepcairn', offer: true, walk: true, on: g => at(g, 'release') && !at(g, 'climax') && num(fl(g, 'guard2')) === 2 && !fl(g, 'guard3') && num(root.Progression?.jobLevel?.(g, 'guardian')) >= 4,
-      goal: 'สอนคนงานสิบคนให้ยืนเป็นแถวก่อนมืด', hint: 'โบดิลลากประตูตู้มากองไว้ข้างกองไฟในดีปแคร์น',
+    { id: 'pair0', quest: 'โล่สองบาน', person: 'โบดิลกับกองประตูตู้', town: 'deepcairn', offer: true, walk: true, on: g => at(g, 'release') && !at(g, 'climax') && !fl(g, 'guard3') && num(root.Progression?.teamLevel?.(g, 'guardian')) >= 4, promo: 'guardian',
+      goal: 'สอนคนงานสิบคนให้ยืนเป็นแถวก่อนมืด', hint: 'โบดิลลากประตูตู้มากองไว้ข้างกองไฟในดีปแคร์น · จบแล้ว Guardian ของทั้งทีมเลื่อนเป็น Advance ได้',
       async play(g, ctx) {
         await ctx.scene('โล่สองบาน', [tell('โบดิลลากประตูตู้เก่าบานที่สิบมาวางซ้อนกันกลางลาน'), say('sqBodil', 'ไม่มีโล่ มีแต่ประตู ตัดหูจับไว้ให้แล้ว'), say('sqWhite', 'ข้าขุดหินมาสามสิบปี ไม่เคยต้องยืนรอให้หินวิ่งเข้าหา'), ...(travels(g, 'bram') ? [say('bram', 'ข้าเคยยืนรอมาทั้งชีวิต เดี๋ยวข้าสอน')] : [sibling('ยืนเฉย ๆ น่ะยากที่สุดเลยนะ', 'ยืนเฉย ๆ น่ะยากกว่าขุดหินอีก')]), tell(fl(g, 'watchHurt') ? 'คนที่เข่าถลอกคืนนั้นมาสาย กว่าจะครบสิบคนแดดก็เริ่มคล้อยแล้ว' : 'คืนที่คุณยืนเวรไม่มีใครเจ็บ ทั้งสิบคนจึงมารอตั้งแต่ก่อนเที่ยง')]);
         const n = await pairUp(g, ctx); if (n == null) return 'skip'; set(g, 'pairs', n); set(g, 'guard3', 1); return doorNight(g, ctx) } },
@@ -1204,7 +1204,7 @@
     if (await ctx.battle('pest', .5, { n: 4, obj: '', scene: 'doorLine' + hold }) !== 'win') { const more = !fl(g, 'pairHelp') && n < 5; set(g, 'pairHelp', true); ctx.toast(more ? 'คนงานถอยไปตั้งหลักหลังเต็นท์ได้ครบ คราวหน้าจะมีอีกคู่ลุกมายืนด้วย' : 'คนงานถอยไปตั้งหลักหลังเต็นท์ได้ครบ พักแล้วกลับมาตั้งแถวใหม่ได้'); return 'lost' }
     { const h = num(ctx.S.hour); ctx.passTime((6 - h + 24) % 24) }
     await ctx.scene('เช้าหลังตั้งแถว', [tell(n >= 4 ? 'ประตูตู้ยังตั้งเรียงกันอยู่ ไม่มีบานไหนล้ม คนข้างหลังมันหลับทั้งยืน' : n ? 'ประตูตู้บางบานยังตั้งอยู่ บางบานล้มไปแล้ว แต่ทุกคนนับเพื่อนครบ' : 'ประตูตู้กองอยู่ที่เดิม คนงานเดินมาดูช่องที่คุณยืน แล้ววัดด้วยไหล่ตัวเอง'), say('sqWhite', 'มันวิ่งเข้าหาจริงด้วย'), say('sqWhite', 'พรุ่งนี้สอนอีกได้ไหม ข้ามีหลานสองคน'), tell('ดาร์เรนยืนอยู่ตรงขอบแสงไฟ คำสั่งห้ามคนงานถืออาวุธพับอยู่ในมือเขา'), say('darren', 'นั่นประตูตู้ ไม่ใช่อาวุธ ข้าดูแล้ว')]);
-    ctx.rep('village', n >= 4 ? 2 : 1, 'สอนคนงานดีปแคร์นตั้งแถว'); set(g, 'guard3', 2); return 'done';
+    ctx.rep('village', n >= 4 ? 2 : 1, 'สอนคนงานดีปแคร์นตั้งแถว'); set(g, 'guard3', 2); ctx.toast('⬆ Guardian ของทั้งทีมเลื่อนเป็น Advance แล้ว · ใครถึง Lv.4 เลือกสายเดียวหรือผสม 2 ได้ในหน้าอาชีพ'); return 'done';
   }
   /* ---------- what stays changed in the world ---------- */
   /* the pedlar's honey is cheaper once Odric has his whole hive back (js/bag.js) */
@@ -1249,7 +1249,7 @@
   const TEAM = { 'เวรสุดท้าย': 'บรัม', 'ค่าหัวผู้หนีทัพ': 'บรัม', 'ตราสาย Guardian': 'อาชีพ', 'เวรยามคืนหนึ่ง': 'อาชีพ', 'แม่ที่ป่วย': 'บรัม', 'โล่สองบาน': 'อาชีพ' };
   const groupOf = q => TEAM[q] ? 'team' : SAGA[q] ? 'saga' : 'tale', tieOf = q => TIE[q] || 'none';
   /* the tracker lists quests that were taken; an offer shows only as a ◇ at the person in town */
-  const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, group: groupOf(s.quest), groupName: GROUPS[groupOf(s.quest)], saga: SAGA[s.quest] || TEAM[s.quest] || null, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
+  const trackers = g => steps(g).filter(s => !s.quiet && (!s.offer || s.promo)).map(s => ({ id: s.id, title: s.quest, group: groupOf(s.quest), groupName: GROUPS[groupOf(s.quest)], saga: SAGA[s.quest] || TEAM[s.quest] || null, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
   /* every choice is a line of talk: what you see is told first, then the sibling asks (ASK) and the options stand under the portraits */
   const asking = ctx => Object.assign(Object.create(ctx), { choose: (title, text, options) => ctx.choose(title, ASK[title] || text, options, { who: 'sib', lines: ASK[title] ? [tell(text)] : [] }) });
   /* v98.1779 · every part of a companion's quest unlocks something of his (js/progression.js allyLearned): said when the part ends, whichever way it ended */

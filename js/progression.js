@@ -190,33 +190,76 @@
     const now = mixOf([c.job, ...c.mix])?.id; c.found = Array.isArray(c.found) ? c.found : []; if (now && !c.found.includes(now)) c.found.push(now);
     return c }
   function jobLevel(g, id) { return jobsOf(g).jobs[id]?.lv || 1 }
-  function jobOpen(g, id) { const J = JOBS[id]; if (!J) return false; if (id === 'adventurer') return true; const st = g.village?.story; if (st && st.mode === 'active') return false;   // the prologue comes first
-    if (J.seal && !hasSeal(g, id)) return false; return !J.need || jobLevel(g, J.need[0]) >= J.need[1] }
-  const hasSeal = (g, id) => !JOBS[id]?.seal || !!jobsOf(g).seals[id];
-  function giveSeal(g, id) { if (!JOBS[id]?.seal || hasSeal(g, id)) return false; jobsOf(g).seals[id] = true; return true }
-  function jobWhy(g, id) { const J = JOBS[id]; if (!J) return 'ไม่มีอาชีพนี้'; if (g.village?.story?.mode === 'active' && id !== 'adventurer') return 'เปิดหลังจบบทนำ'; if (!hasSeal(g, id)) return 'รับตราจากฟรีดา ที่สมาคมในเฟิร์นเวล'; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) return JOBS[J.need[0]].name + ' Lv.' + J.need[1]; return '' }
-  function setJob(g, id) { if (!jobOpen(g, id)) return false; const c = jobsOf(g), n = c.mix.indexOf(id); if (n >= 0 && c.mix.length > 1 && jobLevel(g, id) < JOB_EXPERT) return false; if (n >= 0) c.mix[n] = c.job; else if (c.job !== id) c.mix = []; c.job = id; return true }   /* a mixed-in line trades places with the main one; any other line starts alone */
+  function jobOpen(g, id) { const J = JOBS[id]; if (!J) return false; if (id === 'adventurer') return !g.who; if (closedWhy(g, id)) return false; if (g.who && innateOf(g, g.who) === id) return true; const st = g.village?.story; if (st && st.mode === 'active') return false;   // the prologue comes first
+    if (J.seal && !hasSeal(g, id)) return false; return !J.need || teamLevel(g, J.need[0]) >= J.need[1] }
+  /* the seal of a line is the TEAM's: earned once, open to everyone who can walk that line */
+  const hasSeal = (g, id) => !JOBS[id]?.seal || !!jobsOf(teamOf(g)).seals[id];
+  function giveSeal(g, id) { if (!JOBS[id]?.seal || hasSeal(g, id)) return false; jobsOf(teamOf(g)).seals[id] = true; return true }
+  /* v98.1780 · classes of the whole team (system approved 31 Dec 2026, docs: "ระบบคลาสและความสัมพันธ์ของสหาย").
+     Everyone carries one class from the start (INNATE). personOf(g, key) gives the save as THAT person sees it: every job function of this file takes it in place of g.
+     A companion's lines live in village.classOf[key] (same shape as village.character: job, mix, jobs, found), so leaving the party for the bench keeps them.
+     CLOSED = the lines a companion does not accept yet, and what he says about it; they open through the relationship (part 2 of the system), in the order written */
+  const INNATE = { kier: 'warrior', sigrid: 'warrior', bram: 'guardian', luna: 'mage', ren: 'ranger', berg: 'ranger', olwen: 'mage', nadia: 'rogue', mil: 'warrior', orla: 'cleric' };
+  const CLOSED = {
+    bram: { rogue: 'ตัวข้าใหญ่เกินจะแอบใคร', mage: 'ตะเกียงดวงเดียวข้ายังจุดไม่ค่อยติดเลย' },
+    kier: { cleric: 'บทสวดน่ะ ไว้ให้คนที่รอเพื่อนเป็นสวดเถอะ', mage: 'นั่งเรียนทั้งวันหรือ ข้าขอวิ่งรอบเมืองดีกว่า' },
+    sigrid: { cleric: 'ข้าเคยเริ่มสวดครั้งหนึ่ง แล้วพูดไม่จบ', mage: 'ลมหนาวแบบบ้านข้า ข้าไม่อยากเรียกมันมา' },
+    luna: { guardian: 'ให้ข้าวางสมุดลงแล้วไปยืนข้างหน้าหรือ ยังก่อนนะ', warrior: 'ดาบหนักกว่าหนังสือตั้งเยอะ' },
+    ren: { guardian: 'ยืนรอให้เขาตีก่อนหรือ ข้ายิงก่อนเสมอ', cleric: 'ข้ายังสวดให้ใครไม่ได้ ตราบที่ข้ายังโกรธอยู่' },
+    berg: { mage: 'ผลึกพวกนั้น ข้าไม่แตะ' },
+    olwen: { cleric: 'ไฟของข้าทำคนเจ็บมาแล้ว จะเอาไปรักษาใครได้', rogue: 'ข้าเก็บความลับไม่เก่ง มันเห็นบนหน้าหมด' },
+    nadia: { guardian: 'ยืนอยู่กับที่น่ะ คนแบบข้าไม่ทำกัน', cleric: 'ข้าไม่สาบานกับวิหารไหนทั้งนั้น' },
+    mil: { guardian: 'ถ้าข้ามัวยืนเฝ้าประตู แล้วใครจะจดเรื่องล่ะ' },
+    orla: { rogue: 'ข้าโกหกไม่เป็น และไม่อยากเป็นด้วย', warrior: 'มือคู่นี้มีไว้ปิดแผล ไม่ใช่เปิดแผล' }
+  };
+  const teamOf = g => g?.team || g;
+  const sisterLeads = g => { try { return (teamOf(g).village?.heroVariant || root.HeroVariant?.get?.()) === 'female' } catch (e) { return false } };
+  /* the class someone was born to: the brother a Warrior, the sister a Mage, whichever of them leads */
+  const innateOf = (g, key) => key === 'hero' ? (sisterLeads(g) ? 'mage' : 'warrior') : key === 'sib' ? (sisterLeads(g) ? 'warrior' : 'mage') : INNATE[key] || null;
+  const whoOf = g => g?.who || 'hero';
+  function personOf(g, key) {
+    g = teamOf(g); if (!key || key === 'hero') return g; const own = innateOf(g, key); if (!own) return null; const v = g.village ||= {}, all = v.classOf ||= {};
+    const c = all[key] ||= { job: own, mix: [], jobs: {}, found: [], seals: {}, jobRev: 2 };
+    return { team: g, who: key, village: { character: c, story: v.story, main: v.main } };
+  }
+  const teamKeys = g => { const v = teamOf(g).village || {}; return ['hero', ...[...(v.party || []), ...(v.bench || [])].map(m => m.key).filter((k, i, A) => innateOf(g, k) && A.indexOf(k) === i)] };
+  /* what a companion says about a line he does not accept ('' = he can walk it) */
+  const closedWhy = (g, id) => CLOSED[whoOf(g)]?.[id] || '';
+  /* the lead's own class is put on when the prologue ends */
+  function startClass(g) { g = teamOf(g); const c = jobsOf(g); if (c.job !== 'adventurer' || !['done', 'off'].includes(g.village?.story?.mode)) return false; c.job = innateOf(g, 'hero'); c.mix = []; return true }
+  /* PROMOTION: reaching Lv.4 / Lv.7 makes a line ready; a quest of that line, done once for the whole team, makes it Advance / Expert. A line whose quest is not built yet promotes by its level.
+     done = the quest is over, or the story has left it behind (nobody is held back by a quest that is gone) */
+  const TRIAL = { guardian: { 1: { quest: 'โล่สองบาน', where: 'โบดิลที่กองไฟในดีปแคร์น', open: g => !root.MainStory?.atLeast || !!root.MainStory.atLeast(teamOf(g), 'release'), done: g => { const F = teamOf(g).village?.main?.flags || {}; return +(F.sq_guard3 || 0) >= 2 || !!root.MainStory?.atLeast?.(teamOf(g), 'climax') } } } };
+  const trialOf = (g, id, n) => { const T = TRIAL[id]?.[n]; return T && !T.done(g) ? T : null };
+  /* the rank a line really has: its level's, held back by the first quest still open */
+  function rankOf(g, id) { const top = tierOf(jobLevel(g, id)); for (let n = 1; n <= top; n++) if (trialOf(g, id, n)) return n - 1; return top }
+  /* the promotion this line waits for: { n, name, quest, where } or null */
+  function promotion(g, id) { const r = rankOf(g, id), T = tierOf(jobLevel(g, id)) > r ? trialOf(g, id, r + 1) : null; return T ? { n: r + 1, name: TIER_TH[r + 1], quest: T.quest, where: T.where, open: T.open(g), text: T.open(g) ? 'ไปหา' + T.where : 'เควสนี้เปิดเมื่อเรื่องหลักเดินไปไกลกว่านี้' } : null }
+  /* the highest level anyone in the team has in a line (a promotion quest appears for the first who gets there) */
+  const teamLevel = (g, id) => Math.max(0, ...teamKeys(g).map(k => { const p = personOf(g, k); return p && (k === 'hero' || p.village.character.jobs[id] || p.village.character.job === id) ? jobLevel(p, id) : 0 }));
+  function jobWhy(g, id) { const J = JOBS[id]; if (!J) return 'ไม่มีอาชีพนี้'; { const w = closedWhy(g, id); if (w) return 'ยังไม่ยอมเป็น: "' + w + '"' } if (g.who && innateOf(g, g.who) === id) return ''; if (g.village?.story?.mode === 'active' && id !== 'adventurer') return 'เปิดหลังจบบทนำ'; if (!hasSeal(g, id)) return 'รับตราจากฟรีดา ที่สมาคมในเฟิร์นเวล'; if (J.need && teamLevel(g, J.need[0]) < J.need[1]) return 'ต้องมีคนในทีมเป็น ' + JOBS[J.need[0]].name + ' Lv.' + J.need[1]; return '' }
+  function setJob(g, id) { if (!jobOpen(g, id)) return false; const c = jobsOf(g), n = c.mix.indexOf(id); if (n >= 0 && c.mix.length > 1 && rankOf(g, id) < 2) return false; if (n >= 0 && rankOf(g, id) < 1) return false; if (n >= 0) c.mix[n] = c.job; else if (c.job !== id) c.mix = []; c.job = id; return true }   /* a mixed-in line trades places with the main one; any other line starts alone */
   /* why line `id` cannot be mixed in now ('' = it can) */
   function mixWhy(g, id) { const c = jobsOf(g), w = jobWhy(g, id); if (id === 'adventurer' || !JOBS[id]) return 'ผสมไม่ได้'; if (w) return w; if (c.job === id) return 'เป็นสายหลักอยู่แล้ว'; if (c.mix.includes(id)) return 'ผสมอยู่แล้ว';
-    if (c.job === 'adventurer' || jobLevel(g, c.job) < JOB_ADV) return 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; if (c.mix.length && jobLevel(g, c.job) < JOB_EXPERT) return 'ผสมสายที่ 3 ได้เมื่อสายหลักถึง Lv.' + JOB_EXPERT; return '' }
+    if (c.job === 'adventurer' || rankOf(g, c.job) < 1) return promotion(g, c.job) ? 'สายหลักต้องเลื่อนเป็น Advance ก่อน' : 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; if (c.mix.length && rankOf(g, c.job) < 2) return 'ผสมสายที่ 3 ได้เมื่อสายหลักถึง Lv.' + JOB_EXPERT; return '' }
   function addMix(g, id) { if (mixWhy(g, id)) return false; jobsOf(g).mix.push(id); return true }
   function dropMix(g, id) { const c = jobsOf(g), n = c.mix.indexOf(id); if (n < 0) return false; c.mix.splice(n, 1); return true }
   /* v98.1681 · the paths of the job page: a single line has one name per tier (known once the line is that high; Basic is known from the start), a mix is known once worn */
-  const mixFound = (g, id) => jobsOf(g).found.includes(id), tierFound = (g, line, n) => tierOf(jobLevel(g, line)) >= n;
-  function foundCount(g) { const L = Object.keys(JOBS).filter(k => JOBS[k].titles); return { n: L.reduce((a, k) => a + 1 + tierOf(jobLevel(g, k)), 0) + Object.keys(MIX).filter(id => mixFound(g, id)).length, all: L.length * 3 + Object.keys(MIX).length } }
+  const mixFound = (g, id) => jobsOf(g).found.includes(id), tierFound = (g, line, n) => rankOf(g, line) >= n;
+  function foundCount(g) { const L = Object.keys(JOBS).filter(k => JOBS[k].titles); return { n: L.reduce((a, k) => a + 1 + rankOf(g, k), 0) + Object.keys(MIX).filter(id => mixFound(g, id)).length, all: L.length * 3 + Object.keys(MIX).length } }
   /* what lines `L` (first = main) need before they can be worn together: [{ line, lv, now, ok }] · the prologue gate is told by jobWhy */
-  function pathNeeds(g, L) { const out = []; for (const id of L) { const J = JOBS[id], lv = L.length > 2 && id === L[0] ? JOB_EXPERT : JOB_ADV; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) out.push({ line: J.need[0], lv: J.need[1], now: jobLevel(g, J.need[0]), ok: false, opens: id }); if (L.length > 1) out.push({ line: id, lv, now: jobLevel(g, id), ok: jobLevel(g, id) >= lv }) } return out }
+  function pathNeeds(g, L) { const out = []; for (const id of L) { const J = JOBS[id], lv = L.length > 2 && id === L[0] ? JOB_EXPERT : JOB_ADV; if (J.need && !(g.who && innateOf(g, g.who) === id) && teamLevel(g, J.need[0]) < J.need[1]) out.push({ line: J.need[0], lv: J.need[1], now: teamLevel(g, J.need[0]), ok: false, opens: id }); if (L.length > 1) { const main = id === L[0], T = main && jobLevel(g, id) >= lv && rankOf(g, id) < tierOf(lv) ? promotion(g, id) : null; out.push({ line: id, lv, now: jobLevel(g, id), ok: jobLevel(g, id) >= lv && !T, ...(T ? { quest: T.quest } : {}) }) } } return out }
   const pathOpen = (g, L) => L.length > 0 && L.length <= MIX_MAX && new Set(L).size === L.length && L.every(id => JOBS[id]?.titles && jobOpen(g, id)) && pathNeeds(g, L).every(n => n.ok);
   /* wear a whole path in one step; `fresh` = a mix worn for the first time */
   function wearPath(g, L) { if (!pathOpen(g, L)) return null; const c = jobsOf(g), m = mixOf(L), fresh = !!m && !c.found.includes(m.id); c.job = L[0]; c.mix = L.slice(1); jobsOf(g); return { mix: m, fresh } }
   /* the lines worn now, the tier their passives work at, and whether the Expert card may be played */
   function jobLines(g) { const c = jobsOf(g); return c.job === 'adventurer' ? [] : [c.job, ...c.mix.filter(id => JOBS[id] && id !== c.job)].slice(0, MIX_MAX) }
-  function jobTier(g) { const L = jobLines(g); return !L.length ? 0 : L.length === 1 ? tierOf(jobLevel(g, L[0])) : L.length === 2 ? 1 : 0 }
+  function jobTier(g) { const L = jobLines(g); return !L.length ? 0 : L.length === 1 ? rankOf(g, L[0]) : L.length === 2 ? 1 : 0 }
   /* job points from a won fight: the main line levels up (max 9) and teaches its cards at Lv.2, 4, 5 and 7 (queued like level cards) */
   function gainJob(g, jp) {
     const c = jobsOf(g), id = c.job; if (id === 'adventurer') return { id, ups: [] }; const j = c.jobs[id] ||= { lv: 1, jp: 0 };
-    j.jp = (j.jp || 0) + Math.max(0, Math.round(jp || 0)); const ups = climb(j); for (const lv of ups) teach(g, id, lv);
-    return { id, ups };
+    j.jp = (j.jp || 0) + Math.max(0, Math.round(jp || 0)); const ups = climb(j); if (!g.who) for (const lv of ups) teach(g, id, lv);   /* companions carry no deck */
+    return { id, ups, ready: ups.length ? promotion(g, id) : null };
   }
   /* v98.1676 · every mix of lines is a job of its own: a name, one signature card (id = the key, rule in js/flat-battle.js CARD, played only while that very mix is worn)
      and one trait: when `on` happens, `do` is given (js/flat-battle.js TRAIT). Order of the lines worn does not matter. */
@@ -263,7 +306,7 @@
   const traitText = m => m ? ON_TH[m.on] + ' → ' + Object.entries(m.do).map(([k, v]) => DO_TH[k](v)).join(' · ') : '';
   const mixOf = L => { if (!L || L.length < 2) return null; const id = Object.keys(MIX).find(k => MIX[k].lines.length === L.length && MIX[k].lines.every(x => L.includes(x))); return id ? { id, ...MIX[id] } : null };
   /* the name of the job worn now: a line's own title at its tier, or the name of the mix */
-  function className(g) { const c = jobsOf(g), L = jobLines(g), m = mixOf(L); return m ? m.name : L.length ? JOBS[L[0]].titles[tierOf(jobLevel(g, L[0]))] : JOBS[c.job]?.name || JOBS.adventurer.name }
+  function className(g) { const c = jobsOf(g), L = jobLines(g), m = mixOf(L); return m ? m.name : L.length ? JOBS[L[0]].titles[rankOf(g, L[0])] : JOBS[c.job]?.name || JOBS.adventurer.name }
   function jobCombat(g) { const id = jobsOf(g).job, J = JOBS[id] || JOBS.adventurer, L = jobLines(g), tier = jobTier(g); return { id, mods: J.mods || {}, pass: J.tiers?.[tier] || {}, passes: L.length > 1 ? L.map(k => ({ line: k, ...JOBS[k].tiers[tier] })) : null, lines: L, tier, look: J.look, icon: J.icon, col: J.col, name: J.name, lv: jobLevel(g, id) } }
   /* what the card battle uses (js/flat-battle.js): bonus damage on weapon cards / element cards, crit chance, armour, stamina cap */
   /* v98.1426 · armour piece worn (g.equippedArmor = inventory id) → { armor, hp } */
@@ -303,6 +346,15 @@
     if (who === 'hero') g.equippedArmor = it ? id : null; else { const m = (g.village?.party || []).find(p => p.key === who); if (!m) return false; if (it) m.armor = id; else delete m.armor }
     return true;
   }
+  /* v98.1780 · what a class changes on a companion in battle. His own figures (js/town-battle.js ALLY) already ARE his innate class at Basic, so only the difference to that is given:
+     stats of the main line minus those of the innate one, and the passives of the lines worn (the same approved values as the lead's; best single line, never added up). */
+  function allyClass(g, key) {
+    const p = personOf(g, key); if (!p || key === 'hero') return null; const J = jobCombat(p), own = innateOf(g, key), a = J.mods, b = JOBS[own].mods, base = JOBS[own].tiers[0], d = k => (a[k] || 0) - (b[k] || 0), o = {};
+    for (const line of J.lines) for (const [k, v] of Object.entries(JOBS[line].tiers[J.tier])) { const mult = /Mult$|^flank/.test(k), w = line === own ? mult ? v / (base[k] || 1) : v - (base[k] || 0) : v; o[k] = Math.max(o[k] ?? (mult ? 1 : 0), w) }
+    for (const k of Object.keys(o)) { o[k] = Math.round(o[k] * 1000) / 1000; if (o[k] === (/Mult$|^flank/.test(k) ? 1 : 0)) delete o[k] }
+    return { lines: J.lines, lineLv: J.lines.map(l => jobLevel(p, l)), tier: J.tier, cls: className(p), power: d('power'), spell: d('spell'), armor: d('armor'), hp: d('hp'), crit: Math.round(d('crit') * 1000) / 1000, pass: o };
+  }
+  function allyClasses(g) { const o = {}; for (const m of teamOf(g).village?.party || []) { const c = allyClass(g, m.key); if (c) o[m.key] = c } return o }
   function allyGear(g, recipes) { const o = {}; for (const m of g.village?.party || []) { const A = allyArmor(g, m, recipes); if (A.item) o[m.key] = { armor: A.armor, hp: A.hp } } return o }
   function heroCombat(g, recipes) {
     const AB = armorBonus(g, recipes), TB = trinketBonus(g, recipes), WB = weaponBonus(g, recipes), OB = offhandBonus(g, recipes);
@@ -323,7 +375,7 @@
     const j = jobCombat(g);   /* v97.18: job id, passive and look go into the battle (the arena page does not load this file) */
     const gear = equipped(g), wk = gear?.kind;   /* v98.332 · the lead fights with what he carries: the father's knife until he forges something else */
     const OG = offhandBonus(g, recipes).guard;   /* the shield's own card bonus stays whichever line a card takes its passive from (js/flat-battle.js wearLine) */
-    return { weaponArt: artOf(gear, recipes), offhand: offhandLook(g, recipes), weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, lines: j.lines, lineLv: j.lines.map(l => jobLevel(g, l)), tier: j.tier, cls: className(g), ...(mixOf(j.lines) ? { trait: (({ id, name, on, do: d }) => ({ card: id, name, on, do: d }))(mixOf(j.lines)) } : {}), allyGear: allyGear(g, recipes), ...(j.passes ? { passes: j.passes, gearGuard: OG || undefined } : j.pass), guardPlus: (j.passes ? OG : c.guard) || undefined, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name, lines: j.lines, tier: j.tier } : null };   /* lines, tier: the worn pieces (js/job-look.js) */
+    return { weaponArt: artOf(gear, recipes), offhand: offhandLook(g, recipes), weapon: ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'].includes(wk) ? wk : undefined, power: c.power, spell: c.spell, crit: c.crit, armor: c.armor, stMax: c.stMax, st: Math.max(20, Math.round(c.stMax)), hpMod: c.hpMod, job: j.id, jobLv: j.lv, lines: j.lines, lineLv: j.lines.map(l => jobLevel(g, l)), tier: j.tier, cls: className(g), ...(mixOf(j.lines) ? { trait: (({ id, name, on, do: d }) => ({ card: id, name, on, do: d }))(mixOf(j.lines)) } : {}), allyGear: allyGear(g, recipes), allyClass: allyClasses(g), ...(j.passes ? { passes: j.passes, gearGuard: OG || undefined } : j.pass), guardPlus: (j.passes ? OG : c.guard) || undefined, look: j.look ? { ...j.look, icon: j.icon, col: j.col, name: j.name, lines: j.lines, tier: j.tier } : null };   /* lines, tier: the worn pieces (js/job-look.js) */
   }
   /* v98.1779 · what the companions' own quests have unlocked (js/side-quests.js writes the flags, js/flat-battle.js LEARN is what each does). A save that ended a part before has it at once; whoever answered the old crossroad about the deserter has part 2 */
   const allyLearned = g => { const F = g?.village?.main?.flags || {}, n = k => +(F[k] || 0), b = []; if (n('sq_bram1') >= 3) b.push('count'); if (n('sq_bram2') >= 2 || F.bramChoice) b.push('calm'); if (n('sq_bram3') >= 2) b.push('gate'); return b.length ? { bram: b } : {} };
@@ -349,7 +401,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { allyLearned, hasSeal, giveSeal, ONE_HAND, OFF_KINDS, offhandFree, offhandOk, offhandItem, wearOffhand, offhandGives, offhandBonus, offhandLook, artOf, offhandText, MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, mixFound, tierFound, foundCount, pathNeeds, pathOpen, wearPath, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { INNATE, CLOSED, TRIAL, innateOf, personOf, teamOf, teamKeys, teamLevel, closedWhy, startClass, rankOf, promotion, allyClass, allyLearned, hasSeal, giveSeal, ONE_HAND, OFF_KINDS, offhandFree, offhandOk, offhandItem, wearOffhand, offhandGives, offhandBonus, offhandLook, artOf, offhandText, MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, mixFound, tierFound, foundCount, pathNeeds, pathOpen, wearPath, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 
@@ -366,6 +418,7 @@
   }
   let showing = false;
   setInterval(() => {
+    if (typeof s !== 'undefined' && s?.village && startClass(s)) { try { save() } catch (e) { } }
     const q = s?.village?.levelUnlocks; if (showing || !q?.length || document.hidden || busyNow() || !root.StarterKit?.unlock) return;   /* v98.1429 · R3: a level-up card waits until the player is looking (tab / screen back) */
     const next = q.shift(); showing = true; try { save() } catch (e) { }
     const CH = next.level === 'chaos', J = next.level === 'job' && JOBS[next.job];   /* v97.18: a job level teaches its card */
