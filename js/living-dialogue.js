@@ -35,7 +35,7 @@
     'willowshore-old-pier':[['willowshore-old-pier-branch',644,-49,358,239,980,-29,2.8,8.1]]
   };
   // Stationary, transparent restorations cover just the original hanging objects.
-  const plates={'red-cloth':'parts/red-cloth-back','moon-shrine':'parts/moon-shrine-back','wall':'parts/wall-back','inn':'parts/inn-back','temple':'parts/temple-back'};
+  const plates={'red-cloth':'courtyard/base','moon-shrine':'parts/moon-shrine-back','wall':'parts/wall-back','inn':'parts/inn-back','temple':'parts/temple-back'};
   function profile(src){
     const file=String(src||'').split(/[?#]/)[0];
     const id=Object.keys(root.DialogueBackdrops?.IMG||{}).find(k=>root.DialogueBackdrops.IMG[k]===file);
@@ -44,7 +44,8 @@
     const parts=layers[id]||[];
     const back=plates[id]?dir+plates[id]+'.webp':null;
     const files=parts.map(p=>dir+p[0]+'.webp');
-    return {id,still,parts,back,files,images:[still,...(back?[back]:[]),...files]};
+    const atlas=id==='red-cloth'?dir+'courtyard/garden.webp':null;
+    return {id,still,parts,back,files,atlas,images:[still,...(back?[back]:[]),...files,...(atlas?[atlas]:[])]};
   }
   function background(src){
     const still=profile(src)?.still;
@@ -56,6 +57,7 @@
     if(!active)return;
     active.motion.removeEventListener('change',stop);
     for(const a of active.animations)a.cancel();
+    active.garden?.cancel();
     active.frame.remove();
     active=null;
   }
@@ -77,11 +79,24 @@
       el.style.cssText='position:absolute;max-width:none;left:'+x/9.6+'%;top:'+y/5.4+'%;width:'+w/9.6+'%;height:'+h/5.4+'%';
       el.src=path;stage.append(el);return el;
     };
-    if(config.back)img(config.back,[0,0,960,540]).className='cs-plate';
+    const plate=config.back?img(config.back,[0,0,960,540]):null;
+    if(plate)plate.className='cs-plate';
+    const atlas=config.atlas?new Image():null;
+    if(atlas)atlas.src=config.atlas;
     const sprites=config.parts.map((part,j)=>img(config.files[j],part.slice(1,5)));
     // Never expose a hole or duplicate a painted object while its layers are loading.
-    try{await Promise.all(Array.from(stage.children,el=>el.decode()))}catch{return}
+    try{
+      const images=Array.from(stage.children);
+      if(atlas)images.push(atlas);
+      await Promise.all(images.map(el=>el.decode()));
+    }catch{return}
     if(ticket!==generation||motion.matches||!host.isConnected)return;
+    let garden=null;
+    if(atlas){
+      if(!root.CourtyardArt)return;
+      try{garden=root.CourtyardArt.prepare(plate,atlas)}catch{return}
+      plate.after(garden.canvas);
+    }
     const animations=sprites.map((el,j)=>{
       const [name,x,y,w,h,px,py,angle,period]=config.parts[j];
       el.dataset.layer=name;
@@ -89,9 +104,10 @@
       const frames=[0,.84,-.35,.45,-1,0].map(v=>({transform:'rotate('+v*angle+'deg)',easing:'ease-in-out'}));
       return el.animate(frames,{duration:period*1000,iterations:Infinity});
     });
-    active={frame,motion,animations};
+    active={frame,motion,animations,garden};
     motion.addEventListener('change',stop);
     host.append(frame);
+    garden?.start();
   }
   root.LivingDialogue={profile,show,stop,background};
 })(typeof window==='undefined'?globalThis:window);
