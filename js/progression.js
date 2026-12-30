@@ -174,7 +174,7 @@
   };
   /* v98.1675 · job tiers (owner 26 Dec): every line has 9 levels — Basic 1–3 · Advance 4–6 · Expert 7–9. One line alone climbs to Expert;
      or 2–3 Advance lines are mixed (c.job = main line, c.mix = the others): 2 lines use the Advance values, 3 lines the Basic values but keep every line's cards.
-     v98.1768 (owner 30 Dec): the third line opens when the MAIN line is Expert (Lv.7); the lines mixed in need Lv.4. A trio worn by an older save stays on until it is changed.
+     v98.1769 (owner 30 Dec): the third line opens when the MAIN line is Expert (Lv.7); the lines mixed in need Lv.4. A trio worn by an older save stays on until it is changed.
      Job points go to the main line. Changing is free outside a battle. */
   const JOB_MAX = 9, JOB_ADV = 4, JOB_EXPERT = 7, MIX_MAX = 3, CARD_LV = [2, 4, 5, 7], jobNeed = lv => 50 * lv, TIER_TH = ['Basic', 'Advance', 'Expert'];
   const tierOf = lv => lv >= JOB_EXPERT ? 2 : lv >= JOB_ADV ? 1 : 0;

@@ -48,14 +48,17 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
-   if(key==='wheat-field'||key==='granary'){
+   if(['wheat-field','granary','vinehollow','vineyard'].includes(key)){
     // Compare identical samples on the actual receivers. Other layers still move.
     const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
      const sheet=new Image();sheet.src=atlas;await sheet.decode();
      const render=CourtyardArt.painter(base,sheet,id);
      const c=document.createElement('canvas');c.width=1168;c.height=657;
      const ctx=c.getContext('2d',{willReadFrequently:true});
-     const patches=id==='wheat-field'?[[679,558,252,92]]:[[345,445,110,45],[540,173,181,77],[885,120,199,84]];
+     const patches={
+       'wheat-field':[[679,558,252,92]],granary:[[345,445,110,45],[540,173,181,77],[885,120,199,84]],
+       vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]]
+     }[id];
      const sample=(t,opt)=>{
        render(ctx,t,opt);
        return patches.map(rect=>ctx.getImageData(...rect).data);
@@ -84,6 +87,12 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      if(id==='vinehollow')return {
+        grapes:diff(122,400,147,112),steam:diff(712,107,61,75),flowers:diff(972,506,100,98),
+        fixed:[diff(825,387,58,38),diff(527,278,38,29),diff(66,438,11,28),diff(1042,356,35,70),diff(634,466,109,26)]};
+      if(id==='vineyard')return {
+        canopy:diff(193,5,249,108),grapes:diff(189,247,192,120),clouds:diff(563,37,349,67),
+        fixed:[diff(153,267,13,80),diff(941,259,24,12),diff(716,160,150,57),diff(403,332,8,26),diff(563,362,7,23)]};
       if(id==='brookmere-seed-cart')return {
         vine:diff(290,108,70,89),towel:diff(980,244,73,50),wheat:diff(857,153,240,55),
         fixed:[diff(495,292,41,32),diff(576,151,67,46),diff(893,236,44,6),diff(231,277,20,30)]};
