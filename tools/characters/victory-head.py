@@ -1,6 +1,6 @@
 import os,cv2,numpy as np
 from PIL import Image
-"""v98.1765 · smaller head for the male lead's victory pictures (front). ORIG = folder with the untouched pictures."""
+"""v98.1768 · smaller head for the male lead's victory pictures (front). ORIG = folder with the untouched pictures."""
 A='/home/user/agrenor-assets/characters/hero-male/victory/'
 S=.91
 # head outline (frame px), chin point the head is scaled about, strip behind the cheek to fill

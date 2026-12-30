@@ -42,9 +42,10 @@
     if(!id)return null;
     const still=rooms[id]?dir+'fv-'+rooms[id]+'.webp':file;
     const parts=layers[id]||[];
-    const back=plates[id]?dir+plates[id]+'.webp':null;
+    const rural=root.RuralPaintings?.[id];
+    const back=rural?dir+id+'/base.webp':plates[id]?dir+plates[id]+'.webp':null;
     const files=parts.map(p=>dir+p[0]+'.webp');
-    const atlas=id==='red-cloth'?dir+'courtyard/garden.webp':null;
+    const atlas=rural?dir+id+'/garden.webp':id==='red-cloth'?dir+'courtyard/garden.webp':null;
     return {id,still,parts,back,files,atlas,images:[still,...(back?[back]:[]),...files,...(atlas?[atlas]:[])]};
   }
   function background(src){
@@ -64,7 +65,7 @@
   async function show(host,src){
     stop();
     const config=profile(src),ticket=generation;
-    if(!host||!config?.parts.length||host.closest('.cs-semi'))return;
+    if(!host||(!config?.parts.length&&!config?.atlas)||host.closest('.cs-semi'))return;
     const motion=root.matchMedia('(prefers-reduced-motion: reduce)');
     if(motion.matches||!root.CSS?.supports('width','1cqw')||!root.Element.prototype.animate)return;
     const frame=document.createElement('div'),stage=document.createElement('div');
@@ -94,7 +95,7 @@
     let garden=null;
     if(atlas){
       if(!root.CourtyardArt)return;
-      try{garden=root.CourtyardArt.prepare(plate,atlas)}catch{return}
+      try{garden=root.CourtyardArt.prepare(plate,atlas,config.id)}catch{return}
       plate.after(garden.canvas);
     }
     const animations=sprites.map((el,j)=>{

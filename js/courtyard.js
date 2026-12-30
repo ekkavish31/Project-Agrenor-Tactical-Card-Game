@@ -188,7 +188,7 @@ const scene={width:1168,height:657,layers:[
   {"group":"mask","asset":"stone-right","x":1010,"y":591,"w":158,"h":66,"px":0,"py":0,"amp":0,"tilt":0,"alpha":1,"flip":false,"phase":114}
 ]};
 'use strict';
-function Garden(scene,img){
+function Garden(scene,img,background){
  const {width,height,layers}=scene,rad=Math.PI/180;
  const {sin,cos}=Math;
  const plants=['grass','bloom'];
@@ -196,13 +196,13 @@ function Garden(scene,img){
  // Only pre-sized standalone RGBA pieces are animated. Nothing ever reads or displaces a background pixel.
  function texture(a){
   if(a.asset==='pollen')return;
-  const key=a.asset+'-'+a.w;
+  const key=a.asset+'-'+a.w+'-'+a.h;
   if(cache[key])return cache[key];
   const im=img[a.asset];
   if(!im)throw Error('Missing '+a.asset);
 
   const plant=['bloom','grass','ivy','leaves','bush'].includes(a.group);
-  if(!plant && im.width<=a.w*1.9)return im;
+  if(!plant && (a.group==='grain'||im.width<=a.w*1.9))return im;
   let c=document.createElement('canvas'); c.width=Math.ceil(a.w*2);c.height=Math.ceil(a.h*2);
   const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);
   if(plant){
@@ -219,7 +219,48 @@ function Garden(scene,img){
    const gust=.60+.24*sin(.95*u-.36)+.16*cos(1.67*u-.57);
    return gust*(.86*sin(2.06*u-.82)+.3*sin(3.88*u+.2))+.23*sin(.79*u+.26)
  }
- function draw(ctx,t){
+ // Each receiver is an empty alpha buffer clipped to one physical surface.
+ // Unite the branch silhouettes before applying opacity so overlaps never darken twice.
+ const shadows=new Map();
+ for(const plane of layers){
+   if(!plane.cast)continue;
+   const c=document.createElement('canvas');
+   c.width=plane.w;c.height=plane.h;
+   const branches=plane.cast.map(b=>{
+     const leaf=layers.find(a=>a.group==='leaves'&&a.phase===b.source);
+     if(!leaf||!img[b.asset])throw Error('Incomplete leaf projection');
+     return {b,leaf};
+   });
+   shadows.set(plane,{g:c.getContext('2d'),branches});
+ }
+ function swing(a,t){
+   const phase=3.8*a.phase+a.x*.021;
+   return a.amp*(.89*breeze(t-.19,a.x)+.25*sin(2.94*t+phase)+.12*sin(t*4.7+phase))*(a.flip?-1:1);
+ }
+ function castShadow(ctx,plane,t){
+   const {g,branches}=shadows.get(plane);
+   g.clearRect(0,0,plane.w,plane.h);
+   for(const {b,leaf} of branches){
+     const wind=swing(leaf,t)*rad;
+     g.save();
+     g.translate(b.x,b.y);
+     // Foreshorten the rotation as well as the silhouette on horizontal ground.
+     g.scale(b.flip?-b.w:b.w,b.h);
+     g.rotate((b.flip?-1:1)*(b.tilt*rad+wind));
+     g.drawImage(img[b.asset],-.02,-.04,1,1);
+     g.restore();
+   }
+   g.save();
+   g.globalCompositeOperation='destination-in';
+   g.drawImage(img[plane.asset],0,0,plane.w,plane.h);
+   g.restore();
+   ctx.save();
+   ctx.globalAlpha=plane.alpha;
+   ctx.drawImage(g.canvas,plane.x,plane.y,plane.w,plane.h);
+   ctx.restore();
+ }
+ function draw(ctx,t,options={}){
+  const {solo,hidden,baseOnly}=options;
   const scale=ctx.canvas.width/width;
   ctx.setTransform(scale,0,0,scale,0,0);
 
@@ -229,11 +270,69 @@ function Garden(scene,img){
    const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(37,23,9,'+alpha+')');g.addColorStop(1,'rgba(37,23,9,0)');
    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
   }
-  ctx.drawImage(img.cottage,0,0,width,height);
+  if(solo)ctx.clearRect(0,0,width,height);
+  else ctx.drawImage(background,0,0,width,height);
+  if(baseOnly){ctx.resetTransform();return}
   for(let i=0;i<layers.length;i++){
    const a=layers[i],group=a.group;
+   if(solo?group!==solo:hidden?.has(group))continue;
    let {x,y,w,h,px,py,tilt,amp,flip,alpha}=a;
    let angle=tilt,phase=3.8*a.phase+x*.021;
+   if(group==='cloud'){
+     x+=22*sin(.115*t+phase)+5*sin(.2*t+.3*phase);
+     y+=1.25*sin(.21*t+.1*phase);
+   }
+   if(group==='tips'){
+     // Only the loose heads move. Each origin is fixed to its own twine.
+     angle+=amp*(.77*breeze(t-.21,x)+.22*sin(3.9*t+phase));
+   }
+   if(group==='scales'){
+     // Rotate the beam about the knife edge, then hang each pan from its moving hook.
+     const tiltDeg=1.35*sin(2.64*t)*(.59+.31*sin(.83*t))+.32*breeze(t,128);
+     if(a.asset==='beam')angle+=tiltDeg;
+     else{
+       const dx=x-128,dy=y-270,r=tiltDeg*rad;
+       x=128+dx*cos(r)-dy*sin(r);
+       y=270+dx*sin(r)+dy*cos(r);
+       angle+=amp*(.56*breeze(t-.18,x)+.26*sin(3.87*t+.21*phase));
+     }
+   }
+   if(group==='grain'){
+     // The breeze travels across the rows. Roots stay behind the rail.
+     angle+=amp*(.82*breeze(t-1.5-x*.002,x)+.21*sin(3.3*t-x*.024)+.095*sin(4.8*t+phase));
+   }
+   if(group==='curtain'||group==='linen'||group==='lamp'){
+     angle-=amp*(.82*breeze(t*(group==='lamp'?.69:.9)-.15,x)+.24*sin(2*t+phase));
+     if(group==='lamp'&&!solo){
+       ctx.save();
+       ctx.translate(x-43*sin(angle*rad),y+43);
+       const glow=ctx.createRadialGradient(0,0,4,0,0,60);
+       glow.addColorStop(0,'rgba(255,182,68,.25)');
+       glow.addColorStop(1,'rgba(255,161,55,0)');
+       ctx.globalAlpha=.8+.10*sin(5.6*t)+.07*sin(9.13*t);
+       ctx.fillStyle=glow;ctx.fillRect(-60,-60,120,120);ctx.restore();
+     }
+   }
+   if(group==='steam'){
+     // Successive painted wisps rise from the spout and dissipate.
+     const f=(t/3.8+(a.phase%3)/3)%1;
+     alpha*=sin(Math.PI*f)**1.6;
+     x+=f*(6*sin(phase+t*1.4)-4);y-=26*f;angle=6*sin(phase+t);
+   }
+   if(group==='bees'){
+     const f=(t/a.period+a.offset)%1;
+     const u=Math.max(0,Math.min(1,(f-.075)/.86));
+     const z=u*5,j=Math.min(4,Math.floor(z)),r=z-j,q=r*r*(3-2*r);
+     const from=a.route[j],to=a.route[j+1];
+     const hover=sin(Math.PI*u);
+     x=from[0]+(to[0]-from[0])*q+hover*3*cos(t*6.1+phase);
+     y=from[1]+(to[1]-from[1])*q+hover*(2.1*sin(t*8.1+phase)-9*sin(Math.PI*r));
+     flip=to[0]<from[0];angle=hover*10*sin(4.2*t+phase);
+     const body=u===0||u===1||sin(62*t+phase)>0?img.bee2:img.bee1;
+     ctx.save();ctx.translate(x,y);ctx.rotate(angle*rad);
+     if(flip)ctx.scale(-1,1);
+     ctx.drawImage(body,-w*px,-h*py,w,h);ctx.restore();continue;
+   }
    if(group==='dust'){
     // Distant motes stay behind the hanging cloth. No trails, sparks or additive halo.
     let f=(t/(9.8+2*(a.phase%3))+a.phase*.382)%1;
@@ -246,6 +345,7 @@ function Garden(scene,img){
     g.addColorStop(0,'#fffbe2');g.addColorStop(.39,'#fff7cd');g.addColorStop(1,'rgba(255,251,221,0)');
     ctx.fillStyle=g;ctx.fillRect(-3,-3,6,6);ctx.restore();continue
    }
+   if(a.cast){castShadow(ctx,a,t);continue}
    if(group==='sun'){
      let k=a.link||Number(a.asset.slice(-1));
      let n=breeze(t,95+110*k),m=sin(t*1.85+k*2);
@@ -263,7 +363,7 @@ function Garden(scene,img){
      const sway=breeze(t-(wild ? .07:.22),x);
      const note=sin(t*(wild?4.75:3.36)+phase);
      angle+=amp*(.97*sway+.17*note+.066*sin(6.1*t+phase));
-     shade(x-3,y,Math.min(49,w*.57),.44)
+     if(!solo)shade(x-3,y,Math.min(49,w*.57),.44)
    }
    if(group==='forest'){
      // Small, slow motion at the treetops. Individual pivots leave the hills fixed.
@@ -274,7 +374,7 @@ function Garden(scene,img){
      angle+=amp*(.91*breeze(t-.16,x)+.19*sin(t*2.78+phase)+.1*cos(t*3.15+phase))*(flip?-1:1)
    }
    if(group==='leaves'){
-     angle+=amp*(.89*breeze(t-.19,x)+.25*sin(2.94*t+phase)+.12*sin(t*4.7+phase))*(flip?-1:1);
+     angle+=swing(a,t);
    }
    if(group==='ivy'){
      const lag=h*.0018;
@@ -292,16 +392,21 @@ function Garden(scene,img){
  return draw;
 }
 
-function prepare(base,atlas) {
-  const img={cottage:base};
-  for(const [key,[x,y,w,h]] of Object.entries(rects)){
+function painter(base,atlas,id) {
+  const layout=root.RuralPaintings?.[id]||scene;
+  const cells=layout.rects||rects;
+  const img=Object.create(null);
+  for(const [key,[x,y,w,h]] of Object.entries(cells)){
     if(x+w>atlas.naturalWidth||y+h>atlas.naturalHeight)throw Error('Incomplete courtyard atlas');
     const cell=document.createElement('canvas');
     cell.width=w;cell.height=h;
     cell.getContext('2d').drawImage(atlas,x,y,w,h,0,0,w,h);
     img[key]=cell;
   }
-  const render=Garden(scene,img),canvas=document.createElement('canvas');
+  return Garden(layout,img,base);
+}
+function prepare(base,atlas,id) {
+  const render=painter(base,atlas,id),canvas=document.createElement('canvas');
   canvas.className='cs-courtyard';
   canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   canvas.width=window.innerWidth<900?1168:1664;
@@ -319,5 +424,5 @@ function prepare(base,atlas) {
   }
   return {canvas,start(){request=requestAnimationFrame(frame)},cancel(){cancelAnimationFrame(request)}};
 }
-root.CourtyardArt={prepare};
+root.CourtyardArt={prepare,painter};
 })(typeof window==='undefined'?globalThis:window);

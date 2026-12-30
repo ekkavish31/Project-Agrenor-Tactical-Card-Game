@@ -29,7 +29,7 @@
   const CAPE = { warrior: [168, 44, 30, 1, 1.05], ranger: [62, 112, 50, 1, 1.05], mage: [106, 66, 176, 1, 1.05], cleric: [226, 214, 188, .62, 1.1], rogue: [58, 62, 104, 1.05, .85], guardian: [58, 108, 168, 1, 1.05] };
   const GLOW = { warrior: ['#ff5a2a', '#ffd9a0'], ranger: ['#58c04a', '#eaffb8'], mage: ['#9a62ff', '#f0dcff'], cleric: ['#ffc846', '#fffbe0'], rogue: ['#5f6fd8', '#d8e2ff'], guardian: ['#4aa4f0', '#e4f6ff'] };
   const files = new Map(), wornPics = new Map(), TOP = new WeakMap(); let dataTag = null;
-  const REV = 'v98.1765';   /* raise it when a picture under assets/ui/jobs/wear changes: an old cached sheet does not fit the new places in job-wear-data.js */
+  const REV = 'v98.1768';   /* raise it when a picture under assets/ui/jobs/wear changes: an old cached sheet does not fit the new places in job-wear-data.js */
   const file = src => { let i = files.get(src); if (!i) { i = new Image(); i.src = src.startsWith(DIR) ? src + '?v=' + REV : src; files.set(src, i) } return i };
   const loaded = i => i.complete && i.naturalWidth > 0, failed = i => i.complete && !i.naturalWidth;
   const norm = src => String(src).split('?')[0];
@@ -43,7 +43,7 @@
     mixed.set(key, e); return e;
   }
   function data() { if (root.JOB_WEAR) return root.JOB_WEAR;
-    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1765'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
+    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1768'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
   const linesOf = L => ORDER.filter(k => L.lines.includes(k)), expert = L => L.lines.length === 1 && L.tier >= 2;
   /* one line: the main piece, the second one from Advance · two lines: both pieces of each · three lines: the main piece of each */
   const rowsOf = L => L.lines.length === 2 || (L.lines.length === 1 && L.tier >= 1) ? [0, 1] : [0];
