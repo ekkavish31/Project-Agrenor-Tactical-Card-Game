@@ -93,12 +93,13 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      // Sample the door panel beyond the lamp glow and the hilt above the rising steam.
       if(id==='house')return {
         banner:diff(654,266,61,87),blossoms:diff(804,351,72,79),treetop:diff(228,135,93,144),grass:diff(1018,562,150,90),
-        fixed:[diff(179,305,30,71),diff(329,387,54,32),diff(882,306,110,130),diff(535,365,66,66),diff(365,327,43,48),diff(860,116,76,68)]};
+        fixed:[diff(179,305,30,71),diff(329,387,54,32),diff(921,308,70,125),diff(535,365,66,66),diff(365,327,43,48),diff(860,116,76,68)]};
       if(id==='forge')return {
         fire:diff(345,251,109,80),chain:diff(538,172,17,91),flame:diff(1121,256,22,30),cloth:diff(794,357,42,33),water:diff(672,344,119,8),
-        fixed:[diff(110,515,103,64),diff(681,371,91,44),diff(753,276,13,34),diff(618,159,4,112),diff(871,346,69,49),diff(1036,395,70,72)]};
+        fixed:[diff(110,515,103,64),diff(681,371,91,44),diff(754,277,14,23),diff(618,159,4,112),diff(871,346,69,49),diff(1036,395,70,72)]};
       if(id==='square')return {
         pennants:diff(8,113,224,74),awnings:diff(804,252,144,40),flowers:diff(284,343,78,76),brass:diff(925,136,78,115),
         fixed:[diff(330,245,116,82),diff(57,362,125,49),diff(384,164,65,48),diff(382,359,73,37),diff(626,302,36,43),diff(831,326,43,15)]};
