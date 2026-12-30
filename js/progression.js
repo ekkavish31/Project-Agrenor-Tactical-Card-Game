@@ -174,6 +174,7 @@
   };
   /* v98.1675 · job tiers (owner 26 Dec): every line has 9 levels — Basic 1–3 · Advance 4–6 · Expert 7–9. One line alone climbs to Expert;
      or 2–3 Advance lines are mixed (c.job = main line, c.mix = the others): 2 lines use the Advance values, 3 lines the Basic values but keep every line's cards.
+     v98.1768 (owner 30 Dec): the third line opens when the MAIN line is Expert (Lv.7); the lines mixed in need Lv.4. A trio worn by an older save stays on until it is changed.
      Job points go to the main line. Changing is free outside a battle. */
   const JOB_MAX = 9, JOB_ADV = 4, JOB_EXPERT = 7, MIX_MAX = 3, CARD_LV = [2, 4, 5, 7], jobNeed = lv => 50 * lv, TIER_TH = ['Basic', 'Advance', 'Expert'];
   const tierOf = lv => lv >= JOB_EXPERT ? 2 : lv >= JOB_ADV ? 1 : 0;
@@ -190,17 +191,17 @@
   function jobOpen(g, id) { const J = JOBS[id]; if (!J) return false; if (id === 'adventurer') return true; const st = g.village?.story; if (st && st.mode === 'active') return false;   // the prologue comes first
     return !J.need || jobLevel(g, J.need[0]) >= J.need[1] }
   function jobWhy(g, id) { const J = JOBS[id]; if (!J) return 'ไม่มีอาชีพนี้'; if (g.village?.story?.mode === 'active' && id !== 'adventurer') return 'เปิดหลังจบบทนำ'; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) return JOBS[J.need[0]].name + ' Lv.' + J.need[1]; return '' }
-  function setJob(g, id) { if (!jobOpen(g, id)) return false; const c = jobsOf(g), n = c.mix.indexOf(id); if (n >= 0) c.mix[n] = c.job; else if (c.job !== id) c.mix = []; c.job = id; return true }   /* a mixed-in line trades places with the main one; any other line starts alone */
+  function setJob(g, id) { if (!jobOpen(g, id)) return false; const c = jobsOf(g), n = c.mix.indexOf(id); if (n >= 0 && c.mix.length > 1 && jobLevel(g, id) < JOB_EXPERT) return false; if (n >= 0) c.mix[n] = c.job; else if (c.job !== id) c.mix = []; c.job = id; return true }   /* a mixed-in line trades places with the main one; any other line starts alone */
   /* why line `id` cannot be mixed in now ('' = it can) */
   function mixWhy(g, id) { const c = jobsOf(g), w = jobWhy(g, id); if (id === 'adventurer' || !JOBS[id]) return 'ผสมไม่ได้'; if (w) return w; if (c.job === id) return 'เป็นสายหลักอยู่แล้ว'; if (c.mix.includes(id)) return 'ผสมอยู่แล้ว';
-    if (c.job === 'adventurer' || jobLevel(g, c.job) < JOB_ADV) return 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; return '' }
+    if (c.job === 'adventurer' || jobLevel(g, c.job) < JOB_ADV) return 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; if (c.mix.length && jobLevel(g, c.job) < JOB_EXPERT) return 'ผสมสายที่ 3 ได้เมื่อสายหลักถึง Lv.' + JOB_EXPERT; return '' }
   function addMix(g, id) { if (mixWhy(g, id)) return false; jobsOf(g).mix.push(id); return true }
   function dropMix(g, id) { const c = jobsOf(g), n = c.mix.indexOf(id); if (n < 0) return false; c.mix.splice(n, 1); return true }
   /* v98.1681 · the paths of the job page: a single line has one name per tier (known once the line is that high; Basic is known from the start), a mix is known once worn */
   const mixFound = (g, id) => jobsOf(g).found.includes(id), tierFound = (g, line, n) => tierOf(jobLevel(g, line)) >= n;
   function foundCount(g) { const L = Object.keys(JOBS).filter(k => JOBS[k].titles); return { n: L.reduce((a, k) => a + 1 + tierOf(jobLevel(g, k)), 0) + Object.keys(MIX).filter(id => mixFound(g, id)).length, all: L.length * 3 + Object.keys(MIX).length } }
   /* what lines `L` (first = main) need before they can be worn together: [{ line, lv, now, ok }] · the prologue gate is told by jobWhy */
-  function pathNeeds(g, L) { const out = []; for (const id of L) { const J = JOBS[id]; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) out.push({ line: J.need[0], lv: J.need[1], now: jobLevel(g, J.need[0]), ok: false, opens: id }); if (L.length > 1) out.push({ line: id, lv: JOB_ADV, now: jobLevel(g, id), ok: jobLevel(g, id) >= JOB_ADV }) } return out }
+  function pathNeeds(g, L) { const out = []; for (const id of L) { const J = JOBS[id], lv = L.length > 2 && id === L[0] ? JOB_EXPERT : JOB_ADV; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) out.push({ line: J.need[0], lv: J.need[1], now: jobLevel(g, J.need[0]), ok: false, opens: id }); if (L.length > 1) out.push({ line: id, lv, now: jobLevel(g, id), ok: jobLevel(g, id) >= lv }) } return out }
   const pathOpen = (g, L) => L.length > 0 && L.length <= MIX_MAX && new Set(L).size === L.length && L.every(id => JOBS[id]?.titles && jobOpen(g, id)) && pathNeeds(g, L).every(n => n.ok);
   /* wear a whole path in one step; `fresh` = a mix worn for the first time */
   function wearPath(g, L) { if (!pathOpen(g, L)) return null; const c = jobsOf(g), m = mixOf(L), fresh = !!m && !c.found.includes(m.id); c.job = L[0]; c.mix = L.slice(1); jobsOf(g); return { mix: m, fresh } }
