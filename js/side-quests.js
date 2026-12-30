@@ -969,7 +969,7 @@
   /* Fernvale villagers with something to say: the village draws ◆ over them; talking plays the step on the world map (V().sqRun) */
   const villagers = g => steps(g).filter(s => s.villager);
   const places = g => steps(g).filter(s => s.place).map(s => ({ id: s.id, key: s.place, name: s.placeName, quiet: !!s.quiet, secret: !!s.secret, step: s }));
-  /* v98.1766 · quest groups (approved by the creator 30 Dec 2026): saga = a long side story that changes the main one · tale = a town's own story.
+  /* v98.1768 · quest groups (approved by the creator 30 Dec 2026): saga = a long side story that changes the main one · tale = a town's own story.
      The other groups live elsewhere: main (js/main-quests.js), team (companions and jobs) and work (bounties, guild contracts, requests). A quest without a row in SAGA is a tale. */
   const GROUPS = { main: 'เรื่องหลัก', saga: 'เรื่องใหญ่ข้างทาง', tale: 'เรื่องเล่าในเมือง', team: 'เส้นทางของทีม', work: 'งานจ้าง' };
   const SAGA = { 'ชื่อที่ไม่ได้ลงกลับ': 'สายอุโมงค์เหมืองเก่า', 'รอยที่ใหญ่เกินไป': 'สายอุโมงค์เหมืองเก่า', 'ไม้ค้ำสี่ต้น': 'สายอุโมงค์เหมืองเก่า', 'อุโมงค์เหมืองเก่า': 'สายอุโมงค์เหมืองเก่า' };

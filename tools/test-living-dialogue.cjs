@@ -48,6 +48,27 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
+   if(key==='wheat-field'||key==='granary'){
+    // Compare identical samples on the actual receivers. Other layers still move.
+    const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
+     const sheet=new Image();sheet.src=atlas;await sheet.decode();
+     const render=CourtyardArt.painter(base,sheet,id);
+     const c=document.createElement('canvas');c.width=1168;c.height=657;
+     const ctx=c.getContext('2d',{willReadFrequently:true});
+     const patches=id==='wheat-field'?[[679,558,252,92]]:[[345,445,110,45],[540,173,181,77],[885,120,199,84]];
+     const sample=(t,opt)=>{
+       render(ctx,t,opt);
+       return patches.map(rect=>ctx.getImageData(...rect).data);
+     };
+     const count=(a,b)=>a.map((p,i)=>p.reduce((n,v,j)=>n+(j%4===0&&Math.abs(v-b[i][j])>2?1:0),0));
+     const off={hidden:new Set(['sun'])},a=sample(0,off),b=sample(2.5,off);
+     const on=sample(0),later=sample(2.5),baseOnly=sample(0,{baseOnly:true});
+     return {off:count(a,b),on:count(on,later),base:count(a,baseOnly)};
+    },{id:key,atlas:p.atlas});
+    console.log(key,'shadow samples',changes);
+    assert.ok(changes.off.every(n=>n===0)&&changes.base.every(n=>n===0));
+    assert.ok(changes.on.every(n=>n>40));
+   }
    if(p.atlas){
     const delta=await host.locator('canvas.cs-courtyard').evaluate(async (canvas,id)=>{
       const ctx=canvas.getContext('2d'),s=canvas.width/1168;
@@ -63,6 +84,15 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      if(id==='brookmere-seed-cart')return {
+        vine:diff(290,108,70,89),towel:diff(980,244,73,50),wheat:diff(857,153,240,55),
+        fixed:[diff(495,292,41,32),diff(576,151,67,46),diff(893,236,44,6),diff(231,277,20,30)]};
+      if(id==='wheat-field')return {
+        tips:diff(962,266,173,49),stalks:diff(50,226,526,52),boughs:diff(15,8,159,66),
+        fixed:[diff(953,173,110,59),diff(778,250,31,11),diff(486,381,180,41),diff(994,358,22,13)]};
+      if(id==='granary')return {
+        cloth:diff(115,172,153,76),pans:diff(68,286,112,58),flowers:diff(9,424,43,62),
+        fixed:[diff(126,293,5,44),diff(690,292,65,65),diff(948,356,47,43),diff(1116,387,39,31)]};
       if(id==='brookmere-apiary')return {
         leaves:diff(212,22,124,67),wheat:diff(800,202,250,31),lavender:diff(10,435,112,105),
         fixed:[diff(530,202,40,16),diff(408,205,65,23),diff(1038,116,8,29),diff(120,247,16,18),diff(914,255,82,5)]};
