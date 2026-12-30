@@ -58,7 +58,7 @@
   const heroName = g => g?.village?.heroName || (isFemale() ? 'น้องสาว' : 'พี่ชาย');
   const team = g => { const v = g.village || {}; const P_ = P(), lv = P_.heroLevel(g), j = P_.jobsOf(g).job;
     const list = [{ id: 'hero', name: heroName(g), sub: 'Lv.' + lv + ' · ' + (P_.className?.(g) || P_.JOBS[j]?.name || ''), pic: 'assets/portraits/hero-' + (isFemale() ? 'female' : 'male') + '-neutral.webp' }];
-    for (const m of (v.party || [])) { const sib = m.key === 'sib'; list.push({ id: 'ally:' + m.key, name: sib ? (v.siblingName || m.name || (isFemale() ? 'พี่ชาย' : 'น้องสาว')) : (m.name || m.key), sub: 'Lv.' + (m.level || 1) + (sib ? ' · พี่น้อง' : ' · เพื่อนร่วมทีม'), pic: 'assets/portraits/' + (sib ? 'hero-' + (isFemale() ? 'male' : 'female') : m.key) + '-neutral.webp', m }) }
+    for (const m of (v.party || [])) { const sib = m.key === 'sib'; list.push({ id: 'ally:' + m.key, name: sib ? (v.siblingName || m.name || (isFemale() ? 'พี่ชาย' : 'น้องสาว')) : (m.name || m.key), sub: 'Lv.' + (m.level || 1) + ' · ' + P_.className(P_.personOf(g, m.key)), pic: 'assets/portraits/' + (sib ? 'hero-' + (isFemale() ? 'male' : 'female') : m.key) + '-neutral.webp', m }) }
     return list };
   const cardName = id => root.TacticsDecks?.COMBAT?.[id]?.name || id;
   const cardArt = id => 'assets/cards/tactic-' + id + '.webp';
@@ -80,7 +80,7 @@
 
   /* ---------- tabs ---------- */
   function tabOv(g, me) {
-    if (me.m) { const m = me.m; return `<div class="cu-card"><h4>พลังในสนามรบ</h4>${chip('♥ HP สูงสุด', m.max ?? '-')}${chip('⚔ โจมตีเพิ่ม', '+' + P().allyAtk(m))}${chip('Lv.', m.level || 1)}${(() => { const A = P().allyArmor?.(g, m, P().recipes); return A?.item ? chip('⛨ เกราะ', '+' + A.armor) + (A.hp ? chip('♥ HP จากเกราะ', '+' + A.hp) : '') : '' })()}</div><div class="cu-card cu-muted">เพื่อนร่วมทีมโตจากการต่อสู้ (HP +ต่อเลเวล · โจมตี +1 ต่อเลเวล) · ยังไม่มีอาชีพของตัวเอง · สวมเกราะได้ 1 ชิ้น (แท็บอุปกรณ์)</div>` }
+    if (me.m) { const m = me.m; return `<div class="cu-card"><h4>พลังในสนามรบ</h4>${chip('♥ HP สูงสุด', m.max ?? '-')}${chip('⚔ โจมตีเพิ่ม', '+' + P().allyAtk(m))}${chip('Lv.', m.level || 1)}${(() => { const A = P().allyArmor?.(g, m, P().recipes); return A?.item ? chip('⛨ เกราะ', '+' + A.armor) + (A.hp ? chip('♥ HP จากเกราะ', '+' + A.hp) : '') : '' })()}</div><div class="cu-card cu-muted">เพื่อนร่วมทีมโตจากการต่อสู้ (HP +ต่อเลเวล · โจมตี +1 ต่อเลเวล) · สวมเกราะได้ 1 ชิ้น (แท็บอุปกรณ์)</div><div class="cu-card"><h4>อาชีพ</h4>${(() => { const Pg = P(), p = Pg.personOf(g, m.key), j = Pg.JOBS[Pg.jobLines(p)[0]]; return `<div class="cu-row"><span class="cu-seal" style="--c:${j.col};width:38px;height:38px;font-size:19px">${j.icon}</span><div class="cu-grow"><b>${esc(Pg.className(p))}</b><div class="cu-muted">${esc(j.desc)}</div></div><button class="cu-btn" data-act="jobs" data-person="${esc(m.key)}" style="padding:2px 10px">เปลี่ยน</button></div>` })()}</div>` }
     const Pg = P(), lv = Pg.heroLevel(g), co = Pg.heroCombat(g, Pg.recipes), w = Pg.equipped(g), next = Object.keys(Pg.LEVEL_CARDS).map(Number).find(n => n > lv), j = Pg.JOBS[Pg.jobsOf(g).job], sg = g.village.sigLevel || 0;
     const nc = next ? Pg.LEVEL_CARDS[next][0] : null, sigId = isFemale() ? 'sigLightF' : 'sigLightM';
     return `<div class="cu-card"><h4>พลังในสนามรบ</h4>${chip('♥ HP สูงสุด', Pg.heroMaxHp(lv))}${chip('ϟ แรง', co.stMax)}${chip('⚔ การ์ดอาวุธ', '+' + co.power, co.power > 0 ? 'up' : '')}${chip('✧ การ์ดธาตุ', '+' + co.spell)}${chip('⛨ เกราะ', co.armor)}${chip('✦ คริติคอล', pct(co))}
@@ -191,7 +191,7 @@
     d.onclick = e => { const t = e.target; if (t === d) return close(); const b = t.closest('[data-act],[data-tab],[data-who],[data-stat],[data-pick],[data-picka],[data-pickt],[data-picko],[data-equipo],[data-equip],[data-equipa],[data-equipt]'); if (!b) return; const D = b.dataset;
       if (D.act === 'close') return close();
       if (D.act === 'deck') { close(); return hostCall('openPanel', 'tdeck') }
-      if (D.act === 'jobs') { close(); return root.JobsUI?.open?.() }
+      if (D.act === 'jobs') { close(); return root.JobsUI?.open?.(null, D.person) }
       if (D.act === 'titles') { close(); return hostCall('renderTitles') }
       if (D.act === 'evo') { close(); return hostCall('renderEvoBook') }
       if (D.act === 'look') { close(); return hostCall('renderHeroLook') }

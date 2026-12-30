@@ -1631,6 +1631,9 @@
         if (ups.length) { toast('LEVEL UP! Lv.' + ups[ups.length - 1]); window.Sfx?.play('level-up') }
         for (const p of fighters) { const m = S.party.find(x => x.key === p.key); if (!m) continue; const u = Progression.gainAlly(m, Math.round(xp * .8)); if (u.length) log(m.name + ' เลเวลอัป Lv.' + u[u.length - 1] + ' (HP ' + m.max + ')'); const mm = members.find(x => x.ref === m); if (mm) Object.assign(mm, { gain: Math.round(xp * .8), lv1: m.level, xp1: m.xp }) }
         jobRes = Progression.gainJob ? Progression.gainJob(WS.game(), Math.round(xp * .7)) : null;   /* v97.18: job points */
+        /* v98.1780 · the companions' classes grow too (80 % of the lead's points, like their experience) */
+        if (Progression.personOf) { const told = new Set(), tell = (name, r) => { if (!r?.ups?.length || r.id === 'adventurer') return; const J = Progression.JOBS[r.id], lv = r.ups[r.ups.length - 1]; if (name) log(name + ' · ' + J.name + ' Lv.' + lv); if (r.ready && !told.has(r.id)) { told.add(r.id); toast('⬆ ' + J.name + ' พร้อมเลื่อนเป็น ' + r.ready.name + ' · ' + r.ready.text); log('พร้อมเลื่อนเป็น ' + r.ready.name + ': เควส "' + r.ready.quest + '" · ' + r.ready.text) } };
+          tell('', jobRes); for (const p of fighters) { const who = Progression.personOf(WS.game(), p.key); if (who) tell(p.name, Progression.gainJob(who, Math.round(xp * .56))) } }
         WS.commit();
       }
       chatter('win', .7);
