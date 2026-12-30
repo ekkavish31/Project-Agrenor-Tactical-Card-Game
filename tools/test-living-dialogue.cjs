@@ -48,7 +48,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
-   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge'].includes(key)){
+   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge','farm','healer'].includes(key)){
     // Compare identical samples on the actual receivers. Other layers still move.
     const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
      const sheet=new Image();sheet.src=atlas;await sheet.decode();
@@ -60,6 +60,8 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
        vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]],
        'fernvale-elder':[[255,475,258,119],[670,218,106,11]],
        'fernvale-fisher':[[255,445,436,136],[489,189,47,28]],
+       farm:[[259,455,286,114],[671,515,117,52],[106,152,82,42]],
+       healer:[[510,484,176,84],[514,414,108,31]],
        house:[[447,491,257,85],[864,524,192,56],[556,186,65,24]],
        forge:[[637,437,262,98],[876,417,118,39]],
        square:[[0,439,206,49],[180,505,173,51]],
@@ -93,6 +95,12 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      if(id==='farm')return {
+        foliage:diff(460,302,395,79),flowers:diff(89,268,69,46),wheat:diff(836,392,158,76),branches:diff(48,4,324,98),
+        fixed:[diff(187,266,40,91),diff(653,377,11,47),diff(629,356,31,13),diff(972,201,48,103),diff(211,158,52,43),diff(825,235,17,36)]};
+      if(id==='healer')return {
+        drapes:diff(1085,223,80,150),herbs:diff(920,270,103,70),flame:diff(202,476,37,48),glass:diff(94,218,45,111),
+        fixed:[diff(172,300,81,115),diff(395,376,53,36),diff(91,385,60,47),diff(836,375,108,48),diff(607,251,48,80),diff(927,518,108,77)]};
       // Sample the door panel beyond the lamp glow and the hilt above the rising steam.
       if(id==='house')return {
         banner:diff(654,266,61,87),blossoms:diff(804,351,72,79),treetop:diff(228,135,93,144),grass:diff(1018,562,150,90),
