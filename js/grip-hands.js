@@ -6,16 +6,16 @@
 (function (root) {
   'use strict';
   const ELBOW = {
-    'hero-male': { guard: [-100, -30], 'stance:heavy': [75, 60], 'stance:long': [65, 75], 'slash:1': [-25], 'slash:2': [15], 'slash:3': [35], 'slash:4': [140], 'thrust:1': [0], 'thrust:2': [60], 'thrust:3': [0], 'thrust:4': [30],
+    'hero-male': { guard: [-100, -30], 'stance:heavy': [75, 60], 'stance:long': [65, 75], 'slash:1': [-25], 'slash:2': [15], 'slash:3': [35], 'slash:4': [140], 'slash:5': [156], 'slash:6': [150], 'slash:7': [146], 'thrust:1': [0], 'thrust:2': [60], 'thrust:3': [0], 'thrust:4': [30],
       'slash2:1': [-50, -95], 'slash2:2': [null, 60, 38], 'slash2:3': [null, 70, 45], 'slash2:4': [null, 75, 60], 'thrust2:1': [135, 60], 'thrust2:2': [40, 75], 'thrust2:3': [30, 40], 'thrust2:4': [30, 35] },
-    'hero-female': { guard: [-100, -30], 'stance:heavy': [-100, 25], 'stance:long': [-20, 80], 'slash:1': [-115], 'slash:2': [-35], 'slash:3': [45], 'slash:4': [50], 'thrust:1': [60], 'thrust:2': [-20], 'thrust:3': [0], 'thrust:4': [20],
+    'hero-female': { guard: [-100, -30], 'stance:heavy': [-100, 25], 'stance:long': [-20, 80], 'slash:1': [-115], 'slash:2': [-35], 'slash:3': [45], 'slash:4': [50], 'slash:5': [50], 'slash:6': [50], 'slash:7': [50], 'thrust:1': [60], 'thrust:2': [-20], 'thrust:3': [0], 'thrust:4': [20],
       'slash2:1': [-50, -85], 'slash2:2': [0, 20], 'slash2:3': [55, 40], 'slash2:4': [80, 80], 'thrust2:1': [45, 80], 'thrust2:2': [5, 90], 'thrust2:3': [5, 115], 'thrust2:4': [20, 60] },
-    bram: { guard: [-60, 215], 'slash2:1': [200, 'own'], 'slash2:2': ['own', 'own'], 'slash2:3': ['own', 'own'], 'slash2:4': ['own', 'own'] },
-    sigrid: { guard: [-95, -35], 'slash2:1': [-100, -15], 'slash2:2': [30, 20], 'slash2:3': [45, 45], 'slash2:4': [75, 50] },
-    luna: { guard: [-95, -60], 'thrust2:1': [10, 35], 'thrust2:2': [10, 35], 'thrust2:3': [5, 30], 'thrust2:4': [10, 30] },
+    bram: { guard: [-60, 215], 'slash2:1': [200, 'own'], 'slash2:2': ['own', 'own'], 'slash2:3': ['own', 'own'], 'slash2:4': ['own', 'own'], 'slash2:5': ['own', 'own'], 'slash2:6': ['own', 'own'], 'slash2:7': ['own', 'own'] },
+    sigrid: { guard: [-95, -35], 'slash:1': [-100], 'slash:2': [-80], 'slash:3': [55], 'slash:4': [50], 'slash:5': [50], 'slash:6': [50], 'slash:7': [50], 'slash2:1': [-100, -15], 'slash2:2': [30, 20], 'slash2:3': [45, 45], 'slash2:4': [75, 50], 'slash2:5': [75, 50], 'slash2:6': [75, 50], 'slash2:7': [75, 50] },
+    luna: { guard: [-95, -60], 'slash:1': [-95], 'slash:2': [-95], 'slash:3': [70], 'slash:4': [65], 'slash:5': [65], 'slash:6': [65], 'slash:7': [65], 'thrust2:1': [10, 35], 'thrust2:2': [10, 35], 'thrust2:3': [5, 30], 'thrust2:4': [10, 30] },
     olwen: { guard: [190, -5], 'thrust2:1': [60, 35], 'thrust2:2': [25, 40], 'thrust2:3': [20, 15], 'thrust2:4': [20, 15] },
     orla: { guard: [-95, -60], 'thrust2:1': [135, 30], 'thrust2:2': [35, 20], 'thrust2:3': [25, 10], 'thrust2:4': [25, 5] },
-    kier: { guard: [-95], 'slash:1': [-95], 'slash:2': [50], 'slash:3': [45], 'slash:4': [95] },
+    kier: { guard: [-95], 'slash:1': [-95], 'slash:2': [50], 'slash:3': [45], 'slash:4': [95], 'slash:5': [95], 'slash:6': [95], 'slash:7': [95] },
     mil: { guard: [-80], 'thrust:1': [30], 'thrust:2': [45], 'thrust:3': [0], 'thrust:4': [60] },
     nadia: { guard: [-85], 'thrust:1': [-30], 'thrust:2': [20], 'thrust:3': [0], 'thrust:4': [25] }
   };
@@ -34,6 +34,7 @@
     'bram|slash2:4|0': [[-.035, -.003], [-.028, -.02], [-.015, -.033], [-.015, -.05], [.042, -.044], [.038, -.013], [.034, .004], [.03, .016], [.004, .034], [-.027, .018]],
     'bram|slash2:4|1': [[-.033, -.001], [-.027, -.027], [.001, -.04], [.042, -.03], [.047, .004], [.038, .025], [.018, .034], [.004, .028], [-.013, .013], [-.028, .007]]
   };
+  for (const n of [5, 6, 7]) for (const h of [0, 1]) OWN[`bram|slash2:${n}|${h}`] = OWN[`bram|slash2:4|${h}`];   /* v98.1760 · the same fists */
   const HAND_SIZE = { bram: 1.1 };
   const GLOVE = { 'hero-male': [104, 75, 63], 'hero-female': [110, 78, 68], 'bram': [107, 69, 48], 'sigrid': [104, 72, 55], 'luna': [107, 72, 58], 'olwen': [92, 59, 44], 'orla': [110, 63, 44], 'kier': [116, 82, 71], 'mil': [111, 69, 47], 'nadia': [90, 61, 52] };   /* printed by the tool */
   const KINDS = new Set(['sword', 'knife', 'oldKnife', 'rapier', 'axe', 'hammer', 'log', 'spear', 'staff']);

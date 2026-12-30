@@ -38,6 +38,9 @@
     d[dir] = v; d[m[dir]] = { ...v, x: 1 - x, a: -a, ...(v.f ? { f: v.f.map(([p, q]) => [1 - p, q]) } : {}) } };
   const rows = (char, key, dir, list, more) => list.forEach((r, i) => G(char, key + ':' + (i + 1), dir, r[0], r[1], r[2], { ...more, ...(r[3] ? { f: r[3] } : {}) }));
   rows('hero-male', 'slash2', 'SW', [[.387,.1742,-25,[[.3588,.2171]]], [.3185,.5134,-65,[[.291,.5058],[.346,.5299]]], [.3218,.614,-120,[[.311,.6119],[.3542,.6076]]], [.3542,.5924,-145,[[.3326,.5924],[.379,.5881]]]]);
+  /* v98.1760 · the follow-through's in-between pictures (js/hero-attacks.js mid): the blade has come through to the far side and swings back over the leg to picture 4 */
+  [[.702, .461, -203], [.678, .474, -181], [.641, .5, -161]].forEach((r, i) => { G('hero-male', 'slash:' + (5 + i), 'SW', r[0], r[1], r[2]);
+    DEFAULTS['hero-male']['slash-ne:' + (5 + i)] = { NE: { ...DEFAULTS['hero-male']['slash-ne:4'].NE } } });
   rows('hero-male', 'thrust2', 'SW', [[.4633,.5266,-120,[[.6231,.4358]]], [.2408,.5622,-111.5,[[.5972,.4218]]], [.1609,.573,-110,[[.5,.4477]]], [.1566,.5827,-112.5,[[.4881,.4456]]]], { s: .36 });
   rows('hero-male', 'slash2-ne', 'NE', [[.6436,.1594,43], [.805,.435,60,[[.762,.46]]], [.7392,.5865,141], [.6664,.6073,152]], { layer: 'under' });
   rows('hero-male', 'thrust2-ne', 'NE', [[.643,.51,62], [.79,.385,54,[[.576,.55]]], [.79,.405,57], [.833,.393,59]], { layer: 'under', s: .30 });
@@ -50,6 +53,7 @@
   rows('hero-female', 'slash2-ne', 'NE', [[.65,.174,43],[.742,.424,52,[[.717,.452]]],[.714,.57,141],[.69,.554,152]]);
   rows('hero-female', 'thrust-ne', 'NE', [[.676,.277,74],[.616,.34,78],[.774,.33,80],[.765,.29,84]]);
   rows('hero-female', 'thrust2-ne', 'NE', [[.60,.49,62],[.735,.388,54.5,[[.526,.537]]],[.764,.417,57],[.79,.405,59]], {layer:'under',s:.30});
+  for (const n of [5, 6, 7]) { G('hero-female', 'slash:' + n, 'SW', .3, .692, -140); G('hero-female', 'slash-ne:' + n, 'NE', .72, .47, 141) }   /* v98.1760 · in-between pictures: the sword arm already lies as in picture 4 */
   G('hero-female','bowdraw','SW',.245,.32,180);
   G('hero-female','bowdraw-ne','NE',.72,.32,0,{layer:'under'});
   DEFAULTS['hero-female'].bowdraw.SE.a = 0;
@@ -84,8 +88,26 @@
   G('orla', 'heal:1', 'NE', 0.7044, 0.2963, 4, { layer: 'under', s: .3 });
   G('orla', 'heal:2', 'NE', 0.7347, 0.2963, 4, { layer: 'under', s: .3 });
   [[.605, .473], [.566, .466], [.615, .46], [.594, .46]].forEach((f, i) => Object.assign(DEFAULTS.luna['thrust2:' + (i + 1)].SW, { s: .36, f: [f] }));   /* v98.1721 · her rear fist */
+  /* v98.1763 · one-hand slashes from the user's own sheets (30 Dec 2026): Sigrid, front and rear · Luna, front only */
+  rows('luna', 'slash', 'SW', [[.349, .253, -15], [.349, .253, -48], [.375, .635, -117], [.354, .64, -110]]);
+  rows('sigrid', 'slash', 'SW', [[.35, .379, -15], [.348, .335, 23], [.327, .754, -119], [.319, .744, -112]]);
+  rows('sigrid', 'slash-ne', 'NE', [[.652, .333, 20], [.652, .333, 6], [.727, .658, 114], [.7146, .623, 102]], { layer: 'under' });
+  /* v98.1760 · Kier's and Bram's in-between pictures: the fists lie where picture 4 has them */
+  for (const n of [5, 6, 7]) for (const [who, set] of [['kier', 'slash'], ['kier', 'slash-ne'], ['bram', 'slash'], ['bram', 'slash2'], ['sigrid', 'slash'], ['sigrid', 'slash-ne'], ['luna', 'slash'], ['sigrid', 'slash2'], ['sigrid', 'slash2-ne']]) DEFAULTS[who][set + ':' + n] = Object.fromEntries(Object.entries(DEFAULTS[who][set + ':4']).map(([d, v]) => [d, { ...v }]));
+  /* v98.1761 · THE BLADE SWINGS ON past the end of the blow, then tips back up into picture 4 (user, 30 Dec 2026, of the male lead's front slash: "ฟันเสร็จ ดาบกระดกขึ้นนิดนึง ดูเป็นธรรมชาติ"; every other set held one angle and looked stiff).
+     FROM BEHIND (user, same day: "ท่า NE อาวุธควรฟันลง สุดที่แนวตรงกันกับแนวแขน แล้วกระดก"): the lowest point is in line with the forearm (picture 5), then the tip comes up; the 4th entry is picture 4, where it rests.
+     [x, y, a, second fist] of pictures 5, 6, 7 (, 4) · in the rear pictures the arm itself swings on, so the fist moves too · Bram's two fists lie on one shaft: only a small bounce */
+  for (const [who, set, dir, list] of [
+    ['hero-male', 'slash-ne', 'NE', [[.767, .521, 146], [.775, .515, 132], [.784, .506, 121], [.787, .502, 117]]], ['hero-female', 'slash-ne', 'NE', [[.707, .492, 145], [.712, .485, 131], [.717, .476, 120], [.72, .47, 116]]],
+    ['kier', 'slash-ne', 'NE', [[.706, .633, 143], [.712, .629, 130], [.719, .623, 119], [.723, .619, 115]]], ['hero-female', 'slash', 'SW', [[.3, .692, -188], [.3, .692, -170], [.3, .692, -151]]],
+    ['kier', 'slash', 'SW', [[.4226, .7717, -166], [.4226, .7717, -146], [.4226, .7717, -122]]], ['bram', 'slash2', 'SW', [[.22, .725, -95], [.22, .725, -83], [.22, .725, -88]]], ['bram', 'slash2', 'NE', [[.825, .7375, 106], [.825, .7375, 95], [.825, .7375, 88], [.825, .7375, 86]]],
+    ['bram', 'slash', 'SW', [[.613, .5875, -142], [.613, .5875, -124], [.613, .5875, -112]]], ['bram', 'slash', 'NE', [[.7796, .571, 138], [.7903, .5593, 124], [.7999, .5467, 113], [.7931, .5869, 110]]],
+    ['luna', 'slash', 'SW', [[.3725, .646, -137], [.362, .64, -119], [.354, .64, -105]]],
+    ['sigrid', 'slash', 'SW', [[.319, .744, -138], [.319, .744, -120], [.319, .744, -107]]], ['sigrid', 'slash-ne', 'NE', [[.725, .644, 122], [.717, .625, 113], [.7146, .623, 105], [.7146, .623, 102]]],
+    ['sigrid', 'slash2', 'SW', [[.3295, .6771, -106], [.3295, .6771, -86], [.3295, .6771, -92]]], ['sigrid', 'slash2-ne', 'NE', [[.6989, .6612, 118, [[.6745, .7012]]], [.7058, .6548, 100, [[.6857, .6972]]], [.7111, .649, 87, [[.6948, .6929]]], [.714, .6453, 84]]]])
+    list.forEach(([x, y, a, f], i) => { const D = DEFAULTS[who][set + ':' + (i < 3 ? 5 + i : 4)], m = dir === 'NE' ? 'NW' : 'SE'; Object.assign(D[dir], { x, y, a }, f && { f }); if (D[m]) Object.assign(D[m], { x: 1 - x, y, a: -a }, f && { f: f.map(([p, q]) => [1 - p, q]) }) });   // the mirrored side too, where it was already written
   for (const poses of Object.values(DEFAULTS)) for (const [pose, dirs] of Object.entries(poses)) {
-    if (!/^(slash2?|thrust2?):[1-4]$|^(bowdraw|read)$/.test(pose)) continue;
+    if (!/^(slash2?|thrust2?):[1-7]$|^(bowdraw|read)$/.test(pose)) continue;
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});
     if (sw) { const flipF = v => v.f ? { f: v.f.map(([p, q]) => [1 - p, q]) } : {}; dirs.NW ||= {...sw}; dirs.NE ||= {...sw, x:1-sw.x, a:-sw.a, ...flipF(sw)}; }
   }

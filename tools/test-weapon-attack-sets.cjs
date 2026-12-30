@@ -82,3 +82,47 @@ vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust-data.j
 vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust.js'),'utf8'),context);
 for(const pose of ['slash','thrust','slash2','thrust2'])for(const dir of ['SW','SE','NE','NW'])assert.equal(context.CharScaleAdjust.poseFactor('kier',pose,null,dir),context.CharScaleAdjust.poseFactor('kier','idle',null,dir));
 console.log('Kier attack poses inherit approved standing scale PASS');
+
+/* v98.1760 · the in-between pictures of the leads' slash: only after the blow has landed, in order, each with its file, its grip and its outfit, then picture 4 · not there yet → the four pictures as before */
+{
+  const ctx = vm.createContext({ localStorage: { getItem: () => null }, Image: class { set src(v) { this.onload?.() } } });
+  for (const file of ['attack-profiles.js', 'hero-attacks.js', 'weapon-anchors.js', 'offhand.js', 'job-wear-data.js']) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8').replace(/window\.JOB_WEAR/, 'globalThis.JOB_WEAR'), ctx);
+  const H = ctx.HeroAttacks, P = ctx.AttackProfiles.get('slash');
+  for (const look of ['male', 'female']) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
+    for (let i = 0; i < 40; i++) H.pick(look, 'sword', 'strike', 5000, P, dir);   // pictures "load"
+    for (let e = 0; e < P.strikeMs + H.GROUPS.slash.after - 60; e += 5) H.pick(look, 'sword', 'strike', e, P, dir);
+    H.pick(look, 'sword', 'strike', P.strikeMs + H.GROUPS.slash.after, P, dir); H.pick(look, 'sword', 'strike', P.strikeMs + H.GROUPS.slash.after, P, dir);
+    const seen = []; for (let e = 0; e < 700; e += 5) { const p = H.pick(look, 'sword', 'strike', e, P, dir); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
+    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], look + ' ' + dir);
+    for (const p of seen.slice(-4, -1)) {
+      assert.ok(p.e >= P.strikeMs, 'the blow lands on picture 3');
+      assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.JOB_WEAR[p.src]?.w, 'outfit ' + p.src); assert.ok(fs.existsSync(path.join(root, 'assets/ui/jobs/wear/' + ctx.JOB_WEAR[p.src].cf + '.webp')));
+      const a = ctx.WeaponAnchors.get('hero-' + look, p.anchorKey, dir); assert.ok(Number.isFinite(a?.x), look + ' ' + p.anchorKey + ' ' + dir); assert.ok(ctx.OffHand.HAND[look][p.anchorKey]);
+    }
+  }
+  /* Kier and Bram: the same, their first outfit piece is painted in the pictures */
+  vm.runInContext('var window = globalThis;' + fs.readFileSync(path.join(root, 'js/companion-wear-data.js'), 'utf8'), ctx);
+  for (const [who, weapon] of [['kier', 'sword'], ['bram', 'hammer'], ['sigrid', 'axe']]) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
+    const Q = ctx.AttackProfiles.get(ctx.AttackProfiles.kindOf(weapon)), at = e => H.pick(who, weapon, 'strike', e, Q, dir); for (let i = 0; i < 3; i++) at(Q.strikeMs + H.groupOf(who === 'kier' ? 'slash' : 'slash2').after);
+    const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
+    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], who + ' ' + dir);
+    for (const p of seen.slice(-4, -1)) { assert.ok(p.e >= Q.strikeMs); assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src);
+      const a = ctx.WeaponAnchors.get(who, p.anchorKey, dir), b = ctx.WeaponAnchors.get(who, p.keyBase + ':4', dir); assert.ok(Math.hypot(a?.x - b?.x, a?.y - b?.y) < .03, who + ' ' + p.anchorKey + ' ' + dir); assert.ok(Math.abs(a.a - b.a) < 65) }   // v98.1761 · the fist may swing on a little, the blade goes past picture 4 and comes back
+    const g = n => ctx.WeaponAnchors.get(who, seen.at(-1).keyBase + ':' + n, dir).a; assert.notEqual(g(5), g(4), who + ' ' + dir + ': the weapon follows through')
+  }
+  /* v98.1763 · Bram, Sigrid and Luna with a one-hand blade: their own pictures 5–7, dressed, in the slash group (Luna has none from behind: her rear strike pose stays) */
+  for (const who of ['bram', 'sigrid', 'luna']) for (const dir of who === 'luna' ? ['SW', 'SE'] : ['SW', 'SE', 'NE', 'NW']) {
+    const at = e => H.pick(who, 'sword', 'strike', e, P, dir); for (let i = 0; i < 3; i++) at(P.strikeMs + H.GROUPS.slash.after);
+    const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
+    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], who + ' one hand ' + dir);
+    for (const p of seen) { assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src); assert.ok(Number.isFinite(ctx.WeaponAnchors.get(who, p.anchorKey, dir)?.a), who + ' ' + p.anchorKey) }
+    const g = n => Math.abs(ctx.WeaponAnchors.get(who, seen.at(-1).keyBase + ':' + n, dir).a); assert.ok(g(5) > g(6) && g(6) > g(7), who + ' ' + dir + ': lowest at picture 5, then the tip comes up')
+  }
+  for (const dir of ['NE', 'NW']) assert.equal(H.pick('luna', 'sword', 'strike', 100, P, dir), null);
+  assert.equal(attacks.pick('male', 'sword', 'strike', 200, profiles.get('slash'), 'SW').n, 4);
+  /* v98.1761 · one hand and two hands are separate groups: a fighter holding the other kind of weapon gets none of this one's pictures or timing */
+  assert.deepEqual([H.GROUPS.slash.hands, H.GROUPS.slash2.hands], [1, 2]);
+  for (const [who, one, two] of [['male', true, false], ['female', true, false], ['kier', true, false], ['bram', true, true], ['sigrid', true, true], ['luna', true, false]]) { assert.equal(!!H.setFor(who, 'sword', 'slash')?.mid && H.setFor(who, 'sword', 'slash').name === 'slash', one, who + ' one hand'); assert.equal(!!H.setFor(who, 'axe', 'slash')?.mid, two, who + ' two hands') }
+  assert.equal(H.followOf('male', 'sword', null, 'SW'), null); assert.equal(H.followOf('male', 'sword', null, 'NE'), H.GROUPS.slash.follow); assert.equal(H.followOf('bram', 'hammer', null, 'SW'), H.GROUPS.slash2.follow); assert.equal(H.followOf('male', 'axe', null, 'NE'), null);
+  console.log('in-between slash pictures PASS');
+}

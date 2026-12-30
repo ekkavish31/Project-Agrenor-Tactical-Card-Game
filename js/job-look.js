@@ -42,23 +42,24 @@
     mixed.set(key, e); return e;
   }
   function data() { if (root.JOB_WEAR) return root.JOB_WEAR;
-    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1740'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
+    if (!dataTag && root.document) { dataTag = document.createElement('script'); dataTag.src = 'js/job-wear-data.js?v=v98.1764'; dataTag.onerror = () => { root.JOB_WEAR = {} }; document.head.append(dataTag) } return null }
   const linesOf = L => ORDER.filter(k => L.lines.includes(k)), expert = L => L.lines.length === 1 && L.tier >= 2;
   /* one line: the main piece, the second one from Advance · two lines: both pieces of each · three lines: the main piece of each */
   const rowsOf = L => L.lines.length === 2 || (L.lines.length === 1 && L.tier >= 1) ? [0, 1] : [0];
-  const sheets = (L, lead) => ['cape', ...linesOf(L)].map(k => file(DIR + (lead ? 'female-' : 'male-') + k + '.webp'));
-  function preload(L, look) { if (!L?.lines?.length) return; data(); sheets(L, look === 'female' ? 1 : 0); if (expert(L)) file(DIR + 'symbol-' + L.lines[0] + '.webp') }
+  const capeOf = e => file(DIR + (e.cf || (e.l ? 'female-' : 'male-') + 'cape') + '.webp');   /* cf (v98.1760): the picture's cape mask is in a sheet of its own */
+  const sheets = (L, lead, e) => [e ? capeOf(e) : file(DIR + (lead ? 'female-' : 'male-') + 'cape.webp'), ...linesOf(L).map(k => file(DIR + (lead ? 'female-' : 'male-') + k + '.webp'))];
+  function preload(L, look) { if (!L?.lines?.length) return; data(); sheets(L, look === 'female' ? 1 : 0); file(DIR + (look === 'female' ? 'female' : 'male') + '-cape-slash.webp'); if (expert(L)) file(DIR + 'symbol-' + L.lines[0] + '.webp') }
   /* is a worn look still waiting for its files? (a file that cannot be loaded ends the wait) */
   function busy(src, L) { if (!L?.lines?.length) return false; const D = data(); if (!D) return true; const e = entry(norm(src)); if (!e) return false; if (e.a) return !file(e.a).complete || busy(e.a, L);
-    return sheets(L, e.l).some(i => !i.complete) || (expert(L) && !file(DIR + 'symbol-' + L.lines[0] + '.webp').complete) }
+    return sheets(L, e.l, e).some(i => !i.complete) || (expert(L) && !file(DIR + 'symbol-' + L.lines[0] + '.webp').complete) }
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
   function worn(img, src, L) {
     if (!img || !img.complete || !img.naturalWidth || !L.lines.length) return img;
     const key = norm(src), k = key + '|' + L.lines.join() + '|' + L.tier; let c = wornPics.get(k); if (c) return c;
     const e = entry(key); if (!e) return img; if (e.a) { const o = file(e.a); return loaded(o) ? worn(o, e.a, L) : img }
-    if (busy(src, L)) return img; if (sheets(L, e.l).some(failed)) return img;
+    if (busy(src, L)) return img; if (sheets(L, e.l, e).some(failed)) return img;
     const full = canvas(S, S + HEAD), x = full.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, HEAD, S, S);
-    try { if (e.c) dyeCape(x, e, file(DIR + (e.l ? 'female-' : 'male-') + 'cape.webp'), CAPE[L.lines[0]]) } catch (er) { wornPics.set(k, img); return img }
+    try { if (e.c) dyeCape(x, e, capeOf(e), CAPE[L.lines[0]]) } catch (er) { wornPics.set(k, img); return img }
     const hat = L.lines.includes('mage') && e.e; if (hat && e.q) press(full, x, e.q); if (hat) cutHair(x, e.e);
     const lay = under => { for (const id of linesOf(L)) { const at = file(DIR + (e.l ? 'female-' : 'male-') + id + '.webp'), W = e.w?.[id]; if (!W) continue; for (const r of id === 'mage' ? [1, 0] : [0, 1]) if (rowsOf(L).includes(r)) for (const [un, sx, sy, w, h, dx, dy] of W[r]) if (!!un === under) x.drawImage(at, sx, sy, w, h, dx, dy + HEAD, w, h) } };
     lay(false); x.globalCompositeOperation = 'destination-over'; lay(true);
@@ -89,7 +90,7 @@
   const INSIGNIA = DIR + 'insignia.webp', ATLAS = DIR + 'companions.webp', RISE = 100, allyPics = new Map(); let allyTag = null;
   const tierOf = level => level >= 7 ? 2 : level >= 4 ? 1 : 0;
   function allyData() { if (root.COMPANION_WEAR) return root.COMPANION_WEAR;
-    if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1740'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
+    if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1764'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
   function preloadAlly(key, tier = 0) { allyData(); file(ATLAS); file(INSIGNIA); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
   const allyKey = src => { const a = norm(src), n = a.indexOf('assets/'); return n > 0 ? a.slice(n) : a };
   // Alternate detail sheet: source rectangles, followed by logical width and height in the 384 pose.

@@ -24,15 +24,15 @@
   /* the left hand in the attack pictures (js/hero-attacks.js anchor keys) */
   const HAND = {
     male: {
-      'slash:1': [.568, .471], 'slash:2': [.544, .457], 'slash:3': [.774, .378], 'slash:4': [.723, .389],
+      'slash:1': [.568, .471], 'slash:2': [.544, .457], 'slash:3': [.774, .378], 'slash:4': [.723, .389], 'slash:5': [.715, .357], 'slash:6': [.715, .36], 'slash:7': [.725, .366],
       'thrust:1': [.757, .265], 'thrust:2': [.712, .258], 'thrust:3': [.716, .265], 'thrust:4': [.73, .258],
-      'slash-ne:1': [.609, .406], 'slash-ne:2': [.293, .265], 'slash-ne:3': [.293, .292], 'slash-ne:4': [.706, .31],
+      'slash-ne:1': [.609, .406], 'slash-ne:2': [.293, .265], 'slash-ne:3': [.293, .292], 'slash-ne:4': [.706, .31], 'slash-ne:5': [.706, .31], 'slash-ne:6': [.706, .31], 'slash-ne:7': [.706, .31],
       'thrust-ne:1': [.266, .248], 'thrust-ne:2': [.293, .251], 'thrust-ne:3': [.249, .337], 'thrust-ne:4': [.259, .241]
     },
     female: {
-      'slash:1': [.661, .567], 'slash:2': [.678, .557], 'slash:3': [.62, .54], 'slash:4': [.613, .54],
+      'slash:1': [.661, .567], 'slash:2': [.678, .557], 'slash:3': [.62, .54], 'slash:4': [.613, .54], 'slash:5': [.613, .54], 'slash:6': [.613, .54], 'slash:7': [.613, .54],
       'thrust:1': [.637, .591], 'thrust:2': [.579, .55], 'thrust:3': [.579, .56], 'thrust:4': [.561, .55],
-      'slash-ne:1': [.603, .42], 'slash-ne:2': [.276, .286], 'slash-ne:3': [.259, .3], 'slash-ne:4': [.627, .32],
+      'slash-ne:1': [.603, .42], 'slash-ne:2': [.276, .286], 'slash-ne:3': [.259, .3], 'slash-ne:4': [.627, .32], 'slash-ne:5': [.627, .32], 'slash-ne:6': [.627, .32], 'slash-ne:7': [.627, .32],
       'thrust-ne:1': [.242, .265], 'thrust-ne:2': [.249, .279], 'thrust-ne:3': [.214, .361], 'thrust-ne:4': [.249, .258]
     }
   };
@@ -45,7 +45,7 @@
   /* taking a blow */
   const HIT = { male: { SW: [.641, .543], NE: [.267, .528] }, female: { SW: [.598, .533], NE: [.228, .517] } };
   /* rear pictures where the left hand swings round in front of the chest: seen past the body, so what it holds is drawn over */
-  const FRONT = ['slash-ne:1', 'slash-ne:4'];
+  const FRONT = ['slash-ne:1', 'slash-ne:4', 'slash-ne:5', 'slash-ne:6', 'slash-ne:7'];
   const MIR = { SE: 'SW', NW: 'NE' }, away = dir => dir === 'NE' || dir === 'NW';
   /* the thing itself: its height on the 384 frame · how far its middle sits from the hand · tools/build-offhand-art.py makes orb and shield-back */
   const THING = { shield: { h: .278, src: 'assets/tactics/shield.webp', back: 'assets/tactics/shield-back.webp', up: .01 }, tome: { h: .19, src: 'assets/tactics/tome.webp', up: .05 }, orb: { h: .09, src: 'assets/tactics/orb.webp', up: .055 } };
