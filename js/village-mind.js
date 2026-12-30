@@ -206,7 +206,8 @@
     function finishWant(id, S) {
       const m = load(), w = LN.WANTS[id]; m.wants[id].done = clock();
       if (S) { S.gold = (S.gold || 0) + (w.reward.gold || 0); S.potions = (S.potions || 0) + (w.reward.potions || 0) }
-      affect(id, 2); emit('want:done', { who: id, witness: [id] }); return w.reward;
+      affect(id, 2); { const g = root.Bond && root.WorldState?.game?.(); if (g?.village && !root.Bond.has(id) && root.Bond.found(g, 'giftBook')) { root.WorldState.commit?.(); emit('want:done', { who: id, witness: [id] }); return { ...w.reward, gift: root.Bond.GIFTS.giftBook.name } } }   /* v98.1784 · someone we helped gives the blank book */
+      emit('want:done', { who: id, witness: [id] }); return w.reward;
     }
 
     /* ---------- jobs ---------- */
@@ -269,7 +270,7 @@
        news they WITNESSED (never gossip from far away) and the same L3/L4 memory as the villagers (affinity grows, 'hero' bond counts the talks). d = { name, role, lines } from StoryCast.locals */
     function talkLocal(id, d = {}, ctx = {}) {
       const L0 = LN.LOCAL_L0?.[id] || {}; localPeople[id] = { id, name: d.name, role: d.role, voice: L0.voice || 'warm', gossip: L0.gossip ?? 1, local: true };
-      const n = npc(id), m = load(), now = clock(); n.talks = (n.talks || 0) + 1; if ((n.lastTalk || -99) < now - 3) { affect(id, 1); n.lastTalk = now } bond(id, 'hero', 'talk');
+      const n = npc(id), m = load(), now = clock(); n.talks = (n.talks || 0) + 1; if ((n.lastTalk || -99) < now - 3) { if (!root.Bond?.has(id)) affect(id, 1); n.lastTalk = now } bond(id, 'hero', 'talk');
       let out = null;
       const news = m.events.filter(e => e.seen?.includes(id) && !n.said[e.id]).sort((a, b) => (LN.EVENTS[b.type].sal - LN.EVENTS[a.type].sal) || (b.t - a.t));
       for (const e of news.slice(0, 2)) { n.said[e.id] = 1; const core = fresh(id, reactLines(id, e).list); if (core) { out = { kind: 'news', event: e.type, text: compose(id, core, e) }; break } }
@@ -283,7 +284,8 @@
     const rel = (a, b) => load().rel[pairKey(a, b)] || 0;
     function addRel(a, b, d) { const m = load(); m.rel[pairKey(a, b)] = Math.max(-5, Math.min(10, rel(a, b) + d)) }
     /* v98.1646 · talk, gifts and favours make a companion a friend (8) at most; the last step (9–10) comes only from what the player decides (o.story · js/crossroads-likes.js). A higher value already in a save stays. */
-    function affect(id, d, o = {}) { const n = npc(id), top = !o.story && people()[id]?.recruit ? Math.max(8, n.aff) : 10; n.aff = Math.max(-5, Math.min(top, n.aff + d)) }
+    function affect(id, d, o = {}) { const n = npc(id); if (root.Bond?.has(id)) { n.aff = root.Bond.clamp(id, (n.aff || 0) + d); return }   /* v98.1784 · companions and the sibling: −7…+7 (js/bond.js); further only by their quests */
+      const top = !o.story && people()[id]?.recruit ? Math.max(8, n.aff) : 10; n.aff = Math.max(-5, Math.min(top, n.aff + d)) }
 
     /* ---------- talking ---------- returns { text, kind, reward?, want?, job? } */
     function talk(id, ctx = {}) {
