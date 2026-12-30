@@ -39,7 +39,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    window.done=Cutscene.play({bg,mode,pan:'in',fx:['motes','embers','lanterns','stars','fireflies','dust','rays'],lines:[{text:'…'}]});
   },[B.IMG[key],mode]);
   const finish=async()=>{await page.keyboard.press('Escape');await page.evaluate(()=>window.done);assert.equal(await page.locator('.cs-layers').count(),0)};
-  for(const key of [...moving,'forge','camp']){
+  for(const key of [...moving,'camp']){
    const p=LivingDialogue.profile(B.IMG[key]);
    await play(key);
    const host=page.locator('.cs-bg:not(.cs-bg-next)');
@@ -48,7 +48,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
-   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home'].includes(key)){
+   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge'].includes(key)){
     // Compare identical samples on the actual receivers. Other layers still move.
     const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
      const sheet=new Image();sheet.src=atlas;await sheet.decode();
@@ -60,6 +60,8 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
        vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]],
        'fernvale-elder':[[255,475,258,119],[670,218,106,11]],
        'fernvale-fisher':[[255,445,436,136],[489,189,47,28]],
+       house:[[447,491,257,85],[864,524,192,56],[556,186,65,24]],
+       forge:[[637,437,262,98],[876,417,118,39]],
        square:[[0,439,206,49],[180,505,173,51]],
        home:[[140,494,252,39],[415,479,125,37]]
      }[id];
@@ -91,6 +93,13 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      // Sample the door panel beyond the lamp glow and the hilt above the rising steam.
+      if(id==='house')return {
+        banner:diff(654,266,61,87),blossoms:diff(804,351,72,79),treetop:diff(228,135,93,144),grass:diff(1018,562,150,90),
+        fixed:[diff(179,305,30,71),diff(329,387,54,32),diff(921,308,70,125),diff(535,365,66,66),diff(365,327,43,48),diff(860,116,76,68)]};
+      if(id==='forge')return {
+        fire:diff(345,251,109,80),chain:diff(538,172,17,91),flame:diff(1121,256,22,30),cloth:diff(794,357,42,33),water:diff(672,344,119,8),
+        fixed:[diff(110,515,103,64),diff(681,371,91,44),diff(754,277,14,23),diff(618,159,4,112),diff(871,346,69,49),diff(1036,395,70,72)]};
       if(id==='square')return {
         pennants:diff(8,113,224,74),awnings:diff(804,252,144,40),flowers:diff(284,343,78,76),brass:diff(925,136,78,115),
         fixed:[diff(330,245,116,82),diff(57,362,125,49),diff(384,164,65,48),diff(382,359,73,37),diff(626,302,36,43),diff(831,326,43,15)]};
