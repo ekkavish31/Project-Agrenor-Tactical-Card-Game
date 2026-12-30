@@ -29,7 +29,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('http://scene/**',route=>{
    const name=new URL(route.request().url()).pathname.slice(1);
-   if(!name)return route.fulfill({contentType:'text/html',body:'<meta charset=utf-8><link rel=stylesheet href="css/story.css"><link rel=stylesheet href="css/thai-font.css"><body style="margin:0"><script src="js/dialogue-fx.js"></script><script src="js/dialogue-backdrops.js"></script><script src="js/living-dialogue.js"></script><script src="js/story-fx.js"></script>'});
+   if(!name)return route.fulfill({contentType:'text/html',body:'<meta charset=utf-8><link rel=stylesheet href="css/story.css"><link rel=stylesheet href="css/thai-font.css"><body style="margin:0"><script src="js/dialogue-fx.js"></script><script src="js/dialogue-backdrops.js"></script><script src="js/courtyard.js"></script><script src="js/living-dialogue.js"></script><script src="js/story-fx.js"></script>'});
    const file=path.resolve(root,name);
    return file.startsWith(root+path.sep)&&fs.existsSync(file)?route.fulfill({path:file}):route.abort();
   });
@@ -44,7 +44,31 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    const host=page.locator('.cs-bg:not(.cs-bg-next)');
    await host.waitFor({state:'attached'});
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
-   assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas').count(),0);
+   assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
+   assert.equal(await host.locator('.cs-courtyard').count(),key==='red-cloth'?1:0);
+   if(key==='red-cloth'){
+    const delta=await host.locator('canvas.cs-courtyard').evaluate(async canvas=>{
+      const ctx=canvas.getContext('2d'),s=canvas.width/1168;
+      const sample=()=>ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      const a=sample();
+      await new Promise(resolve=>setTimeout(resolve,790));
+      const b=sample();
+      const diff=(x,y,w,h)=>{
+        let n=0;
+        for(let i=y;i<y+h;i++)for(let j=x;j<x+w;j++){
+          const k=4*(Math.round(i*s)*canvas.width+Math.round(j*s));
+          if(Math.abs(a[k]-b[k])>3)n++;
+        }
+        return n;
+      };
+      return {forest:diff(329,117,148,70),tub:diff(605,250,77,86),jar:diff(1128,315,40,69),
+        fixed:[diff(284,114,10,24),diff(510,146,30,9),diff(890,179,104,193),diff(668,180,160,105),
+          diff(552,352,63,43),diff(665,391,22,31),diff(1060,358,37,43),diff(100,370,50,7)]};
+    });
+    console.log('Courtyard',delta);
+    assert.ok(delta.forest>8&&delta.tub>8&&delta.jar>8);
+    assert.ok(delta.fixed.every(n=>n===0));
+   }
    assert.equal(await host.locator('[data-layer]').count(),p.parts.length);
    const result=await host.evaluate(async el=>{
     const copy=()=>[getComputedStyle(el).backgroundImage,getComputedStyle(el).transform,...Array.from(el.querySelectorAll('.cs-plate'),a=>getComputedStyle(a).transform)];
@@ -66,13 +90,19 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    await finish();console.log('PASS',key);
   }
   await page.emulateMedia({reducedMotion:'reduce'});
-  await play(moving[0]);await page.waitForSelector('.cs-bg[data-src]',{state:'attached'});
+  await play('red-cloth');await page.waitForSelector('.cs-bg[data-src]',{state:'attached'});
   assert.equal(await page.locator('.cs-layers').count(),0);await finish();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await play(moving[0],'S');await page.waitForSelector('.cs-semi',{state:'attached'});
   assert.equal(await page.locator('.cs-layers').count(),0);await finish();
   await page.evaluate(async bg=>{const a=document.querySelector('.cs-bg');const pending=LivingDialogue.show(a,bg);LivingDialogue.stop();await pending},B.IMG[moving[0]]);
   assert.equal(await page.locator('.cs-layers').count(),0);
+  await page.route('**/courtyard/garden.webp',route=>route.abort());
+  await play('red-cloth');
+  await page.waitForSelector('.cs-bg[data-src$="red-cloth.webp"]',{state:'attached'});
+  await page.evaluate(bg=>LivingDialogue.show(document.querySelector('.cs-bg'),bg),B.IMG['red-cloth']);
+  assert.equal(await page.locator('.cs-layers').count(),0);
+  await finish();
   await page.route('**/*-branch.webp',route=>route.abort());
   await play('fernvale-square');
   await page.waitForSelector('.cs-bg[data-src$="fernvale-square.webp"]',{state:'attached'});
