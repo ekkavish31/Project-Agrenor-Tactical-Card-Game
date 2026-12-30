@@ -190,7 +190,7 @@
         { label: '"บอกตรง ๆ ว่าตอนนี้เรายังช่วยไม่ได้"', run: c => { setf(c.g, 'sigridChoice', 'stay'); bump(c.g, 'bond_sigrid'); return ['ซิกริดพับจดหมายเก็บ "ขอบใจที่ไม่สัญญาสิ่งที่เจ้าทำไม่ได้" เธอเขียนตอบเองคืนนั้น สั้นมาก — คุณไม่ได้ถามว่าเขียนอะไร'] } }
       ] },
     { id: 'bram', icon: '🔨', title: 'บรัมกับค่าหัวผู้หนีทัพ', towns: ['northgate', 'lakenhold'], from: 'signs', until: 'mine', who: 'bram', cast: 'บรัม', companion: 'bram',
-      when: (g, S) => inParty(S, 'bram') && war(g) >= 2,
+      when: (g, S) => !root.SideQuests && inParty(S, 'bram') && war(g) >= 2,   /* v98.1775 · played as a quest now: js/side-quests.js edwin* */
       text: 'บนกระดานประกาศมีรูปวาดหนุ่มคนหนึ่งในชุดทหารรักษาเมือง ใต้รูปเขียนว่า "ค่าหัวผู้หนีทัพ" บรัมมองรูปนั้นนาน "เขาเคยเป็นเพื่อนข้า… หนีเพราะแม่ป่วย" เขาไม่ได้ขออะไร แค่พูด',
       choices: [
         { label: 'ช่วยบรัมหาเขา (2 ชม.)', run: c => { c.ctx.passTime?.(2); rep('garrison', -1, 'ช่วยผู้หนีทัพ'); rep('village', 2, 'ช่วยผู้หนีทัพ'); setf(c.g, 'bramChoice', 'help'); bump(c.g, 'bond_bram'); return ['คุณกับบรัมพบเขาซ่อนตัวอยู่ในโรงนาเก่าข้างบ้านแม่ เขาไม่ได้ขออภัยโทษ แค่ขอเวลา — และคุณกับบรัมให้เขา'] } },
@@ -529,7 +529,7 @@
       ],
       fallback: c => { setf(c.g, 'r2Told', 'none'); return ['ดาร์เรนเก็บข้อสังเกตนั้นไว้กับตัว เขาเปลี่ยนไปสวมเกราะชุดเก่าโดยไม่บอกใคร'] } },
     { id: 'jobWatch', icon: '🛡', title: 'เวรยามคืนหนึ่ง', towns: ['deepcairn'], from: 'release', until: 'climax', who: 'darren', cast: 'เซอร์ดาร์เรน',
-      when: g => jobIs(g, 'warrior', 'guardian'),
+      when: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')),   /* v98.1775 · whoever holds the seal plays it as a quest: js/side-quests.js watch* */
       text: 'ดาร์เรนเห็นอาวุธที่คุณถือแล้วยิ้มครึ่งหนึ่ง "ทหารเวรคืนนี้ล้มป่วยไปสองคน คนที่ถือโล่เป็นยืนแทนได้ไหม คืนเดียว" ค่ายคนงานหน้าปากเหมืองมีแต่แสงไฟกับเสียงหมาเห่าไกล ๆ',
       choices: [
         { label: 'ยืนเวรจนรุ่งสาง', run: c => { c.ctx.passTime?.(9); gold(c.S, 15); setf(c.g, 'r3Job', 'watch'); rep('garrison', 2, 'ยืนเวรแทนทหารที่ดีปแคร์น'); return ['รุ่งสาง ดาร์เรนเดินมาตบไหล่ "ค่ายยังอยู่ครบ คนงานหลับได้ทั้งคืน" เขายื่นค่าเวรให้เท่ากับทหารคนหนึ่ง'] } },
@@ -718,7 +718,7 @@
      before this a mage heard Irene say "I saw you stand at the door and leave" about the cleric's day, and Mip was "quieter than usual" after it had run away. */
   const held = g => !!flag(g, 'mipJoined') && !flag(g, 'finaleRelease');
   const NEEDS = {
-    jobWatch: g => jobIs(g, 'warrior', 'guardian'), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
+    bram: () => !root.SideQuests, jobWatch: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
     n9Ask: g => num(flag(g, 'vaelari')) >= 3, n9Mine: g => !!flag(g, 'n9Asked'), n9Shrine: g => !!flag(g, 'n9Asked'), n9Swamp: g => !!flag(g, 'n9Asked'),
     supplyLedger: g => !!flag(g, 'r1Ledger'), lightNews: g => num(flag(g, 'cr_lightPass')) >= 1, sickRefugee: g => num(flag(g, 'campHelped')) >= 1,
     languageLeaf: g => num(flag(g, 'ruinStudy')) >= 1, corvinInvite: held, moonRite: held

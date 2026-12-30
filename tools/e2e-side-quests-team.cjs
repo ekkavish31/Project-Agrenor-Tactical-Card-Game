@@ -1,4 +1,4 @@
-/* v98.1772 · node tools/e2e-side-quests-team.cjs [give|keep|seal] — part 1 of the team paths (js/side-quests.js) on the real pages.
+/* v98.1772 · node tools/e2e-side-quests-team.cjs [give|keep|seal|forest|road|law|post|mine] — part 2 (v98.1775): forest / road / law = Bram's deserter, post / mine = the night watch · part 1 of the team paths (js/side-quests.js) on the real pages.
    give / keep = Bram's "last watch" in Chorasa on the world map page, with either ending. seal = the Guardian seal from Frida's counter in the game page: the yard lost first (nothing is lost, the step stays), then won.
    Fights: a light page reports the result (the field itself: tools/test-set-pieces.cjs). SP=<dir> saves screenshots. */
 'use strict';
@@ -34,10 +34,32 @@ async function seal(p, B) {
   const after = await p.evaluate(() => ({ hp: s.hp, coins: s.village.coins, potion: s.village.bag.potion, open: Progression.jobOpen(s, 'guardian'), offer: GuildDesk.actions().some(a => a.id === 'seal') }));
   ok(after.open, 'Guardian is open'); ok(!after.offer, 'the trial is off the counter'); ok(after.hp === before.hp && after.potion === before.potion && after.coins >= before.coins, 'practice costs nothing ' + JSON.stringify([before, after])); ok(fights.every(f => f === 'guardYard'), 'fights: ' + fights)
 }
+/* part 2 on the world map page: every step of the areas is a real click on the canvas */
+async function part2(p, B) {
+  const fights = []; await p.route(/battle-field\.html/, r => { const u = r.request().url(); if (!/scene=/.test(u)) return r.fulfill({ contentType: 'text/html', body: '' }); fights.push(/scene=(\w+)/.exec(u)[1]); r.fulfill({ contentType: 'text/html', body: `<script>parent.postMessage({type:'agrenor-battle-ready'},'*');setTimeout(()=>parent.postMessage({type:'agrenor-battle',outcome:'win',hp:40,kills:0,party:[],used:{},turns:4,goal:'',wonBy:'calm',buried:false},'*'),500)</script>` }) });
+  await p.goto(B + 'world-map.html'); await p.waitForFunction(() => window.WorldMap && window.SideQuests && window.Progression, null, { timeout: 40000 }); const G2 = ['post', 'mine'].includes(MODE);
+  await p.evaluate(G2 => { const g = WorldState.game(); g.village.story = { mode: 'done' }; g.village.party = [{ key: 'sib', hp: 50, max: 50, level: 1 }, { key: 'bram', name: 'บรัม', hp: 54, max: 54, level: 1 }]; MainStory.check(g); MainStory.advanceTo(g, G2 ? 'release' : 'signs', { silent: true }); if (G2) { Progression.giveSeal(g, 'guardian'); Progression.setJob(g, 'guardian'); for (let i = 0; i < 60 && Progression.jobLevel(g, 'guardian') < 2; i++) Progression.gainJob(g, 20) } else MainStory.set(g, 'sq_bram1', 3); WorldState.commit() }, G2);
+  const F = k => `SideQuests.flag(WorldState.game(),'${k}')`, seen = [], town = G2 ? 'deepcairn' : 'northgate';
+  const talk = async until => { const t0 = Date.now(); while (Date.now() - t0 < 50000) { if (await p.evaluate(until)) return true; const t = await p.evaluate(() => document.querySelector('#vsv')?.innerText || ''); if (t) seen.push(t); await p.evaluate(() => { const m = [...document.querySelectorAll('.wm-modal')].pop(); if (m) { [...m.querySelectorAll('.acts button')].find(x => !x.disabled)?.click(); return } const v = document.querySelector('#vsv .b1'); if (v) { v.disabled = false; v.click() } }); await p.waitForTimeout(90) } ok(false, 'timed out: ' + until); return false };
+  const run = async (id, until, place) => { ok(await p.evaluate(([i, t, pl]) => { const g = WorldState.game(), q = SideQuests.steps(g).find(q => q.id === i); if (q) WMSide(q, pl ? undefined : t); return !!q }, [id, town, place]), id + ' is open'); await talk(until) }, idle = '!WorldMap.busy() && !WorldMap.modal()', AREA = "!!document.querySelector('.wm-area') && !document.querySelector('.wm-area').__t.busy() && !document.querySelector('#vsv.on')";
+  const go = async (c, r) => { await p.waitForFunction(() => !document.querySelector('.wm-area') || !document.querySelector('.wm-area').__t.busy(), null, { timeout: 30000 }); const q = await p.evaluate(([c, r]) => document.querySelector('.wm-area')?.__t.ctr(c, r), [c, r]); if (q) { await p.mouse.click(q.x, q.y); await p.waitForTimeout(250) } }, snap = n => SPD && p.screenshot({ path: `${SPD}/t2-${MODE}-${n}.png` });
+  if (!G2) {
+    await run('edwin0', F('bram2') + '===1 && ' + idle);
+    if (MODE === 'law') await run('edwinLaw', F('bram2') + '===2 && ' + idle);
+    else { await run('edwinBarn', AREA, true); await p.waitForTimeout(500); await snap('way'); for (const [c, r] of MODE === 'forest' ? [[0, 3], [6, 2], [11, 2], [11, 3], [12, 4]] : [[3, 4], [8, 4], [12, 4]]) { await go(c, r); if (c === 8 || c === 6) { await p.waitForTimeout(900); await snap('mid') } } await talk(F('bram2') + '===2 && ' + idle); ok(fights.join() === (MODE === 'forest' ? 'barnEarly' : 'barnLate'), 'field: ' + fights) }
+    ok(await p.evaluate(F('edwin')) === (MODE === 'law' ? 'law' : 'free'), 'Edwin: ' + MODE); ok(await p.evaluate(() => MainStory.flag(WorldState.game(), 'bramChoice')) === (MODE === 'law' ? 'report' : 'help'), 'the old flag is written')
+  } else {
+    await run('watch0', AREA); await p.waitForTimeout(500); await snap('camp'); await go(6, 1); await p.waitForTimeout(700);
+    for (let i = 0; i < 12 && !(await p.evaluate(() => /ยามสอง/.test(document.querySelector('.wm-area .st')?.textContent || ''))); i++) { const q = await p.evaluate(() => { const t = document.querySelector('.wm-area').__t, n = Object.values(t.spots).find(s => s.id === 'next'), P = t.pos(); return n ? n.c === P.c && n.r === P.r ? [P.c, 3] : [n.c, n.r] : null }); if (q) await go(...q); await p.waitForTimeout(300) }
+    ok(!(await p.evaluate(F('watchHurt'))), 'the sleepwalker is turned round'); await snap('second'); await (MODE === 'post' ? go(0, 4) : go(12, 4)); await talk(F('guard2') + '===1 && ' + idle); ok(fights.join() === (MODE === 'post' ? 'watchFence' : 'watchCamp'), 'field: ' + fights);
+    ok(await p.evaluate(() => SideQuests.steps(WorldState.game()).some(s => s.id === 'watchKnock')) === (MODE === 'mine'), 'the knock stamp only for who listened'); await run(MODE === 'post' ? 'watchNone' : 'watchKnock', F('guard2') + '===2 && ' + idle); ok(await p.evaluate(F('watchStamp')) === (MODE === 'post' ? 'none' : 'knock'), 'the report')
+  }
+  ok(!seen.some(t => /undefined|\{\w+\}|sq[A-Z]/.test(t)), 'no raw names in the scenes'); await p.reload(); await p.waitForFunction(() => window.WorldMap && window.SideQuests, null, { timeout: 40000 }); ok(await p.evaluate(F(G2 ? 'guard2' : 'bram2')) === 2, 'saved')
+}
 (async () => {
   await new Promise(r => server.listen(0, r)); const B = 'http://localhost:' + server.address().port + '/', b = await require('playwright').chromium.launch(), er = [];
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => er.push(e.message.slice(0, 160)));
-  try { await (MODE === 'seal' ? seal : bram)(p, B) } catch (e) { er.push('test: ' + e.message.slice(0, 300)) }
+  try { await (MODE === 'seal' ? seal : ['give', 'keep'].includes(MODE) ? bram : part2)(p, B) } catch (e) { er.push('test: ' + e.message.slice(0, 300)) }
   if (SPD) await p.screenshot({ path: `${SPD}/tm-end-${MODE}.png` });
   ok(!er.length, 'no page errors' + (er.length ? ' — ' + [...new Set(er)].slice(0, 5).join(' | ') : '')); await b.close(); server.close(); console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
 })();

@@ -1423,7 +1423,7 @@
         const bg = gA.createLinearGradient(0, 0, 0, innerHeight); bg.addColorStop(0, '#1a1e24'); bg.addColorStop(1, '#07080c'); gA.fillStyle = bg; gA.fillRect(0, 0, innerWidth, innerHeight);
         for (let r = 0; r < AH; r++) for (let c = 0; c < AW; c++) {
           const x = cells[KK(c, r)], p = ctr(c, r); gA.save(); gA.translate(p.x, p.y); gA.scale(sc, sc);
-          hexPath(gA, 0, 0, RAD + .6); gA.fillStyle = pal[(c + r) % 3]; gA.fill(); gA.strokeStyle = 'rgba(0,0,0,.18)'; gA.lineWidth = 1; gA.stroke();
+          hexPath(gA, 0, 0, RAD + .6); gA.fillStyle = !x.block && o.road?.(c, r) || pal[(c + r) % 3]; gA.fill(); gA.strokeStyle = 'rgba(0,0,0,.18)'; gA.lineWidth = 1; gA.stroke();
           const R2 = G.rng(((c * 97 + r * 31) ^ (o.seed >>> 0)) >>> 0);
           if (x.block) { if (['forest', 'grass', 'swamp'].includes(o.biome)) { tree(gA, -8, 8, 16, R2); tree(gA, 9, 12, 14, R2) } else if (o.biome === 'snow') { mountain(gA, 0, 14, 30, true) } else { mountain(gA, 0, 14, 28, false) } }
           else if (o.biome === 'swamp' && x.seed < .3) reed(gA, 0, 6, R2);

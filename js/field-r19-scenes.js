@@ -59,6 +59,10 @@
     trainingYard: { calm: 1, land: 'town', light: 'day', path: () => true, plank: 2, far: 'houses', yard: 1 },
     ruinHut: { land: 'forest', light: 'day', leaf: 0xc2c284, pillar: 'hut', path: (u, v) => Math.abs(u + 2) < 1.6 && v > 2, far: 'forest' },
     wallFront: { land: 'hills', light: 'day', cliff: 'ashlar', leaf: 0xf0d890, paved: (u, v, l) => l > 1, path: (u, v) => v > -5 && v < 3 && Math.abs(u) < 5, far: 'pines', rock: ['#b7a88c', '#c5b698', '#a5967c', '#b0a084'] },
+    barnEarly: { calm: 1, land: 'town', light: 'day', path: () => true, plank: 1, far: 'forest' },
+    barnLate: { calm: 1, land: 'town', light: 'day', path: () => true, plank: 1, far: 'forest' },
+    watchFence: { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 1.6 && v > -2, far: 'pines', tent: 'sand', fires: [] },
+    watchCamp: { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 2 || Math.abs(v) < 1.6, far: 'pines', tent: 'sand', fires: [] },
     guardYard: { calm: 1, land: 'town', light: 'day', path: () => true, far: 'houses' },
     goatStreet: { land: 'town', light: 'day', paved: () => true, far: 'houses' }
   };
