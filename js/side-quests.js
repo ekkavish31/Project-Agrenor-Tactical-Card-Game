@@ -969,8 +969,15 @@
   /* Fernvale villagers with something to say: the village draws ◆ over them; talking plays the step on the world map (V().sqRun) */
   const villagers = g => steps(g).filter(s => s.villager);
   const places = g => steps(g).filter(s => s.place).map(s => ({ id: s.id, key: s.place, name: s.placeName, quiet: !!s.quiet, secret: !!s.secret, step: s }));
+  /* v98.1766 · quest groups (approved by the creator 30 Dec 2026): saga = a long side story that changes the main one · tale = a town's own story.
+     The other groups live elsewhere: main (js/main-quests.js), team (companions and jobs) and work (bounties, guild contracts, requests). A quest without a row in SAGA is a tale. */
+  const GROUPS = { main: 'เรื่องหลัก', saga: 'เรื่องใหญ่ข้างทาง', tale: 'เรื่องเล่าในเมือง', team: 'เส้นทางของทีม', work: 'งานจ้าง' };
+  const SAGA = { 'ชื่อที่ไม่ได้ลงกลับ': 'สายอุโมงค์เหมืองเก่า', 'รอยที่ใหญ่เกินไป': 'สายอุโมงค์เหมืองเก่า', 'ไม้ค้ำสี่ต้น': 'สายอุโมงค์เหมืองเก่า', 'อุโมงค์เหมืองเก่า': 'สายอุโมงค์เหมืองเก่า' };
+  /* how far a quest reaches into the main story: 'none' | 'expands' | 'changes' (it is read by js/endings.js or its flags) · for the makers only, never shown */
+  const TIE = { 'ชื่อที่ไม่ได้ลงกลับ': 'changes', 'ไม้ค้ำสี่ต้น': 'changes', 'อุโมงค์เหมืองเก่า': 'changes', 'รอยที่ใหญ่เกินไป': 'expands', 'เกวียนที่หนักขาไป': 'changes' };
+  const groupOf = q => SAGA[q] ? 'saga' : 'tale', tieOf = q => TIE[q] || 'none';
   /* the tracker lists quests that were taken; an offer shows only as a ◇ at the person in town */
-  const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
+  const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, group: groupOf(s.quest), groupName: GROUPS[groupOf(s.quest)], saga: SAGA[s.quest] || null, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
   /* every choice is a line of talk: what you see is told first, then the sibling asks (ASK) and the options stand under the portraits */
   const asking = ctx => Object.assign(Object.create(ctx), { choose: (title, text, options) => ctx.choose(title, ASK[title] || text, options, { who: 'sib', lines: ASK[title] ? [tell(text)] : [] }) });
   async function play(g, step, ctx) { return step.play(g, asking(ctx)) }
@@ -1017,6 +1024,6 @@
     if (!b) return L;
     return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
+  const api = { GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
