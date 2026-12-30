@@ -1,4 +1,4 @@
-/* v98.1776 · node tools/e2e-chase.cjs [case …] — the main story's chase (js/chase-walks.js) walked in the REAL world map: clicks on the ground, flags after. Fights are stubbed (won). SP=<dir> keeps pictures. */
+/* v98.1777 · node tools/e2e-chase.cjs [case …] — the main story's chase (js/chase-walks.js) walked in the REAL world map: clicks on the ground, flags after. Fights are stubbed (won). SP=<dir> keeps pictures. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), SP = process.env.SP, W = require('../js/chase-walks.js');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };

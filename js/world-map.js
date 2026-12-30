@@ -1009,7 +1009,7 @@
     const run = key => window.StoryCast ? StoryCast.run(g, id, key, S, { passTime, healParty }) : { lines: [] };
     const here = tile(S.pos.c, S.pos.r);
     const ctx = {
-      passTime, area: o => areaExplore({ ...o, ctx }),   /* v98.1776 · js/chase-walks.js */
+      passTime, area: o => areaExplore({ ...o, ctx }),   /* v98.1777 · js/chase-walks.js */
       S, run, toast, collar: () => run('st:collar'), collarTalk: () => collarScene(), finale: () => finaleScene(),
       scene: (title, pages) => pages?.length ? pageSeq(title, pages) : null,
       battle: (foe, dang, o = {}) => battle(foe, Math.max(.3, Math.min(1, dang)), { n: o.n, obj: o.obj ?? '', ambush: false, biome: here?.biome, scene: o.scene })   /* v98.1335 · §48.13 fixed quest fields (js/set-pieces.js ruinHut · wallFront) */

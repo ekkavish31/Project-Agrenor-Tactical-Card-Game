@@ -35,7 +35,7 @@
   }
   /* run an old town-button key n times (the SAME code and flags as before) and keep its lines */
   function runTimes(ctx, key, n) { const lines = []; for (let i = 0; i < n; i++) { const r = ctx.run(key) || {}; lines.push(...(r.lines || [])) } return lines }
-  /* v98.1776 · the chase is walked first (js/chase-walks.js), then told as before · left or lost = nothing is written, the step stays */
+  /* v98.1777 · the chase is walked first (js/chase-walks.js), then told as before · left or lost = nothing is written, the step stays */
   async function chase(g, ctx, id, title) {
     const W = root.ChaseWalks, r = W ? await W.play(id, { g, ctx }) : { ok: true }; if (!r?.ok) return r?.lost ? { lost: true } : { left: true };
     const L = runTimes(ctx, 'st:trail', 1); await ctx.scene(title, L.flatMap(l => pages(l))); return { lines: L };

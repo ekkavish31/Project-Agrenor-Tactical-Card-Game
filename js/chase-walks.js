@@ -1,4 +1,4 @@
-/* v98.1776 · THE CHASE, PLAYED — the three steps "ตามรอย" of the main story (js/main-quests.js trail1–3) are walked, not only told. The story, its texts and its flags stay in js/story-cast.js (st:trail).
+/* v98.1777 · THE CHASE, PLAYED — the three steps "ตามรอย" of the main story (js/main-quests.js trail1–3) are walked, not only told. The story, its texts and its flags stay in js/story-cast.js (st:trail).
      trail1  read the prints: each one points somewhere, two prints lie ahead, only the one in that direction is Mip's. The wind covers them after a while (then a shepherd shows the way, three hours later).
      trail2  the big tree at Willowshore: wolves that still walk their rounds. Two cells away = unseen. Seen = a fight (lost: the step stays).
      trail3  the last prints before the snow covers them: the old road is long but firm, deep snow is short but one step counts as two. Too late = wait for daylight, the road is found all the same.

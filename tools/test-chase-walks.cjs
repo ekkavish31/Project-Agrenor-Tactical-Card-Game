@@ -1,4 +1,4 @@
-/* v98.1776 · node tools/test-chase-walks.cjs — the main story's chase as play (js/chase-walks.js + main-quests.js trail1–3): each place can be done, going wrong goes on another way, leaving / losing keeps the step. */
+/* v98.1777 · node tools/test-chase-walks.cjs — the main story's chase as play (js/chase-walks.js + main-quests.js trail1–3): each place can be done, going wrong goes on another way, leaving / losing keeps the step. */
 'use strict';
 const path = require('path'); global.window = global; const J = f => path.join(__dirname, '..', 'js', f);
 global.Titles = require(J('titles.js')); const M = global.MainStory = require(J('main-story.js')); global.Factions = { add() { }, priceMult: () => 1 };
