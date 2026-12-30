@@ -219,7 +219,8 @@ function Garden(scene,img){
    const gust=.60+.24*sin(.95*u-.36)+.16*cos(1.67*u-.57);
    return gust*(.86*sin(2.06*u-.82)+.3*sin(3.88*u+.2))+.23*sin(.79*u+.26)
  }
- function draw(ctx,t){
+ function draw(ctx,t,options={}){
+  const {solo,hidden,baseOnly}=options;
   const scale=ctx.canvas.width/width;
   ctx.setTransform(scale,0,0,scale,0,0);
 
@@ -229,11 +230,54 @@ function Garden(scene,img){
    const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(37,23,9,'+alpha+')');g.addColorStop(1,'rgba(37,23,9,0)');
    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
   }
-  ctx.drawImage(img.cottage,0,0,width,height);
+  if(solo)ctx.clearRect(0,0,width,height);
+  else ctx.drawImage(img.cottage,0,0,width,height);
+  if(baseOnly){ctx.resetTransform();return}
   for(let i=0;i<layers.length;i++){
    const a=layers[i],group=a.group;
+   if(solo?group!==solo:hidden?.has(group))continue;
    let {x,y,w,h,px,py,tilt,amp,flip,alpha}=a;
    let angle=tilt,phase=3.8*a.phase+x*.021;
+   if(group==='cloud'){
+     x+=22*sin(.115*t+phase)+5*sin(.2*t+.3*phase);
+     y+=1.25*sin(.21*t+.1*phase);
+   }
+   if(group==='grain'){
+     // The breeze travels across the rows. Roots stay behind the rail.
+     angle+=amp*(.82*breeze(t-1.5-x*.002,x)+.21*sin(3.3*t-x*.024)+.095*sin(4.8*t+phase));
+   }
+   if(group==='curtain'||group==='linen'||group==='lamp'){
+     angle-=amp*(.82*breeze(t*(group==='lamp'?.69:.9)-.15,x)+.24*sin(2*t+phase));
+     if(group==='lamp'&&!solo){
+       ctx.save();
+       ctx.translate(x-43*sin(angle*rad),y+43);
+       const glow=ctx.createRadialGradient(0,0,4,0,0,60);
+       glow.addColorStop(0,'rgba(255,182,68,.25)');
+       glow.addColorStop(1,'rgba(255,161,55,0)');
+       ctx.globalAlpha=.8+.10*sin(5.6*t)+.07*sin(9.13*t);
+       ctx.fillStyle=glow;ctx.fillRect(-60,-60,120,120);ctx.restore();
+     }
+   }
+   if(group==='steam'){
+     // Successive painted wisps rise from the spout and dissipate.
+     const f=(t/3.8+(a.phase%3)/3)%1;
+     alpha*=sin(Math.PI*f)**1.6;
+     x+=f*(6*sin(phase+t*1.4)-4);y-=26*f;angle=6*sin(phase+t);
+   }
+   if(group==='bees'){
+     const f=(t/a.period+a.offset)%1;
+     const u=Math.max(0,Math.min(1,(f-.075)/.86));
+     const z=u*5,j=Math.min(4,Math.floor(z)),r=z-j,q=r*r*(3-2*r);
+     const from=a.route[j],to=a.route[j+1];
+     const hover=sin(Math.PI*u);
+     x=from[0]+(to[0]-from[0])*q+hover*3*cos(t*6.1+phase);
+     y=from[1]+(to[1]-from[1])*q+hover*(2.1*sin(t*8.1+phase)-9*sin(Math.PI*r));
+     flip=to[0]<from[0];angle=hover*10*sin(4.2*t+phase);
+     const body=u===0||u===1||sin(62*t+phase)>0?img.bee2:img.bee1;
+     ctx.save();ctx.translate(x,y);ctx.rotate(angle*rad);
+     if(flip)ctx.scale(-1,1);
+     ctx.drawImage(body,-w*px,-h*py,w,h);ctx.restore();continue;
+   }
    if(group==='dust'){
     // Distant motes stay behind the hanging cloth. No trails, sparks or additive halo.
     let f=(t/(9.8+2*(a.phase%3))+a.phase*.382)%1;
@@ -263,7 +307,7 @@ function Garden(scene,img){
      const sway=breeze(t-(wild ? .07:.22),x);
      const note=sin(t*(wild?4.75:3.36)+phase);
      angle+=amp*(.97*sway+.17*note+.066*sin(6.1*t+phase));
-     shade(x-3,y,Math.min(49,w*.57),.44)
+     if(!solo)shade(x-3,y,Math.min(49,w*.57),.44)
    }
    if(group==='forest'){
      // Small, slow motion at the treetops. Individual pivots leave the hills fixed.
@@ -292,16 +336,21 @@ function Garden(scene,img){
  return draw;
 }
 
-function prepare(base,atlas) {
+function painter(base,atlas,id) {
+  const layout=root.RuralPaintings?.[id]||scene;
+  const cells=layout.rects||rects;
   const img={cottage:base};
-  for(const [key,[x,y,w,h]] of Object.entries(rects)){
+  for(const [key,[x,y,w,h]] of Object.entries(cells)){
     if(x+w>atlas.naturalWidth||y+h>atlas.naturalHeight)throw Error('Incomplete courtyard atlas');
     const cell=document.createElement('canvas');
     cell.width=w;cell.height=h;
     cell.getContext('2d').drawImage(atlas,x,y,w,h,0,0,w,h);
     img[key]=cell;
   }
-  const render=Garden(scene,img),canvas=document.createElement('canvas');
+  return Garden(layout,img);
+}
+function prepare(base,atlas,id) {
+  const render=painter(base,atlas,id),canvas=document.createElement('canvas');
   canvas.className='cs-courtyard';
   canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   canvas.width=window.innerWidth<900?1168:1664;
@@ -319,5 +368,5 @@ function prepare(base,atlas) {
   }
   return {canvas,start(){request=requestAnimationFrame(frame)},cancel(){cancelAnimationFrame(request)}};
 }
-root.CourtyardArt={prepare};
+root.CourtyardArt={prepare,painter};
 })(typeof window==='undefined'?globalThis:window);
