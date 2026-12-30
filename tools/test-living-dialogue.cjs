@@ -48,7 +48,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
-   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge','farm','healer'].includes(key)){
+   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge','farm','healer','village-gate','guild'].includes(key)){
     // Compare identical samples on the actual receivers. Other layers still move.
     const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
      const sheet=new Image();sheet.src=atlas;await sheet.decode();
@@ -60,6 +60,8 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
        vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]],
        'fernvale-elder':[[255,475,258,119],[670,218,106,11]],
        'fernvale-fisher':[[255,445,436,136],[489,189,47,28]],
+       'village-gate':[[224,470,227,109],[496,412,121,34]],
+       guild:[[68,430,263,104],[106,586,143,47],[536,374,164,20]],
        farm:[[259,455,286,114],[671,515,117,52],[106,152,82,42]],
        healer:[[510,484,176,84],[514,414,108,31]],
        house:[[447,491,257,85],[864,524,192,56],[556,186,65,24]],
@@ -95,6 +97,12 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      if(id==='village-gate')return {
+        canopy:diff(83,5,471,92),flowers:diff(4,409,168,141),vines:diff(784,120,204,132),hillside:diff(320,215,160,42),
+        fixed:[diff(230,285,55,108),diff(679,259,49,178),diff(877,389,43,54),diff(1017,344,118,71),diff(392,311,33,35),diff(586,487,57,39)]};
+      if(id==='guild')return {
+        standard:diff(976,155,106,110),quill:diff(857,249,90,129),flame:diff(1014,295,38,50),glass:diff(194,230,143,102),
+        fixed:[diff(763,169,64,93),diff(517,475,59,76),diff(646,463,117,38),diff(382,288,39,46),diff(625,284,88,47),diff(297,363,43,29)]};
       if(id==='farm')return {
         foliage:diff(460,302,395,79),flowers:diff(89,268,69,46),wheat:diff(836,392,158,76),branches:diff(48,4,324,98),
         fixed:[diff(187,266,40,91),diff(653,377,11,47),diff(629,356,31,13),diff(972,201,48,103),diff(211,158,52,43),diff(825,235,17,36)]};
