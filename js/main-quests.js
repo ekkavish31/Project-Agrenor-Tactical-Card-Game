@@ -35,6 +35,11 @@
   }
   /* run an old town-button key n times (the SAME code and flags as before) and keep its lines */
   function runTimes(ctx, key, n) { const lines = []; for (let i = 0; i < n; i++) { const r = ctx.run(key) || {}; lines.push(...(r.lines || [])) } return lines }
+  /* v98.1777 · the chase is walked first (js/chase-walks.js), then told as before · left or lost = nothing is written, the step stays */
+  async function chase(g, ctx, id, title) {
+    const W = root.ChaseWalks, r = W ? await W.play(id, { g, ctx }) : { ok: true }; if (!r?.ok) return r?.lost ? { lost: true } : { left: true };
+    const L = runTimes(ctx, 'st:trail', 1); await ctx.scene(title, L.flatMap(l => pages(l))); return { lines: L };
+  }
   const notes = lines => lines.filter(l => /^✦/.test(String(l)));
   /* ---------- the steps, in story order ---------- */
   const STEPS = [
@@ -82,17 +87,17 @@
       when: g => !!E()?.collarDecisionReady(g), done: g => !!fl(g, 'mq_collarTalk') || !E()?.collarHeld(g),
       async play(g, ctx) { MS().set(g, 'mq_collarTalk', true); await ctx.collarTalk(); return { lines: [] } } },
     { id: 'trail1', stage: 'chase', chapter: 'ตามรอย', title: 'รอยเท้าที่ชายป่า', town: 'thornwatch', at: 'at:gate',
-      goal: 'Mip หนีไปแล้ว — เริ่มตามรอยที่ประตูชายป่าธอร์นวอตช์', hint: 'เดินไปที่ประตูชายป่า (◆)',
+      goal: 'Mip หนีไปแล้ว — เริ่มตามรอยที่ประตูชายป่าธอร์นวอตช์', hint: 'เดินไปที่ประตูชายป่า (◆) · อ่านทิศจากปลายเท้าทีละรอย',
       when: g => !!fl(g, 'mipRan') && !!fl(g, 'finaleRelease'), done: g => num(fl(g, 'trailStep')) >= 1,
-      async play(g, ctx) { const L = runTimes(ctx, 'st:trail', 1); await ctx.scene('🐾 ตามรอย', L.flatMap(l => pages(l))); return { lines: L } } },
+      play: (g, ctx) => chase(g, ctx, 'trail1', '🐾 ตามรอย') },
     { id: 'trail2', stage: 'chase', chapter: 'ตามรอย', title: 'ขนสีเทาที่วิลโลว์ชอร์', town: 'willowshore',
-      goal: 'รอยพาไปทางวิลโลว์ชอร์ — เดินทางไปที่นั่น', hint: 'ถึงเมืองแล้วฉากจะเริ่มเอง',
+      goal: 'รอยพาไปทางวิลโลว์ชอร์ — เดินทางไปที่นั่น', hint: 'ถึงเมืองแล้วจะเริ่มเอง · หมาป่าเดินวนอยู่ ย่องผ่านหรือเตรียมทีมไว้สู้',
       when: g => num(fl(g, 'trailStep')) >= 1, done: g => num(fl(g, 'trailStep')) >= 2,
-      async play(g, ctx) { const L = runTimes(ctx, 'st:trail', 1); await ctx.scene('🐾 ตามรอย', L.flatMap(l => pages(l))); return { lines: L } } },
+      play: (g, ctx) => chase(g, ctx, 'trail2', '🐾 ตามรอย') },
     { id: 'trail3', stage: 'chase', chapter: 'ตามรอย', title: 'ปลายรอย', town: 'northgate', at: 'at:gate',
-      goal: 'ตามรอยขึ้นเหนือไปด่านเมียร์นูล ดูที่ประตูกำแพงด่าน', hint: 'เดินไปที่ประตูกำแพงด่าน (◆)',
+      goal: 'ตามรอยขึ้นเหนือไปด่านเมียร์นูล ดูที่ประตูกำแพงด่าน', hint: 'เดินไปที่ประตูกำแพงด่าน (◆) · ไปให้ถึงปลายรอยก่อนหิมะกลบ',
       when: g => num(fl(g, 'trailStep')) >= 2, done: g => num(fl(g, 'trailStep')) >= 3,
-      async play(g, ctx) { const L = runTimes(ctx, 'st:trail', 1); await ctx.scene('🐾 ปลายรอย', L.flatMap(l => pages(l, null))); return { lines: L } } },
+      play: (g, ctx) => chase(g, ctx, 'trail3', '🐾 ปลายรอย') },
     { id: 'front', stage: 'mine', chapter: 'สัตว์ทมิฬถึงแนวรบ', title: 'บนกำแพงด่าน', town: 'northgate', at: 'at:wall',
       goal: 'ไปด่านเมียร์นูล แล้วขึ้นกำแพงด่านดูแนวรบ', hint: 'ประตูกำแพงด่าน (◆) · เตรียมทีมให้พร้อมสู้',
       when: g => num(MS()?.war(g)) >= 4, done: g => num(fl(g, 'frontStep')) >= 3,
@@ -141,7 +146,8 @@
     if (s.nudge && !fl(g, 'mq_n_' + s.id)) { MS().set(g, 'mq_n_' + s.id, true); try { await ctx.scene('', [{ who: 'S', text: s.nudge }]) } catch (e) { } }
     const r = await s.play(g, ctx) || {};
     for (const n of notes(r.lines || [])) ctx.toast?.(n);
-    if (r.lost) { ctx.toast?.('ยังผ่านไปไม่ได้ — พักให้หายแล้วกลับมาที่ ◆ อีกครั้ง'); return 'lost' }
+    if (r.left) { ctx.toast?.(s.at ? 'รอยยังอยู่ · กลับมาตามต่อได้ที่ ◆' : 'รอยยังอยู่ · ออกจากเมืองแล้วเข้ามาใหม่เพื่อตามต่อ'); return 'left' }
+    if (r.lost) { ctx.toast?.(s.at || s.town === 'any' ? 'ยังผ่านไปไม่ได้ — พักให้หายแล้วกลับมาที่ ◆ อีกครั้ง' : 'ยังผ่านไปไม่ได้ — พักให้หาย ออกจากเมืองแล้วเข้ามาใหม่เพื่อลองอีกครั้ง'); return 'lost' }
     /* v98.1421 · the seal on the quest card (js/story-quests.js stampDone · plays quest-done) — the quest card lives on the top page */
     let S = null; try { S = root.Story?.stampDone ? root.Story : root.top?.Story } catch (e) { }
     if (S?.stampDone) { try { await S.stampDone(card) } catch (e) { } } else { try { root.Sfx?.play?.('quest-done') } catch (e) { } }

@@ -1008,11 +1008,13 @@
     const MQ = window.MainQuests, g = WS.game(); if (!MQ || !step || !g) return null;
     const run = key => window.StoryCast ? StoryCast.run(g, id, key, S, { passTime, healParty }) : { lines: [] };
     const here = tile(S.pos.c, S.pos.r);
-    const r = await atDialogue({ town: id, service: MQ_SVC[step.id] || '' }, () => MQ.play(g, step, {
+    const ctx = {
+      passTime, area: o => areaExplore({ ...o, ctx }),   /* v98.1777 · js/chase-walks.js */
       S, run, toast, collar: () => run('st:collar'), collarTalk: () => collarScene(), finale: () => finaleScene(),
       scene: (title, pages) => pages?.length ? pageSeq(title, pages) : null,
       battle: (foe, dang, o = {}) => battle(foe, Math.max(.3, Math.min(1, dang)), { n: o.n, obj: o.obj ?? '', ambush: false, biome: here?.biome, scene: o.scene })   /* v98.1335 · §48.13 fixed quest fields (js/set-pieces.js ruinHut · wallFront) */
-    }));
+    };
+    const r = await atDialogue({ town: id, service: MQ_SVC[step.id] || '' }, () => MQ.play(g, step, ctx));
     storyWatch();
     if (r === 'done') { log('◆ ' + step.title); toast('◆ เควสหลัก: ' + step.title + ' สำเร็จ'); storyEv('story:quest', { event: step.title, destName: townName(id) }) }
     try { const prev = window.MainStory?.stage(g)?.id; window.MainStory?.check(g); window.MilestoneScenes?.after(g, prev) } catch (e) { }
@@ -1050,7 +1052,7 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMArea = areaExplore; window.WMCross = crossroadsAt; window.WMFinale = finaleScene; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMQuest = playQuest; window.WMCross = crossroadsAt; window.WMFinale = finaleScene; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
@@ -1401,7 +1403,7 @@
       const seen = new Set(), look = (c, r) => { for (const k in cells) { const x = cells[k]; if (Math.abs(x.c - c) + Math.abs(x.r - r) <= 3) seen.add(k) } };
       let pos = { ...(o.start || entry) }, prev = null, walking = false, acting = false, done = false; look(pos.c, pos.r); if (o.lit) for (const k in cells) seen.add(k);   /* v98.1679 · o.lit = an open place, nothing hidden */
       /* v98.1682 · things that move with your steps: kind 'mark' = drawn, never entered */
-      const live = { drop(id) { for (const k in spots) if (spots[k].id === id) delete spots[k] }, put(id, c, r, x) { this.drop(id); if (!spots[KK(c, r)]) spots[KK(c, r)] = { ...x, id, kind: 'mark', c, r } } };
+      const live = { drop(id) { for (const k in spots) if (spots[k].id === id) delete spots[k] }, put(id, c, r, x) { this.drop(id); if (!spots[KK(c, r)]) spots[KK(c, r)] = { ...x, id, kind: 'mark', c, r } }, add(s) { spots[KK(s.c, s.r)] = { ...s, kind: s.kind || 'event' } } };
       const pal = PAL[o.biome] || PAL.grass;
       const box = document.createElement('div'); box.className = 'wm-area';
       box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;
