@@ -1217,7 +1217,46 @@
     intro: [], hints: []
   };
 
-  const SCENES = { denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1771 · the yard behind the guild (side quest "ตราสาย Guardian"): hold a gap while four children walk behind you (sc.passing).
+     Nobody counts kills. At the start of every round from the 2nd, one child reaches the far fence (st.passing.n); all of them there = win (st.wonBy = 'passed').
+     A goat on the children's path (the gold cells, obj defend) = lost. More goats come out of the pen while the children walk. With no goat left standing the children still finish their walk.
+     =================================================================================================== */
+  const guardYard = {
+    id: 'guardYard', name: 'ลานหลังสมาคม', R: 6, biome: 'grass', poi: 'town', obj: { type: 'defend', turns: 99, cells: [-2, -1, 0, 1, 2].map(u => ({ u, v: 4 })), leash: 4, text: 'กันช่องรั้วไว้จนเด็กเดินถึงรั้วครบ 4 คน' }, noFlee: true,
+    map: [
+      'xxxxxxxxxxxxx',
+      'xf.........fx',
+      'x...........x',
+      'x..k.....y..x',
+      'x...........x',
+      'x...........x',
+      'x+.........+x',   // v 0
+      'xffff...ffffx',   // v 1 · the gap: three cells wide
+      'x...........x',
+      'x...........x',
+      'x...........x',   // v 4 · the children's path
+      'xfffffffffffx',
+      'xxxxxxxxxxxxx'
+    ],
+    hero: { u: 0, v: 2 }, allies: [{ u: -1, v: 2 }, { u: 1, v: 2 }, { u: 0, v: 3 }],
+    enemies: [
+      { id: 'g1', kind: 'goat', u: -2, v: -4, hp: 1, name: 'แพะในคอก', ct: 14 },
+      { id: 'g2', kind: 'goat', u: 1, v: -4, hp: 1, name: 'แพะในคอก', ct: 18 },
+      { id: 'g3', kind: 'goat', u: 2, v: -3, hp: 1, name: 'แพะในคอก', ct: 10 }
+    ],
+    passing: { n: 4, from: 2, row: 4, u0: -5, u1: 5 },
+    waves: { kind: 'goat', first: 3, everyRounds: 1, per: 1, cap: 4, count: 2, mouths: [{ u: -4, v: -4 }] },
+    waveHint: 'ยังมีแพะอีกตัวกำลังวิ่งออกจากคอก', waveSay: 'แพะวิ่งออกจากคอกมาอีกตัว!', waveLog: 'แพะวิ่งออกจากคอก',
+    intro: [{ who: null, text: 'เชือกคอกขาด แพะทั้งฝูงหันมาพร้อมกัน เด็กสี่คนยืนตัวแข็งอยู่ข้างหลังคุณ รั้วที่ปลอดภัยอยู่อีกฝั่งของลาน' }],
+    hints: [
+      'ไม่ต้องล้มแพะให้หมด ยืนอุดช่องรั้วสามช่องไว้ เด็กจะเดินถึงรั้วรอบละหนึ่งคน',
+      'ถ้าแพะเหยียบช่องสีทองที่เด็กเดินอยู่ เด็กจะปีนรั้วหนี แล้วต้องลองใหม่',
+      'มีแพะวิ่งออกจากคอกมาเพิ่มอีกสองตัว · การ์ดป้องกันช่วยให้ยืนได้นานขึ้น'
+    ]
+  };
+
+  const SCENES = { guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1421,7 +1460,7 @@
       /* v98.1558 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
       shielded(st, tgt) { return stony(tgt) ? !wetAt(st, tgt.u, tgt.v) : !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
-      pending(st) { if (sc.shore?.all) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
+      pending(st) { if (sc.shore?.all || sc.passing) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
       /* ต้นรอบของตัวเอก (เรียกจาก flat-battle runCT) */
       onHeroTurn(st) {
         const steps = [], r = st.round = (st.round || 0) + 1, b = boss(st), rs = roots(st), hu = st.units.find(u => u.side === 'hero'), who = b || hu;
@@ -1451,6 +1490,9 @@
         if (sc.tide) { tideTurn(st, b, r, steps); if (st.outcome) return steps }
         if (sc.chain) { chainTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.touch) { touchTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.passing && r >= sc.passing.from) { const S = sc.passing, N = st.passing = st.passing || { n: 0 }; N.n++; st.log.push('เด็กถึงรั้ว ' + N.n + '/' + S.n);
+          if (N.n >= S.n) { st.outcome = 'win'; st.wonBy = 'passed'; steps.push({ type: 'say', unit: hu, text: 'เด็กถึงรั้วครบทุกคนแล้ว', big: true }); return steps }
+          steps.push({ type: 'say', unit: hu, text: 'เด็กถึงรั้วแล้ว ' + N.n + '/' + S.n, big: true }) }
         if (sc.wind) { windTurn(st, b, r, steps); if (st.outcome) return steps }
         /* คลื่นสัตว์ทมิฬ: ประกาศก่อน 1 รอบ */
         const W = sc.waves; if (W && !(W.needAnchor && !rs.length) && (!W.count || (st.waveN || 0) < W.count)) {
