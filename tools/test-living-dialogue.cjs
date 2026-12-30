@@ -60,8 +60,8 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
        vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]],
        'fernvale-elder':[[255,475,258,119],[670,218,106,11]],
        'fernvale-fisher':[[255,445,436,136],[489,189,47,28]],
-       square:[[62,501,297,132],[890,559,216,86],[527,515,187,87]],
-       home:[[160,523,129,84],[701,470,109,31],[7,271,77,83],[1088,303,68,68]]
+       square:[[0,439,206,49],[180,505,173,51]],
+       home:[[140,494,252,39],[415,479,125,37]]
      }[id];
      const sample=(t,opt)=>{
        render(ctx,t,opt);
@@ -92,11 +92,11 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         return n;
       };
       if(id==='square')return {
-        pennants:diff(60,159,215,60),awnings:diff(752,282,150,24),flowers:diff(282,368,49,61),
-        fixed:[diff(351,272,112,80),diff(36,391,188,60),diff(412,133,326,18),diff(755,313,81,37),diff(981,461,80,42),diff(609,380,65,34)]};
+        pennants:diff(8,113,224,74),awnings:diff(804,252,144,40),flowers:diff(284,343,78,76),brass:diff(925,136,78,115),
+        fixed:[diff(330,245,116,82),diff(57,362,125,49),diff(384,164,65,48),diff(382,359,73,37),diff(626,302,36,43),diff(831,326,43,15)]};
       if(id==='home')return {
-        fire:diff(461,373,57,46),curtains:diff(265,225,102,83),plant:diff(36,420,145,60),
-        fixed:[diff(442,156,93,137),diff(646,387,91,59),diff(210,399,89,37),diff(627,244,99,41),diff(866,547,65,60),diff(256,314,114,37)]};
+        fire:diff(679,344,80,85),curtains:diff(232,211,156,115),plant:diff(0,304,108,92),flame:diff(1063,345,36,64),
+        fixed:[diff(689,96,95,101),diff(326,387,104,57),diff(291,301,10,18),diff(960,174,165,53),diff(240,568,89,48),diff(849,259,46,37)]};
       if(id==='fernvale-elder')return {
         canopy:diff(97,12,337,82),flowers:diff(875,302,83,54),shrub:diff(1078,157,77,93),
         fixed:[diff(594,314,148,32),diff(811,188,74,64),diff(1021,228,39,109),diff(316,269,47,133),diff(574,399,191,39),diff(651,290,52,11)]};
