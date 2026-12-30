@@ -219,6 +219,46 @@ function Garden(scene,img,background){
    const gust=.60+.24*sin(.95*u-.36)+.16*cos(1.67*u-.57);
    return gust*(.86*sin(2.06*u-.82)+.3*sin(3.88*u+.2))+.23*sin(.79*u+.26)
  }
+ // Each receiver is an empty alpha buffer clipped to one physical surface.
+ // Unite the branch silhouettes before applying opacity so overlaps never darken twice.
+ const shadows=new Map();
+ for(const plane of layers){
+   if(!plane.cast)continue;
+   const c=document.createElement('canvas');
+   c.width=plane.w;c.height=plane.h;
+   const branches=plane.cast.map(b=>{
+     const leaf=layers.find(a=>a.group==='leaves'&&a.phase===b.source);
+     if(!leaf||!img[b.asset])throw Error('Incomplete leaf projection');
+     return {b,leaf};
+   });
+   shadows.set(plane,{g:c.getContext('2d'),branches});
+ }
+ function swing(a,t){
+   const phase=3.8*a.phase+a.x*.021;
+   return a.amp*(.89*breeze(t-.19,a.x)+.25*sin(2.94*t+phase)+.12*sin(t*4.7+phase))*(a.flip?-1:1);
+ }
+ function castShadow(ctx,plane,t){
+   const {g,branches}=shadows.get(plane);
+   g.clearRect(0,0,plane.w,plane.h);
+   for(const {b,leaf} of branches){
+     const wind=swing(leaf,t)*rad;
+     g.save();
+     g.translate(b.x,b.y);
+     // Foreshorten the rotation as well as the silhouette on horizontal ground.
+     g.scale(b.flip?-b.w:b.w,b.h);
+     g.rotate((b.flip?-1:1)*(b.tilt*rad+wind));
+     g.drawImage(img[b.asset],-.02,-.04,1,1);
+     g.restore();
+   }
+   g.save();
+   g.globalCompositeOperation='destination-in';
+   g.drawImage(img[plane.asset],0,0,plane.w,plane.h);
+   g.restore();
+   ctx.save();
+   ctx.globalAlpha=plane.alpha;
+   ctx.drawImage(g.canvas,plane.x,plane.y,plane.w,plane.h);
+   ctx.restore();
+ }
  function draw(ctx,t,options={}){
   const {solo,hidden,baseOnly}=options;
   const scale=ctx.canvas.width/width;
@@ -305,6 +345,7 @@ function Garden(scene,img,background){
     g.addColorStop(0,'#fffbe2');g.addColorStop(.39,'#fff7cd');g.addColorStop(1,'rgba(255,251,221,0)');
     ctx.fillStyle=g;ctx.fillRect(-3,-3,6,6);ctx.restore();continue
    }
+   if(a.cast){castShadow(ctx,a,t);continue}
    if(group==='sun'){
      let k=a.link||Number(a.asset.slice(-1));
      let n=breeze(t,95+110*k),m=sin(t*1.85+k*2);
@@ -333,7 +374,7 @@ function Garden(scene,img,background){
      angle+=amp*(.91*breeze(t-.16,x)+.19*sin(t*2.78+phase)+.1*cos(t*3.15+phase))*(flip?-1:1)
    }
    if(group==='leaves'){
-     angle+=amp*(.89*breeze(t-.19,x)+.25*sin(2.94*t+phase)+.12*sin(t*4.7+phase))*(flip?-1:1);
+     angle+=swing(a,t);
    }
    if(group==='ivy'){
      const lag=h*.0018;
