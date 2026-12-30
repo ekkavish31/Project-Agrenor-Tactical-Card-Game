@@ -120,6 +120,7 @@
   const timbersLeft = g => fl(g, 'map') === 'guild' ? 2 : 4;
   /* a stretch of Ivy's trail: three signs, one is right; a wrong one costs time and you come back to the same spot */
   async function stretch(g, ctx, title, text, options, right) {
+    if (ctx.area && root.TrackWalks?.has(title)) { if (!await root.TrackWalks.play(title, { ctx, text, options, right })) return false; await ctx.scene('', [tell(right.text)]); return true }   /* v98.1778 · walked, not picked (js/track-walks.js) · the list below is the fallback */
     for (;;) { const v = await ctx.choose(title, text, options); if (v == null) return false; if (v === right.id) { await ctx.scene('', [tell(right.text)]); return true }
       const o = options.find(x => x.value === v); ctx.passTime(3); await ctx.scene('', [tell(o.miss)]) }
   }

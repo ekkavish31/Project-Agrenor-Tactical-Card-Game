@@ -28,6 +28,7 @@ async function map(b, B, er) {
 }
 async function walk(b, B, er, id, tin) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => er.push(e.message.slice(0, 160)));
+  await p.addInitScript(() => Object.defineProperty(window, 'TrackWalks', { get: () => null, set() { } }));   /* the fallback list of js/side-quests.js stretch is asked in the talk scene */
   await p.addInitScript(() => { try { localStorage.setItem('fernvale-view-v1', '3d') } catch (e) { } });   /* the real 3D town, also for an automated browser */
   await p.goto(B + 'world-map.html'); await p.waitForFunction(() => window.WorldMap && window.Settlements, null, { timeout: 40000 }); await ready(p); await p.evaluate(() => WorldState.commit());   /* the prologue is over */
   await p.goto(B + 'index.html?skipTitle=1', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => { try { return !!s.village } catch (e) { return false } }, null, { timeout: 40000 });   /* the game page's own save: no opening scenes over the test */
