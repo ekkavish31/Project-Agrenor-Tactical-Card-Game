@@ -1256,7 +1256,66 @@
     ]
   };
 
-  const SCENES = { guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1775 · side quest "ค่าหัวผู้หนีทัพ" (js/side-quests.js · Bram, part 2): talk a man round while the others hold the door (sc.sway)
+     Edwin stands in the last stall. Whoever of the team stands on a gold cell at the start of a round talks to him: Bram counts 2, anyone else 1 (one voice at a time), and cannot strike that round. `need` reached = he lays the sword down = win (st.wonBy = 'calm').
+     A hunter on a gold cell takes him = lost. Nobody counts kills. Barn reached first = the team already holds the door; reached last = the hunters are close and the team stands outside.
+     =================================================================================================== */
+  const BARN = [
+    'xxxxxxxxxxxxx',
+    'xyyyxxxxxyyyx',   // v -5 · Edwin at (0,-5)
+    'xyyff...ffyyx',   // v -4 · the gold cells
+    'x..ff...ff..x',
+    'x..fff..ff..x',   // v -2 · the stall's door: two cells wide
+    'x...........x',
+    'x.k.......r.x',   // v 0
+    'x...........x',
+    'x..y.....y..x',
+    'x...........x',
+    'xk.........kx',
+    'xxxx.....xxxx',   // v 5 · the barn's door
+    'xxxxxxxxxxxxx'
+  ];
+  const SWAY = { at: { u: 0, v: -5 }, name: 'เอ็ดวิน', pic: 'assets/enemies/soldier.webp', best: 'bram', bestN: 2, lines: [
+    ['bram', 'วางลงก่อน เดี๋ยวบาดมือตัวเอง', 'เอ็ดวิน: อย่าเข้ามา ข้าไม่กลับไป!'], ['bram', 'ข้าไม่ได้มาพาเจ้ากลับ ข้ามายืนตรงนี้เฉยๆ', 'เอ็ดวิน: ... บรัม?'], ['bram', 'หันมามองข้า ไม่ต้องมองพวกนั้น', 'เอ็ดวิน: มือข้าสั่น ข้าวางไม่ลง']] };
+  const barnBase = { R: 6, biome: 'grass', poi: 'town', noFlee: true, map: BARN,
+    waveHint: 'ได้ยินเสียงม้าอีกตัวข้างนอก', waveSay: 'คนของนักล่าค่าหัวตามมาอีกคน!', waveLog: 'คนของนักล่าค่าหัวเข้ามาทางประตูโรงนา' };
+  const barnHints = w => [w, 'บรัมจะเดินไปคุยเอง ช่องสีทองคือที่ยืนคุย คนที่คุยอยู่โจมตีไม่ได้ในรอบนั้น', 'ถ้านักล่าค่าหัวเหยียบช่องสีทอง เขาจะลากเอ็ดวินไป แล้วต้องลองใหม่ · ยืนอุดช่องคอกสองช่องไว้'];
+  const barnEarly = { ...barnBase, id: 'barnEarly', name: 'โรงนาร้าง · มาถึงก่อน',
+    obj: { type: 'defend', turns: 99, cells: [0, -1, 1].map(u => ({ u, v: -4 })), leash: 3, text: 'กันช่องคอกไว้จนบรัมพูดให้เอ็ดวินวางดาบ' },
+    hero: { u: 0, v: -2 }, allies: [{ u: 1, v: -2 }, { u: 0, v: -3 }, { u: 1, v: -3 }], at: { bram: { u: 0, v: -4 } },
+    enemies: [{ id: 'hunter', kind: 'bandit', u: 0, v: 4, hp: 1.3, name: 'นักล่าค่าหัว', ct: 10 }, { id: 'man1', kind: 'bandit', u: -2, v: 5, hp: .8, name: 'คนของนักล่าค่าหัว', ct: 4 }],
+    sway: { ...SWAY, need: 6 }, waves: { kind: 'bandit', first: 4, everyRounds: 1, per: 1, cap: 4, count: 1, mouths: [{ u: 1, v: 5 }] },
+    intro: [{ who: null, text: 'คุณมาถึงก่อน เอ็ดวินยืนหลังชนฝา ถือดาบยามด้วยมือที่สั่น ข้างนอกมีเสียงเกือกม้าใกล้เข้ามา' }],
+    hints: barnHints('ไม่ต้องล้มใคร กันช่องคอกไว้จนเอ็ดวินยอมฟัง') };
+  const barnLate = { ...barnBase, id: 'barnLate', name: 'โรงนาร้าง · มาถึงทีหลัง',
+    obj: { type: 'defend', turns: 99, cells: [0, -1, 1].map(u => ({ u, v: -4 })), leash: 5, text: 'แทรกเข้าไปกันช่องคอก แล้วให้บรัมพูดกับเอ็ดวิน' },
+    hero: { u: 0, v: -1 }, allies: [{ u: 1, v: -1 }, { u: -1, v: -1 }, { u: 2, v: -1 }], at: {},
+    enemies: [{ id: 'hunter', kind: 'bandit', u: 0, v: 3, hp: 1.3, name: 'นักล่าค่าหัว', ct: 14 }, { id: 'man1', kind: 'bandit', u: -2, v: 2, hp: .8, name: 'คนของนักล่าค่าหัว', ct: 8 }, { id: 'man2', kind: 'bandit', u: 3, v: 3, hp: .8, name: 'คนของนักล่าค่าหัว', ct: 6 }],
+    sway: { ...SWAY, need: 8 },
+    intro: [{ who: null, text: 'ม้าของนักล่าค่าหัวผูกอยู่หน้าประตูแล้ว คุณวิ่งแทรกเข้าไปยืนระหว่างเขากับคอกในสุด เอ็ดวินยกดาบยามขึ้นใส่ทุกคนพร้อมกัน' }],
+    hints: barnHints('พวกเขามากันครบแล้ว อุดช่องคอกให้ทัน แล้วซื้อเวลาให้บรัมพูด') };
+  /* v98.1775 · "เวรยามคืนหนึ่ง" (Guardian, part 2): the third watch. Stayed at the post = the pack is met at the gap of the fence; went to listen at the mine = the wolves are already among the tents */
+  const watchFence = { id: 'watchFence', name: 'รั้วค่ายคนงาน · ยามสาม', R: 6, biome: 'hills', noFlee: true,
+    obj: { type: 'defend', turns: 6, cells: [-1, 0, 1].map(u => ({ u, v: 4 })), leash: 4, text: 'กันช่องรั้วไว้ 6 รอบ อย่าให้หมาป่าถึงหน้าเต็นท์' },
+    map: ['xxxxxxxxxxxxx', 'x...........x', 'x..a.....e..x', 'x...........x', 'x.....+.....x', 'x...........x', 'x...........x', 'xffff...ffffx', 'x...........x', 'x...........x', 'xt.........tx', 'xxtx.....xtxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 2 }, allies: [{ u: -1, v: 2 }, { u: 1, v: 2 }, { u: 0, v: 3 }],
+    enemies: [{ id: 'w1', kind: 'wolf', u: -2, v: -4, ct: 10 }, { id: 'w2', kind: 'wolf', u: 0, v: -5, ct: 14 }, { id: 'w3', kind: 'wolf', u: 2, v: -4, ct: 6 }],
+    waves: { kind: 'wolf', first: 3, everyRounds: 2, per: 1, cap: 4, count: 2, mouths: [{ u: 0, v: -5 }] },
+    waveHint: 'มีเสียงหอนตอบมาจากเชิงเขา', waveSay: 'หมาป่ามาเพิ่มอีกตัว!', waveLog: 'หมาป่าลงมาจากเชิงเขา',
+    intro: [{ who: null, text: 'ทั้งฝูงมาพร้อมกัน แต่คุณยืนอยู่ที่ช่องรั้วก่อนแล้ว ข้างหลังมีเต็นท์เรียงกัน และไม่มีใครตื่น' }],
+    hints: ['ยืนอุดช่องรั้วสามช่องไว้ ครบ 6 รอบฟ้าจะสว่าง', 'ถ้าหมาป่าเหยียบช่องสีทองหน้าเต็นท์ จะต้องเริ่มยามสามใหม่', 'ล้มทั้งฝูงก่อนครบเวลาก็ผ่าน'] };
+  const watchCamp = { id: 'watchCamp', name: 'กลางค่ายคนงาน · ยามสาม', R: 6, biome: 'hills', noFlee: true,
+    obj: { type: 'survive', turns: 5, text: 'ยืนหยัดกลางค่าย 5 รอบ จนคนงานจุดคบครบ' },
+    map: ['xxxxxxxxxxxxx', 'xff.......ffx', 'x...........x', 'x..t.....t..x', 'x...........x', 'x....t.t....x', 'x....t.t....x', 'x...........x', 'x...........x', 'x..t.....t..x', 'x...........x', 'xff.......ffx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 1 }, allies: [{ u: 0, v: -1 }, { u: 1, v: 1 }, { u: -1, v: 1 }],
+    enemies: [{ id: 'w1', kind: 'wolf', u: -4, v: -4, ct: 4 }, { id: 'w2', kind: 'wolf', u: 4, v: -4, ct: 8 }, { id: 'w3', kind: 'wolf', u: -4, v: 4, ct: 0 }, { id: 'w4', kind: 'wolf', u: 4, v: 4, ct: 2 }],
+    waves: { kind: 'wolf', first: 4, everyRounds: 2, per: 1, cap: 4, count: 1, mouths: [{ u: 0, v: -4 }] },
+    waveHint: 'มีเสียงหอนตอบมาจากเชิงเขา', waveSay: 'หมาป่ามาเพิ่มอีกตัว!', waveLog: 'หมาป่าลอดรั้วเข้ามา',
+    intro: [{ who: null, text: 'คุณวิ่งกลับมาถึงกลางค่าย หมาป่าเข้ามาทั้งสี่มุมแล้ว คนงานคนหนึ่งโผล่หัวออกจากเต็นท์แล้วรีบมุดกลับ' }],
+    hints: ['อย่าให้โดนล้อม หันหลังชนเต็นท์ไว้ หมาป่าจะเข้าได้น้อยทาง', 'ครบ 5 รอบคนงานจะจุดคบล้อมค่ายเสร็จ แล้วหมาป่าจะหนี', 'ล้มทั้งฝูงก่อนครบเวลาก็ผ่าน'] };
+
+  const SCENES = { barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1401,6 +1460,16 @@
       for (let i = 0; i < S.per; i++) { const m = S.mouths[N.at++ % S.mouths.length], p = room > 0 && nearestFree(st, m), nu = p && api.mk(S.kind, p, { fromWave: r }); if (!nu) continue; st.units.push(nu); room--; st.log.push('ปลิงปีนโซ่ขึ้นมา'); steps.push({ type: 'spawn', unit: nu, text: 'ปลิงปีนโซ่ขึ้นมา!' }) }
     }
     /* v98.1641 · things to touch (sc.touch) */
+    /* v98.1775 · someone to talk round (sc.sway): one voice a round, whoever of the best is there speaks first */
+    const swayOf = st => st.sway = st.sway || { n: 0, by: [], said: 0 };
+    const onGold = (st, u) => (st.obj?.cells || []).some(c => c.u === u.u && c.v === u.v);
+    function swayTurn(st, r, steps) {
+      const S = sc.sway, N = swayOf(st), on = st.units.filter(u => u.side === 'hero' && api.alive(u) && onGold(st, u)), who = on.find(u => u.key === S.best) || on.find(u => u.id !== 'hero') || on[0]; N.by = who ? [who.id] : [];
+      if (r < 2) return; if (!who) { steps.push({ type: 'say', unit: st.units.find(u => u.side === 'hero'), text: 'ยังไม่มีใครยืนคุยกับ' + S.name }); return }
+      const best = who.key === S.best; N.n = Math.min(S.need, N.n + (best ? S.bestN : 1)); st.log.push(who.name + ' พูดกับ' + S.name + ' ' + N.n + '/' + S.need);
+      if (N.n >= S.need) { st.outcome = 'win'; st.wonBy = 'calm'; steps.push({ type: 'say', unit: who, text: S.name + 'วางดาบลงกับพื้น', big: true }); return }
+      const L = S.lines[N.said % S.lines.length]; N.said++; steps.push({ type: 'say', unit: who, text: (best ? L[1] : 'ฟังบรัมหน่อย เขามาหาเจ้านะ') + ' · ' + L[2] + ' ' + N.n + '/' + S.need, big: true });
+    }
     const touchOf = st => st.touch = st.touch || { awake: false, still: 0, done: null };
     const answer = (st, id) => { touchOf(st).done = id; st.outcome = 'win'; st.wonBy = id };
     function touchTurn(st, r, steps) {
@@ -1448,10 +1517,12 @@
       /* the tide: which cells are under water now · fire does not burn in it (js/flat-battle.js kind · combatBlock · skillBlock · itemBlock) */
       wet: (st, u, v) => wetAt(st, u, v),
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
-      busy: (st, u) => !!(sc.chain && u && st.chain?.by.includes(u.id) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
+      busy: (st, u) => !!(sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && st.sway?.by.includes(u.id) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
+      /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
+      seek: (st, u) => sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
       /* stepping on the thing that takes you away answers at once (js/flat-battle.js move) */
       onStep(st, u) { const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
-      fireBlock(st, rule, from, to) { if (to && sc.chain && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
+      fireBlock(st, rule, from, to) { if (to && sc.sway && this.busy(st, from)) return 'กำลังพูดกับ' + sc.sway.name + 'อยู่ รอบนี้โจมตีไม่ได้'; if (to && sc.chain && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
         if (stony(tgt)) { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
         if (!tgt.boss || tgt.side !== 'monster' || !sc.rootShield) return d; const n = roots(st).length; if (!n) return d;
@@ -1460,7 +1531,7 @@
       /* v98.1558 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
       shielded(st, tgt) { return stony(tgt) ? !wetAt(st, tgt.u, tgt.v) : !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
-      pending(st) { if (sc.shore?.all || sc.passing) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
+      pending(st) { if (sc.shore?.all || sc.passing || sc.sway) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
       /* ต้นรอบของตัวเอก (เรียกจาก flat-battle runCT) */
       onHeroTurn(st) {
         const steps = [], r = st.round = (st.round || 0) + 1, b = boss(st), rs = roots(st), hu = st.units.find(u => u.side === 'hero'), who = b || hu;
@@ -1490,6 +1561,7 @@
         if (sc.tide) { tideTurn(st, b, r, steps); if (st.outcome) return steps }
         if (sc.chain) { chainTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.touch) { touchTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.sway) { swayTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.passing && r >= sc.passing.from) { const S = sc.passing, N = st.passing = st.passing || { n: 0 }; N.n++; st.log.push('เด็กถึงรั้ว ' + N.n + '/' + S.n);
           if (N.n >= S.n) { st.outcome = 'win'; st.wonBy = 'passed'; steps.push({ type: 'say', unit: hu, text: 'เด็กถึงรั้วครบทุกคนแล้ว', big: true }); return steps }
           steps.push({ type: 'say', unit: hu, text: 'เด็กถึงรั้วแล้ว ' + N.n + '/' + S.n, big: true }) }
@@ -1526,7 +1598,7 @@
     if (sc.chain) for (const p of [...sc.chain.winches, ...(sc.chain.pin ? [sc.chain.pin] : []), ...sc.chain.mouths]) if (!vis.has(key(p.u, p.v))) err.push('chain spot unreachable ' + p.u + ',' + p.v);
     if (sc.wind) for (const f of sc.wind.fires) { if (!vis.has(key(f.u, f.v))) err.push('fire spot unreachable ' + f.u + ',' + f.v); if (walk(sc, f.at.u, f.at.v) || Math.abs(f.at.u - f.u) + Math.abs(f.at.v - f.v) !== 1) err.push('brazier ' + f.id + ' must be a wall cell beside its spot') }
     const boss = sc.enemies.find(e => e.boss);
-    if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
+    if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'survive') { if (!(sc.obj.turns > 0)) err.push('survive needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
     return err;
   }
   /* ---------- v98.596 · แก้แผนที่ฉากตายตัวด้วย Editor (✏ ฉากตายตัว ในแท็บ ⚔ สนามต่อสู้) ----------
