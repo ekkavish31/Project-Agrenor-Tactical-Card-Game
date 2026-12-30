@@ -123,7 +123,7 @@ function ctx(g, picks, o = {}) {
   const CARTS = require(J('cart-yard.js')).CARTS.map(k => k.name);   /* v98.1679 · asked in js/cart-yard.js */
   { const T = [...new Set([...txt.matchAll(/(?:ctx\.choose\(|stretch\(g, ctx, )'([^']+)'/g)].map(m => m[1]))]; ok(T.length > 30 && T.every(t => Q.ASK[t]) && Object.keys(Q.ASK).every(t => T.includes(t) || CARTS.includes(t)) && CARTS.every(t => Q.ASK[t]), 'every choice is asked aloud: ' + T.filter(t => !Q.ASK[t]));
     let got; const g = game(); await Q.play(g, { play: (g2, c) => c.choose('โซ่ข้ามแม่น้ำ', 'เล่า', [{ label: 'ก', value: 1 }]) }, { choose: async (...x) => { got = x; return 1 } }); ok(got[1] === Q.ASK['โซ่ข้ามแม่น้ำ'] && got[3].who === 'sib' && got[3].lines[0].text === 'เล่า' && got[3].lines[0].who === null, 'told first, then the sibling asks') }
-  /* ---------- v98.1771 · the team's paths, part 1: Bram and the Guardian seal ---------- */
+  /* ---------- v98.1772 · the team's paths, part 1: Bram and the Guardian seal ---------- */
   { const P = global.Progression = require(J('progression.js')), TW = require(J('town-walk-maps.js')), L = 'lakenhold', ids = g => Q.steps(g).map(s => s.id), at = g => Q.inTown(g, L).filter(s => /^bram/.test(s.id)), withBram = g => { g.village.party = [{ key: 'sib' }, { key: 'bram' }] };
     ok(!ids(game()).some(x => /^bram/.test(x)), 'nothing without Bram in the team');
     const run = async (name) => { const r = await runF({}, {}, name, withBram); r.c.S.hour = 9; await r.step('bram0'); ok(at(r.g).length === 4 && Q.trackers(r.g).filter(t => t.group === 'team' && t.groupName === 'เส้นทางของทีม' && t.saga === 'บรัม').length === 4, 'three people and the store room'); return r };

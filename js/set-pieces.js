@@ -1218,7 +1218,7 @@
   };
 
   /* ===================================================================================================
-     v98.1771 · the yard behind the guild (side quest "ตราสาย Guardian"): hold a gap while four children walk behind you (sc.passing).
+     v98.1772 · the yard behind the guild (side quest "ตราสาย Guardian"): hold a gap while four children walk behind you (sc.passing).
      Nobody counts kills. At the start of every round from the 2nd, one child reaches the far fence (st.passing.n); all of them there = win (st.wonBy = 'passed').
      A goat on the children's path (the gold cells, obj defend) = lost. More goats come out of the pen while the children walk. With no goat left standing the children still finish their walk.
      =================================================================================================== */

@@ -794,7 +794,7 @@
           tell('"สมาคมจ้างให้วาดเฉพาะของที่ขายได้ แผ่นนี้วาดเพราะอยากวาด ยกให้คนที่ขึ้นบันไดทั้งที่ไม่มีใครจ้าง"'),
           ...(met ? [say('hero', 'ลายมือนี้… กระดาษใต้ก้อนหินที่ค่ายแรก ช่างสำรวจของเรนัลด์'), say('sib', 'แปดวันในเพิงนั้น เขายังกอดม้วนแผนที่ไว้ไม่ให้ยับ เข้าใจแล้วว่าทำไม')] : [say('sib', 'ไม่ได้ลงชื่อไว้ มีแค่คำว่า ช่างสำรวจ'), say('hero', 'ถ้าเจอตัว จะได้บอกว่ามีคนอ่านจนจบ')])]);
         set(g, 'towers', 1); ctx.S.gold += GOLD.towers; ctx.reveal?.(TOWERS, 6); ctx.toast(`ได้แผนที่ที่วาดเล่น · หมอกรอบหอทั้งห้าเปิดแล้ว · +${GOLD.towers} เหรียญ`); return 'done' } })),
-    /* ---------- v98.1771 · the team's paths, part 1 (script: "บทเต็ม: บรัมกับสาย Guardian", approved for building 30 Dec 2026) ----------
+    /* ---------- v98.1772 · the team's paths, part 1 (script: "บทเต็ม: บรัมกับสาย Guardian", approved for building 30 Dec 2026) ----------
        Bram · "เวรสุดท้าย": sq_bram1 0 → 1 (he hides from the gate) → 2 (the evening on the steps) → 3 (over). sq_bramPage: 'have' → 'given' | 'kept' (a kept page can still be handed over later).
        sq_bramCoat (his old uniform) and sq_bramCandle (the candle seller who was outside) wait for parts 3 and 4. */
     { id: 'bram0', quest: 'เวรสุดท้าย', person: 'ยามเวรเช้า', town: 'lakenhold', offer: true, walk: true, on: g => at(g, 'free') && !at(g, 'climax') && !fl(g, 'bram1') && travels(g, 'bram'),
@@ -993,7 +993,7 @@
     return ctx.area({ title: 'ป้อมหิมะเก่า', sub: 'บนเขาทางตะวันออกเฉียงใต้ของด่านเมียร์นูล', biome: 'snow', seed: 7120, dang: .75, foes: ['snowKobold', 'frostWolf'], map: FORT, spots, start: fl(g, 'fortYard') ? { c: 8, r: 4 } : fl(g, 'fortWall') ? { c: 7, r: 4 } : null });
   }
 
-  /* v98.1771 · the guards' store room in Chorasa: two things to pick up, in any order */
+  /* v98.1772 · the guards' store room in Chorasa: two things to pick up, in any order */
   const GUARD_ROOM = ['#############', '#############', '####.....####', '####.###.####', '.........####', '####.###.####', '####.....####', '#############', '#############'];
   function guardRoom(g, ctx) {
     const spots = [], both = () => fl(g, 'bramCoat') && fl(g, 'bramPage') ? 'finish:done' : 'gone';

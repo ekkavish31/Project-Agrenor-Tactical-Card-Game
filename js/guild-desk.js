@@ -91,7 +91,7 @@
       <p><button onclick="window.Story?.play?.('guildFirst')">🔁 ฟังคำอธิบายเรื่องสมุดผนึกอีกครั้ง</button></p>`;
     if (typeof villageDialog === 'function') villageDialog('เคาน์เตอร์ทะเบียน', html);
   }
-  /* v98.1771 · a trial for the seal of a line (js/side-quests.js steps with `desk`): the world map plays it, like a villager's side quest (js/story-quests.js talked) */
+  /* v98.1772 · a trial for the seal of a line (js/side-quests.js steps with `desk`): the world map plays it, like a villager's side quest (js/story-quests.js talked) */
   const trial = () => { try { return root.SideQuests?.desk?.(root.WorldState?.game?.())?.[0] || null } catch (e) { return null } };
   function startTrial() { const q = trial(), WS = root.WorldState; if (!q) return; WS.game().village.sqRun = q.id; WS.commit(); setTimeout(() => { try { root.VillageTown?.resumeWorld?.() } catch (e) { } }, 300) }
   function run(id) {

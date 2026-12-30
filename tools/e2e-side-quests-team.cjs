@@ -1,4 +1,4 @@
-/* v98.1771 · node tools/e2e-side-quests-team.cjs [give|keep|seal] — part 1 of the team paths (js/side-quests.js) on the real pages.
+/* v98.1772 · node tools/e2e-side-quests-team.cjs [give|keep|seal] — part 1 of the team paths (js/side-quests.js) on the real pages.
    give / keep = Bram's "last watch" in Chorasa on the world map page, with either ending. seal = the Guardian seal from Frida's counter in the game page: the yard lost first (nothing is lost, the step stays), then won.
    Fights: a light page reports the result (the field itself: tools/test-set-pieces.cjs). SP=<dir> saves screenshots. */
 'use strict';

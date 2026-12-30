@@ -183,7 +183,7 @@
   /* saves from the 5-level system: a line already at Lv.5 gets the Advance card it would have learned there, and the points saved up at the old top count */
   function jobsOf(g) {
     const c = ch(g); c.jobs ||= {}; c.job ||= 'adventurer'; c.mix ||= [];
-    /* v98.1771 · c.seals = the lines whose trial was passed (JOBS[id].seal). A save from before the trials keeps Guardian if it had it open: Warrior Lv.3, or the line already walked or worn */
+    /* v98.1772 · c.seals = the lines whose trial was passed (JOBS[id].seal). A save from before the trials keeps Guardian if it had it open: Warrior Lv.3, or the line already walked or worn */
     if (!c.seals) { const f = id => Array.isArray(c.found) && c.found.some(m => MIX[m]?.lines?.includes(id)); c.seals = (c.jobs.warrior?.lv || 1) >= 3 || c.jobs.guardian || c.job === 'guardian' || c.mix.includes('guardian') || f('guardian') ? { guardian: true } : {} }
     if (c.jobRev !== 2) { c.jobRev = 2; for (const id of Object.keys(c.jobs)) { const j = c.jobs[id]; if (!JOBS[id] || !(j?.lv >= 5)) continue; teach(g, id, 5); j.jp ||= 0; for (const lv of climb(j)) teach(g, id, lv) } }
     /* v98.1681 · the mixes this save has worn at least once (js/jobs-ui.js shows the rest as ???); the one worn now always counts, so older saves keep it */

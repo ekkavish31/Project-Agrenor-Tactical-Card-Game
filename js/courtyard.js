@@ -303,9 +303,9 @@ function Garden(scene,img,background){
      alpha*=sin(f*Math.PI)**2;
      x+=a.dx*(f-.5);y+=a.dy*(f-.5);
    }
-   if(group==='hearth'){
+   if(group==='hearth'||group==='flame'){
      // Dissolve adjacent paintings in light space. The iron guard is a separate foreground cutout.
-     const frame=t*10+.18*sin(3*t),step=Math.floor(frame),f=frame-step;
+     const frame=t*(group==='flame'?6:10)+.18*sin(3*t),step=Math.floor(frame),f=frame-step;
      const mix=(a.frame-step%12+12)%12;
      if(mix>1)continue;
      ctx.save();
@@ -326,7 +326,7 @@ function Garden(scene,img,background){
      const wind=.86*breeze(u,x)+.21*sin(u*(flag?4.6:2.5)+phase);
      const swing=amp*wind*rad;
      ctx.save();ctx.translate(x,y);ctx.rotate(tilt*rad);
-     ctx.transform(flip?-1:1,0,sin(swing),cos(swing),0,0);
+     ctx.transform(flip?-1:1,Math.tan((a.slope||0)*rad)*(flip?-1:1),sin(swing),cos(swing),0,0);
      ctx.drawImage(tex[i],-px*w,-py*h,w,h);ctx.restore();continue;
    }
    if(group==='fruit'||group==='vine'){
@@ -368,7 +368,7 @@ function Garden(scene,img,background){
      angle-=amp*(.82*breeze(t*(group==='lamp'?.69:.9)-.15,x)+.24*sin(2*t+phase));
      if(group==='lamp'&&!solo){
        ctx.save();
-       ctx.translate(x-43*sin(angle*rad),y+43);
+       const drop=a.drop||43;ctx.translate(x-drop*sin(angle*rad),y+drop*Math.cos(angle*rad));
        const glow=ctx.createRadialGradient(0,0,4,0,0,60);
        glow.addColorStop(0,'rgba(255,182,68,.25)');
        glow.addColorStop(1,'rgba(255,161,55,0)');

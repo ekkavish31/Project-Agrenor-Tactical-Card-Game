@@ -1589,7 +1589,7 @@
     const wait1 = document.createElement('div'); wait1.className = 'wm-toast'; wait1.style.animation = 'none'; wait1.style.top = '62%'; wait1.style.cssText += ';display:flex;align-items:center;gap:12px;padding:8px 22px 8px 14px;border-radius:22px'; wait1.innerHTML = (window.MipLoader ? MipLoader.html({ size: '56px', width: '150px' }) : '') + '<span>กำลังเตรียมสนามรบ…</span>'; setTimeout(() => { if (fr.isConnected && !wait1.isConnected && !fr.classList.contains('on')) document.body.append(wait1) }, 1400);
     await readyP; wait1.remove(); fr.classList.add('on'); document.querySelectorAll('.wm-enc').forEach(e => setTimeout(() => e.remove(), 350));
     const res = await resP; lastRes = res;
-    /* v98.1771 · a practice fight (o.practice): nobody is hurt and no bag card is spent; a loss costs nothing and the hero stays where they are */
+    /* v98.1772 · a practice fight (o.practice): nobody is hurt and no bag card is spent; a loss costs nothing and the hero stays where they are */
     if (o.practice) { res.hp = hp0; res.used = {}; for (const r of res.party || []) { const p = S.party.find(x => x.key === r.key); if (p) r.hp = p.hp } }
     if (o.practice && res.outcome !== 'win') { try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { } fr.classList.remove('on'); await wait(380); fr.remove(); window.VictoryScreen?.fightUI?.(false); busy = false; hudSync(); save(); return res.outcome }
     try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { }

@@ -139,7 +139,7 @@ ok(Math.ceil(100 / win) >= 3 && Math.ceil(100 / win) <= 4, 'level 2 after 3–4 
   g = mk({ job: 'cleric', mix: ['mage'], jobs: lv({ cleric: 4, mage: 4 }) }); ok(P.mixFound(g, 'mixMC'), 'an older save knows the mix it is wearing'); ok(!P.wearPath(g, ['cleric', 'cleric']) && !P.wearPath(g, []), 'no doubled or empty path');
   g = mk({ job: 'cleric', mix: ['mage', 'rogue'], jobs: lv({ cleric: 4, mage: 4, rogue: 4, ranger: 3 }) }); ok(P.jobLines(g).length === 3 && P.mixOf(P.jobLines(g)) && P.wearPath(g, ['cleric', 'mage']) && !P.wearPath(g, ['cleric', 'mage', 'rogue']), 'an older save keeps its trio until it changes');
   g = mk({ jobs: lv({ warrior: 9 }) }); g.village.story = { ...(g.village.story || {}), mode: 'active' }; ok(!P.wearPath(g, ['warrior']), 'closed during the prologue') }
-/* v98.1771 · Guardian opens with the seal of its trial; a save that had it open keeps it */
+/* v98.1772 · Guardian opens with the seal of its trial; a save that had it open keeps it */
 { const mk = c => { const g = game(); P.sync(g); Object.assign(g.village.character, c); return g }, lv = n => ({ lv: n, jp: 0 });
   let g = mk({}); ok(!P.jobOpen(g, 'guardian') && /ฟรีดา/.test(P.jobWhy(g, 'guardian')) && !P.wearPath(g, ['guardian']), 'a new save has to earn the seal'); g.village.character.jobs = { warrior: lv(5) }; ok(!P.jobOpen(g, 'guardian'), 'Warrior levels no longer open it');
   ok(P.giveSeal(g, 'guardian') && !P.giveSeal(g, 'guardian') && P.jobOpen(g, 'guardian') && !P.jobWhy(g, 'guardian') && P.setJob(g, 'guardian'), 'the seal opens the line, once'); ok(P.hasSeal(JSON.parse(JSON.stringify(g)), 'guardian'), 'kept in the save');
