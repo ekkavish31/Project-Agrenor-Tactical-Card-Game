@@ -48,7 +48,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
-   if(['wheat-field','granary','vinehollow','vineyard'].includes(key)){
+   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher'].includes(key)){
     // Compare identical samples on the actual receivers. Other layers still move.
     const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
      const sheet=new Image();sheet.src=atlas;await sheet.decode();
@@ -57,7 +57,9 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
      const ctx=c.getContext('2d',{willReadFrequently:true});
      const patches={
        'wheat-field':[[679,558,252,92]],granary:[[345,445,110,45],[540,173,181,77],[885,120,199,84]],
-       vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]]
+       vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]],
+       'fernvale-elder':[[255,475,258,119],[670,218,106,11]],
+       'fernvale-fisher':[[255,445,436,136],[489,189,47,28]]
      }[id];
      const sample=(t,opt)=>{
        render(ctx,t,opt);
@@ -87,6 +89,12 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      if(id==='fernvale-elder')return {
+        canopy:diff(97,12,337,82),flowers:diff(875,302,83,54),shrub:diff(1078,157,77,93),
+        fixed:[diff(594,314,148,32),diff(811,188,74,64),diff(1021,228,39,109),diff(316,269,47,133),diff(574,399,191,39),diff(651,290,52,11)]};
+      if(id==='fernvale-fisher')return {
+        net:diff(277,214,88,98),current:diff(101,304,96,37),flowers:diff(381,265,159,58),
+        fixed:[diff(235,195,57,5),diff(247,334,39,23),diff(507,338,49,4),diff(611,166,89,70),diff(821,227,97,112),diff(663,281,45,14)]};
       if(id==='vinehollow')return {
         grapes:diff(122,400,147,112),steam:diff(712,107,61,75),flowers:diff(972,506,100,98),
         fixed:[diff(825,387,58,38),diff(527,278,38,29),diff(66,438,11,28),diff(1042,356,35,70),diff(634,466,109,26)]};

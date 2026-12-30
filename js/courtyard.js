@@ -282,6 +282,25 @@ function Garden(scene,img,background){
      x+=22*sin(.115*t+phase)+5*sin(.2*t+.3*phase);
      y+=1.25*sin(.21*t+.1*phase);
    }
+   if(group==='net'||group==='blind'||group==='towel'){
+     // Only the loose hanging piece swings. Both ties stay on the crossbar.
+     const net=group==='net',u=t-(net?.23:.11);
+     const wind=.8*breeze(u,x)+.19*sin(u*(net?2.32:3.43)+phase);
+     const fall=amp*wind*rad;
+     ctx.save();ctx.globalAlpha=alpha;
+     ctx.translate(x,y);ctx.rotate(angle*rad);
+     ctx.transform(1,0,sin(fall),cos(fall),0,0);
+     ctx.drawImage(tex[i],-px*w,-py*h,w,h);
+     ctx.restore();continue;
+   }
+   if(group==='pans'){
+     angle+=amp*(.77*breeze(.74*t-.11,x)+.27*sin(3.54*t+phase));
+   }
+   if(group==='current'){
+     const f=(t/a.period+a.phase*.381966)%1;
+     alpha*=sin(f*Math.PI)**2;
+     x+=a.dx*(f-.5);y+=a.dy*(f-.5);
+   }
    if(group==='fruit'||group==='vine'){
      // The fruit hangs from its stem. Its weight damps and delays the same gust.
      const fruit=group==='fruit',u=t-(fruit?.46:.14);
