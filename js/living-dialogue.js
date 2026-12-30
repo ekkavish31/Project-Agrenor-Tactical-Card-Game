@@ -40,9 +40,9 @@
     const file=String(src||'').split(/[?#]/)[0];
     const id=Object.keys(root.DialogueBackdrops?.IMG||{}).find(k=>root.DialogueBackdrops.IMG[k]===file);
     if(!id)return null;
-    const still=rooms[id]?dir+'fv-'+rooms[id]+'.webp':file;
-    const parts=layers[id]||[];
     const rural=root.RuralPaintings?.[id];
+    const still=rural?.hasStill?dir+id+'/still.webp':rooms[id]?dir+'fv-'+rooms[id]+'.webp':file;
+    const parts=layers[id]||[];
     const back=rural?dir+id+'/base.webp':plates[id]?dir+plates[id]+'.webp':null;
     const files=parts.map(p=>dir+p[0]+'.webp');
     const atlas=rural?dir+id+'/garden.webp':id==='red-cloth'?dir+'courtyard/garden.webp':null;
