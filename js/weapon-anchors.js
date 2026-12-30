@@ -88,16 +88,24 @@
   G('orla', 'heal:1', 'NE', 0.7044, 0.2963, 4, { layer: 'under', s: .3 });
   G('orla', 'heal:2', 'NE', 0.7347, 0.2963, 4, { layer: 'under', s: .3 });
   [[.605, .473], [.566, .466], [.615, .46], [.594, .46]].forEach((f, i) => Object.assign(DEFAULTS.luna['thrust2:' + (i + 1)].SW, { s: .36, f: [f] }));   /* v98.1721 · her rear fist */
+  /* v98.1763 · one-hand slashes from the user's own sheets (30 Dec 2026): Sigrid, front and rear · Luna, front only */
+  rows('luna', 'slash', 'SW', [[.349, .253, -15], [.349, .253, -48], [.375, .635, -117], [.354, .64, -110]]);
+  rows('sigrid', 'slash', 'SW', [[.35, .379, -15], [.348, .335, 23], [.327, .754, -119], [.319, .744, -112]]);
+  rows('sigrid', 'slash-ne', 'NE', [[.652, .333, 20], [.652, .333, 6], [.727, .658, 114], [.7146, .623, 102]], { layer: 'under' });
   /* v98.1760 · Kier's and Bram's in-between pictures: the fists lie where picture 4 has them */
-  for (const n of [5, 6, 7]) for (const [who, set] of [['kier', 'slash'], ['kier', 'slash-ne'], ['bram', 'slash2'], ['sigrid', 'slash2'], ['sigrid', 'slash2-ne']]) DEFAULTS[who][set + ':' + n] = Object.fromEntries(Object.entries(DEFAULTS[who][set + ':4']).map(([d, v]) => [d, { ...v }]));
+  for (const n of [5, 6, 7]) for (const [who, set] of [['kier', 'slash'], ['kier', 'slash-ne'], ['bram', 'slash'], ['bram', 'slash2'], ['sigrid', 'slash'], ['sigrid', 'slash-ne'], ['luna', 'slash'], ['sigrid', 'slash2'], ['sigrid', 'slash2-ne']]) DEFAULTS[who][set + ':' + n] = Object.fromEntries(Object.entries(DEFAULTS[who][set + ':4']).map(([d, v]) => [d, { ...v }]));
   /* v98.1761 · THE BLADE SWINGS ON past the end of the blow, then tips back up into picture 4 (user, 30 Dec 2026, of the male lead's front slash: "ฟันเสร็จ ดาบกระดกขึ้นนิดนึง ดูเป็นธรรมชาติ"; every other set held one angle and looked stiff).
-     [x, y, a] of pictures 5, 6, 7 · in the rear pictures the arm itself swings on, so the fist moves too · Bram's two fists lie on one shaft: only a small bounce */
+     FROM BEHIND (user, same day: "ท่า NE อาวุธควรฟันลง สุดที่แนวตรงกันกับแนวแขน แล้วกระดก"): the lowest point is in line with the forearm (picture 5), then the tip comes up; the 4th entry is picture 4, where it rests.
+     [x, y, a, second fist] of pictures 5, 6, 7 (, 4) · in the rear pictures the arm itself swings on, so the fist moves too · Bram's two fists lie on one shaft: only a small bounce */
   for (const [who, set, dir, list] of [
-    ['hero-male', 'slash-ne', 'NE', [[.767, .521, 190], [.775, .515, 172], [.784, .506, 153]]], ['hero-female', 'slash-ne', 'NE', [[.707, .492, 190], [.712, .485, 172], [.717, .476, 153]]],
-    ['kier', 'slash-ne', 'NE', [[.706, .633, 187], [.712, .629, 170], [.719, .623, 152]]], ['hero-female', 'slash', 'SW', [[.3, .692, -188], [.3, .692, -170], [.3, .692, -151]]],
-    ['kier', 'slash', 'SW', [[.4226, .7717, -166], [.4226, .7717, -146], [.4226, .7717, -122]]], ['bram', 'slash2', 'SW', [[.22, .725, -95], [.22, .725, -83], [.22, .725, -88]]], ['bram', 'slash2', 'NE', [[.825, .7375, 97], [.825, .7375, 85], [.825, .7375, 90]]],
-    ['sigrid', 'slash2', 'SW', [[.3295, .6771, -106], [.3295, .6771, -86], [.3295, .6771, -92]]], ['sigrid', 'slash2-ne', 'NE', [[.714, .6453, 99], [.714, .6453, 79], [.714, .6453, 85]]]])
-    list.forEach(([x, y, a], i) => { const D = DEFAULTS[who][set + ':' + (5 + i)], m = dir === 'NE' ? 'NW' : 'SE'; Object.assign(D[dir], { x, y, a }); if (D[m]) Object.assign(D[m], { x: 1 - x, y, a: -a }) });   // the mirrored side too, where it was already written
+    ['hero-male', 'slash-ne', 'NE', [[.767, .521, 146], [.775, .515, 132], [.784, .506, 121], [.787, .502, 117]]], ['hero-female', 'slash-ne', 'NE', [[.707, .492, 145], [.712, .485, 131], [.717, .476, 120], [.72, .47, 116]]],
+    ['kier', 'slash-ne', 'NE', [[.706, .633, 143], [.712, .629, 130], [.719, .623, 119], [.723, .619, 115]]], ['hero-female', 'slash', 'SW', [[.3, .692, -188], [.3, .692, -170], [.3, .692, -151]]],
+    ['kier', 'slash', 'SW', [[.4226, .7717, -166], [.4226, .7717, -146], [.4226, .7717, -122]]], ['bram', 'slash2', 'SW', [[.22, .725, -95], [.22, .725, -83], [.22, .725, -88]]], ['bram', 'slash2', 'NE', [[.825, .7375, 106], [.825, .7375, 95], [.825, .7375, 88], [.825, .7375, 86]]],
+    ['bram', 'slash', 'SW', [[.613, .5875, -142], [.613, .5875, -124], [.613, .5875, -112]]], ['bram', 'slash', 'NE', [[.7796, .571, 138], [.7903, .5593, 124], [.7999, .5467, 113], [.7931, .5869, 110]]],
+    ['luna', 'slash', 'SW', [[.3725, .646, -137], [.362, .64, -119], [.354, .64, -105]]],
+    ['sigrid', 'slash', 'SW', [[.319, .744, -138], [.319, .744, -120], [.319, .744, -107]]], ['sigrid', 'slash-ne', 'NE', [[.725, .644, 122], [.717, .625, 113], [.7146, .623, 105], [.7146, .623, 102]]],
+    ['sigrid', 'slash2', 'SW', [[.3295, .6771, -106], [.3295, .6771, -86], [.3295, .6771, -92]]], ['sigrid', 'slash2-ne', 'NE', [[.6989, .6612, 118, [[.6745, .7012]]], [.7058, .6548, 100, [[.6857, .6972]]], [.7111, .649, 87, [[.6948, .6929]]], [.714, .6453, 84]]]])
+    list.forEach(([x, y, a, f], i) => { const D = DEFAULTS[who][set + ':' + (i < 3 ? 5 + i : 4)], m = dir === 'NE' ? 'NW' : 'SE'; Object.assign(D[dir], { x, y, a }, f && { f }); if (D[m]) Object.assign(D[m], { x: 1 - x, y, a: -a }, f && { f: f.map(([p, q]) => [1 - p, q]) }) });   // the mirrored side too, where it was already written
   for (const poses of Object.values(DEFAULTS)) for (const [pose, dirs] of Object.entries(poses)) {
     if (!/^(slash2?|thrust2?):[1-7]$|^(bowdraw|read)$/.test(pose)) continue;
     const sw = dirs.SW || (dirs.SE && {...dirs.SE, x:1-dirs.SE.x, a:-dirs.SE.a});

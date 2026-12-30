@@ -69,11 +69,13 @@ for who, P in (('male', MALE), ('female', FEMALE)):
 # Kier, Bram and Sigrid. Bram's pictures were made with his breastplate painted in, so only the later pieces of picture 4 are laid on. Kier and Sigrid have their own bare heads
 # (v98.1761: the sheets had the brow guard painted on, taken off with picture 4's head), so they wear every piece, the first one moved with the head (px right, down per picture).
 # js/companion-wear-data.js is written by companion-wear.py: run this again after it.
-HEAD = {'kier/slash-': [(1.5, 0), (1.2, 0), (1.8, 0)], 'kier/slash-ne-': [(0, 1), (0, 1), (1, 1)], 'sigrid/slash2-': [(1.5, 8.5), (1.5, 4.8), (1.5, 1)], 'sigrid/slash2-ne-': [(5, 0), (2, 0), (0, 0)]}
+HEAD = {'kier/slash-': [(1.5, 0), (1.2, 0), (1.8, 0)], 'kier/slash-ne-': [(0, 1), (0, 1), (1, 1)], 'sigrid/slash2-': [(1.5, 8.5), (1.5, 4.8), (1.5, 1)], 'sigrid/slash2-ne-': [(5, 0), (2, 0), (0, 0)], 'bram/slash-': [(0, 0)] * 3, 'bram/slash-ne-': [(0, 0)] * 3}
+FROM = {'bram/slash-': 3, 'bram/slash-ne-': 3}   # his one-hand sheets stand as picture 3 does and have no plate painted on
+
 F = 'js/companion-wear-data.js'; lines = open(F, encoding='utf-8').read().split('\n')
-for base in ('kier/slash-', 'kier/slash-ne-', 'bram/slash2-', 'bram/slash2-ne-', 'sigrid/slash2-', 'sigrid/slash2-ne-'):
+for base in ('kier/slash-', 'kier/slash-ne-', 'bram/slash-', 'bram/slash-ne-', 'bram/slash2-', 'bram/slash2-ne-', 'sigrid/slash2-', 'sigrid/slash2-ne-'):
     P = '"assets/tactics/companion-attacks/' + base; lines = [l for l in lines if not re.match(re.escape(P) + r'[5-7]\.webp":', l)]
-    at = next(i for i, l in enumerate(lines) if l.startswith(P + '4.webp":')); row = json.loads(lines[at].rstrip(',').split(':', 1)[1]); made = []
+    at = next(i for i, l in enumerate(lines) if l.startswith(P + '4.webp":')); src = next(l for l in lines if l.startswith(f'{P}{FROM.get(base, 4)}.webp":')); row = json.loads(src.rstrip(',').split(':', 1)[1]); made = []
     for n, (dx, dy) in zip((5, 6, 7), HEAD.get(base, [(0, 0)] * 3)):
         pieces = [[*q[:3], round(q[3] + dx, 1), round(q[4] + dy, 1), *q[5:]] if q[1] == 0 else q for q in row[3] if q[1] > 0 or base in HEAD]
         made.append(f'{P}{n}.webp":' + json.dumps([row[0], round(row[1] + dx, 1), round(row[2] + dy, 1), pieces], separators=(',', ':')) + ',')

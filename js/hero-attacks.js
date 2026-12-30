@@ -11,8 +11,8 @@
       bowdraw: { srcs: [BASE + 'bowdraw.webp'] }, read: { srcs: [BASE + 'read.webp'] }
     }
   };
-  const available = { female: ['slash', 'thrust', 'slash2', 'thrust2'], kier: ['slash', 'thrust', 'slash2', 'thrust2'], bram: ['slash', 'slash2'], luna: ['thrust', 'thrust2'], mil: ['slash', 'thrust'],
-    sigrid: ['slash2'], nadia: ['thrust'], olwen: ['thrust2'], orla: ['thrust2'] };   /* v98.1720 · four pictures of their own (tools/cut-companion-attacks.py) */
+  const available = { female: ['slash', 'thrust', 'slash2', 'thrust2'], kier: ['slash', 'thrust', 'slash2', 'thrust2'], bram: ['slash', 'slash2'], luna: ['slash', 'thrust', 'thrust2'], mil: ['slash', 'thrust'],
+    sigrid: ['slash', 'slash2'], nadia: ['thrust'], olwen: ['thrust2'], orla: ['thrust2'] };   /* v98.1720 · four pictures of their own (tools/cut-companion-attacks.py) */
   for (const [char, names] of Object.entries(available)) {
     const base = char === 'female' ? 'assets/characters/hero-female/attack/' : `assets/tactics/companion-attacks/${char}/`;
     SETS[char] = Object.fromEntries(names.map(name => [name, { srcs: sequence(base, name) }]));
@@ -30,6 +30,7 @@
   /* v98.1720 · seen from behind: their own four pictures. A set without them still uses the character's own rear wind-up / strike picture */
   for (const [char, name] of Object.entries({ kier: 'slash', luna: 'thrust2', mil: 'thrust', sigrid: 'slash2', nadia: 'thrust', olwen: 'thrust2', orla: 'thrust2' }))
     Object.assign(SETS[char][name], { backSrcs: sequence(`assets/tactics/companion-attacks/${char}/`, name + '-ne'), backKey: name + '-ne' });
+  Object.assign(SETS.sigrid.slash, { backSrcs: sequence('assets/tactics/companion-attacks/sigrid/', 'slash-ne'), backKey: 'slash-ne' });   /* v98.1763 · her one-hand slash (Luna's has no rear pictures yet) */
   const castFrames = dir => ['ready', 'ready', 'release', 'release'].map(phase => bramBase + 'cast-' + phase + '-' + dir + '.webp');
   SETS.bram.read = { srcs: castFrames('sw'), backSrcs: castFrames('ne') };
   /* v98.1448 · the male lead's own REAR-VIEW (NE) attack pictures: NE plays them, NW = the same picture mirrored; each has a -grip.webp (the weapon's place, purple)
@@ -42,7 +43,7 @@
      so the fighter stood charging with the weapon in front); picture 2 then opens the strike. In every other set picture 1 leads into picture 2, as drawn. front = SW / SE, back = NE / NW. */
   const HOLD1 = {
     male: { slash2: 'both', thrust2: 'both' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
-    kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
+    kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { slash: 'both', thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
     sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
   /* v98.1760 · in-between pictures of the follow-through (5–7: the cape flies and settles, the arm crosses), played after picture 3 has landed and before picture 4.
@@ -50,11 +51,11 @@
   /* v98.1761 · TWO GROUPS, each with its own timing (user, 30 Dec 2026: "ฟัน/ทุบมือเดียว … ยกเว้น Bram กับ Sigrid ที่ฟัน/ทุบสองมือ ต้องจัดกลุ่มแยกกัน"). A fighter may be in both: put the pictures 5–7 and rear 5–7 in the folder and the name in `who`.
      after / ms = how long picture 3 stays after the blow, then pictures 5, 6, 7 · follow = the body goes on into the blow and comes back (js/town-battle.js poseTarget): from when, how long, px, radians · still = sides whose pictures do that already */
   const GROUPS = {
-    slash: { hands: 1, who: ['male', 'female', 'kier'], after: 65, ms: [50, 60, 75], follow: { after: 40, ms: 330, px: 5, rot: .07 }, still: ['male:front'] },
+    slash: { hands: 1, who: ['male', 'female', 'kier', 'bram', 'sigrid', 'luna'], after: 65, ms: [50, 60, 75], follow: { after: 40, ms: 330, px: 5, rot: .07 }, still: ['male:front'] },
     slash2: { hands: 2, who: ['bram', 'sigrid'], after: 65, ms: [60, 70, 85], follow: { after: 40, ms: 380, px: 6, rot: .085 }, still: [] }
   };
   const dirOf = who => who === 'male' ? BASE : who === 'female' ? heroine : `assets/tactics/companion-attacks/${who}/`;
-  for (const [name, G] of Object.entries(GROUPS)) for (const who of G.who) Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${dirOf(who)}${name}-${i}.webp`), backMid: [5, 6, 7].map(i => `${dirOf(who)}${name}-ne-${i}.webp`) });
+  for (const [name, G] of Object.entries(GROUPS)) for (const who of G.who) Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${dirOf(who)}${name}-${i}.webp`), ...(SETS[who][name].backSrcs && { backMid: [5, 6, 7].map(i => `${dirOf(who)}${name}-ne-${i}.webp`) }) });
   const groupOf = name => GROUPS[name.replace(/-ne$/, '')] || GROUPS.slash;
   function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (!set?.mid) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
   const midFiles = () => Object.values(SETS).flatMap(sets => Object.values(sets).flatMap(s => [...(s.mid || []), ...(s.backMid || [])]));

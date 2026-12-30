@@ -2196,12 +2196,16 @@
      falls over somebody else's boots — they are one frame old, which cannot be seen. Side canvases (tint, status mask, ghost) get no shadow: it is not part of the body.
      No sun at night and down a mine: contact spots only. On stepped ground the thrown shadow stays on the fighter's own level (FieldShadowClip, js/field-host.js). */
   const SUN = NIGHT || SCENE?.night || Q.get('poi') === 'mine' || /^hungerPit/.test(SCENE?.id || '') ? 0 : 1;
-  /* v98.1761 · THE SHADOW GOES WITH THE FEET (user, 30 Dec 2026: "ท่า NE … เท้าดูลอยจากพื้น"): a lunge away from the camera moves the body UP the screen and the lean turns the feet about the middle; the shadow only followed sideways,
-     so the figure left it behind and hung in the air. Only a real hop (pm.hop) parts them. */
-  const groundY = (p, pm) => p.y + (pm.dy || 0) - (pm.hop || 0), groundRot = (pm, k) => (pm.rot || 0) * k;
+  /* v98.1761 · THE SHADOW GOES WITH THE FEET (user, 30 Dec 2026: "ท่า NE … เท้าดูลอยจากพื้น"): a lunge away from the camera moves the body UP the screen; the shadow only followed sideways, so the figure left it behind and hung in the air.
+     Only a real hop (pm.hop) parts them. */
+  const groundY = (p, pm) => p.y + (pm.dy || 0) - (pm.hop || 0);
+  /* THE LEAN KEEPS THE SOLES DOWN (user, same day: "NE ขาหน้ามันลอยทุกคนเลย"): turning the whole picture about the middle of the feet tipped one boot up off the ground (the front one in every wind-up, the rear one in every blow). The body now
+     leans over feet that stay where they are: each row slides sideways by its height. A fall still turns. */
+  const lean = (g, u, a) => { if (!a) return; if (u.hp <= 0) g.rotate(a); else g.transform(1, 0, -Math.tan(a), 1, 0, 0) };
   function shadow(g, p, r, pic) {
     if (!window.UnitGround) return oval(g, p, r);
     if (!barQ || g !== barQ.g || !barU) return;
+    if (pic?.stride && pic.img && LIVE()?.bird() > .5 !== true) { UnitGround.spots(g, { x: p.x, y: p.y, a: g.globalAlpha, ...pic }); pic.spotted = true }
     const T = g.getTransform(); if (LIVE()) { const o = kbOff(barU, now()); barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: o.x, oy: o.y }; return }
     barU._gs = { p, r, s: pic?.img ? { x: p.x, y: p.y, a: g.globalAlpha, sun: SUN, ...pic } : null, a: g.globalAlpha, ox: T.e / T.a - barQ.e, oy: T.f / T.d - barQ.f } }
   /* free camera: people farther away are smaller · everything drawn for one fighter is scaled about the point where the fighter stands */
@@ -2351,10 +2355,12 @@
       if (name === 'windup') { const k = ease(e / 260); return Object.assign(m, { dx: -fs * 2 * k, dy: up * .6 * k, rot: -fs * .025 * k, wpn: -fs * 75 * k }) }
       const k = ease(e / 60), d = 1 - ease((e - 90) / 260); return Object.assign(m, { dx: -fs * 3.5 * k * d, dy: up * 1.2 * k * d, rot: -fs * .035 * k * d, wpn: fs * (-75 + 170 * k) * d });
     }
+    /* v98.1761 · AWAY FROM THE CAMERA the slide of the whole figure is cut to a third: both boots glided up the screen, off the ring and over whatever lies behind, which read as floating. The stride is in the pictures and the lean */
+    const glide = ['NE', 'NW'].includes(u.dir) && PRF?.path !== 'line' ? .3 : 1;
     if (name === 'windup') { const k = ease(e / (PRF?.windMs || 200)); const h = 1 - Math.exp(-Math.max(0, e - 160) / 260), up = ['NE', 'NW'].includes(u.dir) ? 1 : -1;   /* v98.1546 · the coil keeps sinking while the blow is held (it stood still for up to half a second), one step back along the ground */
-      Object.assign(m, { dx: -fs * (8 * k + 5 * h), dy: up * (2.5 * k + 1.5 * h), rot: -fs * (.10 * k + .05 * h), wpn: -fs * 75 * k }) }
-    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); const up = ['NE', 'NW'].includes(u.dir) ? -1 : 1, hop = (up < 0 ? -2 : -4) * Math.sin(Math.PI * Math.min(1, e / PRF.strikeMs)), F = window.HeroAttacks?.followOf(u.side === 'hero' && (u.key === 'sib' || u === FB.hero(st)) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir) || { px: 0, rot: 0 }, f = F.px ? Math.max(0, e - PRF.strikeMs - F.after) : 0, s = f && f < F.ms ? Math.sin(Math.PI * Math.sqrt(f / F.ms)) * (1 - f / F.ms * .4) : 0;   /* v98.1761 · the weight goes on into the blow and comes back (it stood dead still while the cloth settled) */
-      Object.assign(m, { dx: b.dx + fs * F.px * s, dy: up * (Math.abs(b.dx) + F.px * s) * .4 + hop, hop, rot: b.rot + fs * F.rot * s, wpn: fs * (-75 + 170 * k) * d }) }
+      Object.assign(m, { dx: -fs * (8 * k + 5 * h) * glide, dy: up * (2.5 * k + 1.5 * h) * glide, rot: -fs * (.10 * k + .05 * h), wpn: -fs * 75 * k }) }
+    else if (name === 'strike' && PRF) { const k = ease(e / PRF.strikeMs), d = 1 - ease((e - PRF.strikeMs - PRF.hold) / 320), b = window.AttackProfiles.body(PRF, e, fs); const up = ['NE', 'NW'].includes(u.dir) ? -1 : 1, hop = (up < 0 ? 0 : -4) * Math.sin(Math.PI * Math.min(1, e / PRF.strikeMs)), F = window.HeroAttacks?.followOf(u.side === 'hero' && (u.key === 'sib' || u === FB.hero(st)) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir) || { px: 0, rot: 0 }, f = F.px ? Math.max(0, e - PRF.strikeMs - F.after) : 0, s = f && f < F.ms ? Math.sin(Math.PI * Math.sqrt(f / F.ms)) * (1 - f / F.ms * .4) : 0;   /* v98.1761 · the weight goes on into the blow and comes back (it stood dead still while the cloth settled) */
+      Object.assign(m, { dx: (b.dx + fs * F.px * s) * glide, dy: up * (Math.abs(b.dx) + F.px * s) * .4 * glide + hop, hop, rot: b.rot + fs * F.rot * s, wpn: fs * (-75 + 170 * k) * d }) }
     else if (name === 'strike') { const k = ease(e / 90), d = 1 - ease((e - 220) / 320); Object.assign(m, { dx: fs * 18 * k * d, dy: -2 * k * d, rot: fs * .17 * k * d, wpn: fs * (-75 + 170 * k) * d }) }
     else if (name === 'hit') { const k = Math.exp(-e / 170); Object.assign(m, { dx: -fs * 9 * k, rot: -fs * .13 * k }) }
     else if (name === 'guard') { const k = ease(e / 130); Object.assign(m, { dx: -fs * 3 * k, wpn: -fs * 40 * k }) }
@@ -2454,7 +2460,7 @@
   function drawNpcSprite(g, u, t, p, look, pm, UNITv, A, scaleK) {
     const sc = scaleK, size = 384 * sc * 84 / 330;   /* the 384 canvas of the picture as drawn by VillagerDraw (feet at y 360) */
     g.save(); if (u.hp <= 0) g.globalAlpha *= .5;
-    g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot); g.scale(pm.sx, pm.sy);
+    g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); lean(g, u, pm.rot); g.scale(pm.sx, pm.sy);
     window.VillagerDraw(g, look, 0, 0, t, { walking: u.walking && u.hp > 0, face: u.dir, scale: sc });
     if ((u.flashUntil || 0) > t) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; window.VillagerDraw(g, look, 0, 0, t, { face: u.dir, scale: sc }) }
     g.restore();
@@ -2558,8 +2564,8 @@
     if(live && (u._rdy || u.pose==='idle')) Object.assign(pm,readyMotion(u,t,true));
     if(live)i=live.body;
     const heldLeft=left+(live?(stance.flip?-1:1)*(live.x+live.dx)*size:0),heldTop=top+(live?(live.y+live.dy)*size:0);
-    const T0 = g.getTransform(); shadow(g, p, UNIT * .26, { img: im(f.src) || i, left: f.flipImage ? -(left - p.x + size) : left - p.x, top: top - p.y, w: size, h: size, flip: !!f.flipImage, x: p.x + pm.dx, y: groundY(p, pm), rot: groundRot(pm, 1), stride: u.pose === 'strike' || u.pose === 'windup', lift: u.lift }); g.save(); g.translate(ox, -(u.lift || 0)); if (u.hp <= 0) g.globalAlpha *= .6;
-    g.translate(p.x + pm.dx, p.y + pm.dy); g.rotate(pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .26, { img: im(f.src) || i, left: f.flipImage ? -(left - p.x + size) : left - p.x, top: top - p.y, w: size, h: size, flip: !!f.flipImage, x: p.x + pm.dx, y: groundY(p, pm), stride: u.pose === 'strike' || u.pose === 'windup', lift: u.lift }); g.save(); g.translate(ox, -(u.lift || 0)); if (u.hp <= 0) g.globalAlpha *= .6;
+    g.translate(p.x + pm.dx, p.y + pm.dy); lean(g, u, pm.rot); g.scale(pm.sx, pm.sy); g.translate(-p.x, -p.y);
     const sword = () => { if (u.weapon && weaponDef(A, u.weapon, u)) weapon(g, weaponDef(A, u.weapon, u), f.right, left, top, size, (f.rotation || 0) + pm.wpn) };
     /* v97.01: standing ready or walking, the weapon is carried on the back (behind the body when facing the camera, over it when facing away); drawn in the hand only for actions */
     const carried = !stance && u.hp > 0 && (u.walking || !u.pose || u.pose === 'idle' || u._rdy), W = u.weapon && weaponDef(A, u.weapon, u), stW = stance?.anchor && W ? im(W.src) : null; if (stW && stance.anchor.f) stance.anchor = window.WeaponAnchors.gripped(stance.anchor, W);   /* v98.1131 · the ready stance (body in its windup pose) keeps the weapon stowed on the back: only a real attack takes it out */
@@ -2676,8 +2682,8 @@
       const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
       const worn = allyWear(u, picture, selected.src), shift = footOffset(worn), shape = shift ? worn : picture;
       const left = -size / 2, top = -size * (.9375 + shift), pm = poseMotion(u, t);
-      const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: shape, left: selected.flip ? -(size + left) : left, top, w: size, h: size, flip: !!selected.flip, x: p.x + pm.dx, y: groundY(p, pm), rot: groundRot(pm, .7), stride: true, lift: u.lift });
-      g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7); g.scale(pm.sx, pm.sy);   /* v98.1546 · the companions lean, step and coil like the lead (they only slid sideways) */
+      const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: shape, left: selected.flip ? -(size + left) : left, top, w: size, h: size, flip: !!selected.flip, x: p.x + pm.dx, y: groundY(p, pm), stride: true, lift: u.lift });
+      g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); lean(g, u, pm.rot * .7); g.scale(pm.sx, pm.sy);   /* v98.1546 · the companions lean, step and coil like the lead (they only slid sideways) */
       notePalm(g, u, { p, T0, size, left, top, aw, wk: weapon, img: shape, flip: selected.flip });
       if (aw.ghosts) { g.save(); aw.ghosts.forEach((ga, j) => { g.globalAlpha = .34 * (1 - j / 6); window.WeaponAnchors.draw(g, aw.wi, aw.Wd, ga, size, left, top) }); g.restore() }
       if (aw.an.layer !== 'over') window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top);
@@ -2701,9 +2707,9 @@
     // This fallback sheet mirrors the entire canvas, including the weapon.
     const pm = poseMotion(u, t), grip = u.key === 'sigrid' && weapon === 'axe'
       ? WA.gripped({ ...art.grip, axeWest: art.col < 2 }, def) : art.grip;
-    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: sheet, sx: art.col * cell, sy: art.row * cell, sw: cell, sh: cell, left, top, w: size, h: size, flip: !!art.flip, x: p.x + pm.dx, y: groundY(p, pm), rot: groundRot(pm, .7), lift: u.lift });
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: sheet, sx: art.col * cell, sy: art.row * cell, sw: cell, sh: cell, left, top, w: size, h: size, flip: !!art.flip, x: p.x + pm.dx, y: groundY(p, pm), lift: u.lift });
     g.save();
-    g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7);
+    g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); lean(g, u, pm.rot * .7);
     if (art.flip) g.scale(-1, 1);
     notePalm(g, u, { p, T0, size, left, top, aw: { an: grip, Wd: def }, wk: weapon });
     WA.draw(g, weaponImage, def, grip, size, left, top);
@@ -2711,7 +2717,7 @@
     g.restore();
     if (pose === 'strike') {
       g.save();
-      g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .7);
+      g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); lean(g, u, pm.rot * .7);
       const tip = art.flip ? { ...grip, x: 1 - grip.x, a: -grip.a } : grip;
       pushTip(g, u, t, { an: tip, Wd: def }, size, left, top);
       g.restore();
@@ -2758,8 +2764,8 @@
     const R = cheer ? cheerPicture(u, wk) : special === 'heal' ? healPicture(u, t) : readyPicture(u, wk); if (!R) return false; u._drawn = !special && READY_HOLD[u.key]?.[0]?.set === 'bowdraw' && canDraw(u, wk); const { pic, flip } = R, artK = u._artK = R.k, W = weaponDef(A, wk, u), wi = W && im(W.src); if (!wi) return false;
     const worn = allyWear(u, pic), shift = footOffset(worn), shape = shift ? worn : pic;
     const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1), left = -size / 2, top = -size * (.9375 + shift), pm = poseMotion(u, t), an = WA.gripped(R.at, W);
-    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: shape, left, top, w: size, h: size, flip, x: p.x + pm.dx, y: groundY(p, pm), rot: groundRot(pm, .5), lift: u.lift });
-    g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); g.rotate(pm.rot * .5);
+    const T0 = g.getTransform(); shadow(g, p, UNIT * .24, { img: shape, left, top, w: size, h: size, flip, x: p.x + pm.dx, y: groundY(p, pm), lift: u.lift });
+    g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.lift || 0)); lean(g, u, pm.rot * .5);
     notePalm(g, u, { p, T0, size, left, top, aw: { an, Wd: W }, wk, img: shape, flip });
     const body = () => { g.save(); if (flip) g.scale(-1, 1); g.drawImage(worn, left, top, size, size); g.restore() };
     if (an.layer !== 'over') WA.draw(g, wi, W, an, size, left, top);
@@ -2795,8 +2801,8 @@
     if (!i) { i = im(mirSrc) || im(`assets/tactics/${u.key}_${back ? 'ne' : 'se'}_idle.webp`); useFlip = flip }   /* v98.1541 · while a picture loads, fall back to the REAR idle when facing away (the front idle flashed for a frame: the ally turned their back on the foe) */
     if (!i) return shadow(g, p, UNIT * .24); const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(i.src) || 1, size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, u.walking && u.hp > 0 ? 'walk' : pose, null, u.dir) || 1), pm = poseMotion(u, t);
     const worn = allyWear(u, i);
-    shadow(g, p, UNIT * .24, { img: walkPic && u.key === 'sigrid' ? worn : i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, y: groundY(p, pm), rot: groundRot(pm, .7), lift: u.lift });
-    const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking && !walkPic ? Math.sin(t * .0075) ** 2 * 1.5 : 0) - (u.lift || 0));   /* v98.1700 · the drawn walk carries its own steps: the 3 px hop six times a second over it shook the companions up and down */ g.rotate(pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
+    shadow(g, p, UNIT * .24, { img: walkPic && u.key === 'sigrid' ? worn : i, left: -size / 2, top: -size * .94, w: size, h: size, flip: useFlip, x: p.x + pm.dx, y: groundY(p, pm), lift: u.lift });
+    const T0 = g.getTransform(); g.save(); g.translate(p.x + pm.dx, p.y + pm.dy - (u.walking && !walkPic ? Math.sin(t * .0075) ** 2 * 1.5 : 0) - (u.lift || 0));   /* v98.1700 · the drawn walk carries its own steps: the 3 px hop six times a second over it shook the companions up and down */ lean(g, u, pm.rot * .7); if (useFlip) g.scale(-1, 1); if (u.hp <= 0) g.globalAlpha *= .5;
     /* v98.1186 · WEAPON ANCHORS (Editor › 🗡 จุดจับอาวุธ): a real attack picture with a hand anchor draws the class weapon IN the hand — under the body (the fingers close over the grip) or over it — instead of the floating weapon */
     anchoredW = anchoredAttack(u, t, sprites(), u.weapon || ALLYW[u.key], u.key, useFlip ? (back ? 'NE' : 'SE') : dirPic, pose);
     notePalm(g, u, { p, T0, size, left: -size / 2, top: -size * .94, aw: anchoredW, wk: u.weapon || ALLYW[u.key], img: i, mir: useFlip });
