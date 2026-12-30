@@ -162,7 +162,7 @@
   function info(P, g, id) {
     const m = P.MIX[id], lines = linesOf(P, id), L = P.jobLines(g);
     if (m) { const on = same(L, lines), known = P.mixFound(g, id), open = P.pathOpen(g, lines), miss = P.pathNeeds(g, lines).filter(n => !n.ok);
-      return { m, lines, known, open, on, st: on ? 'on' : known ? 'known' : open ? 'ready' : 'lock', name: known ? m.name : '???', sub: on ? 'อาชีพตอนนี้' : known ? 'ค้นพบแล้ว' : open ? 'พร้อมค้นพบ' : miss.length ? 'ต้องมี ' + P.JOBS[miss[miss.length - 1].line].name + ' Lv.' + miss[miss.length - 1].lv : P.jobWhy(g, sel) || 'ยังเดินไม่ได้' } }
+      return { m, lines, known, open, on, st: on ? 'on' : known ? 'known' : open ? 'ready' : 'lock', name: known ? m.name : '???', sub: on ? 'อาชีพตอนนี้' : known && open ? 'ค้นพบแล้ว' : open ? 'พร้อมค้นพบ' : miss.length ? 'ต้องมี ' + P.JOBS[miss[miss.length - 1].line].name + ' Lv.' + miss[miss.length - 1].lv : P.jobWhy(g, sel) || 'ยังเดินไม่ได้' } }
     const n = +id, J = P.JOBS[sel], lv = P.jobLevel(g, sel), known = n === 0 || P.tierFound(g, sel, n), on = L.length === 1 && L[0] === sel && P.tierOf(lv) === n, why = P.jobWhy(g, sel);
     return { n, lines, known, open: P.pathOpen(g, lines), on, st: on ? 'on' : known && !why ? 'known' : 'lock', name: known ? J.titles[n] : '???', sub: on ? 'อาชีพตอนนี้' : why && !n ? '🔒 ' + why : known ? P.TIER_TH[n] : 'ต้องถึง Lv.' + [1, P.JOB_ADV, P.JOB_EXPERT][n] };
   }
@@ -178,7 +178,7 @@
     others.filter(k => !two.includes(k)).forEach((k, n) => { const id = mixId([...two, k]), y = row3(n), i = info(P, g, id); edge(`M25 ${y0}H56V${y}H74`, i); h += via(k, 63.5, y) + nd(id, 74, y) });
     const open2 = info(P, g, pair);
     return `<div class="ju-tree"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${E.sort((a, b) => a[0] - b[0]).map(([c, d]) => `<path class="${['', 'ok', 'on'][c]}" d="${d}"/>`).join('')}</svg>
-      <span class="ju-cap" style="left:10%;top:92px">ผสม 2 สาย <small>เพิ่มอีกหนึ่งสาย</small></span><span class="ju-cap" style="left:60%;top:122px">ผสม 3 สาย <small>ต่อจาก ${esc(open2.known ? open2.name : open2.lines.map(k => P.JOBS[k].name).join(' + '))}</small></span>${h}</div>`;
+      <span class="ju-cap" style="left:10%;top:92px">ผสม 2 สาย <small>ทุกสายถึง Lv.${P.JOB_ADV}</small></span><span class="ju-cap" style="left:60%;top:122px">ผสม 3 สาย <small>สายหลัก Lv.${P.JOB_EXPERT} ·  ${esc(open2.known ? open2.name : open2.lines.map(k => P.JOBS[k].name).join(' + '))}</small></span>${h}</div>`;
   }
   /* what the chosen node is, what it takes and what it gives; a path never walked keeps its name, card and passive to itself */
   const sampleNames = { mixWRS: 'เคียร์', mixMCS: 'ลูน่า', mixWRG: 'เบิร์ก' };
@@ -194,7 +194,7 @@
   function detailHtml(P, g, D) {
     const i = info(P, g, node), J = P.JOBS[sel], L = P.jobLines(g), lv = P.jobLevel(g, sel), why = P.jobWhy(g, sel), jp = P.jobsOf(g).jobs[sel]?.jp || 0, max = lv >= P.JOB_MAX, need = P.jobNeed(lv);
     const worn = same(L, i.lines), main = worn && L[0] === sel, needs = P.pathNeeds(g, i.lines);
-    const label = main ? '✓ ใช้อยู่' : worn ? 'ตั้ง ' + J.name + ' เป็นสายหลัก' : !i.open ? '🔒 ยังเดินไม่ได้' : i.m ? i.known ? 'เป็น ' + i.name : 'ค้นพบเส้นทางนี้' : 'เดินสาย ' + J.name;
+    const label = main ? '✓ ใช้อยู่' : !i.open ? '🔒 ยังเดินไม่ได้' : worn ? 'ตั้ง ' + J.name + ' เป็นสายหลัก' : i.m ? i.known ? 'เป็น ' + i.name : 'ค้นพบเส้นทางนี้' : 'เดินสาย ' + J.name;
     const go = `<div class="go"><button class="ju-btn hot" data-wear="1" ${main || !i.open ? 'disabled' : ''}>${esc(label)}</button>${L.length ? '<button class="ju-btn" data-off="1">วางสายทั้งหมด</button>' : ''}</div>`;
     const need1 = needs.length ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย ' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
     const sample = i.known && sampleNames[node] ? `<canvas hidden class="ju-sample" width="288" height="448" style="width:72px;height:112px;flex:none" title="ตัวอย่างชุดบน${sampleNames[node]} · แสดงภาพเท่านั้น" aria-label="ตัวอย่างชุดบน${sampleNames[node]}"></canvas>` : '';

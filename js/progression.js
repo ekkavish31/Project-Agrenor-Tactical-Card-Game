@@ -161,7 +161,7 @@
   const stat = (g, k) => Math.max(0, ch(g).stats?.[k] || 0);
   /* ---------- v97.18 · jobs (docs/TODO.md "อาชีพและอาวุธ"): any weapon in any job · a job changes stats, gives one passive and teaches
      its cards (kept when you change job; v98.1675: Lv.2, 4, 5, 7). The look comes from the same hero picture: outfit colour (hue/sat/light of the
-     green cloak), an aura and an emblem. Base jobs open when the prologue is over; rogue and guardian need Lv.3 in ranger / warrior. ---------- */
+     green cloak), an aura and an emblem. Base jobs open when the prologue is over; rogue needs Lv.3 in ranger; guardian (seal: true) opens with the seal of its trial (js/side-quests.js guardSeal). ---------- */
   /* v98.1715 · job names are English (user, 27 Dec 2026: the Thai ones were long and looked dated); descriptions stay Thai, and a Thai sentence puts a space round the name */
   const JOBS = {
     adventurer: { name: 'Adventurer', icon: '✦', col: '#8a9a6a', desc: 'ยังไม่เลือกทาง · ทุกอย่างสมดุล', passive: 'ไม่มี', mods: {}, look: null, cards: [] },
@@ -170,10 +170,11 @@
     mage: { name: 'Mage', titles: ['Mage', 'Archmage', 'Starweaver'], icon: '✶', col: '#7a4fd0', desc: 'พลังธาตุ ตัวบาง', passive: 'การ์ดธาตุแรงขึ้น ×1.15', mods: { spell: 3, hp: -6 }, tiers: [{ spellMult: 1.15 }, { spellMult: 1.25 }, { spellMult: 1.4 }], tierText: ['การ์ดธาตุ ×1.15', 'การ์ดธาตุ ×1.25', 'การ์ดธาตุ ×1.4'], look: { hue: 272, sat: .55, light: .02, aura: 'spark' }, cards: ['thunder', 'frost', 'chainCast', 'spellCollapse'] },
     cleric: { name: 'Cleric', titles: ['Cleric', 'Lightbearer', 'Dawncaller'], icon: '✚', col: '#d8c06a', desc: 'ฟื้นฟูและปกป้อง', passive: 'การ์ดฟื้นฟู/ป้องกัน ได้ผล ×1.4', mods: { spell: 1, hp: 4 }, tiers: [{ supportMult: 1.4 }, { supportMult: 1.6 }, { supportMult: 2 }], tierText: ['ฟื้นฟู/ป้องกัน ×1.4', 'ฟื้นฟู/ป้องกัน ×1.6', 'ฟื้นฟู/ป้องกัน ×2'], look: { hue: 44, sat: .22, light: .5, aura: 'halo' }, cards: ['mend', 'bless', 'cleanseLight', 'dawnWard'] },
     rogue: { name: 'Rogue', titles: ['Rogue', 'Shade', 'Phantom'], icon: '☾', col: '#4a4f74', desc: 'ลอบตี ฉวยจังหวะ', passive: 'ตีด้านหลัง/ข้าง แรงขึ้นอีก ×1.15', mods: { crit: .1, armor: -1 }, tiers: [{ flankPlus: 1.15 }, { flankPlus: 1.25 }, { flankPlus: 1.5, meleePlus: 9 }], tierText: ['ตีข้าง/หลัง ×1.15', 'ตีข้าง/หลัง ×1.25', 'ตีข้าง/หลัง ×1.5 · ประชิด +9'], look: { hue: 232, sat: .22, light: -.14, aura: 'shadow' }, cards: ['backstab', 'ambush', 'shadowFlip', 'moonless'], need: ['ranger', 3] },
-    guardian: { name: 'Guardian', titles: ['Guardian', 'Bulwark', 'Colossus'], icon: '⛨', col: '#4f7fb0', desc: 'กำแพงของทีม', passive: 'การ์ดป้องกัน +4 · เกราะหนา', mods: { armor: 2, hp: 12, power: -1 }, tiers: [{ guardPlus: 4 }, { guardPlus: 6 }, { guardPlus: 10 }], tierText: ['การ์ดป้องกัน +4', 'การ์ดป้องกัน +6', 'การ์ดป้องกัน +10'], look: { hue: 208, sat: .42, light: .06, aura: 'shield' }, cards: ['wall', 'formation', 'coverShield', 'lastRampart'], need: ['warrior', 3] }
+    guardian: { name: 'Guardian', titles: ['Guardian', 'Bulwark', 'Colossus'], icon: '⛨', col: '#4f7fb0', desc: 'กำแพงของทีม', passive: 'การ์ดป้องกัน +4 · เกราะหนา', mods: { armor: 2, hp: 12, power: -1 }, tiers: [{ guardPlus: 4 }, { guardPlus: 6 }, { guardPlus: 10 }], tierText: ['การ์ดป้องกัน +4', 'การ์ดป้องกัน +6', 'การ์ดป้องกัน +10'], look: { hue: 208, sat: .42, light: .06, aura: 'shield' }, cards: ['wall', 'formation', 'coverShield', 'lastRampart'], seal: true }
   };
   /* v98.1675 · job tiers (owner 26 Dec): every line has 9 levels — Basic 1–3 · Advance 4–6 · Expert 7–9. One line alone climbs to Expert;
      or 2–3 Advance lines are mixed (c.job = main line, c.mix = the others): 2 lines use the Advance values, 3 lines the Basic values but keep every line's cards.
+     v98.1769 (owner 30 Dec): the third line opens when the MAIN line is Expert (Lv.7); the lines mixed in need Lv.4. A trio worn by an older save stays on until it is changed.
      Job points go to the main line. Changing is free outside a battle. */
   const JOB_MAX = 9, JOB_ADV = 4, JOB_EXPERT = 7, MIX_MAX = 3, CARD_LV = [2, 4, 5, 7], jobNeed = lv => 50 * lv, TIER_TH = ['Basic', 'Advance', 'Expert'];
   const tierOf = lv => lv >= JOB_EXPERT ? 2 : lv >= JOB_ADV ? 1 : 0;
@@ -182,25 +183,29 @@
   /* saves from the 5-level system: a line already at Lv.5 gets the Advance card it would have learned there, and the points saved up at the old top count */
   function jobsOf(g) {
     const c = ch(g); c.jobs ||= {}; c.job ||= 'adventurer'; c.mix ||= [];
+    /* v98.1772 · c.seals = the lines whose trial was passed (JOBS[id].seal). A save from before the trials keeps Guardian if it had it open: Warrior Lv.3, or the line already walked or worn */
+    if (!c.seals) { const f = id => Array.isArray(c.found) && c.found.some(m => MIX[m]?.lines?.includes(id)); c.seals = (c.jobs.warrior?.lv || 1) >= 3 || c.jobs.guardian || c.job === 'guardian' || c.mix.includes('guardian') || f('guardian') ? { guardian: true } : {} }
     if (c.jobRev !== 2) { c.jobRev = 2; for (const id of Object.keys(c.jobs)) { const j = c.jobs[id]; if (!JOBS[id] || !(j?.lv >= 5)) continue; teach(g, id, 5); j.jp ||= 0; for (const lv of climb(j)) teach(g, id, lv) } }
     /* v98.1681 · the mixes this save has worn at least once (js/jobs-ui.js shows the rest as ???); the one worn now always counts, so older saves keep it */
     const now = mixOf([c.job, ...c.mix])?.id; c.found = Array.isArray(c.found) ? c.found : []; if (now && !c.found.includes(now)) c.found.push(now);
     return c }
   function jobLevel(g, id) { return jobsOf(g).jobs[id]?.lv || 1 }
   function jobOpen(g, id) { const J = JOBS[id]; if (!J) return false; if (id === 'adventurer') return true; const st = g.village?.story; if (st && st.mode === 'active') return false;   // the prologue comes first
-    return !J.need || jobLevel(g, J.need[0]) >= J.need[1] }
-  function jobWhy(g, id) { const J = JOBS[id]; if (!J) return 'ไม่มีอาชีพนี้'; if (g.village?.story?.mode === 'active' && id !== 'adventurer') return 'เปิดหลังจบบทนำ'; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) return JOBS[J.need[0]].name + ' Lv.' + J.need[1]; return '' }
-  function setJob(g, id) { if (!jobOpen(g, id)) return false; const c = jobsOf(g), n = c.mix.indexOf(id); if (n >= 0) c.mix[n] = c.job; else if (c.job !== id) c.mix = []; c.job = id; return true }   /* a mixed-in line trades places with the main one; any other line starts alone */
+    if (J.seal && !hasSeal(g, id)) return false; return !J.need || jobLevel(g, J.need[0]) >= J.need[1] }
+  const hasSeal = (g, id) => !JOBS[id]?.seal || !!jobsOf(g).seals[id];
+  function giveSeal(g, id) { if (!JOBS[id]?.seal || hasSeal(g, id)) return false; jobsOf(g).seals[id] = true; return true }
+  function jobWhy(g, id) { const J = JOBS[id]; if (!J) return 'ไม่มีอาชีพนี้'; if (g.village?.story?.mode === 'active' && id !== 'adventurer') return 'เปิดหลังจบบทนำ'; if (!hasSeal(g, id)) return 'รับตราจากฟรีดา ที่สมาคมในเฟิร์นเวล'; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) return JOBS[J.need[0]].name + ' Lv.' + J.need[1]; return '' }
+  function setJob(g, id) { if (!jobOpen(g, id)) return false; const c = jobsOf(g), n = c.mix.indexOf(id); if (n >= 0 && c.mix.length > 1 && jobLevel(g, id) < JOB_EXPERT) return false; if (n >= 0) c.mix[n] = c.job; else if (c.job !== id) c.mix = []; c.job = id; return true }   /* a mixed-in line trades places with the main one; any other line starts alone */
   /* why line `id` cannot be mixed in now ('' = it can) */
   function mixWhy(g, id) { const c = jobsOf(g), w = jobWhy(g, id); if (id === 'adventurer' || !JOBS[id]) return 'ผสมไม่ได้'; if (w) return w; if (c.job === id) return 'เป็นสายหลักอยู่แล้ว'; if (c.mix.includes(id)) return 'ผสมอยู่แล้ว';
-    if (c.job === 'adventurer' || jobLevel(g, c.job) < JOB_ADV) return 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; return '' }
+    if (c.job === 'adventurer' || jobLevel(g, c.job) < JOB_ADV) return 'สายหลักต้องถึง Lv.' + JOB_ADV; if (jobLevel(g, id) < JOB_ADV) return 'ต้องถึง Lv.' + JOB_ADV; if (c.mix.length >= MIX_MAX - 1) return 'ผสมได้สูงสุด ' + MIX_MAX + ' สาย'; if (c.mix.length && jobLevel(g, c.job) < JOB_EXPERT) return 'ผสมสายที่ 3 ได้เมื่อสายหลักถึง Lv.' + JOB_EXPERT; return '' }
   function addMix(g, id) { if (mixWhy(g, id)) return false; jobsOf(g).mix.push(id); return true }
   function dropMix(g, id) { const c = jobsOf(g), n = c.mix.indexOf(id); if (n < 0) return false; c.mix.splice(n, 1); return true }
   /* v98.1681 · the paths of the job page: a single line has one name per tier (known once the line is that high; Basic is known from the start), a mix is known once worn */
   const mixFound = (g, id) => jobsOf(g).found.includes(id), tierFound = (g, line, n) => tierOf(jobLevel(g, line)) >= n;
   function foundCount(g) { const L = Object.keys(JOBS).filter(k => JOBS[k].titles); return { n: L.reduce((a, k) => a + 1 + tierOf(jobLevel(g, k)), 0) + Object.keys(MIX).filter(id => mixFound(g, id)).length, all: L.length * 3 + Object.keys(MIX).length } }
   /* what lines `L` (first = main) need before they can be worn together: [{ line, lv, now, ok }] · the prologue gate is told by jobWhy */
-  function pathNeeds(g, L) { const out = []; for (const id of L) { const J = JOBS[id]; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) out.push({ line: J.need[0], lv: J.need[1], now: jobLevel(g, J.need[0]), ok: false, opens: id }); if (L.length > 1) out.push({ line: id, lv: JOB_ADV, now: jobLevel(g, id), ok: jobLevel(g, id) >= JOB_ADV }) } return out }
+  function pathNeeds(g, L) { const out = []; for (const id of L) { const J = JOBS[id], lv = L.length > 2 && id === L[0] ? JOB_EXPERT : JOB_ADV; if (J.need && jobLevel(g, J.need[0]) < J.need[1]) out.push({ line: J.need[0], lv: J.need[1], now: jobLevel(g, J.need[0]), ok: false, opens: id }); if (L.length > 1) out.push({ line: id, lv, now: jobLevel(g, id), ok: jobLevel(g, id) >= lv }) } return out }
   const pathOpen = (g, L) => L.length > 0 && L.length <= MIX_MAX && new Set(L).size === L.length && L.every(id => JOBS[id]?.titles && jobOpen(g, id)) && pathNeeds(g, L).every(n => n.ok);
   /* wear a whole path in one step; `fresh` = a mix worn for the first time */
   function wearPath(g, L) { if (!pathOpen(g, L)) return null; const c = jobsOf(g), m = mixOf(L), fresh = !!m && !c.found.includes(m.id); c.job = L[0]; c.mix = L.slice(1); jobsOf(g); return { mix: m, fresh } }
@@ -342,7 +347,7 @@
   const foeScale = lv => { const k = Math.max(0, lv - 3); return { hp: 1 + .07 * k, atk: 1 + .05 * k } };   /* from Lv4 on: early levels feel the growth */
   function battleXp(o = {}) { return Math.round(o.boss ? 80 : 15 + (o.dang || 0) * 25 + (o.elite ? 20 : 0)) + 3 * (o.kills || 0) }
 
-  const api = { ONE_HAND, OFF_KINDS, offhandFree, offhandOk, offhandItem, wearOffhand, offhandGives, offhandBonus, offhandLook, artOf, offhandText, MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, mixFound, tierFound, foundCount, pathNeeds, pathOpen, wearPath, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
+  const api = { hasSeal, giveSeal, ONE_HAND, OFF_KINDS, offhandFree, offhandOk, offhandItem, wearOffhand, offhandGives, offhandBonus, offhandLook, artOf, offhandText, MIX, mixOf, traitText, className, weaponBonus, recipeText, recipeOpen, STORY_RECIPE, armorBonus, trinketBonus, allyArmor, allyGear, wornBy, wearArmor, JOBS, JOB_MAX, JOB_ADV, JOB_EXPERT, MIX_MAX, CARD_LV, TIER_TH, tierOf, mixWhy, addMix, dropMix, jobLines, jobTier, mixFound, tierFound, foundCount, pathNeeds, pathOpen, wearPath, jobNeed, jobLevel, jobOpen, jobWhy, setJob, gainJob, jobCombat, jobsOf, BASE_HP, HP_PER, BASE_ST, ST_PER, LEVEL_CARDS, KIND_ATK, ZONE_RECIPES, heroLevel, loseHeroXp, heroMaxHp, heroMaxStamina, heroNeed, allyNeed, sync, gainHero, gainAlly, allyAtk, stars, starText, weaponAtk, equipped, heroCombat, battleHero, battleParam, foeScale, recipeMissing, spendRecipe, battleXp, statsHtml };
   root.Progression = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return }
 

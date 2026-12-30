@@ -1525,7 +1525,7 @@
   /* the villager was talked to (s.village.crRun): play that crossroad here, then straight back to the village */
   async function crHomeRun() {
     const g = WS.game(), v = g?.village, id = v?.crRun;
-    if (v?.sqRun) { const q = (window.SideQuests?.villagers(g) || []).find(x => x.id === v.sqRun); const spokenAt = v.sqSpokenAt; delete v.sqRun; delete v.sqSpokenAt; WS.commit(); save(); if (q) await playSide(q, 'fernvale', spokenAt); save(); syncClock(); leave('village-town.html'); return }   /* v98.1598 · a side quest of a Fernvale villager */
+    if (v?.sqRun) { const q = [...(window.SideQuests?.villagers(g) || []), ...(window.SideQuests?.desk?.(g) || [])].find(x => x.id === v.sqRun); const spokenAt = v.sqSpokenAt; delete v.sqRun; delete v.sqSpokenAt; WS.commit(); save(); if (q) await playSide(q, 'fernvale', spokenAt); save(); syncClock(); leave('village-town.html'); return }   /* v98.1598 · a side quest of a Fernvale villager */
     if (!id) return; delete v.crRun; delete v.crHome; WS.commit(); save();
     const e = (() => { try { return window.Crossroads?.pick(g, S, 'fernvale') } catch (x) { return null } })();
     if (e && e.id === id) await crossroadsAt('fernvale');
@@ -1543,7 +1543,7 @@
     const here = tile(S.pos.c, S.pos.r), night = nightness() > .6;
     /* after dark: fierce night monsters (shadow wolves in open land, enraged ones elsewhere) */
     const RS = o.resume || null;   /* v98.340 · a fight resumed from the temporary save: the random parts come from the record */
-    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && !o.cave && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome) && Math.random() < 1 / 3) foe = 'shadowWolf' /* v98.1635 · 45 % → 15 % of the nights (approved 24 Dec 2026) */ }
+    let fierce = RS ? RS.fierce : false; if (!RS && night && !o.boss && !o.cave && !o.practice && Math.random() < .45) { fierce = true; if (['forest', 'grass', 'snow'].includes(here.biome) && Math.random() < 1 / 3) foe = 'shadowWolf' /* v98.1635 · 45 % → 15 % of the nights (approved 24 Dec 2026) */ }
     /* v98.1325 · area MINIBOSSES (proposal §4, the owner asked for them 24 Nov): deep in a forest / swamp, now and then the group is led by the land's miniboss instead */
     const mini = RS ? RS.mini || null : (!o.boss && !o.scene && !o.roster && !o.n && MINIBOSS[here.biome] && dang > .5 && Math.random() < .07) ? MINIBOSS[here.biome] : null; if (mini) foe = mini;
     const elite = RS ? RS.elite : !o.boss && (!!mini || (dang > .65 && Math.random() < .5)), base = MON_HP[foe] || 34;
@@ -1581,14 +1581,18 @@
     /* v98.340 · remember this fight (the temporary save re-opens it); a resumed one loads the same field from the snapshot's URL */
     { const sn = (() => { try { return JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null') } catch (e) { return null } })(), src0 = RS ? RS.src : fr.src;
       if (!RS) { try { localStorage.removeItem('projectA.battleSnap') } catch (e) { } } else fr.src = (RS.snapOk && sn ? sn.page + sn.search : RS.src) + '&resume=1';
-      try { localStorage.setItem('projectA.wmFight', JSON.stringify({ foe, dang, o: { boss: o.boss, ambush: o.ambush, camp: o.camp, scene: o.scene }, mini, elite, fierce, mult, atk, hst, title, poi, group, obj, src: src0 })) } catch (e) { } }
+      try { localStorage.setItem('projectA.wmFight', JSON.stringify({ foe, dang, o: { boss: o.boss, ambush: o.ambush, camp: o.camp, scene: o.scene, practice: o.practice }, mini, elite, fierce, mult, atk, hst, title, poi, group, obj, src: src0 })) } catch (e) { } }
     /* the shards stay over the screen until the arena inside the frame says it is ready (the village art may take a few seconds the first time) */
     const readyP = new Promise(resolve => { let late; const end = () => { clearTimeout(late); removeEventListener('message', on); resolve() }, wait = () => { clearTimeout(late); late = setTimeout(end, 20000) }, on = e => { const t = e.data?.type; if (t === 'agrenor-battle-ready' && !e.data.warm || t === 'failed3d' && e.source === fr.contentWindow) end(); else if (t === 'agrenor-battle-progress' && e.source === fr.contentWindow) wait() }; addEventListener('message', on); wait() });   /* 20 s without news, not 20 s in all: a 3D place may take longer on a slow line */
     const resP = new Promise(resolve => { const on = e => { if (e.data?.type === 'agrenor-battle') { removeEventListener('message', on); resolve(e.data) } }; addEventListener('message', on) });
     window.VictoryScreen?.fightUI?.(true); document.body.append(fr);
     const wait1 = document.createElement('div'); wait1.className = 'wm-toast'; wait1.style.animation = 'none'; wait1.style.top = '62%'; wait1.style.cssText += ';display:flex;align-items:center;gap:12px;padding:8px 22px 8px 14px;border-radius:22px'; wait1.innerHTML = (window.MipLoader ? MipLoader.html({ size: '56px', width: '150px' }) : '') + '<span>กำลังเตรียมสนามรบ…</span>'; setTimeout(() => { if (fr.isConnected && !wait1.isConnected && !fr.classList.contains('on')) document.body.append(wait1) }, 1400);
     await readyP; wait1.remove(); fr.classList.add('on'); document.querySelectorAll('.wm-enc').forEach(e => setTimeout(() => e.remove(), 350));
-    const res = await resP; lastRes = res; try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { }
+    const res = await resP; lastRes = res;
+    /* v98.1772 · a practice fight (o.practice): nobody is hurt and no bag card is spent; a loss costs nothing and the hero stays where they are */
+    if (o.practice) { res.hp = hp0; res.used = {}; for (const r of res.party || []) { const p = S.party.find(x => x.key === r.key); if (p) r.hp = p.hp } }
+    if (o.practice && res.outcome !== 'win') { try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { } fr.classList.remove('on'); await wait(380); fr.remove(); window.VictoryScreen?.fightUI?.(false); busy = false; hudSync(); save(); return res.outcome }
+    try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { }
     /* v98.996 · a WIN keeps the battle frame under the Victory report (js/victory-screen.js) until its Continue button; every other result closes it now as before */
     const dropFrame = async () => { if (!fr.isConnected) return; fr.classList.remove('on'); await wait(380); fr.remove() };
     /* v98.1387 · being carried home after a defeat costs money (half), experience (30 % of the current level's need — never de-levels) and the hero is hurt for sure unless the roll protects — shown in the defeat report, taken below */

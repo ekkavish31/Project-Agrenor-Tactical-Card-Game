@@ -91,7 +91,11 @@
       <p><button onclick="window.Story?.play?.('guildFirst')">🔁 ฟังคำอธิบายเรื่องสมุดผนึกอีกครั้ง</button></p>`;
     if (typeof villageDialog === 'function') villageDialog('เคาน์เตอร์ทะเบียน', html);
   }
+  /* v98.1772 · a trial for the seal of a line (js/side-quests.js steps with `desk`): the world map plays it, like a villager's side quest (js/story-quests.js talked) */
+  const trial = () => { try { return root.SideQuests?.desk?.(root.WorldState?.game?.())?.[0] || null } catch (e) { return null } };
+  function startTrial() { const q = trial(), WS = root.WorldState; if (!q) return; WS.game().village.sqRun = q.id; WS.commit(); setTimeout(() => { try { root.VillageTown?.resumeWorld?.() } catch (e) { } }, 300) }
   function run(id) {
+    if (id === 'seal') return startTrial();
     if (id === 'register') return register();
     if (id === 'contracts') return openContracts();
     if (id === 'bounty') return openBounty();
@@ -99,6 +103,7 @@
   }
   /* the station list the main page shows for location 'guild' (js/station-actions.js) */
   const actions = () => [
+    ...(trial() ? [{ id: 'seal', name: '◇ ' + trial().goal, image: 'action-orders', kind: 'guild', cost: 'ฟรี', effect: 'ลองได้ไม่จำกัด', with: ['register'] }] : []),
     { id: 'register', name: ACTIONS.register, image: 'action-orders', kind: 'guild', cost: 'แรงก์ F', effect: 'สมุดผนึก · ทะเบียน' },
     { id: 'contracts', name: ACTIONS.contracts, image: 'action-orders', kind: 'guild', cost: 'งานละวัน', effect: 'รับ · ส่ง · ยกเลิกงาน' },
     { id: 'bounty', name: ACTIONS.bounty, image: 'action-orders', kind: 'guild', cost: 'ทุกสัปดาห์', effect: 'ค่าหัวมอนสเตอร์' },
