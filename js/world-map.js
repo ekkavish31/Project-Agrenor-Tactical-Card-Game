@@ -1035,7 +1035,7 @@
     const ctx = { S, toast, log, passTime, goods, wood: n => goods('wood', n), rest: () => { S.fatigue = 0; S.hp = S.maxHp; healParty(1) }, last: () => lastRes, say: () => { },
       rep: (f, n, why) => { try { window.Factions?.add?.(f, n, why) } catch (e) { } },
       scene: (title, pages) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return pageSeq(title, pages.map(p => CS ? { ...p, who: role[p.who] || p.who } : SQ.SPEAKERS[p.who] ? { ...p, who: null, text: SQ.SPEAKERS[p.who].name + ': ' + p.text } : p)) },
-      choose: (title, text, options, o = {}) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return askScene(title, { text, card: null, ...o, who: role[o.who] || o.who, lines: (o.lines || []).map(p => ({ ...p, who: role[p.who] || p.who })), options: [...options, { label: 'ยังก่อน', value: null, quiet: true }] }) },
+      choose: (title, text, options, o = {}) => { const CS = topCutscene(); if (CS) Object.assign(CS.speakers, SQ.SPEAKERS); return askScene(title, { text, card: null, ...o, who: role[o.who] || o.who, lines: (o.lines || []).map(p => ({ ...p, who: role[p.who] || p.who })), options: [...options, ...(o.must ? [] : [{ label: 'ยังก่อน', value: null, quiet: true }])] }) },
       battle: async (foe, dang, o = {}) => { const at0 = { ...S.pos }, r = await battle(foe, dang, { ambush: false, ...o }); if (r === 'flee') { S.pos = at0; const p = center(at0.c, at0.r); token.x = p.x; token.y = p.y } return r },
       reveal: (keys, n) => { for (const k of keys) { const h = SQ.locate(world, G, k); if (h) revealArea(h.c, h.r, n) } },
       area: o => areaExplore({ ...o, ctx }) };
@@ -1085,6 +1085,7 @@
     if (window.TownEvents) for (const m of TownEvents.arrive(S, id)) { log(m); toast(m) }
     try { const te = window.TownEvents?.today?.(id); if (te?.id) { S.tevSeen ||= {}; const key = te.id + ':' + S.day; if (S.tevSeen[id] !== key) { S.tevSeen[id] = key; ev('town:event', { kind: te.id, event: te.name, destName: townName(id), witness: [...S.party.map(p => p.key), ...(window.Settlements?.localIds?.(id) || [])] }) } } } catch (e) { }   /* v98.1366 · N4: the village hears what the hero saw in town (once per town per day) */
     try { const gA = WS.game(); for (const m of window.StoryCast?.arrive(gA, id) || []) { log(m); toast(m) } const prevS = window.MainStory?.stage(gA)?.id; window.MainStory?.check(gA); window.MilestoneScenes?.after(gA, prevS) } catch (e) { }   /* v98.487 · หมุดเรื่องที่เกมรู้เอง (ด่านระดับ + สิ่งที่ผู้เล่นทำ) */
+    await bondEvent(id);   /* v98.1796 */
     let walking = false;   /* v98.1283 · TODO §48.5: the player chose to walk this town (js/town-walk-maps.js) — after each choice the walk map opens again */
     /* v98.1331 · TODO §48.14 C: in a walkable town the crossroad does not pop up at the gate — the person waits at their station with a ◆ (walkTown 'cr:') */
     const crWalk = (() => { try { return !!(window.TownWalkMaps?.has(id) && topVillageTown()?.walkTown && window.Crossroads?.pick(WS.game(), S, id)) } catch (e) { return false } })();
@@ -1492,10 +1493,14 @@
   /* v98.1784 · by the fire, before sleep: sit with one of the team (a question of theirs, a hint, a gift) or smoke the meat of today's hunt (js/bond.js). Told in the talk scene with portraits; skipped when there is nothing new */
   const bondWho = k => { if (k !== 'sib') return k; let fem = false; try { fem = window.HeroVariant?.get?.() === 'female' } catch (e) { } return fem ? 'B' : 'S' };
   const bondGot = (id, how) => { const g = WS.game(), n = g && window.Bond?.found(g, id); if (!n) return ''; WS.commit(); log('🎁 ' + how + ' ได้' + n); toast('🎁 ' + n); try { window.Sfx?.play('item-get') } catch (e) { } return n };
+  /* v98.1796 · from −5 on a companion with a dark side sits away from the fire (js/bond.js warning) */
+  const apart = p => !!window.Bond?.DARK?.[p.key] && Bond.aff(p.key) <= -5;
+  /* an event of a companion who was pushed too far waits for the next camp or town (js/bond-dark.js) */
+  async function bondEvent(town) { try { const e = window.BondDark?.due(WS.game()); if (!e) return false; await playSide(e, town || ''); return true } catch (e) { console.warn('[world] bond event', e); return false } }
   async function campfire() {
     const BD = window.Bond, g = WS.game(); if (!BD || !g?.village || !window.Mind) return;
     for (let n = 0; n < 4; n++) {
-      const team = (S.party || []).filter(p => BD.has(p.key) && p.hp > 0), goods = BD.goodsOf(g), day = S.day, name = p => p.name || BD.P[p.key].name;
+      const team = (S.party || []).filter(p => BD.has(p.key) && p.hp > 0 && !apart(p)), goods = BD.goodsOf(g), day = S.day, name = p => p.name || BD.P[p.key].name;
       const news = p => { const b = BD.of(g, p.key); return { ask: !!BD.question(g, p.key, day), hint: b.clueDay !== day && ['love', 'like', 'hate'].some(k => !b.clues.includes(k) && !b.seen[BD.P[p.key][k]]), gift: goods.length > 0 && b.giftDay !== day } };
       const list = team.map(p => ({ p, n: news(p) })).filter(x => x.n.ask || x.n.hint || x.n.gift), smoke = S.huntDay != null && day - S.huntDay <= 1 && S.food > 0;
       if (!list.length && !smoke) return;
@@ -1521,7 +1526,7 @@
     if (!safe) { const v = await modal(`<h2>⛺ พักแรมที่นี่?</h2><p>${night ? 'นอนจนถึงเช้า' : 'พัก 6 ชั่วโมง'} · ${fed ? 'ใช้เสบียง 1 · HP เต็ม' : 'ไม่มีเสบียง · ฟื้น HP แค่ 30%'} · ความเหนื่อยหาย</p><p>โอกาสถูกบุกค่าย <b style="color:#a0281a">${Math.round(risk * 100)}%</b>${night ? ' (กลางคืนเสี่ยงกว่า)' : ''}</p>`, [{ label: '⛺ ตั้งแคมป์', value: true }, { label: 'ยังก่อน', value: null, ghost: true }]); if (!v) return }
     busy = true; hudSync(); if (fed) S.food--;
     try {   /* v98.1426 · Master Audit ข้อ 16 R2 */
-    toast('⛺ พักแรม…'); chatter('camp'); await wait(900); await atDialogue({ location: 'camp' }, campfire);
+    toast('⛺ พักแรม…'); chatter('camp'); await wait(900); busy = false; await bondEvent(); busy = true; for (const p of S.party.filter(p => p.hp > 0 && apart(p))) { say((p.name || 'บรัม') + 'นั่งห่างจากกองไฟ', 'หันหลังให้ทุกคน มองออกไปทางถนน', 5000); log((p.name || 'บรัม') + 'ไม่มานั่งข้างกองไฟกับคนอื่น') } await atDialogue({ location: 'camp' }, campfire);
     const hours = night ? ((30 - S.hour) % 24 || 6) : 6;
     if (Math.random() < risk) {
       passTime(Math.round(hours / 2)); S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .25)); S.fatigue = Math.round(S.fatigue / 2); busy = false;
@@ -1623,6 +1628,8 @@
     const wait1 = document.createElement('div'); wait1.className = 'wm-toast'; wait1.style.animation = 'none'; wait1.style.top = '62%'; wait1.style.cssText += ';display:flex;align-items:center;gap:12px;padding:8px 22px 8px 14px;border-radius:22px'; wait1.innerHTML = (window.MipLoader ? MipLoader.html({ size: '56px', width: '150px' }) : '') + '<span>กำลังเตรียมสนามรบ…</span>'; setTimeout(() => { if (fr.isConnected && !wait1.isConnected && !fr.classList.contains('on')) document.body.append(wait1) }, 1400);
     await readyP; wait1.remove(); fr.classList.add('on'); document.querySelectorAll('.wm-enc').forEach(e => setTimeout(() => e.remove(), 350));
     const res = await resP; lastRes = res;
+    /* v98.1796 · a companion's dark move costs closeness after the fight, whatever its end (js/bond.js useDark) · not in practice */
+    if (!o.practice) for (const k of res.dark || []) { const m = window.Bond?.useDark(WS.game(), k); if (m) { log(m); toast(m) } }
     /* v98.1772 · a practice fight (o.practice): nobody is hurt and no bag card is spent; a loss costs nothing and the hero stays where they are */
     if (o.practice) { res.hp = hp0; res.used = {}; for (const r of res.party || []) { const p = S.party.find(x => x.key === r.key); if (p) r.hp = p.hp } }
     if (o.practice && res.outcome !== 'win') { try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { } fr.classList.remove('on'); await wait(380); fr.remove(); window.VictoryScreen?.fightUI?.(false); busy = false; hudSync(); save(); return res.outcome }
@@ -1765,5 +1772,5 @@
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
   setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1348 · §48.13 Fernvale crossroad asked for from the village */
-  window.WorldMap = { _campfire: () => atDialogue({ location: 'camp' }, campfire), goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = tid === 'fernvale' ? world.home : (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center, view3d: () => V3, cam };
+  window.WorldMap = { _bondEvent: bondEvent, _battle: (f, d, o) => battle(f, d, o), _campfire: () => atDialogue({ location: 'camp' }, campfire), goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = tid === 'fernvale' ? world.home : (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center, view3d: () => V3, cam };
 })();

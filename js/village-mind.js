@@ -284,7 +284,7 @@
     const rel = (a, b) => load().rel[pairKey(a, b)] || 0;
     function addRel(a, b, d) { const m = load(); m.rel[pairKey(a, b)] = Math.max(-5, Math.min(10, rel(a, b) + d)) }
     /* v98.1646 · talk, gifts and favours make a companion a friend (8) at most; the last step (9–10) comes only from what the player decides (o.story · js/crossroads-likes.js). A higher value already in a save stays. */
-    function affect(id, d, o = {}) { const n = npc(id); if (root.Bond?.has(id)) { n.aff = root.Bond.clamp(id, (n.aff || 0) + d); return }   /* v98.1784 · companions and the sibling: −7…+7 (js/bond.js); further only by their quests */
+    function affect(id, d, o = {}) { const n = npc(id); if (root.Bond?.has(id)) { n.aff = root.Bond.moved(id, n.aff || 0, d); return }   /* v98.1784 · companions and the sibling: −7…+7 (js/bond.js); further only by their quests */
       const top = !o.story && people()[id]?.recruit ? Math.max(8, n.aff) : 10; n.aff = Math.max(-5, Math.min(top, n.aff + d)) }
 
     /* ---------- talking ---------- returns { text, kind, reward?, want?, job? } */

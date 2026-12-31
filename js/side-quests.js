@@ -64,6 +64,9 @@
   const UNLOCK = { count: ['สถานะ', 'นับให้ครบ', 'เริ่มศึก คนที่ยืนติดบรัมได้เกราะ 4'], calm: ['สกิล', 'วางลงก่อน', 'ศัตรู 1 ตัวในระยะ 2 ช่องอ่อนแรงแน่นอน'], gate: ['สกิล', 'ประตูไม่ปิด', 'รับดาเมจแทนคนที่ยืนติดเขา 1 รอบ ดาเมจลดลง 30%'] };
   const soon = id => `จบตอนนี้บรัมปลดล็อก${UNLOCK[id][0]} "${UNLOCK[id][1]}"`;
   /* where Edwin is, also for a save that answered the old crossroad */
+  /* v98.1796 · from part 3 on a companion's quest asks for closeness +7 (the approved system, 31 Dec 2026). While it is missing the tracker says so */
+  const close7 = g => !root.Bond || root.Bond.aff('bram') >= root.Bond.CAP;
+  const mumOpen = g => !at(g, 'climax') && (num(fl(g, 'bram2')) === 2 || !fl(g, 'bram2') && !!story(g, 'bramChoice')) && !fl(g, 'bram3') && travels(g, 'bram');
   const edwinOf = g => fl(g, 'edwin') || { help: 'free', report: 'law', ignore: 'caught' }[story(g, 'bramChoice')];
   const GOLD = { guildMap: 180, pelts: 120, trackThanks: 40, names: 60, rice: 80, law: 120, letters: 30, bees: 40, seedsAll: 70, seedsHalf: 40, light: 150, nets: 60, divers: 80, diverPay: 60, slab: 90, chest: 70, chestLeft: 20, plan: 80, fort: 220, run: 70, warm: 60, warmSell: 260, ore: 90, winch: 140, watch: 15, red: 50, raft: 50, towers: 120 };
   /* v98.1639 · a choice is asked aloud by the sibling, inside the talk (Arze 25 Dec 2026: choose by playing, or in a dialogue scene with portraits) · title of the choice → the line */
@@ -833,6 +836,8 @@
         set(g, 'bramPage', 'kept'); set(g, 'bram1', 3); return 'done' } },
     { id: 'bramLater', quest: 'เวรสุดท้าย', person: 'บรัมบนบันไดหิน', town: 'lakenhold', quiet: true, on: g => num(fl(g, 'bram1')) === 3 && fl(g, 'bramPage') === 'kept' && travels(g, 'bram'),
       goal: 'คืนหน้าสมุดเวรให้บรัม', hint: 'บันไดหินกลางจัตุรัสชอราซา', async play(g, ctx) { return givePage(g, ctx) } },
+    /* v98.1796 · −9: he shut the gate himself; opening it is the last way back (js/bond-dark.js) */
+    ...(root.BondDark ? [root.BondDark.openStep] : []),
     /* Guardian · "รับตรา": asked for at the registrar's counter of the guild (js/guild-desk.js · desk), a practice fight that costs nothing (js/world-map.js practice) */
     { id: 'guardSeal', quest: 'ตราสาย Guardian', person: 'ฟรีดา', desk: 'registrar', town: HOME, offer: true, on: g => !!root.Progression?.giveSeal && !root.Progression.hasSeal(g, 'guardian'),
       goal: 'ขอลองสาย Guardian', hint: 'เคาน์เตอร์ทะเบียน สมาคมนักผจญภัยในเฟิร์นเวล',
@@ -894,7 +899,9 @@
     /* ---------- v98.1779 · the team's paths, part 3 ----------
        Bram · "แม่ที่ป่วย": sq_bram3 0 → 1 (asked; until the end of day sq_mumDue) → 2 (over). sq_mum 'met' | 'missed' · sq_mumIn = the way in ('gutter' | 'door' | 'front') · sq_mumSeen = the guards saw you · sq_mumBell 1 left in time | 2 stayed past the second bell · sq_edwinExit 'post' | 'pier' (Edwin free) | 'cell' (he sat behind bars).
        sq_bramDoor = nobody was left behind: kept for part 5 ("ประตูไม่ปิด" itself comes from ending part 3 either way, js/progression.js allyLearned; the full form of part 5 will ask for it). */
-    { id: 'mum0', quest: 'แม่ที่ป่วย', person: 'บรัมหน้าประตูเหนือ', town: 'lakenhold', offer: true, walk: true, on: g => !at(g, 'climax') && (num(fl(g, 'bram2')) === 2 || !fl(g, 'bram2') && !!story(g, 'bramChoice')) && !fl(g, 'bram3') && travels(g, 'bram'),
+    { id: 'mumWait', quest: 'แม่ที่ป่วย', on: g => mumOpen(g) && !close7(g),   /* told in the tracker only: no place to go */
+      goal: 'บรัมมีเรื่องค้างใจ แต่ยังไม่พร้อมเล่า', hint: 'ความสัมพันธ์กับบรัมต้องถึง +7 · คุยข้างกองไฟหรือให้ของที่เขาชอบ', async play() { return 'skip' } },
+    { id: 'mum0', quest: 'แม่ที่ป่วย', person: 'บรัมหน้าประตูเหนือ', town: 'lakenhold', offer: true, walk: true, on: g => mumOpen(g) && close7(g),
       goal: 'บรัมหยุดยืนห่างจากประตูเหนือยี่สิบก้าว ไปถามเขา', hint: 'หน้าประตูเมืองชอราซา · ' + soon('gate'),
       async play(g, ctx) { const free = edwinOf(g) === 'free';
         await ctx.scene('แม่ที่ป่วย', [tell('บรัมยืนนิ่งอยู่ห่างจากประตูยี่สิบก้าว เท่าเดิมทุกครั้งที่ผ่านมา'), ...(free ? [say('sqEdwin', 'หมอฝากข่าวมา แม่ข้าเหลือไม่กี่วัน'), tell('เอ็ดวินเดินเข้าเมืองมาในผ้าคลุมของคนขายฟาง ไม่มีใครมองเขาสองครั้ง')] : [say('bram', 'เขาย้ายเอ็ดวินมาขังที่ป้อมข้างประตูนี้ แม่เขาอยู่ที่วิหารห่างไปร้อยก้าว หมอบอกว่าเหลือไม่กี่วัน')]),
@@ -1232,8 +1239,8 @@
   function calmNear(g, world, G, foe, hex) { if (foe !== 'forestBear' || fl(g, 'hive') !== 'share') return false; const h = locate(world, G, 'hive'); return !!h && G.dist(h, hex) <= 6 }
 
   /* ---------- reading ---------- */
-  const steps = g => { if (!MS() || !g?.village || g.village.story?.mode === 'active') return []; try { return STEPS.filter(s => s.on(g)) } catch (e) { return [] } };
-  const inTown = (g, town) => steps(g).filter(s => s.person && !s.villager && !s.desk && townOf(s) === town);
+  const steps = g => { if (!MS() || !g?.village || g.village.story?.mode === 'active') return []; try { return STEPS.filter(s => s.on(g) && !(TEAM[s.quest] === 'บรัม' && g.village.bonds?.bram?.gone)) } catch (e) { return [] } };
+  const inTown = (g, town) => steps(g).filter(s => s.person && !s.villager && !s.desk && townOf(s) === town && !(s.id !== 'bramOpen' && root.BondDark?.silent(g, town)));   /* v98.1796 · Chorasa does not talk about work for three days after Bram shut its gate */
   /* asked for at a counter of the guild (js/guild-desk.js); played on the world map like a villager's step */
   const desk = g => steps(g).filter(s => s.desk);
   /* Fernvale villagers with something to say: the village draws ◆ over them; talking plays the step on the world map (V().sqRun) */
@@ -1246,12 +1253,12 @@
   /* how far a quest reaches into the main story: 'none' | 'expands' | 'changes' (it is read by js/endings.js or its flags) · for the makers only, never shown */
   const TIE = { 'ชื่อที่ไม่ได้ลงกลับ': 'changes', 'ไม้ค้ำสี่ต้น': 'changes', 'อุโมงค์เหมืองเก่า': 'changes', 'รอยที่ใหญ่เกินไป': 'expands', 'เกวียนที่หนักขาไป': 'changes', 'เวรสุดท้าย': 'expands', 'ค่าหัวผู้หนีทัพ': 'changes', 'เวรยามคืนหนึ่ง': 'expands', 'แม่ที่ป่วย': 'expands', 'โล่สองบาน': 'expands' };
   /* the team's paths: whose story it is */
-  const TEAM = { 'เวรสุดท้าย': 'บรัม', 'ค่าหัวผู้หนีทัพ': 'บรัม', 'ตราสาย Guardian': 'อาชีพ', 'เวรยามคืนหนึ่ง': 'อาชีพ', 'แม่ที่ป่วย': 'บรัม', 'โล่สองบาน': 'อาชีพ' };
+  const TEAM = { 'เวรสุดท้าย': 'บรัม', 'ค่าหัวผู้หนีทัพ': 'บรัม', 'ตราสาย Guardian': 'อาชีพ', 'เวรยามคืนหนึ่ง': 'อาชีพ', 'แม่ที่ป่วย': 'บรัม', 'ประตูเหนือปิด': 'บรัม', 'โล่สองบาน': 'อาชีพ' };
   const groupOf = q => TEAM[q] ? 'team' : SAGA[q] ? 'saga' : 'tale', tieOf = q => TIE[q] || 'none';
   /* the tracker lists quests that were taken; an offer shows only as a ◇ at the person in town */
   const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, group: groupOf(s.quest), groupName: GROUPS[groupOf(s.quest)], saga: SAGA[s.quest] || TEAM[s.quest] || null, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
   /* every choice is a line of talk: what you see is told first, then the sibling asks (ASK) and the options stand under the portraits */
-  const asking = ctx => Object.assign(Object.create(ctx), { choose: (title, text, options) => ctx.choose(title, ASK[title] || text, options, { who: 'sib', lines: ASK[title] ? [tell(text)] : [] }) });
+  const asking = ctx => Object.assign(Object.create(ctx), { choose: (title, text, options, o = {}) => ctx.choose(title, ASK[title] || text, options, { who: 'sib', lines: ASK[title] ? [tell(text)] : [], ...o }) });
   /* v98.1779 · every part of a companion's quest unlocks something of his (js/progression.js allyLearned): said when the part ends, whichever way it ended */
   async function play(g, step, ctx) {
     const had = root.Progression?.allyLearned?.(g) || {}, r = await step.play(g, asking(ctx)), now = root.Progression?.allyLearned?.(g) || {};
@@ -1305,6 +1312,6 @@
     if (!b) return L;
     return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
+  const api = { WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

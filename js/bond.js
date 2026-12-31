@@ -79,20 +79,47 @@
     giftBread: { name: 'ขนมปังน้ำผึ้งสูตรบ้านเรา', element: 'light', text: 'ขนมปังนุ่มทาน้ำผึ้ง สูตรที่บ้านทำกินกันมาตลอด', from: 'อบเองที่บ้าน' }
   };
   const has = k => Object.prototype.hasOwnProperty.call(P, k);
-  const clamp = (key, v) => Math.max(key === 'sib' ? 0 : -CAP, Math.min(CAP, v));
+  /* v98.1796 · ฝั่งมืด (ตารางของบรัมอนุมัติ 31 ธ.ค. 2026 · https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC): สหายที่มีท่าฝั่งมืดแล้วเท่านั้นที่ไปต่อถึง −8 −9 −10 ได้
+     ค่า −8 ลงไปถูกแช่แข็ง: คุย ของขวัญ และคำตอบไม่ขยับ ขยับด้วยการใช้ท่าและเหตุการณ์ของเขาเท่านั้น */
+  const DARK = { bram: { move: 'ปิดประตู', uses: 3, last: 'ใช้ครั้งนี้ บรัมจะจากไปตลอด' } }, FROZEN = -8;
+  /* ฝั่งดี: จบเควสตอน 3 = ขั้น +8 (คลาสที่ปิดใบแรกเปิด) ขั้นไม่ลดอีก และค่าไม่ตกไปฝั่งมืด */
+  const RISE = { bram: g => +(g?.village?.main?.flags?.sq_bram3 || 0) >= 2 ? 8 : 0 };
+  const game = () => { try { return root.WorldState?.game?.() || (typeof s !== 'undefined' ? s : null) } catch (e) { return null } };
+  const rise = (key, g = game()) => { try { return RISE[key]?.(g) || 0 } catch (e) { return 0 } };
+  const clamp = (key, v) => Math.max(key === 'sib' || rise(key) ? 0 : -CAP, Math.min(CAP, v));
+  const read = (key, v) => DARK[key] && v <= FROZEN ? Math.max(-10, v) : clamp(key, v);
+  /* ค่าใหม่หลังคุย ให้ของ หรือเลือกคำตอบ (js/village-mind.js affect) */
+  const moved = (key, v, d) => DARK[key] && v <= FROZEN ? v : clamp(key, v + d);
+  /* เหตุการณ์ของเขาวางค่าลงตรง ๆ */
+  function put(key, v, M = root.Mind) { M.npc(key).aff = v; M.save?.(); return v }
+  /* ท่าฝั่งมืดที่ใช้ได้ตอนนี้: { stage 1–3, left: ใช้ได้อีกกี่ครั้งก่อนความสัมพันธ์ลด, last } */
+  function dark(g, key) { const D = DARK[key], a = D ? aff(key) : 0; if (!D || a >= 0 || a <= -10) return null; return { stage: a <= FROZEN ? 3 : a <= -4 ? 2 : 1, left: D.uses - (of(g, key).uses || 0), last: a === -9 } }
+  /* ใช้ท่าไปหนึ่งครั้งในศึกที่จบแล้ว: ครบ 3 ครั้ง = −1 · คืนข้อความให้ผู้เล่นอ่าน */
+  function useDark(g, key, M = root.Mind) {
+    const D = dark(g, key); if (!D || aff(key) === -CAP) return '';   /* at −7 the event comes first */ const b = of(g, key), n = P[key].name; b.uses = (b.uses || 0) + 1;
+    if (b.uses < DARK[key].uses) return `${n} · ${DARK[key].move} อีก ${DARK[key].uses - b.uses} ครั้ง ความสัมพันธ์จะลด`;
+    b.uses = 0; const v = put(key, Math.max(-10, Math.min(-1, aff(key)) - 1), M); return `${n} · ▼ ความสัมพันธ์ −1 (ตอนนี้ ${v < 0 ? '−' + -v : v})`;
+  }
+  /* เหตุการณ์ที่ค้างอยู่ของคนที่เดินทางด้วย: 'break' = จุดแตกหักที่ −7 · 'shut' = −9 เขาปิดประตูเอง · 'lost' = −10 จากไป */
+  function due(g, key) { if (!DARK[key]) return ''; const a = aff(key), b = of(g, key); return a === -CAP ? 'break' : a <= -10 ? 'lost' : a === -9 && !b.shut ? 'shut' : '' }
   function of(g, key) { const v = g.village ||= {}, b = (v.bonds ||= {})[key] ||= {}; b.seen ||= {}; b.clues ||= []; b.asked ||= 0; return b }
   /* หน้าหลักไม่ได้โหลด Mind จึงอ่านจากที่เก็บตรง ๆ */
   function aff(key) {
-    try { if (root.Mind?.npc) return clamp(key, root.Mind.npc(key).aff || 0) } catch (e) { }
-    try { return clamp(key, JSON.parse(root.localStorage.getItem('agrenor-mind-v1') || '{}').npc?.[key]?.aff || 0) } catch (e) { return 0 }
+    try { if (root.Mind?.npc) return read(key, root.Mind.npc(key).aff || 0) } catch (e) { }
+    try { return read(key, JSON.parse(root.localStorage.getItem('agrenor-mind-v1') || '{}').npc?.[key]?.aff || 0) } catch (e) { return 0 }
   }
   const level = a => a >= CAP ? 2 : a >= LOW ? 1 : 0;
-  const mood = a => a >= 7 ? 'ไว้ใจเต็มที่' : a >= 4 ? 'เพื่อน' : a >= 1 ? 'เริ่มคุ้นเคย' : a > -1 ? 'ยังไม่รู้จักกันดี' : a > -5 ? 'ไม่พอใจ' : 'ใกล้แตกหัก';
+  const mood = a => a >= 7 ? 'ไว้ใจเต็มที่' : a >= 4 ? 'เพื่อน' : a >= 1 ? 'เริ่มคุ้นเคย' : a > -1 ? 'ยังไม่รู้จักกันดี' : a > -5 ? 'ไม่พอใจ' : a > FROZEN ? 'ใกล้แตกหัก' : a > -10 ? 'ถูกบังคับ' : 'จากไปแล้ว';
+  /* คำเตือนในสมุดและข้างกองไฟ */
+  const warning = (g, key) => { const a = aff(key); if (!DARK[key]) return ''; return a <= -9 ? 'ถ้าใช้ท่า “' + DARK[key].move + '” ต่อ เขาจะจากไปและไม่กลับมาอีก' : a <= FROZEN ? 'เขาอยู่เพราะถูกขอให้อยู่ และไม่ทำตามคำสั่งทุกครั้ง' : a <= -5 ? 'เขาไม่มานั่งข้างกองไฟกับคนอื่นแล้ว ถ้าถึง −7 จะมีเรื่อง' : '' };
   /* สถานะที่คนคนหนึ่งให้ตัวเอกในขั้น 1 / 2 */
   const status = (key, lv) => { const s = P[key].st, n = s[1 + lv]; return { name: s[0], n, text: s[1](n) } };
   /* param = ตัวเลขของสถานะที่ใช้ในศึก (มิลกับออร์ลาให้ผลหลังชนะ) · คนที่เดินทางด้วยและยังไม่ล้ม → { key: 1 | 2 } */
   function active(party) { const o = {}; for (const m of party || []) if (has(m.key) && !(m.hp <= 0)) { const l = level(aff(m.key)); if (l) o[m.key] = l } return o }
-  function param(g) { const o = active(g?.village?.party); const s = Object.entries(o).filter(([k]) => k !== 'mil' && k !== 'orla').map(([k, l]) => k + ':' + status(k, l).n).join(','); return s ? '&bond=' + s : '' }
+  function param(g) { const o = active(g?.village?.party); const s = Object.entries(o).filter(([k]) => k !== 'mil' && k !== 'orla').map(([k, l]) => k + ':' + status(k, l).n).join(','); 
+    const D = (g?.village?.party || []).filter(m => DARK[m.key] && !(m.hp <= 0)).map(m => { const d = dark(g, m.key); return d && [m.key, d.stage, d.left, d.last && d.left < 2 ? 1 : 0, aff(m.key) <= -6 ? 1 : 0].join('.') }).filter(Boolean).join(',');
+    const c = g?.village?.bag?.guardWhistle > 0 && g.village.bonds?.bram, C = c ? '&call=bram:' + (c.lv || 1) + ':' + (c.max || 0) : '';   /* the guard whistle (js/bond-dark.js) */
+    return (s ? '&bond=' + s : '') + (D ? '&dark=' + D : '') + C }
   const num = (m, key) => m?.[key] ? status(key, m[key]).n : 0;
 
   /* ---------- ของขวัญ ---------- */
@@ -121,10 +148,10 @@
   function page(g, key) {
     const b = of(g, key), G = root.ADVENTURE_DATA?.GOODS || GIFTS, a = aff(key), l = level(a);
     const row = k => { const id = P[key][k]; return { kind: k, known: !!b.seen[id], id, name: b.seen[id] ? G[id]?.name || GIFTS[id]?.name || id : '?', from: b.seen[id] ? GIFTS[id]?.from || '' : '', quote: b.clues.includes(k) ? P[key].clue[k] : '' } };
-    return { key, aff: a, mood: key === 'sib' && a < 4 ? 'พี่น้องกัน' : mood(a), level: l, status: [1, 2].map(n => ({ ...status(key, n), at: n === 1 ? LOW : CAP, on: l === n })), tastes: ['love', 'like', 'hate'].map(row), plain: Object.keys(b.seen).filter(id => b.seen[id] === 'none').map(id => G[id]?.name || id) };
+    return { key, aff: a, mood: key === 'sib' && a < 4 ? 'พี่น้องกัน' : mood(a), level: l, rise: rise(key, g), warn: warning(g, key), dark: (d => d && { name: DARK[key].move, stage: d.stage, left: d.left })(dark(g, key)), status: [1, 2].map(n => ({ ...status(key, n), at: n === 1 ? LOW : CAP, on: l === n })), tastes: ['love', 'like', 'hate'].map(row), plain: Object.keys(b.seen).filter(id => b.seen[id] === 'none').map(id => G[id]?.name || id) };
   }
   const GOODS = Object.fromEntries(Object.entries(GIFTS).map(([k, v]) => [k, { name: v.name, element: v.element, rarity: 'good', use: 'ของขวัญให้สหาย', price: 0, gift: true, noLoot: true, text: v.text }]));
-  const api = { P, KEYS, CAP, GIFTS, GOODS, has, clamp, of, aff, level, mood, status, active, param, num, taste, goodsOf, gift, clue, question, answer, found, daily, told, page };
+  const api = { DARK, dark, useDark, due, put, moved, rise, warning, P, KEYS, CAP, GIFTS, GOODS, has, clamp, of, aff, level, mood, status, active, param, num, taste, goodsOf, gift, clue, question, answer, found, daily, told, page };
   root.Bond = api; if (root.ADVENTURE_DATA?.GOODS) Object.assign(root.ADVENTURE_DATA.GOODS, GOODS);
   /* two gifts are made by hand, once a day each: the anvil of the forge and the table at home (js/station-actions.js · an action joins the station that has one of `with`) */
   const MAKE = { giftSword: { at: 'forge', with: ['forge'], mat: 'wood', word: 'ไม้', name: 'เหลาดาบไม้สลักชื่อ' }, giftBread: { at: 'home', with: ['deck'], mat: 'food', word: 'เสบียง', name: 'อบขนมปังน้ำผึ้ง' } };

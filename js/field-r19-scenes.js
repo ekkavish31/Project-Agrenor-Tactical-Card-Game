@@ -63,7 +63,7 @@
     barnLate: { calm: 1, land: 'town', light: 'day', path: () => true, plank: 1, far: 'forest' },
     watchFence: { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 1.6 && v > -2, far: 'pines', tent: 'sand', fires: [] },
     watchCamp: { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 2 || Math.abs(v) < 1.6, far: 'pines', tent: 'sand', fires: [] },
-    ...Object.fromEntries(['edwinRun', 'edwinRunLate', 'mumRun', 'mumRunLate'].map(k => [k, { land: 'town', light: 'night', beyond: '#191b2a', paved: () => true, far: 'houses', lights: [] }])),
+    ...Object.fromEntries(['closedGate', 'edwinRun', 'edwinRunLate', 'mumRun', 'mumRunLate'].map(k => [k, { land: 'town', light: 'night', beyond: '#191b2a', paved: () => true, far: 'houses', lights: [] }])),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(n => ['doorLine' + n, { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 1.6 && v > -4 || v === 1, far: 'pines', tent: 'sand', fires: [] }])),
     guardYard: { calm: 1, land: 'town', light: 'day', path: () => true, far: 'houses' },
     goatStreet: { land: 'town', light: 'day', paved: () => true, far: 'houses' }

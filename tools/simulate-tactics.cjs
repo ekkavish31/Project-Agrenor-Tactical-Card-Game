@@ -30,7 +30,13 @@ const TF_PLANS = {
    {u,v,pull:1} = stand on a lever of sc.tide until it is pulled · lure: {u,v} = while the boss is on dry ground, wait there
    send: { 0: {u,v} } = the first companion walks to that winch of sc.chain and stays · until: 'climbs' = only as long as something may still climb out of the river
    allies (default: follow while walking, charge at a target): 'guard' = they stay where they start · 'charge' = always */
+const GATE_AT = [{ u: -1, v: 2 }, { u: 0, v: 4 }, { u: 1, v: 2 }];   /* Bram stands in the gate */
 const PLANS = {
+ closedGate: {
+  'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: GATE_AT },
+  'ไปหาทีละคน ซ้าย กลาง ขวา': { go: [{ u: -3, v: 0 }, { u: 0, v: -2 }, { u: 3, v: 0 }, { u: 0, v: 3, hold: 1 }], allies: 'charge', at: GATE_AT },
+  'กลาง แล้วขวา เพื่อนไปซ้าย': { go: [{ u: 0, v: -2 }, { u: 3, v: 0 }, { u: 0, v: 3, hold: 1 }], allies: 'charge', at: GATE_AT, send: { 0: { u: -3, v: 0 } } } },
+  'ทีมแยกสามทาง': { go: [{ u: 1, v: -1 }, { u: 0, v: 3, hold: 1 }], allies: 'charge', at: GATE_AT, send: { 0: { u: -3, v: -1 }, 2: { u: 3, v: 0 } } } },
  denMouth: { 'ตีตัวใกล้สุด': ['*'], 'ขึ้นเนินขวาก่อน': [{ u: 4, v: -2, wait: 3 }, '*'], 'ตั้งรับที่ทางเข้า': [{ u: 0, v: 5, wait: 3 }, '*'] },
  denHall: { 'ตีตัวใกล้สุด': ['*'], 'ยันช่องแคบตะวันตก': [{ u: -4, v: 2, wait: 3 }, '*'], 'ตั้งรับที่ทางเข้า': [{ u: 0, v: 6, wait: 3 }, '*'] },
  denLair: { 'ตีตัวใกล้สุด': ['*'], 'บุกจ่าฝูงตรง ๆ': ['boss'], 'อ้อมทางลาดตะวันตก': [{ u: -5, v: -1 }, 'boss'], 'ตั้งรับที่คอทางเข้า': [{ u: -1, v: 5, wait: 4 }, '*'], 'ล้มลูกฝูงก่อน': ['w1', 'w2', 'w3', 'boss'] },
@@ -220,5 +226,5 @@ if (TF && process.env.FIELDS) { for (const lv of LEVELS) { const names = Object.
       const best = s.slice().sort((x, y) => y.a - x.a)[0]; sum.near += s[0].b; sum.best += best.b; sum.use[best.nm] = (sum.use[best.nm] || 0) + 1 }
     console.log(ID, 'danger', DANG, 'L' + lv, '· nearest', Math.round(sum.near / F * 100) + '%', '· best plan of the field', Math.round(sum.best / F * 100) + '%', JSON.stringify(sum.use)) } process.exit() }
 const rows = []; for (const lv of LEVELS) for (const [name, plan] of Object.entries(TF ? TF_PLANS : PLANS)) { seed = 7; const r = Array.from({ length: RUNS }, (_, k) => { if (!TF) return fight(lv, plan); const w = nextField(ID.slice(3), k); return fight(lv, plan(w)) }), avg = k => r.reduce((a, x) => a + x[k], 0) / RUNS;
-  rows.push({ level: lv, plan: name, win: Math.round(avg('win') * 100) + '%', turns: avg('t').toFixed(1), heroHp: Math.round(avg('hp') * 100) + '%', alliesDown: avg('down').toFixed(1), reinforcements: avg('waves').toFixed(1), unfinished: r.filter(x => x.open).length }) }
-if (process.env.BRIEF) { console.log(ID + ' ' + (process.env.MAPS ? 'old' : 'new')); for (const r of rows) console.log(' L' + r.level + ' ' + r.win.padStart(4) + ' t' + r.turns + ' hp' + r.heroHp + ' down' + r.alliesDown + ' +' + r.reinforcements + (r.unfinished ? ' ∞' + r.unfinished : '') + '  ' + r.plan) } else console.table(rows);
+  rows.push({ level: lv, plan: name, win: Math.round(avg('win') * 100) + '%', turns: avg('t').toFixed(1), heroHp: Math.round(avg('hp') * 100) + '%', alliesDown: avg('down').toFixed(1), reinforcements: avg('waves').toFixed(1), unfinished: r.filter(x => x.open).length, ...(SC?.rescue ? { allIn: Math.round(r.filter(x => x.by === 'open').length / RUNS * 100) + '%' } : {}) }) }
+if (process.env.BRIEF) { console.log(ID + ' ' + (process.env.MAPS ? 'old' : 'new')); for (const r of rows) console.log(' L' + r.level + ' ' + r.win.padStart(4) + ' t' + r.turns + ' hp' + r.heroHp + ' down' + r.alliesDown + ' +' + r.reinforcements + (r.allIn ? ' ครบ' + r.allIn : '') + (r.unfinished ? ' ∞' + r.unfinished : '') + '  ' + r.plan) } else console.table(rows);

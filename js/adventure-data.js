@@ -50,6 +50,7 @@ const CONSUMABLES={
  shareBrew:{name:'ยาหม้อแบ่งกันดื่ม',element:'nature',rarity:'good',kind:'ฟื้นฟู',use:'ต่อสู้',price:40,text:'ในสนามรบ: ฟื้น HP 12 ให้ตัวเองและเพื่อนที่ยืนติดตัว'},
  teamTonic:{name:'ยาล้างพิษหม้อใหญ่',element:'nature',rarity:'good',kind:'ฟื้นฟู',use:'ต่อสู้',price:34,text:'ในสนามรบ: ล้างสถานะผิดปกติให้ตัวเองและเพื่อนที่ยืนติดตัว'},
  rallyHorn:{name:'แตรปลุกใจ',element:'wind',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:42,text:'ในสนามรบ: ตัวเองและเพื่อนในระยะ 2 ช่อง ตีครั้งถัดไปแรงขึ้น ×1.25'},
+ guardWhistle:{name:'นกหวีดยาม',element:'earth',rarity:'rare',kind:'เสริมพลัง',use:'ต่อสู้',price:0,noLoot:true,text:'ในสนามรบ: บรัมกลับมาช่วย 3 รอบ · ใช้ได้ครั้งเดียวในเกม'},   /* v98.1796 · left behind by Bram when he is let go (js/bond-dark.js) */
  groundNail:{name:'ตะปูยึดพื้น',element:'earth',rarity:'common',kind:'เสริมพลัง',use:'ต่อสู้',price:28,text:'ในสนามรบ: ไม่ถูกผลักหรือดึง 2 รอบ'},
  flashPowder:{name:'ผงแสงวาบ',element:'light',rarity:'good',kind:'โจมตี',use:'ต่อสู้',damage:6,range:3,price:24,text:'ในระยะ 3 ช่อง ความเสียหาย 6 · ทำให้ศัตรูตาพร่าพลาดเทิร์นถัดไป'}
 };
