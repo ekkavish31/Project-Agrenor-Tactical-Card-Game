@@ -62,6 +62,9 @@ function paint(id){const[el,kind]=LOOK[id]||['earth','burst'],p=PAL[el]||PAL.ear
  const sw=g.createLinearGradient(0,0,W,H*.6);sw.addColorStop(0,'#ffffff22');sw.addColorStop(.5,'#0000');g.fillStyle=sw;g.fillRect(0,0,W,H);
  let url='';try{url=c.toDataURL('image/webp',.86)}catch{}if(!/^data:image\/webp/.test(url))url=c.toDataURL('image/png');return url}
 const made=[];
+/* v98.1802 · the own cards of the ten recipes borrow the painted picture of the nearest mixed job until they have their own (status temp) */
+const BORROW={jobWMO:'mixWMS',jobMOW:'mixMS',jobOWM:'mixWS',jobGWG:'mixWG',jobRGM:'mixRMG',jobMGR:'mixMG',jobCWW:'mixWC',jobOCO:'mixCS',jobROR:'mixRS',jobGCC:'mixCG'};
+for(const [id,of] of Object.entries(BORROW)){const src=M.assets.find(a=>a.id==='tactic-card-'+of&&a.file);if(src&&!has('tactic-card-'+id))M.assets.push({...src,id:'tactic-card-'+id,status:'temp',subject:'ยืมภาพชั่วคราวจาก '+of})}
 for(const [group,prefix] of [[T.MOVE,'m'],[T.COMBAT,'a']])for(const id of Object.keys(group)){const key='tactic-card-'+id;if(has(key)||!LOOK[id])continue;
  try{let file='';/* v98.1656 · painted when somebody asks for it: ten pictures held the page up for half a second at every start */M.assets=M.assets.filter(a=>a.id!==key);M.assets.push({id:key,get file(){return file||(file=paint(id))},status:'temp',category:'tactic-cards',subject:'ภาพชั่วคราววาดด้วยโค้ด',generated:true});made.push(id)}catch(e){console.warn('[code-card-art]',id,e)}}
 root.CodeCardArt={made,paint};

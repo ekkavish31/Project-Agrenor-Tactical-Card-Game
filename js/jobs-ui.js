@@ -141,7 +141,7 @@ GW:['ป้อมเดินได้','กระแทกแนวหน้า
   /* the sentence under the big card */
   function sayHtml(S, pv) {
     if (tip) return tip; const { now, n, room } = S, w = hov && shut(hov); if (w) return esc(w);
-    if (pv) return `${P().JOBS[lineOf(pv)].name} จะทำให้เป็น ${jobName(now.key + pv)}<small>${room ? 'กดเพื่อวางการ์ด หยิบคืนได้เสมอ' : `ดูล่วงหน้าได้ แต่ต้องถึง ${P().RANK_TH[n - 1]} Lv.10 ก่อนจึงวางได้`}</small>`;
+    if (pv) return `${P().JOBS[lineOf(pv)].name} จะทำให้เป็น ${jobName(now.key + pv)}<small>${n ? flowText(lineOf(pv), n) + '<br>' : ''}${room ? 'กดเพื่อวางการ์ด หยิบคืนได้เสมอ' : `ดูล่วงหน้าได้ แต่ต้องถึง ${P().RANK_TH[n - 1]} Lv.10 ก่อนจึงวางได้`}</small>`;
     if (n === 3) return now.lv >= 10 ? 'ครบสามใบ และใช้ท่าสุดยอดได้แล้ว<small>กดใบขวาสุดเพื่อหยิบคืนแล้วลองผสมใหม่</small>' : 'ครบสามใบแล้ว<small>ถึง Lv.10 แล้วจะได้ท่าสุดยอด · กดใบขวาสุดเพื่อหยิบคืนแล้วลองผสมใหม่</small>';
     return room ? `เลือกการ์ดใบที่ ${n + 1} ได้แล้ว<small>ชี้การ์ดในกองเพื่อดูก่อนว่าจะกลายเป็นอาชีพอะไร</small>` : `อีก ${10 - now.lv} เลเวลจะวางการ์ดใบที่ ${n + 1} ได้<small>ใส่สายเดิมซ้ำจะเก่งขึ้น ใส่สายอื่นจะได้ท่าหลากหลายขึ้น</small>` }
   function draw(flip) {
@@ -159,14 +159,16 @@ GW:['ป้อมเดินได้','กระแทกแนวหน้า
     $('say').innerHTML = sayHtml(S, pv);
     $('big').className = 'j-big' + (pv ? ' try' : ''); $('big').innerHTML = `<div class="j-card" role="img" aria-label="${k ? jobName(k) : 'ยังไม่มีการ์ด'}" style="${k ? face(k) : `background:url(${DIR}back.webp) 0 0/100% 100%`}"></div>`; if (flip) { void $('big').offsetWidth; $('big').classList.add('flip') }
     const R = k ? roles(k) : [], U = k && P().JOBS[J[0]].cards[3];
-    $('info').innerHTML = `<div class="j-face" style="${head(who, pv || n === 3 ? 'happy' : 'neutral')}"><b>${esc(k ? jobName(k) : nameOf(who))}</b></div><ul>${[0, 1, 2].map(i => k[i] ? `<li data-line="${k[i]}" class="${pv && i === n ? 'new' : ''}"><i style="${orb(k[i])}"></i><span><b>${R[i]}</b>${SLOT[i]} ${P().JOBS[J[i]].name}</span></li>` : `<li class="no"><i style="background:#a98150"></i><span>${SLOT[i]}</span></li>`).join('')}</ul>${U ? `<div class="j-ult"><b>${esc(window.TacticsDecks?.COMBAT[U]?.name || '')}</b>${n === 3 && full ? 'ท่าสุดยอด พร้อมใช้' : 'ท่าสุดยอด ได้เมื่อ Master ถึง Lv.10'}</div>` : ''}`;
+    $('info').innerHTML = `<div class="j-face" style="${head(who, pv || n === 3 ? 'happy' : 'neutral')}"><b>${esc(k ? jobName(k) : nameOf(who))}</b></div><ul>${[0, 1, 2].map(i => k[i] ? `<li data-line="${k[i]}" data-slot="${i}" class="${pv && i === n ? 'new' : ''}"><i style="${orb(k[i])}"></i><span><b>${R[i]}</b>${SLOT[i]} ${P().JOBS[J[i]].name}</span></li>` : `<li class="no"><i style="background:#a98150"></i><span>${SLOT[i]}</span></li>`).join('')}</ul>${U ? `<div class="j-ult"><b>${esc(window.TacticsDecks?.COMBAT[U]?.name || '')}</b>${n === 3 && full ? 'ท่าสุดยอด พร้อมใช้' : 'ท่าสุดยอด ได้เมื่อ Master ถึง Lv.10'}</div>` : ''}`;
     $('info').dataset.job = k }
 
   /* pointing at the parts of the right page explains them in numbers, in the place of the sentence */
+  /* v98.1802 · what a class card does in this very slot (js/flat-battle.js FLOW_TH) */
+  const flowText = (l, i) => { const t = window.FlatBattle?.FLOW_TH?.[l]?.[i]; return t ? ['เติมแรง 1 ขีดเมื่อ', 'แรงครบ 2 ขีด การ์ดโจมตีใบถัดไป: ', 'ลูกเล่น: '][i] + t : '' };
   function explain(t) { const k = $('info')?.dataset.job; if (!k) return ''; const J = P().linesOfKey(k), li = t.closest('[data-line]');
-    if (li) { const l = lineOf(li.dataset.line), c = J.filter(x => x === l).length; return `${P().JOBS[l].tierText[c - 1]}<small>ความสามารถประจำคลาส ${P().JOBS[l].name} ${c > 1 ? `จากการ์ด ${c} ใบ` : 'จากการ์ด 1 ใบ'}</small>` }
+    if (li) { const l = lineOf(li.dataset.line), c = J.filter(x => x === l).length; const f = J.length > 1 && flowText(l, +li.dataset.slot); return f ? `${f}<small>${P().JOBS[l].tierText[c - 1]}</small>` : `${P().JOBS[l].tierText[c - 1]}<small>ความสามารถประจำคลาส ${P().JOBS[l].name} จากการ์ด ${c} ใบ</small>` }
     if (t.closest('.j-ult')) { const U = window.FlatBattle?.ultInfo?.(J), r = U?.rule, base = r ? r.dmg ? 'แรง ' + r.dmg : [r.aura?.heal && 'ฟื้น HP ' + r.aura.heal, r.aura?.guard && 'ป้องกัน ' + r.aura.guard].filter(Boolean).join(' · ') : ''; return U ? `ใช้ได้ครั้งเดียวต่อการต่อสู้ · ${base}<small>${U.adds.length ? U.adds.join(' · ') : 'การ์ดใบที่ 2 และ 3 จะเพิ่มผลให้ท่านี้'}</small>` : '' }
-    if (t.closest('.j-big')) { const M = P().mixOf([...new Set(J)]); return M ? `การ์ดประจำอาชีพ: ${esc(window.TacticsDecks?.COMBAT[M.id]?.name || '')}<small>${esc(P().traitText(M).replace(' → ', ' แล้วได้ '))}</small>` : '' } return '' }
+    if (t.closest('.j-big')) { const M = P().mixOf([...new Set(J)]), own = P().ownCard(J); return M ? `การ์ดประจำอาชีพ: ${esc(window.TacticsDecks?.COMBAT[own]?.name || '')}<small>${esc(P().traitText(M).replace(' → ', ' แล้วได้ '))}</small>` : '' } return '' }
 
   /* sparks: small elements moved by the browser itself (no canvas) */
   function burst(x, y, cols, n) { const fx = $('fx'); if (calm() || !fx) return;
