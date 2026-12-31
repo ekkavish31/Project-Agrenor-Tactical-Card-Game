@@ -1459,7 +1459,53 @@
     hints: ['สายรัดเกราะอยู่ข้างลำตัวกับกลางหลัง ตีจากข้างหน้าไม่มีผล ให้คนหนึ่งล่อไว้ข้างหน้าแล้วอีกคนอ้อม', 'เลือดของพวกเขาคือจำนวนสายรัด ขาดครบแล้วเกราะหลุด ไม่มีใครตาย', 'ครบ 8 รอบ คนที่เกราะยังล็อกอยู่จะเดินลงไปข้างล่าง'] });
   const KNIGHTS = Object.fromEntries([['knightNight'], ['knightNightFew', 1], ['knightNightKier', 0, 1], ['knightNightKierFew', 1, 1]].map(a => [a[0], knightNight(...a)]));
 
-  const SCENES = { ...LINES6, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1799 · Sigrid (js/bond-dark.js · js/quests-sigrid.js)
+     sc.beside.hold N "sigridPass" (−7): reaching her is not enough, the lead has to stand beside her at the start of N rounds, not in a row (st.beside.held). sc.beside.words = what is said. "sigridWolves" (part 2) = the plain rule: reach her in time.
+     sc.keep {at, name, hp, hit, by, folk} "sigridSeventh" (part 4): a hurt man who does not leave his place and is no unit. Foes walk to him; every foe beside him at the start of a round takes `hit` of his HP, half of it while `by` or the lead stands beside him.
+       Foes all down = win, wonBy 'alive' | 'fell'. He never ends the fight.
+     "northGate" (part 5): sc.rescue with strain, held by Sigrid. The people are families (n = how many), 34 in all.
+     =================================================================================================== */
+  const PASS_WORDS = { fell: 'เธอล้มลงก่อนที่ใครจะไปถึง', open: '… เจ้ายังอยู่', late: 'เห็นไหม ข้าอยู่คนเดียวได้', call: ['กลับไป! ข้าไม่ได้ขอให้มา', 'ข้าบอกให้กลับ เจ้าหูหนวกหรือ', 'ถอยไป คนข้างข้าไม่เคยได้กลับบ้าน'], goal: 'ยืนหลังชนหลังกับซิกริด', done: 'เธอไม่ไล่แล้ว', miss: 'ไปไม่ทันเธอ' };
+  const sigridPass = { id: 'sigridPass', name: 'ช่องเขาเหนือค่าย · หิมะตก', R: 6, biome: 'snow', noFlee: true, look: 'sigridPass',
+    obj: { type: 'rout', text: 'ยืนติดซิกริดให้ครบ 3 รอบ แม้เธอจะไล่ แล้วล้มหมาป่าให้หมด' },
+    map: ['xxxxxxxxxxxxx', 'xxxx.....xxxx', 'xxx.......xxx', 'xx.........xx', 'xx.........xx', 'xxx.......xxx', 'xxx.......xxx', 'xx..x...x..xx', 'xx.........xx', 'x...........x', 'x...........x', 'xx.........xx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { sigrid: { u: 0, v: -1 } },
+    enemies: [{ id: 'w1', kind: 'frostWolf', u: -2, v: -3, hp: .8, atkMul: .65, ct: 6 }, { id: 'w2', kind: 'frostWolf', u: 2, v: -3, hp: .8, atkMul: .65, ct: 4 }, { id: 'w3', kind: 'frostWolf', u: 0, v: -5, hp: .8, atkMul: .65, ct: 2 }, { id: 'w4', kind: 'frostWolf', u: -3, v: 1, hp: .7, atkMul: .65, ct: 6 }, { id: 'w5', kind: 'frostWolf', u: 3, v: 1, hp: .7, atkMul: .65, ct: 6 }],
+    beside: { who: 'sigrid', turns: 7, hold: 3, words: PASS_WORDS },
+    waves: { kind: 'frostWolf', first: 3, everyRounds: 2, per: 1, cap: 5, count: 2, mouths: [{ u: -2, v: -5 }, { u: 2, v: -5 }], as: { name: 'หมาป่าน้ำแข็ง', hpMul: .6, atkMul: .65 } }, waveHint: 'มีเสียงหอนตอบกลับมาจากอีกฟากของช่องเขา', waveSay: 'หมาป่าลงมาเพิ่ม!', waveLog: 'หมาป่าลงมาจากช่องเขา',
+    intro: [{ who: null, text: 'ช่องเขาแคบพอให้คนคนเดียวยืนขวางได้ ซิกริดเลือกตรงนั้น เธอไม่ได้ก่อไฟ และไม่ได้บอกใครว่าจะมา' }, { who: 'sigrid', text: 'ข้าบอกแล้วว่าไม่ต้องตามมา' }],
+    hints: ['ยืนติดซิกริดตอนเริ่มรอบ นับหนึ่งรอบ ไม่ต้องติดกันสามรอบรวดก็ได้', 'เธอไม่ออกจากช่องเขา หมาป่าจะลงมาอีกสองระลอก'] };
+  const sigridWolves = { id: 'sigridWolves', name: 'ทางขึ้นเหนือ · เนินใต้ด่านเก่า', R: 6, biome: 'snow', noFlee: true, look: 'sigridPass',
+    obj: { type: 'rout', text: 'ฝ่าไปยืนข้างซิกริดก่อนครบ 5 รอบ แล้วล้มหมาป่าให้หมด' },
+    map: ['xxxxxxxxxxxxx', 'xxx.......xxx', 'xx.........xx', 'x...........x', 'x...........x', 'xx.........xx', 'xx..xx.xx..xx', 'xx..xx.xx..xx', 'x...........x', 'x...........x', 'xx.........xx', 'xxx.......xxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { sigrid: { u: 0, v: -3 } },
+    enemies: [{ id: 'w1', kind: 'frostWolf', u: -2, v: -3, hp: .8, atkMul: .8, ct: 6 }, { id: 'w2', kind: 'frostWolf', u: 2, v: -3, hp: .8, atkMul: .8, ct: 4 }, { id: 'w3', kind: 'frostWolf', u: 0, v: -5, hp: .8, atkMul: .8, ct: 2 }, { id: 'w4', kind: 'frostWolf', u: 0, v: 0, hp: 1, atkMul: .8, ct: 8 }, { id: 'w5', kind: 'frostWolf', u: -4, v: 0, hp: .7, atkMul: .8, ct: 6 }],
+    beside: { who: 'sigrid', turns: 5, words: { ...PASS_WORDS, open: 'เจ้าขึ้นมาทำไม … ดี อยู่ข้างซ้ายข้าไว้', late: 'ข้าไหว ดูถุงเสบียงเถอะ', call: ['ดูถุงเสบียงก่อน! ข้าไหว', 'ข้าเคยเจอมากกว่านี้', 'อย่าทิ้งถุง!'], goal: 'ไปยืนข้างซิกริด', done: 'ถึงตัวซิกริดแล้ว' } },
+    intro: [{ who: null, text: 'หมาป่ารอให้ถุงเสบียงถุงสุดท้ายพ้นเนินก่อน แล้วปิดทางทั้งข้างหน้าข้างหลัง ซิกริดยืนอยู่บนเนินคนเดียวกลางวงล้อม' }, { who: 'sigrid', text: 'หกตัว … ไม่ ห้า ข้านับเงาตัวเองไปด้วย' }],
+    hints: ['ช่องกลางสั้นที่สุดแต่แคบ ช่องขวาไม่มีตัวขวางแต่ไกลกว่า', 'ไปยืนติดซิกริดก่อนครบ 5 รอบ ช่องไหนข้างเธอก็ได้'] };
+  const sigridSeventh = { id: 'sigridSeventh', name: 'กระท่อมคนตัดฟืน · ริมลำธารแข็ง', R: 6, biome: 'snow', noFlee: true, look: 'sigridPass',
+    obj: { type: 'rout', text: 'ล้มสัตว์ทมิฬให้หมด โดยให้ไอนาร์ยังหายใจอยู่' },
+    map: ['xxxxxxxxxxxxx', 'xxxx.....xxxx', 'xx.........xx', 'x...........x', 'x....ff.....x', 'x...f.......x', 'x...f.......x', 'x...........x', 'x..x.....x..x', 'x...........x', 'xx.........xx', 'xxxx.....xxxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 3 }, allies: [{ u: 1, v: 3 }, { u: -1, v: 3 }, { u: 0, v: 4 }], at: { sigrid: { u: 1, v: 1 } },
+    enemies: [{ id: 'm1', kind: 'murk', u: 4, v: -2, hp: .8, atkMul: .8, ct: 8 }, { id: 'm2', kind: 'murk', u: -4, v: 1, hp: .8, atkMul: .8, ct: 6 }, { id: 'm3', kind: 'murk', u: 1, v: -5, hp: .8, atkMul: .8, ct: 4 }, { id: 'm4', kind: 'murk', u: 5, v: 1, hp: .8, atkMul: .8, ct: 2 }],
+    waves: { kind: 'murk', first: 3, everyRounds: 2, per: 1, cap: 5, count: 2, mouths: [{ u: -1, v: -5 }, { u: 4, v: 3 }], as: { name: 'สัตว์ทมิฬ', hpMul: .6, atkMul: .8 } }, waveHint: 'มีเงาไหลลงมาตามลำธารแข็งอีก', waveSay: 'สัตว์ทมิฬมาเพิ่ม!', waveLog: 'สัตว์ทมิฬขึ้นมาจากลำธาร',
+    keep: { name: 'ไอนาร์', at: { u: 0, v: -1 }, hp: 30, hit: 10, by: 'sigrid', folk: { body: 'carpenter', head: 'goatee', dress: 'slate', tone: 'pale', scarf: 'umberc' }, words: { stand: 'ออกไป ข้าไม่ต้องให้เจ้าบัง', hurt: 'ข้าเคยเจ็บกว่านี้ … ตอนพวกเจ้าทิ้งข้าไว้', fell: 'ไอนาร์ล้มลง มือยังจับหอกอยู่' } },
+    intro: [{ who: null, text: 'ชายขาเจ็บนั่งพิงผนังกระท่อม มือจับหอกหัก เขาเห็นซิกริดแล้วหันหน้าไปทางอื่น' }, { who: 'sigrid', text: 'ไอนาร์ ลุกไหวไหม' }, { who: 'sqEinar', text: 'หกปี เจ้าเพิ่งถามวันนี้' }],
+    hints: ['ศัตรูจะเดินไปหาไอนาร์ ยืนติดเขาไว้ ให้ซิกริดหรือคุณอยู่ข้างเขา เขาจะเจ็บครึ่งเดียว', 'เขาลุกไม่ได้ ช่องข้างเขามีแค่สองด้านที่เดินเข้าถึง'] };
+  const NORTH = [
+    { n: 9, name: 'ครอบครัวคนทำขนมปัง', at: { u: -4, v: 0 }, step: 3, folk: { body: 'mother', head: 'silvercrop', dress: 'rose', seam: [0, 6] } }, { n: 8, name: 'คนจากโรงเลื่อย', at: { u: 4, v: 0 }, step: 3, folk: { body: 'carpenter', head: 'flatcap', dress: 'wine', tone: 'deep', scarf: 'umberc' } },
+    { n: 7, name: 'เด็กกับครู', at: { u: 0, v: -3 }, step: 2, folk: { body: 'lamplighter', head: 'goatee', dress: 'slate', tone: 'olive' } }, { n: 6, name: 'คนหามเปล', at: { u: -4, v: -4 }, step: 3, folk: { body: 'cobbler', head: 'moustache', dress: 'navy', tone: 'tan' } }, { n: 4, name: 'คนเลี้ยงแกะ', at: { u: 4, v: -4 }, step: 3, folk: { body: 'courier', head: 'twists', dress: 'rust', tone: 'brown', hair: 'm-black' } }];
+  const northGate = { id: 'northGate', name: 'กำแพงเหนือ · ประตูใหญ่', R: 6, biome: 'snow', poi: 'town', noFlee: true, night: true, look: 'northGate',
+    obj: { type: 'escort', cells: [{ u: 0, v: 2 }, { u: -1, v: 3 }, { u: 1, v: 3 }], text: 'พาคนทั้ง 34 คนลอดประตูก่อนซิกริดหมดแรง แล้วไปยืนใกล้เธอ' },
+    map: ['xxxxxxxxxxxxx', 'xx.........xx', 'x...........x', 'x...x...x...x', 'x...........x', 'x...........x', 'x...........x', 'x...........x', 'xffff...ffffx', 'xffff...ffffx', 'xxxx.....xxxx', 'xxxx.....xxxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 1 }, allies: [{ u: -1, v: 2 }, { u: 1, v: 2 }, { u: 1, v: 1 }], at: { sigrid: { u: 0, v: 3 } },
+    enemies: [{ id: 'm1', kind: 'murk', u: -2, v: -2, hp: .7, ct: 6 }, { id: 'm2', kind: 'murk', u: 2, v: -2, hp: .7, ct: 8 }, { id: 'm3', kind: 'frostWolf', u: 0, v: -5, hp: .8, ct: 4 }, { id: 'm4', kind: 'murk', u: 5, v: -2, hp: .7, ct: 2 }],
+    rescue: { strain: 11, by: 'sigrid', people: NORTH, words: { all: 'ครบ … สามสิบสี่', gather: 'ลอดประตูครบแล้ว · กลับมายืนใกล้ซิกริด', shut: 'ข้ายันได้ … ข้ายัน …', shutAlone: 'บานประตูร่วงลงมา', left: (n, k) => 'ยังอยู่ข้างนอก ' + n + ' กลุ่ม · ข้ายันได้อีก ' + k, inside: 'ลอดประตูแล้ว', bar: 'ศัตรูขวางอยู่', run: 'กำลังวิ่งมาที่ประตู', gate: (n, m, k) => `ลอดประตูแล้ว ${n}/${m} กลุ่ม · ซิกริดยันได้อีก ${k}` } },
+    intro: [{ who: null, text: 'โซ่เส้นใหญ่ขาด ประตูเหล็กทั้งบานหล่นลงมา ซิกริดทิ้งขวานแล้วเอาไหล่ขวารับไว้ ข้างนอกยังมีคนอยู่สามสิบสี่คน' }, { who: 'sigrid', text: 'ไปต่อ! ข้ายันได้ … ข้ายันได้' }],
+    hints: ['ไปยืนติดคนกลุ่มไหน ทั้งกลุ่มจะลุกวิ่งมาที่ประตูเอง · เด็กกับครูวิ่งช้ากว่าใคร', 'ซิกริดเหนื่อยลงทุกรอบ ถ้ามีเพื่อนยืนติดเธอไว้ เธอจะทนได้นานขึ้น', 'หมดแรงเมื่อไร ประตูจะลงมา คนที่เหลือต้องอ้อมทางเขา'] };
+
+  const SCENES = { ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1674,13 +1720,23 @@
     const besideOf = st => st.beside = st.beside || { done: '' }, keyed = (st, k) => st.units.find(x => x.side === 'hero' && x.key === k);
     const besideLeft = st => Math.max(0, sc.beside.turns - (st.round || 1) + 1), foesUp = st => st.units.some(x => x.side === 'monster' && api.alive(x));
     function besideSet(st, v) { besideOf(st).done = v; st.wonBy = v; if (!foesUp(st)) st.outcome = 'win' }
+    const BW = { fell: 'เขาล้มลงก่อนที่ใครจะไปถึง', open: 'เจ้าตามมาทันได้อย่างไร', late: 'เห็นไหม ข้าไม่ต้องรอใคร', call: ['ข้าทำเองได้!'], goal: 'ไปยืนข้างเคียร์', done: 'ถึงตัวเคียร์แล้ว', miss: 'ไปไม่ทันเขา', ...(sc.beside?.words || {}) };
     function besideTurn(st, r, steps) {
       const N = besideOf(st), he = keyed(st, sc.beside.who); if (N.done) return; const hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero');
-      if (!he || !api.alive(he)) { besideSet(st, 'shut'); steps.push({ type: 'say', unit: hu, text: 'เขาล้มลงก่อนที่ใครจะไปถึง', big: true }); return }
-      if (beside(hu, he)) { besideSet(st, 'open'); steps.push({ type: 'say', unit: he, text: 'เจ้าตามมาทันได้อย่างไร', big: true }); return }
-      if (r > sc.beside.turns) { besideSet(st, 'shut'); steps.push({ type: 'say', unit: he, text: 'เห็นไหม ข้าไม่ต้องรอใคร', big: true }); return }
-      if (r > 1) steps.push({ type: 'say', unit: he, text: 'ข้าทำเองได้! · เหลืออีก ' + besideLeft(st) + ' รอบ' });
+      if (!he || !api.alive(he)) { besideSet(st, 'shut'); steps.push({ type: 'say', unit: hu, text: BW.fell, big: true }); return }
+      const near = beside(hu, he), need = sc.beside.hold || 0; if (need && near && r > 1) N.held = (N.held || 0) + 1;
+      if (near && (!need || N.held >= need)) { besideSet(st, 'open'); steps.push({ type: 'say', unit: he, text: BW.open, big: true }); return }
+      if (r > sc.beside.turns) { besideSet(st, 'shut'); steps.push({ type: 'say', unit: he, text: BW.late, big: true }); return }
+      if (r > 1) steps.push({ type: 'say', unit: he, text: BW.call[(r - 2) % BW.call.length] + (need ? ' · ยืนข้างแล้ว ' + (N.held || 0) + '/' + need : '') + ' · เหลืออีก ' + besideLeft(st) + ' รอบ' });
     }
+    /* v98.1799 · a hurt man who stays where he is (sc.keep) */
+    const keepOf = st => st.keep = st.keep || { hp: sc.keep.hp }, guarded = st => st.units.some(x => x.side === 'hero' && api.alive(x) && (x.key === sc.keep.by || x.id === 'hero') && beside(x, sc.keep.at));
+    function keepTurn(st, r, steps) {
+      const S = sc.keep, N = keepOf(st), W = S.words || {}; if (r < 2 || N.hp <= 0) return; const foes = st.units.filter(x => x.side === 'monster' && api.alive(x) && beside(x, S.at)), safe = guarded(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero');
+      if (!foes.length) return; const d = foes.length * Math.round(S.hit * (safe ? .5 : 1)); N.hp = Math.max(0, N.hp - d); st.log.push(S.name + ' −' + d + (safe ? ' (มีคนบัง)' : ''));
+      steps.push(N.hp > 0 ? { type: 'say', unit: foes[0], text: S.name + ' −' + d + ' · เหลือ ' + N.hp } : { type: 'say', unit: hu, text: W.fell || S.name + 'ล้มลง', big: true });
+    }
+    const keepSeek = (st, u) => { const S = sc.keep; if (u?.side !== 'monster' || u.ranged || keepOf(st).hp <= 0) return null; if (beside(u, S.at)) return [{ u: u.u, v: u.v }]; const C = [[0, -1], [1, 0], [-1, 0], [0, 1]].map(([a, b]) => ({ u: S.at.u + a, v: S.at.v + b })).filter(c => walk(sc, c.u, c.v) && api.free(st, c.u, c.v)); return C.length ? C : null };
     const lockedLeft = st => Math.max(0, sc.locked.turns - (st.round || 1) + 1), lockedUp = st => st.units.filter(x => x.straps && api.alive(x));
     function lockedTurn(st, r, steps) {
       const up = lockedUp(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero'), all = st.units.filter(x => x.straps).length;
@@ -1736,19 +1792,21 @@
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
       busy: (st, u) => !!(sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
       /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
-      seek: (st, u) => sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.beside && u?.key === sc.beside.who && u.side === 'hero' && !besideOf(st).done ? [{ u: u.u, v: u.v }] : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
+      seek: (st, u) => sc.keep ? keepSeek(st, u) : sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.beside && u?.key === sc.beside.who && u.side === 'hero' && !besideOf(st).done ? [{ u: u.u, v: u.v }] : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
       /* nobody walks through the person who is led out (js/flat-battle.js kind) */
-      taken: (st, u, v) => sc.rescue ? outside(st).some(p => p.u === u && p.v === v) : !!sc.escort && escortOf(st).u === u && escortOf(st).v === v,
+      taken: (st, u, v) => sc.keep ? sc.keep.at.u === u && sc.keep.at.v === v : sc.rescue ? outside(st).some(p => p.u === u && p.v === v) : !!sc.escort && escortOf(st).u === u && escortOf(st).v === v,
       escortAt: st => sc.escort ? escortOf(st) : null,
+      keepAt: st => sc.keep ? { ...sc.keep.at, hp: keepOf(st).hp } : null,
       rescueLeft: st => sc.rescue ? rescueLeft(st) : 0,
       /* the state of the scene's own goal in one line (js/town-battle.js goal box) */
       goalLine(st) {
-        if (sc.beside) { const d = besideOf(st).done; return d === 'open' ? 'ถึงตัวเคียร์แล้ว · ล้มศัตรูที่เหลือ' : d ? 'ไปไม่ทันเขา · ล้มศัตรูที่เหลือ' : 'ไปยืนข้างเคียร์ในอีก ' + besideLeft(st) + ' รอบ' }
+        if (sc.beside) { const d = besideOf(st).done; return (d ? (d === 'open' ? BW.done : BW.miss) + ' · ล้มศัตรูที่เหลือ' : BW.goal + (sc.beside.hold ? ' ' + (besideOf(st).held || 0) + '/' + sc.beside.hold + ' รอบ · เหลืออีก ' : 'ในอีก ') + besideLeft(st) + ' รอบ') }
+        if (sc.keep) { const N = keepOf(st); return N.hp > 0 ? sc.keep.name + ' HP ' + N.hp + '/' + sc.keep.hp + (guarded(st) ? ' · มีคนยืนบัง เจ็บครึ่งเดียว' : ' · ไม่มีใครยืนบัง') : sc.keep.name + 'ล้มแล้ว · ล้มศัตรูที่เหลือ' }
         if (sc.locked) { const all = st.units.filter(x => x.straps).length; return 'เกราะหลุดแล้ว ' + (all - lockedUp(st).length) + '/' + all + ' คน · เหลืออีก ' + lockedLeft(st) + ' รอบ' }
         return '' },
       rescueAt: st => sc.rescue ? rescueOf(st).people : null,
       /* stepping on the thing that takes you away answers at once (js/flat-battle.js move) */
-      onStep(st, u) { if (sc.beside && u?.id === 'hero' && !st.outcome && !besideOf(st).done) { const he = keyed(st, sc.beside.who); if (he && api.alive(he) && beside(u, he)) besideSet(st, 'open') } if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
+      onStep(st, u) { if (sc.beside && !sc.beside.hold && u?.id === 'hero' && !st.outcome && !besideOf(st).done) { const he = keyed(st, sc.beside.who); if (he && api.alive(he) && beside(u, he)) besideSet(st, 'open') } if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
       fireBlock(st, rule, from, to) { if (to && sc.sway && this.busy(st, from)) return 'กำลังพูดกับ' + sc.sway.name + 'อยู่ รอบนี้โจมตีไม่ได้'; if (to && sc.chain && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
         if (stony(tgt)) { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
@@ -1762,6 +1820,7 @@
         if (sc.beside) { const he = keyed(st, sc.beside.who); if (!besideOf(st).done && !(he && api.alive(he))) besideOf(st).done = st.wonBy = 'shut'; return !besideOf(st).done }
         if (sc.trial) { const he = keyed(st, sc.trial.who), cap = st.units.find(x => x.sceneId === sc.trial.boss); const far = x => Math.max(Math.abs(x.u - cap.u), Math.abs(x.v - cap.v)), hu = st.units.find(x => x.id === 'hero'); st.wonBy = he && api.alive(he) && cap && (far(he) <= 1 || far(he) <= 2 && far(hu) > 1) ? 'led' : 'mine' }
         if (sc.locked) { st.wonBy = 'free'; st.kierOut = true }
+        if (sc.keep) st.wonBy = keepOf(st).hp > 0 ? 'alive' : 'fell';
         if (sc.shore?.all || sc.passing || sc.sway || sc.escort || sc.rescue) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
       /* ต้นรอบของตัวเอก (เรียกจาก flat-battle runCT) */
       onHeroTurn(st) {
@@ -1796,6 +1855,7 @@
         if (sc.escort) { escortTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.rescue) { rescueTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.beside) { besideTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.keep) keepTurn(st, r, steps);
         if (sc.locked) { lockedTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.passing && r >= sc.passing.from) { const S = sc.passing, N = st.passing = st.passing || { n: 0 }; N.n++; st.log.push('เด็กถึงรั้ว ' + N.n + '/' + S.n);
           if (N.n >= S.n) { st.outcome = 'win'; st.wonBy = 'passed'; steps.push({ type: 'say', unit: hu, text: 'เด็กถึงรั้วครบทุกคนแล้ว', big: true }); return steps }
@@ -1831,6 +1891,8 @@
     if (sc.tide) for (const p of [...sc.tide.levers, ...sc.tide.mouths]) if (!vis.has(key(p.u, p.v))) err.push('tide spot unreachable ' + p.u + ',' + p.v);
     if (sc.touch) for (const p of [sc.touch.work, sc.touch.leave]) if (!vis.has(key(p.u, p.v))) err.push('thing to touch unreachable ' + p.u + ',' + p.v);
     if (sc.chain) for (const p of [...sc.chain.winches, ...(sc.chain.pin ? [sc.chain.pin] : []), ...sc.chain.mouths]) if (!vis.has(key(p.u, p.v))) err.push('chain spot unreachable ' + p.u + ',' + p.v);
+    if (sc.keep && !vis.has(key(sc.keep.at.u, sc.keep.at.v))) err.push('the kept man stands in a wall');
+    if (sc.beside && !(sc.at?.[sc.beside.who] && vis.has(key(sc.at[sc.beside.who].u, sc.at[sc.beside.who].v)))) err.push('nobody to stand beside');
     if (sc.wind) for (const f of sc.wind.fires) { if (!vis.has(key(f.u, f.v))) err.push('fire spot unreachable ' + f.u + ',' + f.v); if (walk(sc, f.at.u, f.at.v) || Math.abs(f.at.u - f.u) + Math.abs(f.at.v - f.v) !== 1) err.push('brazier ' + f.id + ' must be a wall cell beside its spot') }
     const boss = sc.enemies.find(e => e.boss);
     if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'escort') { for (const at of sc.rescue ? sc.rescue.people.map(p => p.at) : [sc.escort?.at]) if (!at || !vis.has(key(at.u, at.v))) err.push('escort needs a person on open ground'); for (const c of sc.obj.cells || []) if (!vis.has(key(c.u, c.v))) err.push('exit unreachable ' + c.u + ',' + c.v) } else if (sc.obj.type === 'survive') { if (!(sc.obj.turns > 0)) err.push('survive needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);

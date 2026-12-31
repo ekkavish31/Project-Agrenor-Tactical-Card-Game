@@ -50,6 +50,7 @@ const CONSUMABLES={
  shareBrew:{name:'ยาหม้อแบ่งกันดื่ม',element:'nature',rarity:'good',kind:'ฟื้นฟู',use:'ต่อสู้',price:40,text:'ในสนามรบ: ฟื้น HP 12 ให้ตัวเองและเพื่อนที่ยืนติดตัว'},
  teamTonic:{name:'ยาล้างพิษหม้อใหญ่',element:'nature',rarity:'good',kind:'ฟื้นฟู',use:'ต่อสู้',price:34,text:'ในสนามรบ: ล้างสถานะผิดปกติให้ตัวเองและเพื่อนที่ยืนติดตัว'},
  rallyHorn:{name:'แตรปลุกใจ',element:'wind',rarity:'good',kind:'เสริมพลัง',use:'ต่อสู้',price:42,text:'ในสนามรบ: ตัวเองและเพื่อนในระยะ 2 ช่อง ตีครั้งถัดไปแรงขึ้น ×1.25'},
+ seventhPile:{name:'เหรียญกองที่เจ็ด',element:'water',rarity:'rare',kind:'เสริมพลัง',use:'ต่อสู้',price:0,noLoot:true,text:'ในสนามรบ: ซิกริดกลับมาช่วย 3 รอบ · ใช้ได้ครั้งเดียวในเกม'},   /* v98.1799 · left behind by Sigrid when she is let go (js/bond-dark.js) */
  oldWoodSword:{name:'ดาบไม้เล่มเก่า',element:'wind',rarity:'rare',kind:'เสริมพลัง',use:'ต่อสู้',price:0,noLoot:true,text:'ในสนามรบ: เคียร์กลับมาช่วย 3 รอบ · ใช้ได้ครั้งเดียวในเกม'},   /* v98.1798 · left behind by Kier when he is let go (js/bond-dark.js) */
  guardWhistle:{name:'นกหวีดยาม',element:'earth',rarity:'rare',kind:'เสริมพลัง',use:'ต่อสู้',price:0,noLoot:true,text:'ในสนามรบ: บรัมกลับมาช่วย 3 รอบ · ใช้ได้ครั้งเดียวในเกม'},   /* v98.1796 · left behind by Bram when he is let go (js/bond-dark.js) */
  groundNail:{name:'ตะปูยึดพื้น',element:'earth',rarity:'common',kind:'เสริมพลัง',use:'ต่อสู้',price:28,text:'ในสนามรบ: ไม่ถูกผลักหรือดึง 2 รอบ'},

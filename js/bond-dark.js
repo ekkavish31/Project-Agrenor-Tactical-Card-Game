@@ -102,7 +102,50 @@
       await ctx.scene('รอยเท้าเดียว', [tell('เช้านี้ที่นอนของเคียร์ว่าง รอยเท้าออกจากค่ายเป็นเส้นตรงขึ้นเหนือ ก้าวยาวเท่ากันทุกก้าว'), tell('คนขนแร่ที่สวนทางมาบอกว่ากองอัศวินเหมืองมีคนใหม่ หนุ่ม วิ่งเร็ว ยังไม่มีเกราะพอดีตัว'), say('sib', 'เขาไม่ได้หันกลับมาเลยสักรอย')]);
       leave(g, ctx.S, 'lost', K); ctx.toast('เคียร์จากไปอยู่กับกองอัศวินเหมือง และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('เคียร์จากไปอยู่กับกองอัศวินเหมือง'); return 'done' } }
   };
-  const PEOPLE = { bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' } };
+  /* ---------- v98.1799 · Sigrid (the same table) ----------
+       −7 she goes alone to hold the wolves at the pass: the fight sigridPass (js/set-pieces.js sc.beside.hold). The lead beside her for three rounds although she chases him off = back to −3 (once in a game). Else let her go (the seventh pile) or keep her (−8).
+       −9 she collects the old employer's debt with her axe: Chorasa does not talk about work for three days · −10 she goes home north and loses her right arm in a fight of her own. */
+  const SG = 'sigrid', ST = 'คนเดียวที่ช่องเขา';
+  async function sigridStay(g, ctx, forced) {
+    await ctx.scene(ST, forced ? [tell('หมาป่าล้มหมดแล้ว ซิกริดยืนอยู่กลางวงที่เธอกวาดไว้เอง ไม่มีใครยืนอยู่ใกล้พอให้เธอพิง'), say(SG, 'เห็นไหม … ไม่ต้องมีใคร'), tell('เธอเก็บขวานแล้วเดินนำลงเขา ไม่ได้หันมาดูว่าใครเจ็บ')]
+      : [say(SG, 'ได้ ข้าจะอยู่จนจบงาน'), tell('เธอพูดคำว่างาน แล้วไปก่อไฟของตัวเองอีกกองหนึ่ง')]);
+    B().put(SG, -8); rec(g, SG).uses = 0; ctx.toast('ซิกริดยังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่าไม่ต้องมีใครแรงเต็มที่ แต่เธออาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function sigridPart(g, ctx) {
+    await ctx.scene(ST, [tell('ซิกริดปูผ้าลงบนหิมะ แล้วเรียงเหรียญเป็นเจ็ดกองเหมือนทุกครั้ง'), say(SG, 'หน่วยข้าตายเพราะข้าคิดว่ามีคนอยู่ข้างหลัง ข้าจะไม่คิดแบบนั้นอีก'), say(SG, 'เจ้าจ้างข้าครบแล้ว งานจบแล้ว')]);
+    let v = null; while (!v) v = await ctx.choose(ST, 'ซิกริดเก็บเหรียญหกกองลงถุง เหลือไว้กองหนึ่ง เธอรอให้คุณพูด', [
+      { label: 'ไปเถอะ ซิกริด', value: 'go', desc: 'เธอจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ก่อน ข้ายังต้องใช้ขวานเจ้า', value: 'stay', desc: 'เธอจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: SG, must: true });
+    if (v === 'stay') return sigridStay(g, ctx, false);
+    await ctx.scene(ST, [tell('เธอเลื่อนเหรียญกองที่เจ็ดมาตรงหน้าคุณ'), say(SG, 'กองนี้ไม่เคยมีคนรับ เอาไว้จ้างข้า … ครั้งเดียว ข้าไม่ลดราคา'), tell('เธอเดินขึ้นเหนือไปก่อนฟ้าสาง รอยเท้ายังชัดอยู่จนสาย ไม่มีหิมะตกลงมากลบ')]);
+    leave(g, ctx.S, 'left', SG); B().put(SG, 0); ctx.goods('seventhPile', 1); ctx.toast('ซิกริดออกจากทีมไปด้วยดี · ได้เหรียญกองที่เจ็ด วางในศึกเพื่อเรียกเธอมาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('ซิกริดออกจากทีมไปด้วยดี ทิ้งเหรียญกองที่เจ็ดไว้ให้'); return 'done';
+  }
+  const SIGRID = {
+    break: { id: 'sigridBreak', quest: ST, goal: ST, location: 'camp', async play(g, ctx) {
+      const b = rec(g, SG); if (b.made) return sigridPart(g, ctx);
+      await ctx.scene(ST, [tell('ที่นั่งเวรยามว่าง ขวานของซิกริดหายไป บนหิมะมีรอยเท้าคนเดียวเดินขึ้นไปทางช่องเขา'), say('sib', 'เธอทิ้งข้อความไว้ บอกว่าหมาป่าลงมา แล้วก็บอกว่าไม่ต้องตาม'), tell('เสียงหอนดังขึ้นจากช่องเขา แล้วมีเสียงขวานกระทบหิน')]);
+      for (;;) {
+        const r = await ctx.battle('frostWolf', .5, { n: 5, obj: '', scene: 'sigridPass', practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(SG)) return sigridStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(ST, [tell('หมาป่าตัวสุดท้ายล้มลง หลังของซิกริดยังพิงหลังของคุณอยู่ เธอไม่ได้ขยับออก'), say(SG, 'ข้าไล่เจ้าสามครั้ง'), say('hero', 'ข้านับอยู่'), say(SG, 'หลังข้าไม่ได้อุ่นแบบนี้มาหกปีแล้ว … กลับค่ายเถอะ คืนนี้เจ้าเฝ้า')]);
+            b.made = 1; b.uses = 0; B().put(SG, -3); ctx.toast('ปรับความเข้าใจกับซิกริดแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(ST, [tell('หมาป่าล้มหมดแล้ว ซิกริดยืนอยู่ที่เดิม ห่างจากคุณพอให้คนอีกหกคนยืนได้')]); return sigridPart(g, ctx);
+        }
+        await ctx.scene(ST, [tell('ซิกริดลากคุณลงมาจากช่องเขา วางคุณไว้หลังโขดหิน แล้วหันกลับขึ้นไปทันที')]);
+        let v = null; while (!v) v = await ctx.choose(ST, 'เธอเดินกลับขึ้นไปแล้ว ไม่ได้มองว่ามีใครตามมาไหม', [{ label: 'ตามเธอขึ้นไป', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: SG, must: true });
+      } } },
+    shut: { id: 'sigridDebt', quest: 'ทวงหนี้ด้วยขวาน', goal: 'ซิกริดไปทวงหนี้นายจ้างเก่า', location: 'camp', async play(g, ctx) {
+      const b = rec(g, SG); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('ทวงหนี้ด้วยขวาน', [tell('ซิกริดกลับมาตอนเช้าพร้อมถุงเหรียญหนัก ๆ หนึ่งถุง มีเศษไม้ประตูติดอยู่ที่คมขวาน'), say(SG, 'นายจ้างเก่าที่ชอราซา ติดค่าจ้างหน่วยข้าอยู่ ข้าไปเก็บมาแล้ว'), say('sib', 'เขาตายไปแล้วไม่ใช่หรือ คนในบ้านนั้นคือหลานเขานะ'), say(SG, 'ประตูบ้านเดียวกัน'),
+        tell('เธอไม่ได้นับเหรียญเป็นเจ็ดกองอีกแล้ว ถ้าคุณสั่งให้เธอสู้โดยไม่ต้องมีใครอีกสามศึก เธอจะไม่อยู่กับทีมแล้ว')]);
+      ctx.toast('คนชอราซาจะไม่คุยเรื่องงานกับเรา 3 วัน'); return 'done' } },
+    lost: { id: 'sigridLost', quest: 'ซิกริดจากไป', goal: 'ซิกริดจากไป', location: 'camp', async play(g, ctx) {
+      await ctx.scene('กองไฟที่สอง', [tell('กองไฟของซิกริดเย็นแล้ว บนผ้ามีเหรียญกองเดียว ไม่ได้แบ่ง'), tell('หลายวันต่อมา คนขนขนสัตว์จากทางเหนือเล่าว่ามีหญิงคนหนึ่งยืนรับหมาป่าทั้งฝูงแทนหมู่บ้าน เธอรอด แต่แขนขวาไม่ได้กลับมาด้วย'), say('sib', 'เขาบอกไหมว่ามีใครอยู่กับเธอ'), tell('คนขนขนสัตว์ส่ายหน้า')]);
+      leave(g, ctx.S, 'lost', SG); ctx.toast('ซิกริดกลับขึ้นเหนือ และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('ซิกริดกลับขึ้นเหนือคนเดียว'); return 'done' } }
+  };
+  const PEOPLE = { bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
     if (!B() || !g?.village || g.village.story?.mode === 'active') return null;

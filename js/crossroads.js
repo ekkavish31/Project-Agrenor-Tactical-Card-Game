@@ -182,7 +182,7 @@
     /* v98.1241 · Nor'Chorthal rework (Story Rework §09 · Handoff H8): the letter is a REQUEST to help people Sigrid knows in the north. It came through the Nuleth post, but the seal proves
        neither her nationality nor a former allegiance; nothing here tells her people (C7). No choice promises a safety the team cannot control. Flags kept for old saves: leave | both | stay */
     { id: 'sigrid', icon: '🪓', title: 'ซิกริดกับจดหมายจากเหนือ', towns: ['northgate', 'lakenhold'], from: 'release', until: 'mine', who: 'sigrid', cast: 'ซิกริด', companion: 'sigrid',
-      when: (g, S) => inParty(S, 'sigrid'),
+      when: (g, S) => !root.SideQuests && inParty(S, 'sigrid'),   /* v98.1799 · played as a quest now: js/quests-sigrid.js */
       text: 'ซิกริดเงียบมาทั้งวันก่อนจะยื่นจดหมายขอบแตกให้คุณดู มันมาทางไปรษณีย์ของนูเลท ตราบนซองเป็นของด่าน ไม่ใช่ของคนเขียน "คนที่ข้ารู้จักทางเหนือ… ด่านปิด เสบียงฤดูหนาวขึ้นไปไม่ถึง พวกเขาถามว่าข้าพอช่วยอะไรได้ไหม" เธอไม่ได้ขออะไร แค่ยื่นให้ดู',
       choices: [
         { label: '"หาทางส่งเสบียงขึ้นไปให้"', run: c => { rep('north', 2, 'ช่วยซิกริดส่งเสบียงขึ้นเหนือ'); setf(c.g, 'sigridChoice', 'leave'); if (flag(c.g, 'northGuide')) { rep('north', 1, 'ส่งเสบียงทางของคนนำทางเก่า'); return ['คุณกางเศษหนังที่ชายแก่วาดไว้คืนที่ผู้อพยพมาถึงเฟิร์นเวล ซิกริดมองเส้นทางนั้นอยู่นาน "ข้ารู้จักทางนี้ คนบ้านข้าใช้ก่อนมีด่าน" ของชุดแรกออกเดินทางคืนนั้นเลย โดยไม่ต้องผ่านมือใคร'] } return ['ซิกริดนับเสบียงที่พอแบ่งได้ แล้วหาคนนำทางที่ด่านซึ่งรับของไปส่งต่อตามฤดู "ข้าไม่รู้ว่ามันจะไปถึงครบไหม… แต่อย่างน้อยพวกเขาจะรู้ว่ามีคนได้ยิน"'] } },
@@ -718,7 +718,7 @@
      before this a mage heard Irene say "I saw you stand at the door and leave" about the cleric's day, and Mip was "quieter than usual" after it had run away. */
   const held = g => !!flag(g, 'mipJoined') && !flag(g, 'finaleRelease');
   const NEEDS = {
-    bram: () => !root.SideQuests, kier: () => !root.SideQuests, jobWatch: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
+    bram: () => !root.SideQuests, kier: () => !root.SideQuests, sigrid: () => !root.SideQuests, jobWatch: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
     n9Ask: g => num(flag(g, 'vaelari')) >= 3, n9Mine: g => !!flag(g, 'n9Asked'), n9Shrine: g => !!flag(g, 'n9Asked'), n9Swamp: g => !!flag(g, 'n9Asked'),
     supplyLedger: g => !!flag(g, 'r1Ledger'), lightNews: g => num(flag(g, 'cr_lightPass')) >= 1, sickRefugee: g => num(flag(g, 'campHelped')) >= 1,
     languageLeaf: g => num(flag(g, 'ruinStudy')) >= 1, corvinInvite: held, moonRite: held
