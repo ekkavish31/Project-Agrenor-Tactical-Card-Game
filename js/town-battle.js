@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1785';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1790';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -2702,11 +2702,11 @@
   const wornBar = (g, u, p, y, h) => bar(g, p, y - h * (window.JobLook?.rise?.(u._worn) || 0), u.shown / u.maxHp, '#7fc8a0');
   function drawCompanionAttack(g, u, t, p, pose) {
     const weapon = u.weapon || ALLYW[u.key], profile = profOf(u);
-    const selected = window.HeroAttacks?.pick(u.key, weapon, pose, actState(u, t).e, profile, u.dir);
+    const selected = window.HeroAttacks?.pick(u.key, weapon, pose, actState(u, t).e, profile, u.dir, null, u.atkStyle);
     if (selected) {
       u._drawn = pose === 'windup' && canDraw(u, weapon);
       const picture = im(selected.src), A = sprites(), artK = u._artK = window.CharScaleAdjust?.frameFactor?.(selected.src) || 1;   /* v98.1577 · like the lead: the set is drawn at the standing figure's size, the weapon keeps its length */
-      const aw = anchoredAttack(u, t, A, weapon, u.key, u.dir, pose, { cur: selected.anchorKey, direct: true, hold: selected.hold });
+      const aw = anchoredAttack(u, t, A, weapon, u.key, u.dir, pose, { cur: selected.anchorKey, direct: true, hold: selected.hold, reel: selected.reel });
       if (!picture || !aw) return false;
       const size = artK * UNIT * CharSize.DRAW.ally * MAPK * (window.CharScaleAdjust?.factor('battle', u.key) || 1) * (window.CharScaleAdjust?.poseFactor(u.key, selected.name, null, u.dir) || 1);
       const worn = allyWear(u, picture, selected.src), shift = footOffset(worn), shape = shift ? worn : picture;

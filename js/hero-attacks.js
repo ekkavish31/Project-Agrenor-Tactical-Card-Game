@@ -26,6 +26,13 @@
     const base = char === 'female' ? 'assets/characters/hero-female/attack/' : `assets/tactics/companion-attacks/${char}/`;
     SETS[char] = Object.fromEntries(names.map(name => [name, { srcs: sequence(base, name) }]));
   }
+  // Companion expansions share the master's timing, with their own picture and grip keys.
+  for (const name of ['thrust', 'slash2']) {
+    const set = SETS.kier[name], r = REELS[name];
+    set.reelKey = name + '-r';
+    set.srcs = Array.from({ length: r.wind + r.strike + r.follow.length }, (_, i) =>
+      `assets/tactics/companion-attacks/kier/${set.reelKey}${i + 1}.webp`);
+  }
   const heroine = 'assets/characters/hero-female/attack/';
   for (const name of available.female) {
     SETS.female[name].backSrcs = sequence(heroine, name+'-ne');
@@ -67,7 +74,7 @@
   const dirOf = who => who === 'male' ? BASE : who === 'female' ? heroine : `assets/tactics/companion-attacks/${who}/`;
   for (const [name, G] of Object.entries(GROUPS)) for (const who of G.who) Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${dirOf(who)}${name}-${i}.webp`), ...(SETS[who][name].backSrcs && { backMid: [5, 6, 7].map(i => `${dirOf(who)}${name}-ne-${i}.webp`) }) });
   const groupOf = name => GROUPS[name.replace(/-ne$/, '')] || GROUPS.slash;
-  function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (!set?.mid || (owner(char) === 'male' && reelOf(set.name))) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
+  function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (!set?.mid || set.reelKey || (owner(char) === 'male' && reelOf(set.name))) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
   const midFiles = () => Object.values(SETS).flatMap(sets => Object.values(sets).flatMap(s => [...(s.mid || []), ...(s.backMid || [])]));
   function midAt(set, frames, past) {   /* past = ms since the blow landed */
     const MID = groupOf(set.name);
@@ -75,7 +82,7 @@
     let e = past - MID.after, i = 0; while (i < list.length && e >= MID.ms[i]) e -= MID.ms[i++]; if (i >= list.length) return null;
     return { ...f, src: list[i], grip: f.back ? frames[3].grip : null, n: 5 + i };
   }
-  const holdOf = (char, name, dir) => { const h = HOLD1[owner(char)]?.[name]; return h === 'both' || h === (dir === 'NE' || dir === 'NW' ? 'back' : 'front') ? 1 : 2 };
+  const holdOf = (char, name, dir) => { if (SETS[owner(char)]?.[name]?.reelKey && dir !== 'NE' && dir !== 'NW') return REELS[name].wind; const h = HOLD1[owner(char)]?.[name]; return h === 'both' || h === (dir === 'NE' || dir === 'NW' ? 'back' : 'front') ? 1 : 2 };
   const LEAD_IN = .35;   /* share of the strike time picture 2 is shown when the wind-up was held on picture 1 */
   const gripOf = src => src.replace(/\.webp$/, '-grip.webp');
   const backState = new Map();   // src → true (loaded) / false (missing or loading)
@@ -108,7 +115,8 @@
     const set = SETS[owner(char)]?.[name];
     if (set?.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return { src: set.backSrcs[index], flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(set.backSrcs[index]) : null, anchorKey: set.backKey ? (set.backSrcs.length === 1 ? set.backKey : set.backKey + ':' + (index + 1)) : null };
     const src = set?.srcs[index];
-    return src ? { src, flip: dir === 'SE' || dir === 'NE' } : null;
+    if (set?.reelKey && (dir === 'NE' || dir === 'NW')) return null;
+    return src ? { src, flip: dir === 'SE' || dir === 'NE', ...(set.reelKey && { anchorKey: set.reelKey + ':' + (index + 1) }) } : null;
   }
   function framesOf(set, char, dirTable, dir) {
     let frames = dirTable?.[set.name + 'Frames'];
@@ -135,8 +143,8 @@
     if (!set || !profile) return null;
     const frames = framesOf(set, char, dirTable, dir);
     if (!frames) return null;
-    const reel = owner(char) === 'male' && /-r\d+\.webp$/.test(frames[0].src) && reelOf(frames[0].back ? set.backKey : set.name);
-    if (reel) { const k = frames[0].back ? set.backKey : set.name, r = reelAt(reel, frames.length, pose, elapsed, profile), f = frames[r.n - 1]; return { ...f, n: r.n, hold: reel.wind, reel: r, name: set.name, keyBase: k, anchorKey: k + ':' + r.n } }
+    const reel = (owner(char) === 'male' || set.reelKey) && /-r\d+\.webp$/.test(frames[0].src) && reelOf(frames[0].back ? set.backKey : set.name);
+    if (reel) { const k = frames[0].back ? set.backKey : set.name, r = reelAt(reel, frames.length, pose, elapsed, profile), f = frames[r.n - 1]; return { ...f, n: r.n, hold: reel.wind, reel: r, name: set.name, keyBase: k, anchorKey: (frames[0].back ? k : set.reelKey || k) + ':' + r.n } }
     const hold = holdOf(char, set.name, dir);
     const n = frames.length === 1 ? 1 : pose === 'windup' ? (hold === 1 || elapsed < profile.windMs * .45 ? 1 : 2)
       : hold === 1 && elapsed < profile.strikeMs * LEAD_IN ? 2 : (elapsed < profile.strikeMs + profile.hold * .5 ? 3 : 4);
