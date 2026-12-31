@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1780';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1785';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -129,7 +129,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms / SPD()));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* raise BODY_REV when a picture of the leads or companions is redrawn under its old name: a browser or the service worker keeps the old one otherwise */
-  const BODY_REV = 'v98.1721', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
+  const BODY_REV = 'v98.1785', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
 
   /* ---------- loading (only on ?battle=1, so the plain village stays light) ---------- */
   /* all battle scripts are requested at once; async=false keeps their execution order */
@@ -2573,10 +2573,10 @@
     if (stance) f = { src: stance.src, flipImage: stance.flip }; u._stance = !!stance;
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
     let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
-    u._drawn = u.weapon === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp')) && u.hp > 0 && !u.walking && (!!(stance && !act && !shift) || !!(atk && u.pose === 'windup'));   /* the string hand is at the chin in these pictures: the string goes with it, an arrow on it (tools/build-bow-drawn.py) */
+    u._drawn = u.weapon === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp')) && u.hp > 0 && !u.walking && (!!(stance && !act && !shift && heroLookOf(u) === 'female') || !!(atk && u.pose === 'windup'));   /* the string hand is at the chin in these pictures: the string goes with it, an arrow on it (tools/build-bow-drawn.py) */
     const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
     const sizeId = heroLookOf(u) === 'female' ? 'hero-female' : 'hero';   /* v98.1577 · the sibling in the team takes the size of THEIR OWN look, not the lead's */
-    const size = artK * UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', sizeId, window.CHARACTER_SCALE_ADJUST) || 1) * (window.CharScaleAdjust?.poseFactor(sizeId, u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, window.CHARACTER_SCALE_ADJUST, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * A.anchor[1];   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
+    const size = artK * UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', sizeId, window.CHARACTER_SCALE_ADJUST) || 1) * (window.CharScaleAdjust?.poseFactor(sizeId, u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, window.CHARACTER_SCALE_ADJUST, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * (A.anchor[1] - (window.CharScaleAdjust?.footShift?.(f.src) || 0));   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
     let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null; const dressed = i;   /* a frame that has not arrived yet shows the last one instead of nothing */
     let ox = 0; if (u.pose === 'hit') ox = Math.sin(t * .07) * 3;
     const live = stance && i && window.ArzLiving?.frame(i,stance.src,t);
@@ -2592,7 +2592,7 @@
     const onBack = () => stowWeapon(g, u, A, u.weapon, left, top, size, i, u.dir, !!f.flipImage);
     const faceAway = ['NE', 'NW'].includes(u.dir), useFloat = !OLDPOSE && !stance && !carried && u.hp > 0 && !!W && FLOATPOSE.includes(actState(u, t).act);   /* v97.48: floating weapon instead of the hand anchor */
     /* v98.1194 · the hero's own attack pictures (studio poses) with a hand anchor: weapon in the hand, anchors keyed 'hero-<look>' by the DISPLAYED direction (the picture as it appears, after its mirror) */
-    const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, hold: atk.hold }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
+    const anchoredW = stance ? null : atk ? anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose, { cur: atk.anchorKey, direct: true, hold: atk.hold, reel: atk.reel }) : anchoredAttack(u, t, A, u.weapon, 'hero-' + heroLookOf(u), u.dir, u.pose);
     notePalm(g, u, { p, T0, size, left: heldLeft, top: heldTop, at: stance && !stW ? window.HeroStances.palmOf?.(stance) : null, aw: stW ? { an: stance.anchor, Wd: W } : anchoredW, stance: !!stW, live: !!live, wk: u.weapon, img: i, flip: !!f.flipImage });
     jobAura(g, u, p, size, t, false); if (PROBE) u._src = f.src;
     /* v98.1673 · the left hand: js/offhand.js says where it is in this picture; under the body seen from behind, over it seen from the front */
@@ -2660,6 +2660,15 @@
     S.a = ang(t); const G = []; if (n === 3 && t - S.at < T + 45 && !line) for (let j = 1; j <= 5; j++) { const tt = t - j * 11; if (tt < S.at) break; G.push({ ...an, a: ang(tt) }) }
     return { an: { ...an, a: S.a }, ghosts: G.length ? G : null };
   }
+  /* v98.1785 · the same for a reel (js/hero-attacks.js REELS): each picture has its own angle, the blade turns to it while the picture is up, always the way the blow goes; held at the wind-up it sinks back a little */
+  function reelTurn(u, t, key, an, PR, R) {
+    const S = u._sw ||= {}, set = key.replace(/:\d+$/, ''), line = PR.path === 'line' || /^thrust/.test(set), fs = ['SE', 'NE'].includes(u.dir) ? 1 : -1;
+    if (S.key !== key) { S.from = S.key && S.set === set && t - S.last < 200 ? S.a : null; S.key = key; S.set = set; S.at = t - Math.max(0, R.e) }   /* counted from when the picture came on, not from when it was first drawn (slow computers) */
+    S.last = t; const T = Math.max(30, R.T);
+    const ang = tt => { const e = Math.max(0, tt - S.at); let a = an.a; if (S.from != null) { const k = Math.min(1, e / T); a = S.from + (an.a - S.from) * (R.part === 'strike' ? k : 1 - Math.pow(1 - k, 2)) } if (R.part === 'wind') a -= fs * (line ? 2 : 8) * (1 - Math.exp(-e / 260)) - Math.sin(tt * .021) * .5; return a };
+    S.a = ang(t); const G = []; if (R.part === 'strike' && !line) for (let j = 1; j <= 5; j++) { const tt = t - j * 11; if (tt < S.at) break; G.push({ ...an, a: ang(tt) }) }
+    return { an: { ...an, a: S.a }, ghosts: G.length ? G : null };
+  }
   function anchoredAttack(u, t, A0, wk, char, dirKey, pose, o) {   /* o = { cur, wind, direct } — picture-specific anchor keys (hero attack sets: 'slash:3' …) */
     const WA = window.WeaponAnchors, dead = u.hp <= 0 && pose === 'down';   /* v98.1283 · also the HIT pose and the FALL pose (the weapon lying on the floor beside the body) when an anchor was set in Editor › A.Studio › Animation › ⚔ โจมตี */
     if (OLDPOSE || !WA || !A0 || !wk || (u.hp <= 0 && !dead) || (!dead && (u._rdy || u.walking)) || !['windup', 'strike', 'guard', 'hit', 'down'].includes(pose) || (!dead && !FLOATPOSE.includes(actState(u, t).act))) return null;
@@ -2672,7 +2681,7 @@
     /* v98.1539 · an attack-set picture is shared by every weapon of its group, so its anchor's own size (h, set while placing ONE weapon — the rear pictures carried the sword's / spear's length)
        made a knife as long as a sword and a staff as long as a spear when facing away: the weapon keeps its OWN length in every picture and direction (owner 21 Dec 2026: "อาวุธผิดขนาด") */
     if (o && o.direct) {   /* hero attack sets: the picture carries the body, the weapon turns in its fist (swingTurn) */
-      const own = x => ({ ...x, a0: x.a, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? swingTurn(u, t, o.cur, own(an), PR, pose, o.hold) : { an: own(an), ghosts: null };
+      const own = x => ({ ...x, a0: x.a, h: Wd.scale || .63 }), sw = PR && wk !== 'bow' && wk !== 'tome' ? (o.reel ? reelTurn(u, t, o.cur, own(an), PR, o.reel) : swingTurn(u, t, o.cur, own(an), PR, pose, o.hold)) : { an: own(an), ghosts: null };
       cur = WA.gripped(sw.an, Wd); ghosts = sw.ghosts?.map(x => WA.gripped({ ...x, loose: 1 }, Wd)) || null }
     if ((an.s || an.f || an.e || an.axeWest != null) && !(o && o.direct)) { const near = x => WA.gripped({ ...x, a0: an.a, s: an.s, f: an.f, e: an.e, who: an.who, axeWest: an.axeWest }, Wd); cur = near(cur); ghosts = ghosts?.map(near) || null }   /* v98.1643 · a long shaft is held nearer its middle */
     return { an: cur, Wd, wi, ghosts, PR, pose };
