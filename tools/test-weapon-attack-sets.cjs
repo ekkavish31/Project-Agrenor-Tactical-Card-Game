@@ -66,11 +66,31 @@ assert.deepEqual(fs.readFileSync(path.join(root, 'assets/allies/kier.webp')), fs
   } }
 assert.equal(fs.existsSync(path.join(root, 'assets/tactics/companion-attacks/kier.webp')), false);
 const kierFrames = manifest.assets.filter(a => a.file?.startsWith('assets/tactics/companion-attacks/kier/'));
-assert.equal(kierFrames.length, 16);
+const reels = kierFrames.filter(a => a.poseTag);
+assert.equal(kierFrames.length - reels.length, 16);
+assert.equal(reels.length, 20);
+for (const [weapon, action] of [['rapier', 'thrust'], ['hammer', 'slash2']]) {
+  const profile = profiles.get(profiles.kindOf(weapon));
+  const seen = new Set();
+  for (const dir of ['NE','NW']) assert.equal(attacks.pick('kier', weapon, 'strike', 0, profile, dir), null);
+  for (const pose of ['windup','strike']) for (let e = 0; e < (pose === 'windup' ? profile.windMs : 1000); e += 3) {
+    const [master, front, mirror] = [['male','SW'], ['kier','SW'], ['kier','SE']].map(([actor,dir]) => attacks.pick(actor, weapon, pose, e, profile, dir));
+    assert.deepEqual(front.reel, master.reel);
+    assert.ok(!front.flip && mirror.flip && mirror.src === front.src);
+    assert.equal(front.anchorKey, action + '-r:' + master.n);
+    if (seen.has(front.src)) continue;
+    seen.add(front.src);
+    assert.equal(reels.find(r => r.file === front.src)?.poseTag, 'kier/' + action + '/sw');
+    const a = anchors.get('kier', front.anchorKey, 'SW'), b = anchors.get('kier', mirror.anchorKey, 'SE');
+    assert.equal(b.x, 1 - a.x); assert.equal(a.y, b.y); assert.equal(b.a, -a.a);
+    if (action === 'slash2') assert.equal(b.f[0][0], 1 - a.f[0][0]);
+  }
+  assert.equal(seen.size, 10);
+}
 for (const frame of kierFrames) {
   assert.equal(frame.reference, kierIdle.file);
   assert.equal(frame.headReferenceSha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,kierIdle.file))).digest('hex'));
-  assert.ok(['v98.1632', 'v98.1721'].includes(frame.artRevision), frame.file);   // v98.1721: the heads look straight ahead (tools/characters/head-up.py)
+  assert.ok(frame.poseTag ? frame.artRevision === 'v98.1790' : ['v98.1632', 'v98.1721'].includes(frame.artRevision), frame.file);   // v98.1721: the heads look straight ahead (tools/characters/head-up.py)
 }
 for (const clip of Object.values(manifest.studioAllyWalks.kier)) for (const frame of clip.frames) {
   const src = manifest.assets.find(a => a.id === frame.assetId)?.file || frame.src;

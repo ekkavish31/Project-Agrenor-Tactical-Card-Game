@@ -1,5 +1,5 @@
 {
- "note": "Label of the poses finished from Arze's videos. from = video | sheet. DONE = do not regenerate, recolour or overwrite unless Arze asks. Every other character and every pose not listed under done is not made from a video. Checked by tools/test-video-poses.cjs (--write after a change on purpose).",
+ "note": "DONE = approved poses. from = video | sheet | expansion. Only video entries are source masters for expansion. Each expansion links to its master and identifies its own character, action and view. Do not regenerate, recolour or overwrite without Arze's request. See tools/test-video-poses.cjs.",
  "done": [
   {
    "id": "male/walk/sw",
@@ -107,6 +107,40 @@
    ],
    "note": "From a picture sheet, not a video, but finished and as smooth as the others.",
    "sha1": "d487c8d417ad578058b18424cd88f94dee64447a"
+  },
+  {
+   "id": "kier/thrust/sw",
+   "character": "kier",
+   "label": "เคียร์ · แทงมือเดียว SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "expansion",
+   "master": "male/thrust/sw",
+   "status": "done",
+   "version": "v98.1790",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/companion-attacks/kier/thrust-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "7fb138390023a587c9030b84fae25109f46bacd7"
+  },
+  {
+   "id": "kier/slash2/sw",
+   "character": "kier",
+   "label": "เคียร์ · ฟันสองมือ SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "expansion",
+   "master": "male/slash2/sw",
+   "status": "done",
+   "version": "v98.1790",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/companion-attacks/kier/slash2-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "53658aad5cb88ce3232a60abd86d5f0a9307a0e1"
   }
  ],
  "notYet": [
