@@ -48,7 +48,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
-   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge','farm','healer','village-gate','guild','forest'].includes(key)){
+   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge','farm','healer','village-gate','guild','forest','brookmere','willowshore'].includes(key)){
     // Compare identical samples on the actual receivers. Other layers still move.
     const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
      const sheet=new Image();sheet.src=atlas;await sheet.decode();
@@ -56,6 +56,8 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
      const c=document.createElement('canvas');c.width=1168;c.height=657;
      const ctx=c.getContext('2d',{willReadFrequently:true});
      const patches={
+       brookmere:[[262,410,201,69],[553,492,238,83]],
+       willowshore:[[747,536,171,74],[980,532,142,70]],
        forest:[[367,345,152,53],[767,396,215,76]],
        'wheat-field':[[679,558,252,92]],granary:[[345,445,110,45],[540,173,181,77],[885,120,199,84]],
        vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]],
@@ -90,9 +92,9 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
       const a=sample();
       await new Promise(resolve=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)),790));
       const b=sample();
-      // A pendulum can revisit its starting angle. Sample the campsite over several beats.
+      // A pendulum can revisit its starting angle. Sample oscillating props over several beats.
       const frames=[b];
-      if(id==='camp')for(const delay of [440,720]){
+      if(['camp','brookmere','willowshore'].includes(id))for(const delay of [440,720]){
         await new Promise(resolve=>setTimeout(()=>requestAnimationFrame(resolve),delay));
         frames.push(sample());
       }
@@ -104,6 +106,12 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
         }
         return n;
       };
+      if(id==='brookmere')return {
+        wheel:diff(895,215,172,163),stream:diff(920,398,137,47),awning:diff(53,432,123,71),blossoms:diff(289,560,97,86),
+        fixed:[diff(47,352,96,55),diff(348,298,24,36),diff(556,314,98,31),diff(923,103,127,33),diff(839,261,21,54)]};
+      if(id==='willowshore')return {
+        skiff:diff(374,432,218,91),dinghy:diff(160,386,147,52),willow:diff(0,34,326,157),net:diff(1061,361,96,57),
+        fixed:[diff(333,244,83,48),diff(586,251,80,46),diff(648,475,48,67),diff(782,435,21,37),diff(1038,205,20,121),diff(704,322,65,27)]};
       if(id==='forest')return {
         canopy:diff(618,5,497,94),flowers:diff(38,520,154,99),stream:diff(139,331,65,35),pines:diff(781,202,69,51),
         fixed:[diff(110,201,60,28),diff(1053,160,39,62),diff(468,99,70,88),diff(1014,279,58,22),diff(582,509,110,47)]};

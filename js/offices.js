@@ -24,6 +24,7 @@
     royal: { name: 'องครักษ์นครหลวง', icon: '👑', body: 'crown', town: 'lakenhold', jobs: ['warrior', 'guardian', 'ranger', 'mage', 'cleric'], duty: 'battles', n: 3, dutyText: 'ชนะการต่อสู้ 3 ครั้งต่อสัปดาห์', ranks: [['ยามนครหลวง', 2, 20, 60], ['นายร้อยองครักษ์', 3, 40, 100], ['นายพันองครักษ์', 4, 60, 160], ['แม่ทัพใหญ่แห่งทาลชอร์', 5, 90, 320]] },   /* v97.72 */
     harbor: { name: 'เจ้าหน้าที่ท่าเรือ', icon: '⚓', body: 'merchants', town: 'haven', jobs: null, duty: 'traded', n: 10, dutyText: 'ขายสินค้าในตลาด 10 ชิ้นต่อสัปดาห์', ranks: [['เสมียนท่าเรือ', 2, 20, 45], ['ผู้ตรวจสินค้า', 3, 45, 80], ['นายท่า', 4, 70, 130]] }
   };
+  const WORK = [0, 1, 3, 6, 9, 13];   /* v98.1795 · the ranks above are written in the old job levels 1–5: the level of the class cards that takes as many fights */
   const title = (id, rank) => OFFICES[id]?.ranks[Math.max(0, Math.min(OFFICES[id].ranks.length, rank) - 1)]?.[0] || '';
   const PAY = [40, 70];   /* Fernvale's two-rank offices (kept for older callers) */
   /* v97.57 · what each office gives besides pay — it grows with the rank: watch — fewer ambushes near Fernvale · hunter — food after a win ·
@@ -40,7 +41,7 @@
     const O = OFFICES[id], g = game(), P = root.Progression, F = root.Factions; if (!O || !g || !P) return 'ไม่มีตำแหน่งนี้';
     const R = O.ranks[rank - 1]; if (!R) return 'ขั้นสูงสุดแล้ว';
     const job = P.jobsOf(g).job; if (O.jobs && !O.jobs.includes(job)) return 'ต้องเป็นอาชีพ ' + O.jobs.map(j => P.JOBS[j]?.name).join(' หรือ ');
-    const lv = P.jobLevel(g, job), need = R[1]; if (lv < need) return 'ต้องเลเวลอาชีพ ' + need + ' (ตอนนี้ ' + lv + ')';
+    const lv = P.jobLevel(g, job), need = WORK[R[1]]; if (lv < need) return 'ต้องเป็น ' + P.JOBS[job].name + ' ระดับ ' + P.lvText(need) + ' (ตอนนี้ ' + P.lvText(lv) + ')';
     const rep = F ? F.rep(O.body) : 0, needRep = R[2]; if (rep < needRep) return 'ต้องมีชื่อเสียงกับ' + (F?.FACTIONS[O.body]?.name || O.body) + ' ' + needRep + ' (ตอนนี้ ' + rep + ')';
     return '';
   }

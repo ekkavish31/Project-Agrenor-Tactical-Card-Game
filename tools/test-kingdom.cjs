@@ -26,7 +26,7 @@ let r = TS.run(S, 'willowshore', 'ferry', {}); eq(r.goto, 'lakenhold'); eq(S.gol
 r = TS.run(S, 'deepcairn', 'mine', { rng: () => .1 }); eq(S.cargo.ore, 2); eq(S.cargo.crystal, 1, 'a lucky shift finds a crystal'); eq(S.gold, 102);
 eq(TS.list(S, 'deepcairn')[0].disabled, true, 'one shift a day');
 r = TS.run(S, 'lakenhold', 'museum', {}); ok(!S.cargo.crystal && S.gold > 102, 'the museum buys the crystal');
-S.gold = 100; r = TS.run(S, 'lakenhold', 'tower', { game: () => g }); eq(g.village.character.jobs.mage.jp, 20, 'a lesson in the tower: +20 job points');
+S.gold = 100; r = TS.run(S, 'lakenhold', 'tower', { game: () => g }); eq(globalThis.Progression.jobNow(g).lv, 2, 'a lesson in the tower: +20 job points, just enough for Lv.2');
 r = TS.run(S, 'vinehollow', 'spring', { healParty: () => { } }); eq(S.hp, 60); eq(S.fatigue, 0);
 /* the royal guard ladder at Chorasa ends at the grand general */
 eq(O.OFFICES.royal.town, 'lakenhold'); eq(O.OFFICES.royal.ranks.at(-1)[0], 'แม่ทัพใหญ่แห่งทาลชอร์');

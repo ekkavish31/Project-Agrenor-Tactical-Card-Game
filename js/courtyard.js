@@ -298,6 +298,30 @@ function Garden(scene,img,background){
    if(group==='pans'){
      angle+=amp*(.77*breeze(.74*t-.11,x)+.27*sin(3.54*t+phase));
    }
+   if(group==='millwheel'){
+     // One axle for the rotor and its offset silhouette. The stream hides the lower paddles.
+     ctx.save();
+     ctx.beginPath();ctx.rect(0,0,width,a.waterline);ctx.clip();
+     ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate((tilt+amp*t)*rad);
+     ctx.drawImage(tex[i],-px*w,-py*h,w,h);
+     ctx.restore();continue;
+   }
+   if(group==='boats'){
+     // Each mooring samples the same two swells. The reflection turns about the waterline.
+     const swell=1.74*t-.016*x, ripple=2.83*t-.032*x;
+     const roll=amp*(.74*cos(swell)+.26*cos(ripple));
+     x+=1.7*sin(swell-.6);y+=amp*(1.18*sin(swell)+.36*sin(ripple));
+     angle+=a.reflection?-roll:roll;
+     if(a.tether){
+       // The line joins the moving gunwale to a fixed post, with slack above the water.
+       const [u,v,postX,postY,sag,weight]=a.tether,r=angle*rad;
+       const bx=x+u*w*cos(r)-v*h*sin(r),by=y+u*w*sin(r)+v*h*cos(r);
+       ctx.save();ctx.beginPath();ctx.moveTo(bx,by);
+       ctx.quadraticCurveTo((bx+postX)/2,(by+postY)/2+sag,postX,postY);
+       ctx.lineWidth=weight;ctx.strokeStyle='#503928';ctx.stroke();
+       ctx.lineWidth=weight*.58;ctx.strokeStyle='#c29159';ctx.stroke();ctx.restore();
+     }
+   }
    if(group==='current'){
      const f=(t/a.period+a.phase*.381966)%1;
      alpha*=sin(f*Math.PI)**2;

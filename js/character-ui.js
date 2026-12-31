@@ -160,10 +160,10 @@
   }
   function tabSg(g, me) {
     if (me.m) return '<div class="cu-card cu-muted">เพื่อนร่วมทีมใช้ท่าติดตัวในสนามรบ (ยังไม่มีรายการให้ดู)</div>';
-    const Pg = P(), v = g.village, f = isFemale(), sg = v.sigLevel || 0, J = Pg.JOBS[Pg.jobsOf(g).job], jl = Pg.jobLevel(g, Pg.jobsOf(g).job), lv = Pg.heroLevel(g);
+    const Pg = P(), v = g.village, f = isFemale(), sg = v.sigLevel || 0, J = Pg.JOBS[Pg.jobsOf(g).job], lv = Pg.heroLevel(g);
     const cc = (id, tag, note, dim) => `<div class="cu-cc" style="${dim ? 'opacity:.55' : ''}"><img src="${cardArt(id)}" alt="" ${dim ? 'style="filter:grayscale(1)"' : ''}><div><h5>${esc(cardName(id))}</h5><span class="cu-tag">${tag}</span><p>${note}</p></div></div>`;
     const sig = (f ? ['sigLightF', 'sigHeavyF'] : ['sigLightM', 'sigHeavyM']).map((id, i) => cc(id, i ? 'ท่าเด่น · หนัก' : 'ท่าเด่น · เบา', sg > i ? 'ปลดแล้ว' : 'ยังไม่ปลด (ปลดจากเรื่อง)', sg <= i)).join('');
-    const jobc = (J.cards || []).map((id, i) => cc(id, 'อาชีพ ' + J.name, i ? 'ปลดที่อาชีพ Lv.4' : 'ปลดที่อาชีพ Lv.2', jl < (i ? 4 : 2))).join('') || '<div class="cu-muted">อาชีพนี้ไม่สอนการ์ด</div>';
+    const T = g.village.character.taught || {}, jobc = (J.cards || []).map((id, i) => { const got = i === 3 ? T['ult' + Pg.jobsOf(g).job] : T[Pg.jobsOf(g).job + (i === 2 ? '1.2' : i ? '0.5' : '0.2')]; return cc(id, i === 3 ? 'ท่าสุดยอด' : 'คลาส ' + J.name, got ? 'ปลดแล้ว' : i === 3 ? 'ได้ที่ Master Lv.10' : i === 2 ? 'ได้จากการ์ดคลาสใบที่ 2 ของสายนี้' : 'ปลดที่ Lv.' + (i ? 5 : 2), !got) }).join('') || '<div class="cu-muted">อาชีพนี้ไม่สอนการ์ด</div>';
     const lc = Object.entries(Pg.LEVEL_CARDS).filter(([n]) => +n > lv).slice(0, 2).map(([n, a]) => cc(a[0].id, 'เลเวล', 'ได้ที่ Lv.' + n, true)).join('') || '<div class="cu-muted">ได้การ์ดจากเลเวลครบแล้ว</div>';
     return `<div class="cu-card"><h4>ท่าเด่นประจำตัว (ปลดจากเรื่อง)</h4>${sig}</div><div class="cu-two"><div class="cu-card"><h4>จากอาชีพ</h4>${jobc}</div><div class="cu-card"><h4>จากเลเวล</h4>${lc}</div></div>` }
   function tabCr(g) {
