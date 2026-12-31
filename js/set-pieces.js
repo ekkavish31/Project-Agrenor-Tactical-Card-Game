@@ -1125,6 +1125,8 @@
     crownTired: sc => ({ waves: { ...sc.waves, first: sc.waves.first + sc.waves.everyRounds }, aid: { kind: 'mend', first: 6, every: 99, part: .15, text: 'ยาของอัศวินที่ลุกไม่ไหว' }, says: { who: 'darren', emo: 'worry', text: 'ข้าพามาสองคน แต่คนหนึ่งนั่งลงตั้งแต่บันไดขั้นที่ยี่สิบแล้ว เกราะชุดใหม่นั่น… เขาฝากยาไว้ให้เจ้า บอกว่าเขาคงไม่ได้ใช้' }, hint: 'อัศวินที่สวมเกราะชุดใหม่หมดแรงเร็ว: สัตว์ทมิฬมาช้าลงแค่ระลอกเดียว และรอบที่ 6 ทีมฟื้นเลือดเล็กน้อยครั้งเดียว' }),
     /* v98.1685 · the hero knows what it was called before (js/mip-name.js) */
     name: sc => ({ enemies: sc.enemies.map(e => e.id === 'mipDark' ? { ...e, hp: Math.round(e.hp * 60) / 100 } : e), says: { who: 'mip', pose: 'waver', text: 'คุณเรียกคำแรกของชื่อเก่า "เมียร์" ร่างดำชะงักกลางก้าว เหมือนมีใครเรียกมันจากอีกห้องหนึ่ง' }, hint: 'Mip จำต้นชื่อของตัวเองได้: ร่างดำของ Mip แตกง่ายขึ้น' }),
+    /* v98.1798 · the knights Kier and the lead cut out of their armour (js/quests-kier.js mineNight) */
+    knights: sc => ({ waves: { ...sc.waves, first: sc.waves.first + sc.waves.everyRounds }, says: { who: 'darren', text: 'คนที่เจ้าตัดเกราะออกให้เมื่อคืน เขาขอลงมาเอง ไม่มีเกราะสักคน แต่ขอยันปากอุโมงค์ให้หนึ่งรอบ' }, hint: 'อัศวินที่ออกจากเกราะได้ยันอุโมงค์ไว้: สัตว์ทมิฬมาช้าลงหนึ่งระลอก' }),
     light: () => ({ rootShield: .65, says: { who: 'mierris', text: 'ตะเกียงของเราทำให้มันกินไม่ถนัด ฟันมันตอนนี้ยังไม่ดีที่สุด แต่ก็ไม่เสียเปล่าแล้ว' }, hint: 'ตะเกียงของผู้เฝ้าแสง: ก้อนหิวเจ็บมากขึ้นแม้ปมยังอยู่ (ลด 35% แทน 50%)' }),
     shadow: () => ({ rootHeal: 2, says: { who: 'lorrik', text: 'เราลงมาก่อนแล้วเมื่อคืน เส้นที่ป้อนมันขาดไปครึ่งหนึ่ง อีกครึ่งเจ้าจัดการเอง' }, hint: 'นักล่าเงาตัดเส้นเลี้ยงไว้: ปมหิวป้อนเลือดก้อนหิวน้อยลง' }),
     north: () => ({ aid: { kind: 'throw', first: 3, every: 3, part: .2, text: 'ผู้แสวงบุญขว้างหินจากบันได' }, says: { who: 'helga', text: 'พวกเราสู้ไม่เป็น แต่ขว้างหินเป็นทุกคน เจ้าอย่ายืนบังบันไดก็แล้วกัน' }, hint: 'คนของเฮลกาขว้างหินใส่ศัตรูที่อ่อนแรงที่สุดทุก 3 รอบ (ไม่โดนก้อนหิวและ Mip)' }),
@@ -1422,7 +1424,42 @@
       intro: [{ who: 'bram', text: 'ข้านับแล้ว ยังไม่ครบ … ไปเถอะ ข้ายืนได้อีกรอบเดียว' }], hints: ['ทุกคนที่เหลือเดินออกมาเองเมื่อมีคนไปถึง', 'เที่ยวนี้เที่ยวสุดท้าย'] };
   }
 
-  const SCENES = { ...LINES6, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1798 · Kier (js/bond-dark.js · js/quests-kier.js). Three small rules, told in the goal line (goalLine):
+     sc.beside {who, turns} "kierAlone": he fights alone in the ravine and does not move away. The lead beside him before `turns` rounds are over = st.wonBy 'open', else 'shut'. The fight always goes on until the foes are down.
+     sc.trial {who, boss} "kierTrial": the knights' trial ground. When the captain falls: Kier beside him, or two cells away with the lead not beside him = wonBy 'led', else 'mine'.
+     sc.locked {turns} "knightNight": men in armour that does not open. Their HP are the straps (two, Kier three) (straps in js/flat-battle.js hurt): one is cut by every hit from the side or the back, nothing else does anything, nobody dies.
+       After `turns` rounds those still locked walk down into the mine: wonBy 'free' (all out) or 'some' (st.freed = how many got out). knightNightFew = one of them had been warned · knightNightKier(Few) = Kier is one of them.
+     =================================================================================================== */
+  const kierAlone = { id: 'kierAlone', name: 'ซอกเขาเหนือค่าย', R: 6, biome: 'hills', noFlee: true, look: 'watchFence',
+    obj: { type: 'rout', text: 'ฝ่าไปยืนข้างเคียร์ก่อนครบ 4 รอบ แล้วล้มศัตรูให้หมด' },
+    map: ['xxxxxxxxxxxxx', 'xxx.......xxx', 'xx.........xx', 'x...........x', 'x...........x', 'x...........x', 'xxx..xxx..xxx', 'xx...xxx...xx', 'x...........x', 'x...........x', 'xx.........xx', 'xxx.......xxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { kier: { u: 0, v: -3 } },
+    enemies: [{ id: 'm1', kind: 'murk', u: -2, v: -4, hp: .7, atkMul: .8, ct: 6 }, { id: 'm2', kind: 'murk', u: 2, v: -4, hp: .7, atkMul: .8, ct: 4 }, { id: 'm3', kind: 'murk', u: 0, v: -5, hp: .7, atkMul: .8, ct: 2 }, { id: 'm4', kind: 'murk', u: -3, v: 1, hp: .7, atkMul: .8, ct: 8 }, { id: 'm5', kind: 'murk', u: 3, v: 1, hp: .7, atkMul: .8, ct: 8 }],
+    beside: { who: 'kier', turns: 4 },
+    intro: [{ who: null, text: 'ซอกเขาแคบลงแล้วกว้างออก เคียร์อยู่ไกลสุดตรงกลาง ล้อมด้วยเงาดำสามตัว เขาไม่ได้ร้องเรียกใคร' }, { who: 'kier', text: 'ข้าทำเองได้!' }],
+    hints: ['ช่องซ้ายกับช่องขวามีตัวขวางช่องละหนึ่ง เลือกทางเดียวแล้วฝ่าไปให้ถึงเขา', 'ไปยืนติดเคียร์ให้ทันก่อนครบ 4 รอบ ช่องไหนข้างเขาก็ได้'] };
+  const kierTrial = { id: 'kierTrial', name: 'สนามทดสอบของกองอัศวินเหมือง', R: 6, biome: 'snow', poi: 'town', noFlee: true, look: 'guardYard',
+    obj: { type: 'rout', text: 'ล้มคนของกองให้ครบ ใครยืนข้างหัวหน้าตอนเขาล้มคือคนที่ผ่าน' },
+    map: ['xxxxxxxxxxxxx', 'xfffffffffffx', 'xf.........fx', 'xf.........fx', 'xf...k.k...fx', 'xf.........fx', 'xf.........fx', 'xf..k...k..fx', 'xf.........fx', 'xf.........fx', 'xf.........fx', 'xfffffffffffx', 'xxxxxxxxxxxxx'],
+    hero: { u: -1, v: 4 }, allies: [{ u: 0, v: 3 }, { u: 1, v: 4 }, { u: -2, v: 4 }], at: { kier: { u: 0, v: 3 } },
+    enemies: [{ id: 't1', kind: 'soldier', name: 'คนของกอง', u: 0, v: 1, hp: .55, atkMul: .7, ct: 2 }, { id: 't2', kind: 'soldier', name: 'คนของกอง', u: 1, v: -1, hp: .55, atkMul: .7, ct: 4 }, { id: 't3', kind: 'soldier', name: 'คนของกอง', u: -1, v: -3, hp: .55, atkMul: .7, ct: 6 }, { id: 'cap', kind: 'soldier', name: 'หัวหน้าชุด', u: 0, v: -4, hp: 1.6, ct: 0, stay: true }],
+    trial: { who: 'kier', boss: 'cap' },
+    intro: [{ who: 'sqKnight', text: 'ดาบทื่อทั้งสนาม ล้มคือออก ข้าดูคนเดียวคือคนที่มาถึงตัวข้า' }, { who: 'kier', text: 'สามคนแรกข้าเอง … หรือเจ้าอยากได้ก็พูดมา' }],
+    hints: ['เปิดทางให้เคียร์ก็ได้ ตีให้อ่อนแล้วปล่อยเขาล้มเอง หรือจะแย่งไปถึงหัวหน้าก่อนก็ได้', 'ถ้าเคียร์อยู่ใกล้หัวหน้าชุดกว่าคุณตอนเขาล้ม นับว่าเคียร์ผ่าน'] };
+  const LOCKED = [{ id: 'k1', u: -3, v: 0, ct: 4 }, { id: 'k2', u: 3, v: 0, ct: 6 }, { id: 'k3', u: 0, v: -3, ct: 2 }, { id: 'k4', u: -1, v: -4, ct: 0 }];
+  const knightNight = (id, few, kier) => ({ id, name: 'ลานใต้ดินของกองอัศวิน', R: 6, biome: 'hills', poi: 'mine', look: 'stoneDoor', noFlee: true,
+    obj: { type: 'rout', text: 'ตัดสายรัดเกราะให้ครบทุกคนก่อนครบ 8 รอบ' },
+    map: ['xxxxxxxxxxxxx', 'xxxx.....xxxx', 'xx.........xx', 'x...........x', 'x...........x', 'x..x.....x..x', 'x...........x', 'x...........x', 'x..x.....x..x', 'x...........x', 'xx.........xx', 'xxxx.....xxxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 3 }, allies: [{ u: -1, v: 3 }, { u: 1, v: 3 }, { u: 0, v: 4 }],
+    enemies: [...(kier ? [{ id: 'kier', kind: 'soldier', name: 'เคียร์ในเกราะ', u: 0, v: 0, ct: 8, atkMul: .8, straps: 3 }] : []), ...LOCKED.slice(0, (few ? 3 : 4) - (kier ? 1 : 0)).map(e => ({ ...e, kind: 'soldier', name: 'อัศวินในเกราะล็อก', atkMul: .7, straps: 2 }))],
+    locked: { turns: 8 },
+    intro: [{ who: null, text: 'อัศวินยืนเรียงอยู่กลางลาน ไม่มีใครถอดหมวกเกราะ เสียงหายใจของพวกเขาตรงกันทุกคน' }, ...(few ? [{ who: null, text: 'คนหนึ่งนั่งอยู่ที่บันไดโดยไม่มีเกราะ เขายกมือให้คุณ เขาเชื่อเรื่องที่คุณเอามาให้ดูในค่าย' }] : []),
+      kier ? { who: 'sib', text: 'คนหน้าสุด … ก้าวแบบนั้นข้าจำได้' } : { who: 'kier', text: 'นับสามแล้ววิ่งพร้อมกันนะ หนึ่ง … เอ้า เจ้านับสิ ข้าจะรอ' }],
+    hints: ['สายรัดเกราะอยู่ข้างลำตัวกับกลางหลัง ตีจากข้างหน้าไม่มีผล ให้คนหนึ่งล่อไว้ข้างหน้าแล้วอีกคนอ้อม', 'เลือดของพวกเขาคือจำนวนสายรัด ขาดครบแล้วเกราะหลุด ไม่มีใครตาย', 'ครบ 8 รอบ คนที่เกราะยังล็อกอยู่จะเดินลงไปข้างล่าง'] });
+  const KNIGHTS = Object.fromEntries([['knightNight'], ['knightNightFew', 1], ['knightNightKier', 0, 1], ['knightNightKierFew', 1, 1]].map(a => [a[0], knightNight(...a)]));
+
+  const SCENES = { ...LINES6, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1633,6 +1670,23 @@
       if (S.strain ? N.strain <= 0 || !by : r > S.turns) { N.shut = true; st.outcome = 'win'; st.wonBy = 'shut'; steps.push({ type: 'say', unit: by || hu, text: by ? RW.shut : RW.shutAlone, big: true }); return }
       steps.push({ type: 'say', unit: by || hu, text: RW.left(left, rescueLeft(st)), big: true });
     }
+    /* v98.1798 · Kier's rules (sc.beside · sc.trial · sc.locked) */
+    const besideOf = st => st.beside = st.beside || { done: '' }, keyed = (st, k) => st.units.find(x => x.side === 'hero' && x.key === k);
+    const besideLeft = st => Math.max(0, sc.beside.turns - (st.round || 1) + 1), foesUp = st => st.units.some(x => x.side === 'monster' && api.alive(x));
+    function besideSet(st, v) { besideOf(st).done = v; st.wonBy = v; if (!foesUp(st)) st.outcome = 'win' }
+    function besideTurn(st, r, steps) {
+      const N = besideOf(st), he = keyed(st, sc.beside.who); if (N.done) return; const hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero');
+      if (!he || !api.alive(he)) { besideSet(st, 'shut'); steps.push({ type: 'say', unit: hu, text: 'เขาล้มลงก่อนที่ใครจะไปถึง', big: true }); return }
+      if (beside(hu, he)) { besideSet(st, 'open'); steps.push({ type: 'say', unit: he, text: 'เจ้าตามมาทันได้อย่างไร', big: true }); return }
+      if (r > sc.beside.turns) { besideSet(st, 'shut'); steps.push({ type: 'say', unit: he, text: 'เห็นไหม ข้าไม่ต้องรอใคร', big: true }); return }
+      if (r > 1) steps.push({ type: 'say', unit: he, text: 'ข้าทำเองได้! · เหลืออีก ' + besideLeft(st) + ' รอบ' });
+    }
+    const lockedLeft = st => Math.max(0, sc.locked.turns - (st.round || 1) + 1), lockedUp = st => st.units.filter(x => x.straps && api.alive(x));
+    function lockedTurn(st, r, steps) {
+      const up = lockedUp(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero'), all = st.units.filter(x => x.straps).length;
+      if (up.length && r > sc.locked.turns) { st.freed = all - up.length; st.kierOut = !up.some(x => x.sceneId === 'kier'); st.outcome = 'win'; st.wonBy = 'some'; steps.push({ type: 'say', unit: up[0], text: 'คนที่เหลือเดินลงไปข้างล่างพร้อมกัน', big: true }); return }
+      if (up.length && lockedLeft(st) <= 3) steps.push({ type: 'say', unit: up[0] || hu, text: 'พวกเขาจะเดินลงไปในอีก ' + lockedLeft(st) + ' รอบ', big: true });
+    }
     const touchOf = st => st.touch = st.touch || { awake: false, still: 0, done: null };
     const answer = (st, id) => { touchOf(st).done = id; st.outcome = 'win'; st.wonBy = id };
     function touchTurn(st, r, steps) {
@@ -1682,14 +1736,19 @@
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
       busy: (st, u) => !!(sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
       /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
-      seek: (st, u) => sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
+      seek: (st, u) => sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.beside && u?.key === sc.beside.who && u.side === 'hero' && !besideOf(st).done ? [{ u: u.u, v: u.v }] : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
       /* nobody walks through the person who is led out (js/flat-battle.js kind) */
       taken: (st, u, v) => sc.rescue ? outside(st).some(p => p.u === u && p.v === v) : !!sc.escort && escortOf(st).u === u && escortOf(st).v === v,
       escortAt: st => sc.escort ? escortOf(st) : null,
       rescueLeft: st => sc.rescue ? rescueLeft(st) : 0,
+      /* the state of the scene's own goal in one line (js/town-battle.js goal box) */
+      goalLine(st) {
+        if (sc.beside) { const d = besideOf(st).done; return d === 'open' ? 'ถึงตัวเคียร์แล้ว · ล้มศัตรูที่เหลือ' : d ? 'ไปไม่ทันเขา · ล้มศัตรูที่เหลือ' : 'ไปยืนข้างเคียร์ในอีก ' + besideLeft(st) + ' รอบ' }
+        if (sc.locked) { const all = st.units.filter(x => x.straps).length; return 'เกราะหลุดแล้ว ' + (all - lockedUp(st).length) + '/' + all + ' คน · เหลืออีก ' + lockedLeft(st) + ' รอบ' }
+        return '' },
       rescueAt: st => sc.rescue ? rescueOf(st).people : null,
       /* stepping on the thing that takes you away answers at once (js/flat-battle.js move) */
-      onStep(st, u) { if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
+      onStep(st, u) { if (sc.beside && u?.id === 'hero' && !st.outcome && !besideOf(st).done) { const he = keyed(st, sc.beside.who); if (he && api.alive(he) && beside(u, he)) besideSet(st, 'open') } if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
       fireBlock(st, rule, from, to) { if (to && sc.sway && this.busy(st, from)) return 'กำลังพูดกับ' + sc.sway.name + 'อยู่ รอบนี้โจมตีไม่ได้'; if (to && sc.chain && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
         if (stony(tgt)) { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
@@ -1699,7 +1758,11 @@
       /* v98.1558 · the boss is still fed: companions leave it alone and cut the anchors (js/flat-battle.js aiActCore) */
       shielded(st, tgt) { return stony(tgt) ? !wetAt(st, tgt.u, tgt.v) : !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
-      pending(st) { if (sc.shore?.all || sc.passing || sc.sway || sc.escort || sc.rescue) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
+      pending(st) {
+        if (sc.beside) { const he = keyed(st, sc.beside.who); if (!besideOf(st).done && !(he && api.alive(he))) besideOf(st).done = st.wonBy = 'shut'; return !besideOf(st).done }
+        if (sc.trial) { const he = keyed(st, sc.trial.who), cap = st.units.find(x => x.sceneId === sc.trial.boss); const far = x => Math.max(Math.abs(x.u - cap.u), Math.abs(x.v - cap.v)), hu = st.units.find(x => x.id === 'hero'); st.wonBy = he && api.alive(he) && cap && (far(he) <= 1 || far(he) <= 2 && far(hu) > 1) ? 'led' : 'mine' }
+        if (sc.locked) { st.wonBy = 'free'; st.kierOut = true }
+        if (sc.shore?.all || sc.passing || sc.sway || sc.escort || sc.rescue) return true; if (sc.chain || sc.touch) return true;   /* ends at a winch, at the pin (chainTurn) or at a thing to touch (touchTurn) */  const W = sc.waves; return !!(W && W.count && (st.waveN || 0) < W.count) },
       /* ต้นรอบของตัวเอก (เรียกจาก flat-battle runCT) */
       onHeroTurn(st) {
         const steps = [], r = st.round = (st.round || 0) + 1, b = boss(st), rs = roots(st), hu = st.units.find(u => u.side === 'hero'), who = b || hu;
@@ -1732,6 +1795,8 @@
         if (sc.sway) { swayTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.escort) { escortTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.rescue) { rescueTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.beside) { besideTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.locked) { lockedTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.passing && r >= sc.passing.from) { const S = sc.passing, N = st.passing = st.passing || { n: 0 }; N.n++; st.log.push('เด็กถึงรั้ว ' + N.n + '/' + S.n);
           if (N.n >= S.n) { st.outcome = 'win'; st.wonBy = 'passed'; steps.push({ type: 'say', unit: hu, text: 'เด็กถึงรั้วครบทุกคนแล้ว', big: true }); return steps }
           steps.push({ type: 'say', unit: hu, text: 'เด็กถึงรั้วแล้ว ' + N.n + '/' + S.n, big: true }) }

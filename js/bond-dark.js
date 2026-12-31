@@ -7,14 +7,14 @@
 (function (root) {
   'use strict';
   const B = () => root.Bond, tell = text => ({ who: null, text }), say = (who, text) => ({ who, text }), WHO = 'bram', TOWN = 'lakenhold', SHUT_DAYS = 3;
-  const rec = g => B().of(g, WHO), member = g => (g?.village?.party || []).find(p => p.key === WHO);
+  const rec = (g, who = WHO) => B().of(g, who), member = (g, who = WHO) => (g?.village?.party || []).find(p => p.key === who);
   const withEdwin = g => { try { return !!root.SideQuests && root.SideQuests.edwinOf(g) === 'free' } catch (e) { return false } };
   const gone = (g, key) => g?.village?.bonds?.[key]?.gone || '';
 
   /* he goes: out of the team, his level is kept for the whistle */
-  function leave(g, S, how) {
-    const b = rec(g), m = member(g); if (m) { b.lv = m.level || 1; b.max = m.max || 0 } b.gone = how; b.uses = 0;
-    for (const o of new Set([S, g.village])) for (const k of ['party', 'bench']) if (o?.[k]) o[k] = o[k].filter(p => p.key !== WHO);
+  function leave(g, S, how, who = WHO) {
+    const b = rec(g, who), m = member(g, who); if (m) { b.lv = m.level || 1; b.max = m.max || 0 } b.gone = how; b.uses = 0;
+    for (const o of new Set([S, g.village])) for (const k of ['party', 'bench']) if (o?.[k]) o[k] = o[k].filter(p => p.key !== who);
   }
   async function stay(g, ctx, forced) {
     await ctx.scene('คืนที่ประตูปิด', forced
@@ -59,10 +59,57 @@
       await ctx.scene('ที่นอนว่าง', [tell('เช้านี้ผ้าห่มของบรัมพับเรียบร้อย กองไฟมีฟืนเติมไว้แล้ว ไม่มีรอยเท้ากลับมา'), tell(ed ? 'คนขายซาลาเปาริมทางบอกว่าเห็นชายสองคนเดินไปทางทะเลก่อนฟ้าสาง คนตัวใหญ่ไม่พูดสักคำ' : 'คนขายซาลาเปาริมทางบอกว่าเห็นชายตัวใหญ่เดินไปทางทะเลก่อนฟ้าสาง ไม่พูดสักคำ'), say('sib', 'เขาไม่ได้ปลุกใครเลย')]);
       leave(g, ctx.S, 'lost'); ctx.toast('บรัมจากไปและจะไม่กลับมาอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('บรัมจากไปกลางดึก และจะไม่กลับมาอีก'); return 'done' } }
   };
+  /* ---------- v98.1798 · Kier (table approved 31 Dec 2026: https://claude.ai/artifact/7LwQsHP2TE4bqu6DmdWrS4) ----------
+       −7 a knight of the mine calls him in the middle of the camp and he runs ahead alone: the fight kierAlone (js/set-pieces.js sc.beside). The lead beside him within four rounds = he turns round, back to −3 (once in a game). Too late = let him go (the old wooden sword) or keep him (−8).
+       −9 he took a duel in the lead's name: the knights of Deepcairn do not talk about work for three days · −10 he joins them (js/quests-kier.js kierArmour: he may be met again below the mine). */
+  const K = 'kier', KT = 'วิ่งไปคนเดียว';
+  async function kierStay(g, ctx, forced) {
+    await ctx.scene(KT, forced ? [tell('ศัตรูล้มหมดแล้ว เคียร์ยังวิ่งต่อไปอีกสิบก้าวกว่าจะรู้ตัว'), say(K, 'เจ้าบอกให้ข้าไม่หันกลับ ข้าก็ไม่หัน … ได้ผลดีนี่'), tell('เขาเช็ดดาบโดยไม่ได้มองว่าใครเจ็บบ้าง')]
+      : [say(K, 'ก็ได้ ข้าอยู่'), tell('เขาพูดเร็วเกินไป แล้วเดินไปนอนอีกฟากของกองไฟ')]);
+    B().put(K, -8); rec(g, K).uses = 0; ctx.toast('เคียร์ยังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่าไม่หันกลับแรงเต็มที่ แต่เขาอาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function kierPart(g, ctx) {
+    await ctx.scene(KT, [tell('เคียร์นั่งอยู่บนขอนไม้ ในมือมีดาบไม้หักเล่มเล็กที่เขาพกมาตั้งแต่เด็ก'), say(K, 'กองอัศวินเขาไม่ถามว่าข้ามาจากไหน ไม่ถามด้วยว่าใครพามา'), say(K, 'อยู่ตรงนี้ข้าเป็นเพื่อนของเจ้าเสมอ ข้าอยากรู้ว่าถ้าไม่มีเจ้า ข้าเป็นใคร')]);
+    let v = null; while (!v) v = await ctx.choose(KT, 'เคียร์ลุกขึ้น สะพายดาบแล้ว เขารอให้คุณพูด', [
+      { label: 'ไปเถอะ เคียร์', value: 'go', desc: 'เขาจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ก่อน ข้ายังต้องใช้ดาบเจ้า', value: 'stay', desc: 'เขาจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: K, must: true });
+    if (v === 'stay') return kierStay(g, ctx, false);
+    await ctx.scene(KT, [say(K, 'เอานี่ไป เจ้าเป็นคนทำมันหัก เจ้าก็เก็บไว้'), tell('เขาวางดาบไม้เล่มเก่าลงบนมือคุณ เชือกพันด้ามเปื่อยแล้ว แต่ยังพันแน่นอยู่'), say(K, 'ถ้าวันไหนแย่จริงๆ ชูมันขึ้นสูงๆ ข้าสายตาดี … ครั้งเดียวนะ'), tell('เขาออกวิ่งก่อนฟ้าสาง และครั้งนี้เขาหันกลับมามองหนึ่งครั้ง')]);
+    leave(g, ctx.S, 'left', K); B().put(K, 0); ctx.goods('oldWoodSword', 1); ctx.toast('เคียร์ออกจากทีมไปด้วยดี · ได้ดาบไม้เล่มเก่า ชูในศึกเพื่อเรียกเขามาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('เคียร์ออกจากทีมไปด้วยดี ทิ้งดาบไม้เล่มเก่าไว้ให้'); return 'done';
+  }
+  const KIER = {
+    break: { id: 'kierBreak', quest: KT, goal: KT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, K); if (b.made) return kierPart(g, ctx);
+      await ctx.scene(KT, [tell('อัศวินเหมืองคนหนึ่งเดินเข้ามากลางค่าย เขามองดาบของเคียร์ก่อนมองหน้า'), say('sqKnight', 'มีสัตว์ทมิฬห้าตัวในซอกเขาข้างหน้า กองข้ารับคนที่ไม่ต้องรอใครสั่ง'), say(K, 'ห้าตัวเองหรือ'), say('sib', 'เคียร์ รอก่อน เรายังไม่ได้เก็บของเลย'), tell('เขาวิ่งออกไปแล้ว ไม่ได้หยิบแม้แต่ผ้าคลุม')]);
+      for (;;) {
+        const r = await ctx.battle('murk', .5, { n: 5, obj: '', scene: 'kierAlone', practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(K)) return kierStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(KT, [tell('อัศวินคนนั้นยืนดูอยู่บนเนิน เขาพยักหน้าแล้วกวักมือเรียก เคียร์ไม่ได้เดินไป'), say(K, 'ตอนข้าหันมา ข้านึกว่าจะไม่มีใคร'), say(K, 'ข้าวิ่งเร็วเกินไปตั้งแต่แปดขวบแล้ว ไม่เคยถามเลยว่าเจ้าตามทันไหม'), tell('เขากลับมานั่งข้างกองไฟ ที่เดิมของเขา')]);
+            b.made = 1; b.uses = 0; B().put(K, -3); ctx.toast('ปรับความเข้าใจกับเคียร์แล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(KT, [tell('ศัตรูล้มหมดแล้ว เคียร์ยืนหอบอยู่คนเดียวตรงกลาง อัศวินบนเนินปรบมือให้เขาสามครั้ง')]); return kierPart(g, ctx);
+        }
+        await ctx.scene(KT, [tell('คุณลากเคียร์ถอยออกมาจากซอกเขาได้ทัน เขาสะบัดแขนออก แล้วมองกลับไปทางเดิม')]);
+        let v = null; while (!v) v = await ctx.choose(KT, 'เคียร์จะวิ่งกลับเข้าไปอีก ไม่ว่าคุณจะไปด้วยหรือไม่', [{ label: 'ตามเขาไป', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: K, must: true });
+      } } },
+    shut: { id: 'kierDuel', quest: 'ดวลในชื่อเรา', goal: 'เคียร์รับคำท้าดวลในชื่อเรา', location: 'camp', async play(g, ctx) {
+      const b = rec(g, K); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('ดวลในชื่อเรา', [tell('เคียร์กลับมาตอนเช้า คิ้วแตก เสื้อขาดที่ไหล่ แต่ยิ้มอยู่'), say(K, 'มีอัศวินที่ดีปแคร์นท้าเจ้าดวล ข้าไปแทนแล้ว ข้าบอกว่าข้าคือเจ้า'), say('sib', 'แล้วเขาเป็นอย่างไรบ้าง'), say(K, 'เดินไม่ได้อีกสามวัน'),
+        tell('เขาไม่ได้ถามว่าคุณอยากให้ไปไหม ถ้าคุณสั่งให้เขาพุ่งโดยไม่หันกลับอีกสามศึก เขาจะไม่อยู่กับทีมแล้ว')]);
+      ctx.toast('คนดีปแคร์นจะไม่คุยเรื่องงานกับเรา 3 วัน'); return 'done' } },
+    lost: { id: 'kierLost', quest: 'เคียร์จากไป', goal: 'เคียร์จากไป', location: 'camp', async play(g, ctx) {
+      await ctx.scene('รอยเท้าเดียว', [tell('เช้านี้ที่นอนของเคียร์ว่าง รอยเท้าออกจากค่ายเป็นเส้นตรงขึ้นเหนือ ก้าวยาวเท่ากันทุกก้าว'), tell('คนขนแร่ที่สวนทางมาบอกว่ากองอัศวินเหมืองมีคนใหม่ หนุ่ม วิ่งเร็ว ยังไม่มีเกราะพอดีตัว'), say('sib', 'เขาไม่ได้หันกลับมาเลยสักรอย')]);
+      leave(g, ctx.S, 'lost', K); ctx.toast('เคียร์จากไปอยู่กับกองอัศวินเหมือง และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('เคียร์จากไปอยู่กับกองอัศวินเหมือง'); return 'done' } }
+  };
+  const PEOPLE = { bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
-    if (!B() || !member(g) || gone(g, WHO) || g.village.story?.mode === 'active') return null; const k = B().due(g, WHO); if (!k) return null;
-    try { if (k === 'break' && !rec(g).made && root.Injury && !root.Injury.canFight(g, WHO)) return null } catch (e) { } return EVENTS[k];
+    if (!B() || !g?.village || g.village.story?.mode === 'active') return null;
+    for (const who in PEOPLE) {
+      if (!member(g, who) || gone(g, who)) continue; const k = B().due(g, who); if (!k) continue;
+      try { if (k === 'break' && !rec(g, who).made && root.Injury && !root.Injury.canFight(g, who)) continue } catch (e) { } return PEOPLE[who].events[k] }
+    return null;
   }
   /* the way back at −9: open the gate with your own hands (a step of js/side-quests.js, on foot in lakenhold) */
   const YARD = ['#############', '##.........##', '##.##.#.##.##', '#...........#', '#.##.....##.#', '#...........#', '##..#...#..##', '###.......###', '#############'];
@@ -76,7 +123,7 @@
       await ctx.scene('ประตูเหนือเปิด', [tell('ประตูเปิดออก คนที่นั่งอยู่ข้างนอกลุกขึ้นทีละคน ไม่มีใครวิ่ง'), say('sqCandle', 'คราวนี้ไม่ต้องรอถึงเช้าเลยนะ'), say('bram', 'ข้ายืนดูเจ้ายกสองท่อนแรก ข้านับได้สิบเก้าคนที่เดินเข้ามา'), say('bram', 'ข้าจะไม่ปิดมันอีก ถ้าเจ้าไม่ขอ')]);
       const b = rec(g); b.made = 1; b.shut = 0; b.uses = 0; delete b.shutDay; B().put(WHO, -3); ctx.toast('ปรับความเข้าใจกับบรัมแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done' } };
   /* the people of a town who do not talk about work now */
-  const silent = (g, town) => { const b = g?.village?.bonds?.[WHO]; return town === TOWN && !!b && b.shutDay != null && (+g.day || 0) < b.shutDay + SHUT_DAYS };
-  root.BondDark = { due, EVENTS, openStep, silent, gone, leave };
+  const silent = (g, town) => Object.entries(PEOPLE).some(([who, P]) => { const b = g?.village?.bonds?.[who]; return town === P.town && !!b && b.shutDay != null && (+g.day || 0) < b.shutDay + SHUT_DAYS });
+  root.BondDark = { due, EVENTS, PEOPLE, openStep, silent, gone, leave };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.BondDark;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

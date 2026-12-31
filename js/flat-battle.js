@@ -168,6 +168,7 @@
     pull: { range: 3, dmg: 6, st: 8, pull: 1, fx: 'arcane' }, line: { range: 1, dmg: 16, st: 12, fx: 'spear' }, quake: { range: 1, dmg: 10, st: 16, fx: 'earth', aoe: 'splash' },
     aimed: { range: 1, dmg: 26, st: 20, fx: 'rapier' }, whirl: { range: 1, dmg: 14, st: 14, fx: 'wind', aoe: 'self' }, twin: { range: 1, dmg: 10, st: 12, hits: 2, fx: 'knife' },
     guard: { self: true, guard: 8, st: 0, fx: 'shield' }, standWatch: { self: true, guard: 8, brace: 1, st: 4, fx: 'shield' },   /* v98.1795 · given by the quest โล่สองบาน */
+    callKier: { self: true, dashAlly: 'kier', dmg: 16, st: 8, fx: 'sword' },   /* v98.1798 · given by the quest ลำธารเดิม: Kier dashes to the foe you point at (numbers approved 31 Dec 2026) */
     callBram: { self: true, guard: 8, callAlly: 'bram', st: 6, fx: 'shield' },   /* v98.1797 · given by the quest คนออกคำสั่ง: Bram runs to your side, both get the guard (numbers approved 31 Dec 2026) */
     /* v92.13 flat versions of the reaction / position cards */
     evade: { self: true, evade: 1, st: 8, fx: 'wind' }, counter: { self: true, counter: 1, st: 10, fx: 'parry' }, ambush: { self: true, ambush: 1.6, st: 10, fx: 'arcane' },
@@ -368,7 +369,9 @@
      or the direction the player picked at the end of the hero's turn. */
   const FACE_V = { SE: [1, 0], NW: [-1, 0], SW: [0, 1], NE: [0, -1] }, SIDE = { back: 1.2, side: 1.1 };
   function sideOf(t, a) { const f = FACE_V[t?.face]; if (!f) return 'front'; const du = mid(a, 'u') - mid(t, 'u'), dv = mid(a, 'v') - mid(t, 'v'), along = du * f[0] + dv * f[1], perp = Math.abs(du * f[1] - dv * f[0]); if (!du && !dv) return 'front'; return along >= perp && along > 0 ? 'front' : -along >= perp ? 'back' : 'side' }
-  function sideMult(st, a, t, notes) { if (!st.cards) return 1; const s = sideOf(t, a), m = (SIDE[s] || 1) * (s !== 'front' && a.flankPlus ? a.flankPlus : 1) * (s !== 'front' && isLead(a) ? 1 + bondOf(st, 'nadia') / 100 : 1); if (m !== 1 && notes) notes.push((s === 'back' ? 'ด้านหลัง' : 'ด้านข้าง') + ' ×' + Math.round(m * 100) / 100); return m }
+  /* the HP nothing but a clean hit takes: v98.1798 · a man in locked armour (t.straps) loses one strap to a hit from the side or the back and nothing to anything else */
+  const floorOf = t => t.straps ? t.hp : t.immortal ? 1 : 0;
+  function sideMult(st, a, t, notes) { if (!st.cards) return 1; const s = sideOf(t, a); if (t.straps) t.cutSide = s; const m = (SIDE[s] || 1) * (s !== 'front' && a.flankPlus ? a.flankPlus : 1) * (s !== 'front' && isLead(a) ? 1 + bondOf(st, 'nadia') / 100 : 1); if (m !== 1 && notes) notes.push((s === 'back' ? 'ด้านหลัง' : 'ด้านข้าง') + ' ×' + Math.round(m * 100) / 100); return m }
   function targets(st, att, range = att.range) { return opponents(st, att).filter(t => dist(att, t) <= range && (range > 1 || meleeOk(st, att, t))).sort((a, b) => dist(att, a) - dist(att, b)) }
   function damageFor(st, att, tgt) {
     let d = Math.max(1, att.atk - tgt.def), notes = [];
@@ -425,18 +428,21 @@
   /* start of a unit's own turn: damage over time, count down; true = asleep (skip the turn) */
   function tickStatus(st, u, steps) {
     const s = u.sts; if (!s) return false; let skip = false;
-    for (const k of Object.keys(s)) { if (k === 'bind') continue; const S = STATUS[k]; if (S.dot && alive(u)) { const d = Math.max(0, Math.min(u.hp - (u.immortal ? 1 : 0), k === 'toxin' ? S.dot * (4 - Math.min(3, s[k])) : k === 'burn' && isLead(u) ? Math.round(S.dot * (1 - bondOf(st, 'olwen') / 2)) : S.dot)); u.hp -= d;
+    for (const k of Object.keys(s)) { if (k === 'bind') continue; const S = STATUS[k]; if (S.dot && alive(u)) { const d = Math.max(0, Math.min(u.hp - floorOf(u), k === 'toxin' ? S.dot * (4 - Math.min(3, s[k])) : k === 'burn' && isLead(u) ? Math.round(S.dot * (1 - bondOf(st, 'olwen') / 2)) : S.dot)); u.hp -= d;
         if (k === 'seed' && d > 0) { const by = st.units.find(x => x.id === u.seedBy && alive(x)); if (by) by.hp = Math.min(by.maxHp, by.hp + d) }
         if (k === 'toxin' && !alive(u)) { const nx = st.units.find(x => x !== u && x.side === u.side && alive(x) && dist(x, u) <= 1 && !x.sts?.toxin); if (nx) { (nx.sts ||= {}).toxin = STATUS.toxin.turns; st.log.push('พิษทวีลามไป ' + nx.name) } } st.log.push(u.name + ' ' + S.name + ' −' + d); steps?.push({ unit: u, type: 'dot', kind: k, damage: d, by: u.stsBy?.[k] }) } if (k === 'sleep') skip = true; if (--s[k] <= 0) delete s[k] }
     if (!s.mark) u.marks = 0; if (!Object.keys(s).length) delete u.sts; checkOutcome(st); return skip && alive(u);
   }
   const weakMult = u => u.sts?.seal ? .5 : u.sts?.weak ? .75 : 1;
   function hurt(st, tgt, raw, o) {
+    if (tgt.straps) { const cut = tgt.cutSide && tgt.cutSide !== 'front' && tgt.hp > 0 ? 1 : 0; delete tgt.cutSide; tgt.hp -= cut; return { damage: cut, notes: [cut ? tgt.hp > 0 ? 'สายรัดขาด เหลืออีก ' + tgt.hp + ' เส้น' : 'เกราะหลุดแล้ว' : 'เกราะด้านหน้ากันไว้ ต้องตีจากข้างหรือหลัง'] } }
     /* v98.1779 · "ประตูไม่ปิด": whoever stands beside the companion who holds the door is not hit, he takes it, less 30 % · notes.took = who took it (the screen shows it on him) */
     { const g = tgt.side === 'hero' && !o?.took && st.units.find(u => u !== tgt && u.side === 'hero' && u.shelter && alive(u) && dist(u, tgt) <= 1);
       if (g) { const r = hurt(st, g, raw * (1 - LEARN.bram.gate.cut), { ...o, took: true }), notes = [g.name + 'รับแทน −' + r.damage]; notes.took = { unit: g, damage: r.damage }; st.log.push(g.name + ' รับแทน ' + tgt.name + ' −' + r.damage); return { damage: 0, notes } } }
     const door = tgt.side === 'hero' && !o?.took && doorOf(st), doorIn = door && (tgt === door || dist(tgt, door) <= 1); if (door) raw *= doorIn ? 1 - door.door.cut : 1 + door.door.out;
+    const rush = tgt.side === 'hero' && !o?.took && st.units.find(u => u.side === 'hero' && u.rush && alive(u)), open = rush ? (tgt === rush ? rush.rush.self : rush.rush.out) : 0; if (open) raw *= 1 + open;   /* v98.1798 · "ไม่หันกลับ" */
     let d = Math.max(1, Math.round(raw)), notes = [];
+    if (open) notes.push((tgt === rush ? 'พุ่งเกินแนว +' : 'แนวขาด +') + Math.round(open * 100) + '%');
     if (door && (doorIn || door.door.out)) notes.push(doorIn ? 'หลังประตู −' + Math.round(door.door.cut * 100) + '%' : 'อยู่นอกประตู +' + Math.round(door.door.out * 100) + '%');
     if (st.rules?.dmgMod) d = Math.max(1, st.rules.dmgMod(st, tgt, d, notes) | 0);   /* v98.492 · set-piece rules (js/set-pieces.js) */
     if (kind(st, tgt.u, tgt.v) === 'cover' && !o?.arc) { d = Math.max(1, Math.round(d * (1 - KINDS.cover.reduce))); notes.push('กำบัง −30%') }
@@ -483,9 +489,9 @@
   }
   /* the shelter lasts one round; the full form two (a.shelterN = rounds still to come) */
   const shelterEnd = a => { if (a.shelterN > 0) a.shelterN--; else { a.shelter = 0; a.shelterWall = 0 } };
-  const doorStep = (a, own) => { if (a.door && !!a.door.own === !!own && --a.door.n <= 0) a.door = null };
+  const doorStep = (a, own) => { for (const k of ['door', 'rush']) if (a[k] && !!a[k].own === !!own && --a[k].n <= 0) a[k] = null };
   function beginHeroTurn(st) {
-    st.turn = 'hero'; st.cur = null; st.turns++; checkOutcome(st); st.acted = false; st.mp = 0; st.emergency = 0; st.redrawn = 0;
+    st.turn = 'hero'; st.cur = null; st.turns++; checkOutcome(st); st.acted = false; st.mp = 0; st.emergency = 0; st.redrawn = 0; { const h = hero(st); if (h?.stepPlus) { st.mp += h.stepPlus; h.stepPlus = 0 } }
     if (st.tiles) for (const k of Object.keys(st.tiles)) if (--st.tiles[k].t <= 0) delete st.tiles[k];
     if (st.cards) { const h = hero(st); h.guard = 0; if (h.brace) h.brace--; if (h.perch && --h.perch <= 0) h.perch = 0; for (const a of allies(st)) { if (a.cd) a.cd--; if (a.shelter === 'hero') shelterEnd(a); doorStep(a, 0); if (a.leaveIn && --a.leaveIn <= 0) { st.left = a; st.units.splice(st.units.indexOf(a), 1); st.log.push(a.name + ' ออกเดินต่อ') } } bondStep(st); refill(st); st.traitTurn = trait(st, h.hp < h.maxHp * .4 ? ['turn', 'low'] : ['turn']) }
   }
@@ -510,7 +516,7 @@
       if (u.sts) { const slept = tickStatus(st, u, steps); if (st.outcome) break; if (!alive(u)) continue; if (slept) { st.log.push(u.name + ' หลับอยู่'); steps.push({ unit: u, type: 'sleep' }); if (u === hero(st)) u.ct -= 100; continue } }
       if (spent(u)) continue;   /* v98.1428 · the odd goat (Mip) beaten down to 1 HP has lost its shape: it never acts again (it used to act from a turn computed before the reveal — the "invisible unit" that hit the hero) */
       if (u === hero(st)) { if (st.rules?.onHeroTurn) steps.push(...(st.rules.onHeroTurn(st) || [])); beginHeroTurn(st); steps.push({ type: 'turn', unit: u }); return steps }   /* v98.492 · scene rules: round start */
-      st.turn = 'monster'; st.cur = u; steps.push({ type: 'turn', unit: u }); if (u.side === 'hero') { u.guard = 0; if (u.shelter === 'own') shelterEnd(u); doorStep(u, 1) }
+      st.turn = 'monster'; st.cur = u; steps.push({ type: 'turn', unit: u }); if (u.side === 'hero') { u.guard = 0; u.ranOn = 0; if (u.shelter === 'own') shelterEnd(u); doorStep(u, 1) }
       if (u.side === 'hero' && u.control && !u.autoCtl && !u.stun && st.cards) { beginAllyTurn(st, u); steps.push({ type: 'control', unit: u }); return steps }   /* v97.15 · the player commands this one */
       if (u.side === 'monster' && (evoEventTurn(st, u, steps) || evolveCheck(st, u, steps))) { st.cur = null; continue }   /* v98.58 · evolution eats the turn (v98.331: the scripted pumpkin event first) */
       steps.push(...aiAct(st, u)); letGo(u); st.cur = null; checkOutcome(st);
@@ -520,20 +526,20 @@
   /* ---------- v97.15 · controlled companions (B14): an unlocked companion (unit.control) gets its own turn like FFT —
      move (its own move points), then one action: a basic attack or its signature skill (no crystal, the usual cooldown) —
      and ends the turn facing a way the player picks. unit.autoCtl hands it back to the AI. ---------- */
-  function beginAllyTurn(st, u) { st.turn = 'ally'; st.cur = u; st.acted = false; st.mp = u.slowed ? Math.max(1, u.move - 2) : u.move; u.slowed = 0; st.active = u }
+  function beginAllyTurn(st, u) { st.turn = 'ally'; st.cur = u; st.acted = false; st.mp = (u.slowed ? Math.max(1, u.move - 2) : u.move) + (u.stepPlus || 0); u.slowed = 0; u.stepPlus = 0; st.active = u }
   function allyHit(st, id) {
     if (st.turn !== 'ally' || st.outcome) return { ok: false, reason: 'ไม่ใช่ตาเพื่อน' }; const u = st.cur; if (st.acted) return { ok: false, reason: 'ทำไปแล้วในเทิร์นนี้' };
     const t = st.units.find(x => x.id === id && alive(x)); if (!t || !targets(st, u).includes(t)) return { ok: false, reason: 'ศัตรูอยู่นอกระยะ (' + u.range + ' ช่อง)' };
-    const at = strike(st, u, t); st.acted = true; st.mp = 0; return { ok: true, target: t, ...at };
+    const at = strike(st, u, t); st.acted = true; st.mp = 0; const more = alive(t) ? [] : runOn(st, u); return { ok: true, target: t, ...at, ...(more.length ? { more } : {}) };
   }
-  function allyEstimate(st, u, t, at = u) { const W = EW(), raw = u.atk * heightMult(st, at, t) * (W && u.el ? W.mult(u.el, elOf(t)) : 1) * (SIDE[sideOf(t, at)] || 1); return Math.max(1, Math.round(raw) - (t.armor || 0) - Math.min(t.guard || 0, Math.round(raw) - 1)) }
+  function allyEstimate(st, u, t, at = u) { if (t.straps) return sideOf(t, at) === 'front' ? 0 : 1; const W = EW(), raw = u.atk * heightMult(st, at, t) * (W && u.el ? W.mult(u.el, elOf(t)) : 1) * (SIDE[sideOf(t, at)] || 1); return Math.max(1, Math.round(raw) - (t.armor || 0) - Math.min(t.guard || 0, Math.round(raw) - 1)) }
   /* click an enemy on a companion's turn: hit it from here, or the cell to walk to first (prefers the back, then the cheapest) */
   function allyPlan(st, id) {
     if (st.turn !== 'ally' || st.acted) return { reason: 'ทำไปแล้วในเทิร์นนี้' }; const u = st.cur, t = st.units.find(x => x.id === id && alive(x)); if (!t) return { reason: 'ไม่มีเป้านี้' };
     if (targets(st, u).includes(t)) return { est: allyEstimate(st, u, t), kill: allyEstimate(st, u, t) >= t.hp };
     let best = null; const u0 = u.u, v0 = u.v;
     for (const e of reach(st, u, st.mp).values()) { if (e.cost === 0) continue; u.u = e.u; u.v = e.v; const ok = targets(st, u).includes(t); u.u = u0; u.v = v0; if (!ok) continue;
-      const sd = sideOf(t, e), sc = (sd === 'back' ? 10 : sd === 'side' ? 4 : 0) - e.cost * .5 + lv(st, e.u, e.v) - lv(st, t.u, t.v); if (!best || sc > best.sc) best = { sc, to: { u: e.u, v: e.v }, est: allyEstimate(st, u, t, e) } }
+      const sd = sideOf(t, e), sc = (sd === 'back' ? 10 : sd === 'side' ? 4 : 0) + (t.straps && sd !== 'front' ? 30 : 0) - e.cost * .5 + lv(st, e.u, e.v) - lv(st, t.u, t.v); if (!best || sc > best.sc) best = { sc, to: { u: e.u, v: e.v }, est: allyEstimate(st, u, t, e) } }
     return best ? { to: best.to, est: best.est, kill: best.est >= t.hp } : { reason: 'เข้าไม่ถึงเป้านี้ในเทิร์นนี้' };
   }
   function allySkillNow(st, skId) {
@@ -572,7 +578,20 @@
     if (u.side !== 'hero' || !alive(u) || u.stun || !st.tiles || !warned(st, u.u, u.v)) return null; let best = null;
     const r = reach(st, u, u.move); for (const e of r.values()) { if (e.cost === 0 || warned(st, e.u, e.v)) continue; const n = opponents(st, u).filter(t => dist(e, t) <= u.range).length, sc = e.cost - (n ? 6 : 0); if (!best || sc < best.sc) best = { sc, e } }
     if (!best) return null; const path = pathTo(r, best.e), pv = path[path.length - 2] || u; u.face = faceOf(pv, best.e); u.u = best.e.u; u.v = best.e.v; return { unit: u, type: 'move', path } }
-  function aiAct(st, u) { const s = stepClear(st, u); if (!s) return aiAct0(st, u); const m = u.move; u.move = 0; try { return [s, ...aiAct0(st, u)] } finally { u.move = m } }
+  function aiAct(st, u) { const m0 = u.move; if (u.stepPlus) { u.move += u.stepPlus; u.stepPlus = 0 } let l; try { l = aiActW(st, u) } finally { u.move = m0 } const k = l.filter(x => x.type === 'attack').pop(); return u.side === 'hero' && k?.unit === u && !alive(k.target) ? [...l, ...runOn(st, u)] : l }
+  function aiActW(st, u) { const s = stepClear(st, u); if (!s) return aiAct0(st, u); const m = u.move; u.move = 0; try { return [s, ...aiAct0(st, u)] } finally { u.move = m } }
+  /* v98.1798 · "ไม่รอใคร" (Kier, part 2; full form part 5): his foe fell, so he walks on up to `after` cells and strikes once more at `part` of his strength. Once a turn.
+     Full form: a companion beside him comes along one cell, the lead beside him gets one walking point next turn. → steps for the page */
+  function runOn(st, u) {
+    const L = learned(u).find(x => x.after), steps = stepList(st); if (!L || u.ranOn || st.outcome || !alive(u) || u.stun || u.shelter || u.door || u.sts?.bind) return steps;
+    const u0 = u.u, v0 = u.v, r = reach(st, u, L.after); let b = null;
+    for (const e of r.values()) { if (warned(st, e.u, e.v)) continue; u.u = e.u; u.v = e.v; const t = targets(st, u).sort((x, y) => x.hp - y.hp)[0]; u.u = u0; u.v = v0; if (t && (!b || t.hp < b.t.hp || t === b.t && e.cost < b.e.cost)) b = { e, t } }
+    if (!b) return steps; u.ranOn = 1; const by = L.pull ? st.units.filter(f => f !== u && f.side === 'hero' && alive(f) && dist(f, u) <= 1) : [];
+    if (b.e.cost > 0) { const path = pathTo(r, b.e); u.u = b.e.u; u.v = b.e.v; steps.push({ unit: u, type: 'move', path });
+      for (const f of by) { if (isLead(f)) { f.stepPlus = 1; continue } if (f.stun || f.shelter || f.door || f.sts?.bind || st.rules?.busy?.(st, f)) continue; const q = reach(st, f, 1); let c = null; for (const e of q.values()) if (dist(e, u) < dist(c || f, u) && !warned(st, e.u, e.v)) c = e; if (c) { const path = pathTo(q, c); f.u = c.u; f.v = c.v; steps.push({ unit: f, type: 'move', path }) } } }
+    const atk = u.atk; u.atk = Math.max(1, Math.round(atk * L.part)); st.log.push(u.name + ' ' + L.name); let at; try { at = strike(st, u, b.t) } finally { u.atk = atk }
+    steps.push({ unit: u, type: 'attack', ranOn: true, target: b.t, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }); return steps;
+  }
   function aiAct0(st, u) { if (!u?.slowed) return aiActCore(st, u); const m = u.move; u.move = Math.max(1, m - 2); u.slowed = 0; try { return aiActCore(st, u) } finally { u.move = m } }
   function aiActCore(st, u) {
     const steps = stepList(st), opp = opponents(st, u); st.actor = u; if (!alive(u) || !opp.length || st.outcome || u.passive) return steps;   /* passive = the training-ground scarecrow */
@@ -746,7 +765,7 @@
       if (u.role) { if (held(o)) sc += 30; const b = blowOff(st, u, e, o); if (b) sc += b < 0 ? 12 : 20 + 10 * b }
       if (iq >= 2) { sc -= exposure(e, o) * 2.5; if (kind(st, e.u, e.v) === 'cover') sc += 3; sc += (lv(st, e.u, e.v) - lv(st, o.u, o.v)) * 2.5 }
       /* v97.14 · flanking by intelligence: 1 takes the back when it is about as easy · 2 walks round for it · 3 even more (back ×1.2, side ×1.1) */
-      { const sd = sideOf(o, e); sc += (FLANK[Math.min(3, iq)] || [0, 0])[sd === 'back' ? 0 : sd === 'side' ? 1 : 2] || 0 }
+      { const sd = sideOf(o, e); sc += (FLANK[Math.min(3, iq)] || [0, 0])[sd === 'back' ? 0 : sd === 'side' ? 1 : 2] || 0; if (o.straps) sc += sd === 'front' ? -20 : 20 }
       if (iq >= 2 && u.range > 1) sc += Math.min(...opp.map(x => dist(x, e))) * 1.2;            // kite: stay as far from everyone as the range allows
       if (u.range > 1 && iq >= 2 && opp.some(x => x !== o && x.range <= 1 && dist(x, e) <= 1)) sc -= 8;
       for (const f of guardWeak) { const thr = opp.slice().sort((a, b) => dist(a, f) - dist(b, f))[0]; if (thr && dist(e, thr) + dist(e, f) <= dist(f, thr) + 1 && dist(e, thr) < dist(f, thr)) sc += 25 }   // stand between the weak friend and its attacker
@@ -779,7 +798,7 @@
       st.log.push(a.name + ' ตี ' + t.name + ' −' + r.damage + (r.notes.length ? ' (' + r.notes.join(', ') + ')' : ''));
       let counter = 0; if (st.cards && t.counter && alive(t) && dist(a, t) <= 1) { t.counter = 0; counter = hurt(st, a, 12).damage; st.log.push(t.name + ' สวนกลับ −' + counter) }
       /* v94: heavy monsters (shove) knock a target standing at a ledge off it — down 2+ levels costs 5 HP per level */
-      let fall = null; if (st.cards && a.shove && alive(t) && !t.fly && !isBig(st, t) && dist(a, t) <= 1 && st.levelAt) { const fu = t.u, fv = t.v, du = Math.sign(t.u - a.u), dv = du ? 0 : Math.sign(t.v - a.v), nu = t.u + du, nv = t.v + dv; if (free(st, nu, nv, t) && lv(st, fu, fv) - lv(st, nu, nv) >= 2) { const drop = lv(st, fu, fv) - lv(st, nu, nv), fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.u = nu; t.v = nv; t.hp -= fd; fall = { from: { u: fu, v: fv }, drop, damage: fd }; r.notes.push('ผลักตก ' + drop + ' ระดับ −' + fd); st.log.push(a.name + ' ผลัก ' + t.name + ' ตกลงไป −' + fd) } }
+      let fall = null; if (st.cards && a.shove && alive(t) && !t.fly && !isBig(st, t) && dist(a, t) <= 1 && st.levelAt) { const fu = t.u, fv = t.v, du = Math.sign(t.u - a.u), dv = du ? 0 : Math.sign(t.v - a.v), nu = t.u + du, nv = t.v + dv; if (free(st, nu, nv, t) && lv(st, fu, fv) - lv(st, nu, nv) >= 2) { const drop = lv(st, fu, fv) - lv(st, nu, nv), fd = Math.min(t.hp - floorOf(t), Math.round(5 * drop)); t.u = nu; t.v = nv; t.hp -= fd; fall = { from: { u: fu, v: fv }, drop, damage: fd }; r.notes.push('ผลักตก ' + drop + ' ระดับ −' + fd); st.log.push(a.name + ' ผลัก ' + t.name + ' ตกลงไป −' + fd) } }
       /* v98.1323 · monsters that knock the target back (n cells · bumps when blocked) or drag it in (−1) — MON_PUSH */
       let knock = null; const kn = st.cards && MON_PUSH[a.kind]; if (kn && alive(t) && r.damage > 0 && !t.fly && !fall) { const from = { u: t.u, v: t.v }, o = {};
         if (kn < 0) { if (shove(st, t, a, -1)) knock = { from, pull: true } } else { let k = 0; for (; k < kn; k++) { const sv = shove(st, t, a, 1); if (sv) continue; if (sv === false || !t.brace) bump(st, t, o); break }   /* v98.1645 · nailed to the ground: no push and no collision */
@@ -822,6 +841,13 @@
       gate: { id: 'gate', name: 'ประตูไม่ปิด', shelter: true, cut: .3, fx: 'shield', desc: 'ยืนอยู่กับที่ 1 รอบ รับดาเมจแทนคนที่ยืนติดเขา ดาเมจลดลง 30%' },
       /* v98.1797 · the full form (part 5, nobody was ever left behind): takes the place of 'gate' */
       gateFull: { id: 'gate', name: 'ประตูไม่ปิด', shelter: true, cut: .3, rounds: 2, wall: true, over: 'gate', fx: 'shield', desc: 'ยืนอยู่กับที่ 2 รอบ รับดาเมจแทนคนที่ยืนติดเขา ดาเมจลดลง 30% · ศัตรูเดินผ่านช่องข้างตัวเขาไม่ได้' }
+    },
+    /* v98.1798 · Kier (numbers approved 31 Dec 2026, https://claude.ai/artifact/7LwQsHP2TE4bqu6DmdWrS4) */
+    kier: {
+      lead: { id: 'lead', name: 'นำทาง', start: true, step: 1, desc: 'รอบแรก คุณกับเคียร์เดินได้เพิ่ม 1 ช่อง' },
+      norest: { id: 'norest', name: 'ไม่รอใคร', passive: true, after: 2, part: .6, desc: 'เมื่อเคียร์ล้มศัตรู เขาเดินต่อได้ 2 ช่องแล้วตีอีกครั้งที่ 60% · รอบละครั้ง' },
+      verse: { id: 'verse', name: 'สวดหนึ่งวรรค', mend: 14, near: 2, fx: 'heal', desc: 'ฟื้น HP 14 ให้เพื่อนที่เจ็บที่สุดในระยะ 2 ช่อง' },
+      norestFull: { id: 'norest', name: 'ไม่รอใคร', passive: true, after: 2, part: .6, pull: 1, over: 'norest', desc: 'เมื่อเคียร์ล้มศัตรู เขาเดินต่อได้ 2 ช่องแล้วตีอีกครั้งที่ 60% · รอบละครั้ง · คนที่ยืนติดเขาได้เดินตามอีก 1 ช่อง' }
     }
   };
   /* v98.1796 · the dark side of a bond (approved 31 Dec 2026, https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC): a strong thing a companion does when he no longer trusts the lead. unit.dark = { stage 1–3, left: uses until the bond falls } (js/bond.js dark).
@@ -830,24 +856,39 @@
     bram: { id: 'shut', name: 'ปิดประตู', dark: true, near: 2, fx: 'shield', stages: [
       { dmg: 14, cut: .5, n: 1, out: 0, self: .1 },
       { dmg: 14, cut: .5, n: 1, out: .25, self: .1, stun: 1 },
-      { dmg: 24, cut: .65, n: 2, out: .5, self: .2, stun: 1, lock: true }] }
+      { dmg: 24, cut: .65, n: 2, out: .5, self: .2, stun: 1, lock: true }],
+      desc: (S, pc) => `ศัตรูในระยะ 2 ช่อง −${S.dmg}${S.stun ? ' และหยุด 1 เทิร์น' : ''} · บรัมกับคนที่ยืนติดเขาโดนเบาลง ${pc(S.cut)} ${S.n} รอบ · ใช้ได้ศึกละครั้ง`,
+      cost: (S, pc) => `HP บรัม −${pc(S.self)}` + (S.out ? ` · คนนอกประตูโดนแรงขึ้น ${pc(S.out)}${S.lock ? ' และเข้ามาไม่ได้' : ''}` : '') },
+    /* v98.1798 · chain = how many foes at most: each next one only if the one before fell · vuln / out = damage he / the others take more, for one round */
+    kier: { id: 'dash', name: 'ไม่หันกลับ', dark: true, dash: 5, fx: 'sword', stages: [
+      { dmg: 32, chain: 1, self: .1 },
+      { dmg: 38, chain: 2, self: .1, vuln: .5 },
+      { dmg: 46, chain: 3, self: .2, vuln: .5, out: .25 }],
+      desc: (S, pc) => `พุ่งไปหาศัตรู 1 ตัวในระยะ 5 ช่อง −${S.dmg}${S.chain > 1 ? ' · ถ้าล้ม พุ่งต่อได้อีก ' + (S.chain - 1) + ' ตัว' : ''} · ใช้ได้ศึกละครั้ง`,
+      cost: (S, pc) => `HP เคียร์ −${pc(S.self)}` + (S.vuln ? ` · เคียร์โดนแรงขึ้น ${pc(S.vuln)} 1 รอบ` : '') + (S.out ? ` · เพื่อนทุกคนโดนแรงขึ้น ${pc(S.out)} 1 รอบ` : '') }
   }, REFUSE = .25;
   function darkOf(a) {
     const D = DARK[a?.key], S = D?.stages[(a.dark?.stage | 0) - 1]; if (!S) return null; const pc = x => Math.round(x * 100) + '%', left = a.dark.left || 0;
-    return { ...D, ...S, desc: `ศัตรูในระยะ ${D.near} ช่อง −${S.dmg}${S.stun ? ' และหยุด 1 เทิร์น' : ''} · บรัมกับคนที่ยืนติดเขาโดนเบาลง ${pc(S.cut)} ${S.n} รอบ · ใช้ได้ศึกละครั้ง`,
-      cost: `HP บรัม −${pc(S.self)}` + (S.out ? ` · คนนอกประตูโดนแรงขึ้น ${pc(S.out)}${S.lock ? ' และเข้ามาไม่ได้' : ''}` : ''), warn: a.dark.warn || (left > 1 ? `ใช้อีก ${left} ครั้ง ความสัมพันธ์จะลด` : 'ใช้ครั้งนี้ ความสัมพันธ์จะลด') };
+    return { ...D, ...S, desc: D.desc(S, pc), cost: D.cost(S, pc), warn: a.dark.warn || (left > 1 ? `ใช้อีก ${left} ครั้ง ความสัมพันธ์จะลด` : 'ใช้ครั้งนี้ ความสัมพันธ์จะลด') };
   }
   const learned = a => { const L = (a?.learn || []).map(id => LEARN[a.key]?.[id]).filter(Boolean); return L.filter(x => !L.some(y => y.over && y !== x && y.over === x.id)) };
-  const skillsOf = a => [ALLY_SKILL[a?.key], ...learned(a).filter(x => !x.start), darkOf(a)].filter(Boolean);
+  const skillsOf = a => [ALLY_SKILL[a?.key], ...learned(a).filter(x => !x.start && !x.passive), darkOf(a)].filter(Boolean);
   const skillOf = (a, id) => id ? skillsOf(a).find(x => x.id === id) : ALLY_SKILL[a?.key];
-  const openLearned = st => { for (const a of allies(st)) for (const x of learned(a)) if (x.start && alive(a)) for (const f of st.units) if (f !== a && f.side === 'hero' && alive(f) && dist(f, a) <= 1) f.guard = Math.max(f.guard || 0, x.near) };
+  const openLearned = st => { for (const a of allies(st)) for (const x of learned(a)) if (x.start && alive(a)) if (x.step) { a.stepPlus = x.step; st.mp += x.step; st.log.push(a.name + ': “' + x.name + '”') } else for (const f of st.units) if (f !== a && f.side === 'hero' && alive(f) && dist(f, a) <= 1) f.guard = Math.max(f.guard || 0, x.near) };
   const SIG = { level: 0, femaleLead: false };
   const setSignature = (level, femaleLead) => { SIG.level = Math.max(0, Math.min(2, level | 0)); SIG.femaleLead = !!femaleLead };
   const SKILL_CD = 3;
+  /* v98.1798 · a companion dashes to a foe: the nearest free cell beside it that can be walked to within `n` steps · null = no way */
+  function dashSpot(st, a, t, n) { const u0 = a.u, v0 = a.v, r = reach(st, a, n); let b = null; for (const e of r.values()) { if (b && e.cost >= b.cost) continue; a.u = e.u; a.v = e.v; const ok = dist(a, t) <= 1 && meleeOk(st, a, t); a.u = u0; a.v = v0; if (ok) b = e } return b && { to: b, path: pathTo(r, b) } }
+  const dashTo = (st, a, n, walk) => { const L = opponents(st, a).filter(o => alive(o) && dist(o, a) <= n && dashSpot(st, a, o, walk)).sort((x, y) => dist(x, a) - dist(y, a) || x.hp - y.hp); return L.find(o => o.id === st.target) || L[0] || null };
+  function dashHit(st, a, t, dmg, walk) { const S = dashSpot(st, a, t, walk), path = S.to.cost > 0 ? S.path : []; a.u = S.to.u; a.v = S.to.v; a.face = faceOf(a, t); const h = hurt(st, t, dmg); return { target: t, path, damage: h.damage, notes: h.notes } }
+  const mendWho = (st, a, n) => st.units.filter(f => f.side === 'hero' && f !== a && alive(f) && f.hp < f.maxHp && dist(f, a) <= n).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0] || null;
   function skillBlock(st, a, skId) {
     if (!st.cards) return 'ไม่ได้เปิดโหมดไพ่'; if (st.outcome) return 'จบการต่อสู้แล้ว'; if (st.turn !== 'hero') return 'ไม่ใช่ตาคุณ';
     if (!a || !alive(a) || a.side !== 'hero' || a === hero(st)) return 'สั่งไม่ได้'; const sk = skillOf(a, skId); if (!sk) return 'ไม่มีท่าพิเศษ';
     if (sk.dark && a.darkUsed) return 'ใช้ได้ศึกละครั้ง'; if (a.cd > 0) return 'รออีก ' + a.cd + ' เทิร์น'; if (a.sts?.silence) return '🔇 ใบ้ ใช้ท่าพิเศษไม่ได้'; if (!crystals(st)) return 'คริสตัลหมดแล้วในเทิร์นนี้';
+    if (sk.dash) { if (a.sts?.bind || a.stun) return 'ขยับไม่ได้'; if (!dashTo(st, a, sk.dash, sk.dash + 2)) return 'ไม่มีศัตรูที่พุ่งถึงในระยะ ' + sk.dash + ' ช่อง' }
+    if (sk.mend && !mendWho(st, a, sk.near)) return 'ไม่มีเพื่อนที่เจ็บในระยะ ' + sk.near + ' ช่อง';
     if (sk.range && !targets(st, a, sk.range).length) return 'ไม่มีศัตรูในระยะ ' + sk.range + ' ช่อง';
     if (sk.range && st.rules?.fireBlock) { const L = targets(st, a, sk.range), why = st.rules.fireBlock(st, sk, a, L.find(x => x.id === st.target) || L[0]); if (why) return why }
     if (sk.healAll && !st.units.some(u => u.side === 'hero' && alive(u) && u.hp < u.maxHp)) return 'ทุกคนยังเลือดเต็ม';
@@ -859,9 +900,14 @@
     st.spent++;
     if (!sk.dark && a.dark?.stage === 3 && (st.rng || Math.random)() < REFUSE) { out.refused = true; st.log.push(a.name + ' ไม่ทำตามคำสั่ง'); return out }
     a.cd = SKILL_CD;
+    if (sk.dash) { a.darkUsed = 1; out.price = Math.min(a.hp - 1, Math.round(a.maxHp * sk.self)); a.hp -= out.price; out.dashes = [];
+      for (let i = 0; i < sk.chain && !st.outcome; i++) { const t = dashTo(st, a, sk.dash, sk.dash + 2); if (!t) break; const d = dashHit(st, a, t, sk.dmg, sk.dash + 2); out.dashes.push(d); out.hits.push(d); checkOutcome(st); if (alive(t)) break }
+      out.target = out.dashes[0].target; if (sk.vuln) a.rush = { self: sk.vuln, out: sk.out || 0, n: 1, own: !!own };
+      st.log.push(a.name + ' ' + sk.name + ' −' + out.hits.reduce((x, h) => x + h.damage, 0)); return out }
     if (sk.dark) { a.darkUsed = 1; out.shut = true; a.hp = Math.max(1, a.hp - (out.price = Math.min(a.hp - 1, Math.round(a.maxHp * sk.self)))); a.door = { cut: sk.cut, out: sk.out, n: sk.n, lock: !!sk.lock, own: !!own };
       for (const o of opponents(st, a)) if (alive(o) && dist(o, a) <= sk.near) { const h = hurt(st, o, sk.dmg); if (sk.stun && alive(o)) { o.stun = 1; o.stunBy = 'bind' } out.hits.push({ target: o, damage: h.damage, notes: h.notes }) }
       st.log.push(a.name + ' ' + sk.name + ' −' + out.hits.reduce((x, h) => x + h.damage, 0)); checkOutcome(st); return out }
+    if (sk.mend) { const f = mendWho(st, a, sk.near), b = f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(sk.mend * (a.pass?.supportMult || 1))); out.heals = [{ unit: f, heal: f.hp - b }]; st.log.push(a.name + ' ' + sk.name + ' ' + f.name + ' +' + (f.hp - b)); return out }
     if (sk.healAll) { out.heals = []; for (const f of st.units) if (f.side === 'hero' && alive(f)) { const b = f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(sk.healAll * (a.pass?.supportMult || 1))); if (f.hp > b) out.heals.push({ unit: f, heal: f.hp - b }) } st.log.push(a.name + ' ' + sk.name); return out }
     /* v98.1780 · a companion's class on his own skill (unit.pass, js/progression.js allyClass) */
     const P = a.pass || {}, sup = n => Math.round((n + (P.guardPlus || 0)) * (P.supportMult || 1)), force = (sk.dmg || 0) + (sk.range === 1 ? P.meleePlus || 0 : 0), pw = Math.max(1, sk.range > 1 ? P.rangedMult || 1 : 1, ['staff', 'tome'].includes(a.weapon) ? P.spellMult || 1 : 1);
@@ -876,6 +922,7 @@
     if (sk.push && alive(t)) { const sv = shove(st, t, a, 1); out.moved = !!sv; if (sv === false) bump(st, t, out) }
     st.rules?.onCard?.(st, sk);
     st.log.push(a.name + ' ' + sk.name + ' −' + out.hits.reduce((x, h) => x + h.damage, 0)); checkOutcome(st);
+    if (out.hits.some(x => !alive(x.target))) { const more = runOn(st, a); if (more.length) out.more = more }
     return out;
   }
   function setOrder(st, id, order) { const a = st.units.find(u => u.id === id && u.side === 'hero' && u !== hero(st)); if (a && ['charge', 'follow', 'guard'].includes(order)) a.order = order; return a }
@@ -968,9 +1015,10 @@
     /* v98.1645 · team items: the hero and every ally within aura.r (heal · amp = next hit × · cure) · brace n: cannot be pushed or pulled for n rounds */
     shareBrew: { aura: { r: 1, heal: 12 }, fx: 'heal' }, teamTonic: { aura: { r: 1, cure: 1 }, fx: 'heal' }, rallyHorn: { aura: { r: 2, amp: 1.25 }, fx: 'arcane' }, groundNail: { brace: 2, fx: 'earth' },
     /* v98.1796 · Bram went away on good terms: blown once in the whole game, he comes back for three rounds (st.mkAlly = the page makes the unit) */
-    guardWhistle: { call: 'bram', n: 3, fx: 'shield' }
+    guardWhistle: { call: 'bram', n: 3, fx: 'shield' },
+    oldWoodSword: { call: 'kier', n: 3, fx: 'sword' }   /* v98.1798 · the same from Kier */
   };
-  const ITEM_NAME = { shareBrew: 'ยาหม้อแบ่งกันดื่ม', teamTonic: 'ยาล้างพิษหม้อใหญ่', rallyHorn: 'แตรปลุกใจ', groundNail: 'ตะปูยึดพื้น', guardWhistle: 'นกหวีดยาม', mayBread: 'ขนมปังป้าเมย์', potion: 'ยาฟื้นฟู', bigPotion: 'ยาฟื้นฟูชั้นดี', elixir: 'น้ำอมฤต', tonic: 'ชาเรี่ยวแรง', bread: 'ขนมปังเดินทาง', mushroomSoup: 'ซุปเห็ดอุ่น ๆ', energyDrink: 'น้ำผึ้งป่าเข้มข้น', bandage: 'ผ้าพันแผลสะอาด', antidote: 'ยาถอนพิษ', stoneSkin: 'ยาผิวศิลา', guardCharm: 'เครื่องรางคุ้มกัน', smokeBomb: 'ระเบิดควัน', whetstone: 'หินลับมีด', firebomb: 'ระเบิดไฟ', iceBomb: 'ระเบิดน้ำแข็ง', thunderJar: 'โถสายฟ้า', holyWater: 'น้ำมนต์', poisonDart: 'ลูกดอกพิษ', oilFlask: 'ขวดน้ำมันไฟ', flashPowder: 'ผงแสงวาบ', antiShock: 'ยาแก้ชา', antiSilence: 'ลูกอมแก้ใบ้', wakeSalt: 'เกลือปลุกสติ', echoBell: 'กระดิ่งเรียกสติ', guardBalm: 'ยาทาเกราะแข็ง', mendKit: 'ชุดเย็บแผลเดินทาง', bigStew: 'ซุปเนื้อเต็มชาม', sleepDart: 'ลูกดอกกล่อมหลับ', glueFlask: 'ขวดกาวเหนียว', hasteDust: 'ผงเร่งฝีเท้า', hookRope: 'เชือกเกี่ยวเหล็ก', bangPetard: 'ประทัดไล่สัตว์', thornCloak: 'เสื้อคลุมหนาม', emberOil: 'น้ำมันลุกไหม้', frostSalve: 'ขี้ผึ้งเยือกเย็น', venomOil: 'น้ำมันพิษ', focusTea: 'ชาตั้งสมาธิ', wardTag: 'ป้ายเครื่องรางม่านกัน', trapSpike: 'กับดักหนามพื้น', flareStone: 'หินส่องแสงวาบ' };
+  const ITEM_NAME = { shareBrew: 'ยาหม้อแบ่งกันดื่ม', teamTonic: 'ยาล้างพิษหม้อใหญ่', rallyHorn: 'แตรปลุกใจ', groundNail: 'ตะปูยึดพื้น', guardWhistle: 'นกหวีดยาม', oldWoodSword: 'ดาบไม้เล่มเก่า', mayBread: 'ขนมปังป้าเมย์', potion: 'ยาฟื้นฟู', bigPotion: 'ยาฟื้นฟูชั้นดี', elixir: 'น้ำอมฤต', tonic: 'ชาเรี่ยวแรง', bread: 'ขนมปังเดินทาง', mushroomSoup: 'ซุปเห็ดอุ่น ๆ', energyDrink: 'น้ำผึ้งป่าเข้มข้น', bandage: 'ผ้าพันแผลสะอาด', antidote: 'ยาถอนพิษ', stoneSkin: 'ยาผิวศิลา', guardCharm: 'เครื่องรางคุ้มกัน', smokeBomb: 'ระเบิดควัน', whetstone: 'หินลับมีด', firebomb: 'ระเบิดไฟ', iceBomb: 'ระเบิดน้ำแข็ง', thunderJar: 'โถสายฟ้า', holyWater: 'น้ำมนต์', poisonDart: 'ลูกดอกพิษ', oilFlask: 'ขวดน้ำมันไฟ', flashPowder: 'ผงแสงวาบ', antiShock: 'ยาแก้ชา', antiSilence: 'ลูกอมแก้ใบ้', wakeSalt: 'เกลือปลุกสติ', echoBell: 'กระดิ่งเรียกสติ', guardBalm: 'ยาทาเกราะแข็ง', mendKit: 'ชุดเย็บแผลเดินทาง', bigStew: 'ซุปเนื้อเต็มชาม', sleepDart: 'ลูกดอกกล่อมหลับ', glueFlask: 'ขวดกาวเหนียว', hasteDust: 'ผงเร่งฝีเท้า', hookRope: 'เชือกเกี่ยวเหล็ก', bangPetard: 'ประทัดไล่สัตว์', thornCloak: 'เสื้อคลุมหนาม', emberOil: 'น้ำมันลุกไหม้', frostSalve: 'ขี้ผึ้งเยือกเย็น', venomOil: 'น้ำมันพิษ', focusTea: 'ชาตั้งสมาธิ', wardTag: 'ป้ายเครื่องรางม่านกัน', trapSpike: 'กับดักหนามพื้น', flareStone: 'หินส่องแสงวาบ' };
   const itemRule = k => ITEM[k] || null;
   function itemDraw(st) {
     const bag = st.bag || {}, held = {}; for (const k of st.itemHand || []) held[k] = (held[k] || 0) + 1;
@@ -1046,6 +1094,7 @@
     if (!crystals(st)) return 'คริสตัลหมดแล้วในเทิร์นนี้';
     { const F = st.loan?.force, tg = F && !F.done && !rule.self ? pickTarget(st, rule) : null; if (tg && tg.kind === F.on && c.id !== F.card) return F.why }   /* v98.332 · Hilda's lesson: the first hit on a pumpkin must be the wrong element */
     const h = hero(st); if (h.stamina < rule.st) return 'แรงไม่พอ (ต้อง ' + rule.st + ')';
+    if (rule.dashAlly) { const a = allies(st).find(x => x.key === rule.dashAlly && alive(x)); if (!a) return 'เขาไม่ได้อยู่ในศึกนี้'; if (a.stun || a.sts?.bind || a.sts?.sleep || a.shelter || a.door) return a.name + ' ขยับไม่ได้'; if (!dashTo(st, a, 99, 99)) return a.name + ' ไปไม่ถึงศัตรูตัวไหนเลย' }
     if (!rule.self && !pickTarget(st, rule)) return rule.high && targets(st, h, reachOf(h, rule)).length ? 'ต้องยืนสูงกว่าเป้าอย่างน้อย 1 ระดับ' : rule.range === 1 && opponents(st, h).some(o => dist(h, o) <= 1) ? 'ต่างระดับเกินระยะประชิด' : 'ศัตรูอยู่นอกระยะ (' + reachOf(h, rule) + ' ช่อง)';
     return st.rules?.fireBlock?.(st, rule, h, rule.self ? null : pickTarget(st, rule)) || '';
   }
@@ -1130,6 +1179,7 @@
       if (rule.guard) { h.guard = Math.max(h.guard, Math.round((rule.guard + (h.guardPlus || 0)) * (h.supportMult || 1))); out.guard = h.guard }
       if (rule.brace) { h.brace = Math.max(h.brace || 0, rule.brace); out.brace = rule.brace }
       if (rule.callAlly) { const r = callAlly(st, h, rule.callAlly, rule.guard); if (r) out.ran = r }
+      if (rule.dashAlly) { const a = allies(st).find(x => x.key === rule.dashAlly && alive(x)), t = a && dashTo(st, a, 99, 99); if (t) { out.dashed = { unit: a, ...dashHit(st, a, t, rule.dmg, 99) }; out.target = t; checkOutcome(st); st.log.push(a.name + ' พุ่งไปหา ' + t.name + ' −' + out.dashed.damage); if (!alive(t)) { const more = runOn(st, a); if (more.length) out.dashed.more = more } } }
       if (rule.restore) { h.stamina = Math.min(h.stMax || 100, h.stamina + rule.restore); out.restore = rule.restore }
       if (rule.heal) { const b = h.hp; h.hp = Math.min(h.maxHp, h.hp + Math.round(rule.heal * (h.supportMult || 1))); out.heal = h.hp - b }
       if (rule.perch) { h.perch = rule.perch; out.perch = true } if (rule.climb) { h.climb = 1; out.climb = true } if (rule.evade) { h.evade = 1; out.evade = true } if (rule.counter) { h.counter = 1; out.counter = true } if (rule.ambush) { h.ambush = rule.ambush; out.ambush = true }
@@ -1181,7 +1231,7 @@
     if (rule.swap && alive(t) && !rooted) { const a0 = { u: h.u, v: h.v }, b0 = { u: t.u, v: t.v }; h.u = b0.u; h.v = b0.v; t.u = a0.u; t.v = a0.v; t._mvT = st.turns; out.swap = { hero: { from: a0, to: b0 }, target: { from: b0, to: a0 } } }
     if (rule.throwBack && alive(t) && !rooted) { const su = Math.sign(h.u - t.u), sv = su ? 0 : Math.sign(h.v - t.v), b0 = { u: t.u, v: t.v };
       for (let k = rule.throwBack; k >= 1; k--) { const u = h.u + su * k, v = h.v + sv * k; if (!free(st, u, v, t)) continue; let ok = true; for (let j = 1; j < k; j++) if (kind(st, h.u + su * j, h.v + sv * j) === 'blocked') ok = false; if (!ok) continue;
-        t.u = u; t.v = v; t._mvT = st.turns; const drop = Math.max(0, lv(st, b0.u, b0.v) - lv(st, u, v)), fd = drop ? Math.min(t.hp - (t.immortal ? 1 : 0), 5 * drop) : 0; if (fd > 0) t.hp -= fd; out.thrown = { from: b0, to: { u, v }, fall: fd }; st.log.push(t.name + ' ถูกเหวี่ยงไป ' + k + ' ช่อง' + (fd ? ' ตก −' + fd : '')); break } }
+        t.u = u; t.v = v; t._mvT = st.turns; const drop = Math.max(0, lv(st, b0.u, b0.v) - lv(st, u, v)), fd = drop ? Math.min(t.hp - floorOf(t), 5 * drop) : 0; if (fd > 0) t.hp -= fd; out.thrown = { from: b0, to: { u, v }, fall: fd }; st.log.push(t.name + ' ถูกเหวี่ยงไป ' + k + ' ช่อง' + (fd ? ' ตก −' + fd : '')); break } }
     if (rule.tile) { out.tiles = []; const R = rule.tileR || 0; for (let du = -R; du <= R; du++) for (let dv = -R; dv <= R; dv++) { if (Math.abs(du) + Math.abs(dv) > R) continue; const u = t.u + du, v = t.v + dv; if (setTile(st, u, v, rule.tile, 2)) out.tiles.push({ u, v, k: rule.tile }) } st.log.push((rule.tile === 'fire' ? 'เปลวไฟลุกบนพื้น ' : 'พื้นเป็นน้ำแข็งลื่น ') + out.tiles.length + ' ช่อง (2 เทิร์น)') }
     if (rule.pillar && alive(t)) { const du = t.u - h.u, dv = t.v - h.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv), u = t.u + su, v = t.v + sv;
       if (free(st, u, v, null) && setTile(st, u, v, 'stone', 2)) { out.tiles = [{ u, v, k: 'stone' }]; st.log.push('เสาหินผุดขึ้นข้างหลัง ' + t.name + ' (2 เทิร์น)') } }
@@ -1203,7 +1253,7 @@
         if (rule.push) { bump(st, t, out, rule.bumpDmg); if (out.bump && rule.bumpStatus && alive(t)) { const k2 = inflict(st, t, rule.bumpStatus, 1); if (k2) (out.statuses ||= []).push({ unit: t, kind: k2 }) }
           if (rule.bounce && behind && alive(behind)) { const r2 = hurt(st, behind, rule.bounce); out.hits.push({ target: behind, damage: r2.damage, notes: ['โดนชนกระดอน', ...r2.notes], crit: false, splash: true }); out.bounce = { unit: behind, damage: r2.damage } } }
         break }
-      out.moved = steps > 0; if (steps) out.pushSteps = steps; if (out.moved) { const drop = lv(st, fu, fv) - lv(st, t.u, t.v); if (drop >= 2 && !t.fly) { const fd = Math.min(t.hp - (t.immortal ? 1 : 0), Math.round(5 * drop)); t.hp -= fd; out.fall = { drop, damage: fd }; st.log.push(t.name + ' ตกลง ' + drop + ' ระดับ −' + fd) } } }
+      out.moved = steps > 0; if (steps) out.pushSteps = steps; if (out.moved) { const drop = lv(st, fu, fv) - lv(st, t.u, t.v); if (drop >= 2 && !t.fly) { const fd = Math.min(t.hp - floorOf(t), Math.round(5 * drop)); t.hp -= fd; out.fall = { drop, damage: fd }; st.log.push(t.name + ' ตกลง ' + drop + ' ระดับ −' + fd) } } }
     if (rule.push && rule.aoe === 'self') { out.pulled = []; for (const o of new Set(out.hits.filter(x => x.splash).map(x => x.target))) { if (!alive(o)) continue; const from = { u: o.u, v: o.v }, sv = shove(st, o, h, 1); if (sv) out.pulled.push({ unit: o, from }); else if (sv === false) bump(st, o, out) } }   /* v98.1648 */
     if (rule.slow && alive(t)) { t.slowed = 1; out.slowed = t }
     if (rule.slowAll) for (const o of new Set(out.hits.filter(x => x.damage > 0).map(x => x.target))) if (alive(o)) { o.slowed = 1; out.slowed ||= o }
@@ -1239,6 +1289,7 @@
     mult *= sideMult(st, h, t, notes);
     const first = bondHit(st, c.id, notes), k1 = mult * em * jobMult(h, c.id), raw = (rule.dmg + bonus + cardBonus(h, c.id)) * k1, guard = { v: t.guard || 0 }, n = rule.hits || 1; let total = 0, last = null;
     for (let i = 0; i < n; i++) { last = soak(st, t, raw + (i ? 0 : first * k1), guard, rule); total += last.damage }
+    if (t.straps) { total = sideOf(t, h) === 'front' ? 0 : Math.min(t.hp, n); delete t.cutSide; notes.length = 0; notes.push(total ? 'ตัดสายรัดได้ ' + total + ' เส้น' : 'ตีด้านหน้าไม่มีผล') }
     const all = [...new Set([...notes, ...(last?.notes || [])])];
     return { target: t, perHit: last ? last.damage : 0, hits: n, total, kill: total >= t.hp, notes: all, critTotal: Math.round(total * CRIT.mult) };
   }
@@ -1393,7 +1444,7 @@
   /* the unit standing in the cell a push would move t into (for bounce) */
   function blocker(st, t, from) { const du = t.u - from.u, dv = t.v - from.v, su = Math.abs(du) >= Math.abs(dv) ? Math.sign(du) : 0, sv = su ? 0 : Math.sign(dv); return st.units.find(x => x !== t && alive(x) && overlap(st, x, t.u + su, t.v + sv)) || null }
   function bump(st, t, out, dmg = BUMP_DMG) {
-    if (!alive(t)) return; const d = Math.max(0, Math.min(t.hp - (t.immortal ? 1 : 0), dmg));
+    if (!alive(t)) return; const d = Math.max(0, Math.min(t.hp - floorOf(t), dmg));
     t.hp -= d; t.stun = 1; out.bump = { unit: t, damage: d }; st.log.push(t.name + ' ชนสิ่งกีดขวาง −' + d + ' · มึนงง (สตันท์)');
   }
   /* push (dir 1) the target one cell away from `from`, or pull (dir −1) it one cell toward; stays put when blocked */
@@ -1432,6 +1483,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { aiAct, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
