@@ -82,8 +82,8 @@
   /* v98.1796 · ฝั่งมืด (ตารางของบรัมอนุมัติ 31 ธ.ค. 2026 · https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC): สหายที่มีท่าฝั่งมืดแล้วเท่านั้นที่ไปต่อถึง −8 −9 −10 ได้
      ค่า −8 ลงไปถูกแช่แข็ง: คุย ของขวัญ และคำตอบไม่ขยับ ขยับด้วยการใช้ท่าและเหตุการณ์ของเขาเท่านั้น */
   const DARK = { bram: { move: 'ปิดประตู', uses: 3, last: 'ใช้ครั้งนี้ บรัมจะจากไปตลอด' } }, FROZEN = -8;
-  /* ฝั่งดี: จบเควสตอน 3 = ขั้น +8 (คลาสที่ปิดใบแรกเปิด) ขั้นไม่ลดอีก และค่าไม่ตกไปฝั่งมืด */
-  const RISE = { bram: g => +(g?.village?.main?.flags?.sq_bram3 || 0) >= 2 ? 8 : 0 };
+  /* ฝั่งดี: จบเควสตอน 3 = ขั้น +8 (คลาสที่ปิดใบแรกเปิด) · ตอน 4 = +9 · ตอน 5 = +10 (คลาสที่ปิดใบที่สองเปิด) · ขั้นไม่ลดอีก และค่าไม่ตกไปฝั่งมืด */
+  const RISE = { bram: g => { const F = g?.village?.main?.flags || {}, n = k => +(F[k] || 0) >= 2; return n('sq_bram5') ? 10 : n('sq_bram4') ? 9 : n('sq_bram3') ? 8 : 0 } };
   const game = () => { try { return root.WorldState?.game?.() || (typeof s !== 'undefined' ? s : null) } catch (e) { return null } };
   const rise = (key, g = game()) => { try { return RISE[key]?.(g) || 0 } catch (e) { return 0 } };
   const clamp = (key, v) => Math.max(key === 'sib' || rise(key) ? 0 : -CAP, Math.min(CAP, v));

@@ -55,13 +55,13 @@
     sqFergus: { name: 'ลุงเฟอร์กัส', color: '#a8c8b0' }, sqHarold: { name: 'จ่าฮาโรลด์', color: '#c8b8a0' }, sqOdette: { name: 'ท่านหญิงโอเดตต์', color: '#d8b8e0' }, sqSilas: { name: 'อาจารย์ซีลัส', color: '#a8b8e8' }, sqDiver: { name: 'คนดำน้ำ', color: '#90c8d8' },
     sqRowland: { name: 'ผู้กองโรว์แลนด์', color: '#a8b8d0' }, sqToby: { name: 'โทบี', color: '#e8c090' }, sqScout: { name: 'ทหารลาดตระเวน', color: '#b0c0b8' }, sqTelma: { name: 'เทลมา', color: '#c0d8f0' }, sqTrader: { name: 'พ่อค้าผลึก', color: '#d8b070' }, sqBodil: { name: 'โบดิล', color: '#d0a888' },
     sqWarden: { name: 'นายด่าน', color: '#c8b8a0' }, sqWharf: { name: 'นายท่าอูราทาล', color: '#90c8d8' }, sqForeman: { name: 'หัวหน้าคนตัดไม้', color: '#d0a878' }, sqGranny: { name: 'ยายท้ายหมู่บ้าน', color: '#e8a8a0' }, sqElder: { name: 'ผู้ใหญ่ท่าแพ', color: '#a8c8b0' }, sqRafter: { name: 'คนถ่อแพ', color: '#98b8d8' },
-    sqGateDay: { name: 'ยามเวรเช้า', color: '#b0b8c8' }, sqGateNight: { name: 'ยามเวรดึก', color: '#8898b8' }, sqTea: { name: 'คนขายชา', color: '#c8a878' }, sqCandle: { name: 'หญิงขายเทียน', color: '#e8d090' }, sqShield: { name: 'ตัวแทนสาย Guardian', color: '#88a8d0' }, sqEdwin: { name: 'เอ็ดวิน', color: '#a8b8c8' }, sqHunter: { name: 'นักล่าค่าหัว', color: '#c89878' }, sqWorker: { name: 'คนงานเหมือง', color: '#c8b090' }, sqWhite: { name: 'คนงานหนวดขาว', color: '#d8d0c0' }, sqMum: { name: 'แม่ของเอ็ดวิน', color: '#e8c0b8' }, darren: { name: 'เซอร์ดาร์เรน', color: '#b8c0d0' }, sqKid: { name: 'เด็กคนเล็ก', color: '#b8d090' }, bram: { name: 'บรัม', color: '#c8a070' } };
+    sqGateDay: { name: 'ยามเวรเช้า', color: '#b0b8c8' }, sqGateNight: { name: 'ยามเวรดึก', color: '#8898b8' }, sqTea: { name: 'คนขายชา', color: '#c8a878' }, sqCandle: { name: 'หญิงขายเทียน', color: '#e8d090' }, sqShield: { name: 'ตัวแทนสาย Guardian', color: '#88a8d0' }, sqVessel: { name: 'ผู้กองเวสเซล', color: '#c0b0a0' }, sqEdwin: { name: 'เอ็ดวิน', color: '#a8b8c8' }, sqHunter: { name: 'นักล่าค่าหัว', color: '#c89878' }, sqWorker: { name: 'คนงานเหมือง', color: '#c8b090' }, sqWhite: { name: 'คนงานหนวดขาว', color: '#d8d0c0' }, sqMum: { name: 'แม่ของเอ็ดวิน', color: '#e8c0b8' }, darren: { name: 'เซอร์ดาร์เรน', color: '#b8c0d0' }, sqKid: { name: 'เด็กคนเล็ก', color: '#b8d090' }, bram: { name: 'บรัม', color: '#c8a070' } };
   const say = (who, text) => ({ who, text }), tell = text => ({ who: null, text });
   /* the sibling speaks as the younger sister or the elder brother · a companion who travels with the team */
   const sibling = (sister, brother) => { let f = false; try { f = root.HeroVariant?.get?.() === 'female' } catch (e) { } return say('sib', f ? brother : sister) };
   const travels = (g, key) => (g?.village?.party || []).some(p => p.key === key);
   /* v98.1779 · Bram's unlocks, one per part (numbers approved 31 Dec 2026; the effects are js/flat-battle.js LEARN) */
-  const UNLOCK = { count: ['สถานะ', 'นับให้ครบ', 'เริ่มศึก คนที่ยืนติดบรัมได้เกราะ 4'], calm: ['สกิล', 'วางลงก่อน', 'ศัตรู 1 ตัวในระยะ 2 ช่องอ่อนแรงแน่นอน'], gate: ['สกิล', 'ประตูไม่ปิด', 'รับดาเมจแทนคนที่ยืนติดเขา 1 รอบ ดาเมจลดลง 30%'] };
+  const UNLOCK = { count: ['สถานะ', 'นับให้ครบ', 'เริ่มศึก คนที่ยืนติดบรัมได้เกราะ 4'], calm: ['สกิล', 'วางลงก่อน', 'ศัตรู 1 ตัวในระยะ 2 ช่องอ่อนแรงแน่นอน'], gate: ['สกิล', 'ประตูไม่ปิด', 'รับดาเมจแทนคนที่ยืนติดเขา 1 รอบ ดาเมจลดลง 30%'], shield: ['อุปกรณ์ประจำตัว', 'โล่ของบรัม', 'HP สูงสุด +6 เกราะ +1'], gateFull: ['สกิลขั้นเต็ม', 'ประตูไม่ปิด', 'อยู่ได้ 2 รอบ และศัตรูเดินผ่านช่องข้างตัวเขาไม่ได้'] };
   const soon = id => `จบตอนนี้บรัมปลดล็อก${UNLOCK[id][0]} "${UNLOCK[id][1]}"`;
   /* where Edwin is, also for a save that answered the old crossroad */
   /* v98.1796 · from part 3 on a companion's quest asks for closeness +7 (the approved system, 31 Dec 2026). While it is missing the tracker says so */
@@ -113,7 +113,7 @@
   const PLACES = { camp1: [4, -2], camp2: [9, 3], mouth: [14, 0], track1: [3, 4], track2: [8, 6], track3: [13, 3], grove: [5, 1],
     cartTrack: [-3, -2, HOME], cartStop: [-7, 2, HOME], mill: [-10, 1, HOME], ambush: [-16, -1, HOME], hive: [-5, 6, 'brookmere'],
     /* the great lake lies between Willowshore (west shore) and Chorasa (east shore) */ pier: [5, 1, 'willowshore'], stair: [7, -1, 'willowshore'], nets: [5, 3, 'willowshore'], nest: [6, 5, 'willowshore'], quay: [0, 2, 'lakenhold'], mound: [-5, -2, 'lakenhold'],
-    /* the fort lies south of the ridge, on the Talchor side of the pass */ patrol: [5, 2, 'northgate'], fort: [8, 3, 'northgate'], barn: [-5, 1, 'northgate'], beacon1: [2, 5, 'northgate'], beacon2: [-4, 6, 'northgate'], cairn: [-8, 2, 'deepcairn'], oreway: [2, -7, 'deepcairn'],
+    /* the fort lies south of the ridge, on the Talchor side of the pass */ patrol: [5, 2, 'northgate'], fort: [8, 3, 'northgate'], barn: [-5, 1, 'northgate'], beacon1: [2, 5, 'northgate'], beacon2: [-4, 6, 'northgate'], cairn: [-8, 2, 'deepcairn'], post: [-5, 4, 'deepcairn'], oreway: [2, -7, 'deepcairn'],
     redwood: [2, -2, 'logham'], raftend: [1, 1, 'raftham'], tower1: [1, -8, HOME], tower2: [8, 0, HOME], tower3: [7, 12, HOME], tower4: [-4, 12, HOME], tower5: [-6, -5, HOME] };
   const TOWERS = ['tower1', 'tower2', 'tower3', 'tower4', 'tower5'];
   /* the hex of a town; Fernvale is the map's home, not one of world.towns */
@@ -917,7 +917,17 @@
       async play(g, ctx) {
         await ctx.scene('โล่สองบาน', [tell('โบดิลลากประตูตู้เก่าบานที่สิบมาวางซ้อนกันกลางลาน'), say('sqBodil', 'ไม่มีโล่ มีแต่ประตู ตัดหูจับไว้ให้แล้ว'), say('sqWhite', 'ข้าขุดหินมาสามสิบปี ไม่เคยต้องยืนรอให้หินวิ่งเข้าหา'), ...(travels(g, 'bram') ? [say('bram', 'ข้าเคยยืนรอมาทั้งชีวิต เดี๋ยวข้าสอน')] : [sibling('ยืนเฉย ๆ น่ะยากที่สุดเลยนะ', 'ยืนเฉย ๆ น่ะยากกว่าขุดหินอีก')]), tell(fl(g, 'watchHurt') ? 'คนที่เข่าถลอกคืนนั้นมาสาย กว่าจะครบสิบคนแดดก็เริ่มคล้อยแล้ว' : 'คืนที่คุณยืนเวรไม่มีใครเจ็บ ทั้งสิบคนจึงมารอตั้งแต่ก่อนเที่ยง')]);
         const n = await pairUp(g, ctx); if (n == null) return 'skip'; set(g, 'pairs', n); set(g, 'guard3', 1); return doorNight(g, ctx) } },
-    { id: 'pair1', quest: 'โล่สองบาน', person: 'โบดิลกับกองประตูตู้', town: 'deepcairn', walk: true, on: g => num(fl(g, 'guard3')) === 1, goal: 'กลับไปตั้งแถวกับคนงานให้จบคืน', hint: 'โบดิลอยู่ข้างกองไฟในดีปแคร์น', async play(g, ctx) { return doorNight(g, ctx) } }
+    { id: 'pair1', quest: 'โล่สองบาน', person: 'โบดิลกับกองประตูตู้', town: 'deepcairn', walk: true, on: g => num(fl(g, 'guard3')) === 1, goal: 'กลับไปตั้งแถวกับคนงานให้จบคืน', hint: 'โบดิลอยู่ข้างกองไฟในดีปแคร์น', async play(g, ctx) { return doorNight(g, ctx) } },
+    /* ---------- v98.1797 · the last two parts of Bram's path ----------
+       "คนออกคำสั่ง": sq_bram4 0 → 1 (at the checkpoint, until dusk) → 2 (over). Time for two of four things: sq_vLog 'real' | 'none' (the clerk's log) · sq_vCandle · sq_vEdwin · sq_vYard (the people outside sit in the stable).
+         Bram decides by what he has seen (vesselSum): sq_vessel 'told' (he says it before the whole guard) | 'left'. The card "เรียกบรัม" comes either way.
+       "ประตูที่เปิดไว้": sq_bram5 0 → 1 (the first run is over, some are still inside) → 2 (over). sq_doorIn = '0110000', who is still inside after the first run · sq_doorAll = all seven came out · sq_doorLost = how many did not. */
+    { id: 'postWait', quest: 'คนออกคำสั่ง', on: g => postOpen(g) && !close7(g), goal: 'บรัมได้ยินชื่อผู้กองเวสเซล แต่ยังไม่พร้อมไปหา', hint: 'ความสัมพันธ์กับบรัมต้องกลับมาถึง +7 · คุยข้างกองไฟหรือให้ของที่เขาชอบ', async play() { return 'skip' } },
+    { id: 'post', quest: 'คนออกคำสั่ง', place: 'post', placeName: 'ด่านตรวจของเวสเซล', on: g => postOpen(g) && close7(g) || num(fl(g, 'bram4')) === 1, goal: 'ไปด่านตรวจของผู้กองเวสเซลกับบรัม', hint: 'บนถนนไปดีปแคร์น · จบตอนนี้ได้การ์ดต่อสู้ "เรียกบรัม"',
+      async play(g, ctx) { if (!travels(g, 'bram')) { ctx.toast('ต้องพาบรัมมาด้วย เรื่องนี้เป็นของเขา'); return 'skip' } return vesselDay(g, ctx) } },
+    { id: 'doorWait', quest: 'ประตูที่เปิดไว้', on: g => doorOpen(g) && !close7(g), goal: 'บรัมยืนมองปากเหมืองอยู่นานแล้ว', hint: 'ความสัมพันธ์กับบรัมต้องกลับมาถึง +7 ก่อนลงชั้นล่าง', async play() { return 'skip' } },
+    { id: 'door', quest: 'ประตูที่เปิดไว้', person: 'บรัมหน้าปากเหมือง', town: 'deepcairn', walk: true, on: g => doorOpen(g) && close7(g) || num(fl(g, 'bram5')) === 1 && !story(g, 'ending'), goal: 'ไปช่วยคนงานที่ติดอยู่กับบรัม ก่อนลงศึกสุดท้าย', hint: 'หน้าปากเหมืองดีปแคร์น · จบตอนนี้บรัมได้โล่ของตัวเอง',
+      async play(g, ctx) { if (!travels(g, 'bram')) { ctx.toast('ต้องพาบรัมมาด้วย ประตูนี้ไม่มีกว้าน'); return 'skip' } return stoneNight(g, ctx) } }
   ];
 
   /* what the caretaker says depends on two things you did: cut the living trees · felled the old tree */
@@ -1213,6 +1223,88 @@
     await ctx.scene('เช้าหลังตั้งแถว', [tell(n >= 4 ? 'ประตูตู้ยังตั้งเรียงกันอยู่ ไม่มีบานไหนล้ม คนข้างหลังมันหลับทั้งยืน' : n ? 'ประตูตู้บางบานยังตั้งอยู่ บางบานล้มไปแล้ว แต่ทุกคนนับเพื่อนครบ' : 'ประตูตู้กองอยู่ที่เดิม คนงานเดินมาดูช่องที่คุณยืน แล้ววัดด้วยไหล่ตัวเอง'), say('sqWhite', 'มันวิ่งเข้าหาจริงด้วย'), say('sqWhite', 'พรุ่งนี้สอนอีกได้ไหม ข้ามีหลานสองคน'), tell('ดาร์เรนยืนอยู่ตรงขอบแสงไฟ คำสั่งห้ามคนงานถืออาวุธพับอยู่ในมือเขา'), say('darren', 'นั่นประตูตู้ ไม่ใช่อาวุธ ข้าดูแล้ว')]);
     ctx.rep('village', n >= 4 ? 2 : 1, 'สอนคนงานดีปแคร์นตั้งแถว'); set(g, 'guard3', 2); (g.village.levelUnlocks ||= []).push({ level: 'quest', title: 'เควส · โล่สองบาน', cards: [{ group: 'combat', id: 'standWatch', n: 1 }] }); return 'done';
   }
+  /* ---------- v98.1797 · parts 4 and 5 of Bram's path ---------- */
+  const postOpen = g => at(g, 'chase') && !story(g, 'ending') && num(fl(g, 'bram3')) === 2 && !fl(g, 'bram4') && travels(g, 'bram');
+  const doorOpen = g => at(g, 'climax') && !story(g, 'ending') && num(fl(g, 'bram4')) === 2 && !fl(g, 'bram5') && travels(g, 'bram');
+  const proof = g => fl(g, 'vLog') === 'real' || !!fl(g, 'vCandle') || !!fl(g, 'vEdwin');
+  const vesselSum = g => [fl(g, 'bramPage') === 'given', !!fl(g, 'bramDoor'), !!fl(g, 'vYard'), proof(g)].filter(Boolean).length;
+  const vesselDone = g => ['vLog', 'vCandle', 'vEdwin', 'vYard'].filter(k => fl(g, k)).length;
+  /* outside the fence (left), the gate opening (6,4), the yard: the clerk's room above, the stable below, the captain's table at the end of the road */
+  const POST = ['#############', '#.....#.#...#', '#.....#.....#', '#.....#.....#', '............#', '#.....#..####', '#.....#.....#', '#.....#.#...#', '#############'];
+  const LOGS = [[9, 1, 'รอยขาดเรียบ', 0], [10, 2, 'รอยขาดเฉียง', 1], [11, 1, 'รอยมีดตัด', 0]], STALLS = [[4, 1], [2, 3], [4, 6]], FAMILIES = [[1, 2, 'หญิงอุ้มผ้าห่ม'], [1, 6, 'ชายแก่กับหลาน'], [3, 7, 'สองพี่น้องรอพ่อ']];
+  async function vesselDay(g, ctx) {
+    if (!fl(g, 'bram4')) {
+      const h = num(ctx.S.hour); if (h < 9 || h > 14) ctx.passTime((14 - h + 24) % 24);
+      await ctx.scene('ด่านตรวจของเวสเซล', [tell('ผู้กองวัยเกินห้าสิบเดินกะเผลกออกมารับ เขาเรียกชื่อทหารทุกคนที่เดินผ่าน แล้วรินชาให้บรัมก่อนรินให้ตัวเอง'), say('sqVessel', 'บรัม ข้าเสียดายเจ้านะ เจ้าเป็นคนเดียวที่ข้าไม่เคยต้องสั่งซ้ำ'), say('bram', 'นั่นแหละที่ข้ามาคุย'), say('sqVessel', 'คืนนั้นมีข่าวโจรปนมากับคนเดินทาง ในกำแพงมีคนสามหมื่น ข้างนอกมีสิบสี่ ข้าเลือกแล้ว และถ้าให้เลือกใหม่ข้าก็เลือกเหมือนเดิม'),
+        say('bram', 'แล้วทำไมในสมุดถึงเขียนว่าไม่มีใคร'), tell('เวสเซลวางกาน้ำชาลง เป็นครั้งแรกที่เขาไม่ตอบทันที'), say('sqVessel', 'พลบค่ำข้าต้องปิดด่าน คำสั่งเดิม อยากพูดอะไรก็พูดก่อนนั้น'), sibling('นอกรั้วมีคนรอข่าวญาติในเหมืองเกือบยี่สิบคน ประตูปิดแล้วเขาจะไปไหน', 'นอกรั้วมีคนรอข่าวญาติในเหมืองอยู่เกือบยี่สิบคนนะ')]);
+      set(g, 'bram4', 1);
+    }
+    if (vesselDone(g) < 2) { const v = await postWalk(g, ctx); if (v !== 'dusk') return 'skip' }
+    { const h = num(ctx.S.hour); if (h < 18 && h >= 4) ctx.passTime(18 - h) }
+    const told = vesselSum(g) >= 2, edwin = fl(g, 'vEdwin');
+    await ctx.scene('พลบค่ำที่ด่าน', [tell('ทหารสองคนจับด้ามกว้าน เวสเซลยกมือ บรัมเดินไปยืนกลางช่องประตู'), ...(told ? [
+      ...(fl(g, 'vLog') === 'real' ? [tell('สมุดเวรเล่มจริงเปิดอยู่บนโต๊ะ รอยขาดเฉียงตรงกับหน้าที่ฉีกไปคืนนั้น')] : []), ...(fl(g, 'vCandle') ? [say('sqCandle', 'เสียงนี้แหละ ข้าจำได้ เสียงที่บอกว่าตามเวลา')] : []), ...(edwin ? [edwin === 'letter' ? tell('จดหมายของเอ็ดวินถูกอ่านออกเสียงจนจบ ไม่มีทหารคนไหนไอเลย') : say('sqEdwin', 'ข้ายืนอยู่อีกฝั่งของกว้าน ข้าก็ได้ยิน')] : []), ...(fl(g, 'vYard') ? [tell('ในโรงม้ามีคนนั่งอยู่เกือบยี่สิบคน บรัมมองไปทางนั้นครั้งหนึ่ง')] : []),
+      say('bram', 'ข้าชื่อบรัม ข้าเป็นคนหมุนกว้านคืนนั้น ข้างนอกมีสิบสี่คน เช้ามามีสิบสอง'), say('bram', 'ผู้กองสั่ง ใช่ แต่มือเป็นของข้า ข้าไม่ได้มาโยนให้ท่านคนเดียว ข้ามาขอให้เขียนลงสมุดให้ครบ'), tell('ทหารที่จับกว้านปล่อยมือ ไม่มีใครสั่งเขา'), say('sqVessel', '… เอาปากกามา'), tell('เวสเซลเขียนเอง ลายมือตัวใหญ่สั่นๆ แล้วเขาถอดตราผู้กองวางไว้บนสมุด')]
+      : [say('bram', 'ท่านคิดว่าท่านทำถูก'), say('sqVessel', 'ข้าต้องคิดแบบนั้น ไม่งั้นข้านอนไม่หลับ'), say('bram', 'ข้าก็นอนไม่หลับ … ข้านึกว่าถ้ามาถึงตรงนี้แล้วข้าจะอยากตะโกน ข้าแค่อยากกลับไปกินข้าว'), tell('ประตูปิดตามเวลา คืนนั้นมีคนยกฟืนไปวางให้คนนอกรั้ว ไม่มีใครบอกว่าเป็นคำสั่งของใคร')]),
+      tell('ขากลับ บรัมเดินช้ากว่าทุกวัน แล้วพูดขึ้นมาเอง'), say('bram', 'คราวหน้าถ้าเจ้าต้องการใครสักคน เรียกชื่อข้าก็พอ ไม่ต้องบอกว่าเรื่องอะไร')]);
+    set(g, 'vessel', told ? 'told' : 'left'); set(g, 'bram4', 2); ctx.rep('village', 1, told ? 'ความจริงของคืนที่ประตูปิด' : 'ฟืนนอกรั้วด่าน');
+    (g.village.levelUnlocks ||= []).push({ level: 'quest', title: 'เควส · คนออกคำสั่ง', cards: [{ group: 'combat', id: 'callBram', n: 1 }] }); return 'done';
+  }
+  function postWalk(g, ctx) {
+    let L = null, stall = 0, fam = 0, wrong = 0, mate = false; const law = fl(g, 'edwinExit') !== 'pier' && edwinOf(g) !== 'free' || fl(g, 'edwinExit') === 'post', spots = [];
+    /* a thing done takes two hours; the second one brings the dusk */
+    const over = (key, v) => { set(g, key, v); ctx.passTime(2); return vesselDone(g) >= 2 ? 'finish:dusk' : 'gone' };
+    if (!fl(g, 'vLog')) for (const [c, r, t, real] of LOGS) spots.push({ id: 'log' + c, c, r, icon: '📕', name: t, async run() {
+      if (real) { await ctx.scene('ห้องเสมียน', [tell('รอยขาดเฉียงตรงกับหน้าที่คุณเจอในชอราซาพอดี บรรทัดที่เหลืออยู่ในสมุดเขียนว่า "สิบสี่" แล้วถูกขีดทับ'), say('bram', 'ข้าไม่ได้ฝันไปเอง')]); for (const x of LOGS) L.drop('log' + x[0]); return over('vLog', 'real') }
+      if (++wrong < 2) { ctx.say('รอยไม่ตรงกับหน้าที่เจอในชอราซา หน้านั้นขาดเฉียงจากมุม ไม่ใช่รอยแบบนี้'); return 'back' }
+      await ctx.scene('ห้องเสมียน', [tell('เสมียนกลับมาพอดี เขาไม่ได้โกรธ แค่ยืนรอจนคุณวางสมุดคืนครบทุกเล่ม')]); for (const x of LOGS) L.drop('log' + x[0]); return over('vLog', 'none') } });
+    const seller = i => ({ id: 'candle', c: STALLS[i][0], r: STALLS[i][1], icon: '🕯️', name: 'หญิงขายเทียน' + (i ? ' · เดินขายต่อ' : ''), async run() {
+      if (i < 2) { stall = i + 1; L.drop('candle'); L.add(seller(stall)); ctx.say(['<b>หญิงขายเทียน</b>: ขอขายให้ครบก่อนนะ คนตรงนั้นยังไม่มีไฟ', '<b>หญิงขายเทียน</b>: เดินมาด้วยกันสิ อีกกองเดียว'][i], 5000); return 'back' }
+      await ctx.scene('นอกรั้ว', [say('sqCandle', 'คืนนั้นข้าได้ยินเสียงคนสั่งผ่านไม้ประตู เสียงสุภาพมาก บอกว่า "ตามเวลา" เท่านั้นเอง'), say('sqCandle', 'ถ้าได้ยินอีกครั้งข้าจำได้ ข้าจะไปยืนตรงประตูให้')]); return over('vCandle', true) } });
+    if (!fl(g, 'vCandle')) spots.push(seller(0));
+    if (!fl(g, 'vEdwin')) { const ed = law ? 'เอ็ดวิน' : 'จดหมายของเอ็ดวิน'; spots.push({ id: 'edwin', c: 7, r: 7, icon: law ? '🧍' : '✉️', name: law ? 'เอ็ดวินกับทหารคุมตัว' : 'คนส่งสารจากวิลโลว์ชอร์', async run() {
+        mate = true; L.drop('edwin'); ctx.say(law ? '<b>เอ็ดวิน</b>: ข้าพูดเองได้ แต่ต้องมีคนเดินไปกับข้า' : 'ได้จดหมายของเอ็ดวินแล้ว จ่าหน้าถึงผู้กองเวสเซล', 5000); L.add({ id: 'table', c: 11, r: 4, icon: '🫖', name: 'โต๊ะของเวสเซล · พา' + ed + 'ไปที่นี่', async run() {
+          await ctx.scene('โต๊ะของเวสเซล', law ? [say('sqEdwin', 'ผู้กอง ข้าเป็นคนฉีกหน้านั้นออกมา ข้ากลัวว่ามันจะหายไปทั้งเล่ม'), say('sqVessel', 'ข้ารู้ ข้าเห็นขอบมันทุกคืน')] : [tell('เวสเซลอ่านจดหมายสองรอบ แล้วพับตามรอยเดิม'), say('sqVessel', 'ลายมือเขาดีขึ้นนะ')]); return over('vEdwin', law ? 'here' : 'letter') } }); return 'back' } }) }
+    const family = i => ({ id: 'fam' + i, c: FAMILIES[i][0], r: FAMILIES[i][1], icon: '👪', name: FAMILIES[i][2], async run() { fam++; L.drop('fam' + i); ctx.say(fam < 3 ? FAMILIES[i][2] + 'ลุกขึ้นเดินตามคุณ · อีก ' + (3 - fam) + ' กลุ่ม' : 'ทุกกลุ่มเดินตามคุณแล้ว พาไปที่โรงม้า', 4000); return 'back' } });
+    if (!fl(g, 'vYard')) spots.push(...FAMILIES.map((_, i) => family(i)), { id: 'stable', c: 10, r: 7, icon: '🐴', name: 'โรงม้า · ว่างอยู่', async run() {
+      if (fam < 3) { ctx.say(fam ? 'ยังมีคนรออยู่นอกรั้วอีก ' + (3 - fam) + ' กลุ่ม' : 'โรงม้าแห้งและอุ่น มีที่พอให้คนนอกรั้วทุกคน'); return 'back' }
+      await ctx.scene('โรงม้า', [tell('ยามที่ช่องประตูมองคนเกือบยี่สิบคนเดินผ่าน แล้วหันไปดูฟ้า'), tell('บรัมไม่พูดอะไร เขาขยับถังน้ำมาวางใกล้คนที่นั่งไกลสุด')]); return over('vYard', true) } });
+    spots.push({ id: 'bram', c: 8, r: 3, icon: '🛡️', name: 'บรัม · รอพลบค่ำกับเขา', async run() { return 'finish:dusk' } });
+    return ctx.area({ title: 'ด่านตรวจของเวสเซล', sub: 'เวลาพอสำหรับสองเรื่องก่อนพลบค่ำ · หน้าสมุดเวรที่เจอในชอราซาขาดเฉียงจากมุมบน', biome: 'grass', seed: 7797, dang: 0, foes: [], map: POST, lit: true, pace: .02, road: (c, r) => r === 4 && ['#8a7a5e', '#927f62'][c & 1], start: { c: 0, r: 4 }, spots,
+      status: () => ` · เวลาพออีก ${2 - vesselDone(g)} เรื่อง` + (fam ? ` · คนเดินตาม ${fam}/3 กลุ่ม` : '') + (mate ? law ? ' · เอ็ดวินเดินตามอยู่' : ' · ถือจดหมายอยู่' : ''), onStep(pos, live) { L = live; return null } });
+  }
+  const INSIDE = 7;
+  async function stoneNight(g, ctx) {
+    const scene = fl(g, 'vessel') === 'told' ? 'stoneDoorHelp' : 'stoneDoorShut';
+    if (!fl(g, 'doorSeen')) { await ctx.scene('ทางลงชั้นล่าง', [tell('พื้นเหมืองสั่นเป็นจังหวะเหมือนหายใจ ก่อนถึงชั้นล่างมีทางแยกเล็กๆ เสียงเคาะเหล็กดังมาจากข้างใน'), sibling('มีคนอยู่ข้างใน หลายห้องเลย', 'ฟังดูไม่ใช่คนเดียว'), say('bram', 'เจ็ด … ข้านับเสียงเคาะ'), tell('แล้วบานหินสองข้างทางก็เริ่มเลื่อนเข้าหากัน')]); set(g, 'doorSeen', true) }
+    if (!fl(g, 'bram5')) {
+      if (await ctx.battle('murk', .7, { n: 3, obj: '', cave: true, scene }) !== 'win') { ctx.toast('บรัมลากคุณออกมาทันก่อนประตูปิด พักแล้วกลับไปใหม่ได้'); return 'lost' }
+      const R = ctx.last()?.rescued || [], still = Array.from({ length: INSIDE }, (_, i) => R[i] ? '0' : '1').join(''); set(g, 'doorIn', still); set(g, 'bram5', 1);
+    }
+    for (;;) {
+      const still = String(fl(g, 'doorIn') || '0000000'), left = still.split('1').length - 1, again = !fl(g, 'doorBack'); if (!left) { await countWalk(g, ctx, 0, false); break }
+      const v = await countWalk(g, ctx, left, again); if (v === 'left') return 'skip'; if (v !== 'back') break;
+      if (await ctx.battle('murk', .7, { n: 2, obj: '', cave: true, scene: scene + '.b' + still }) !== 'win') { ctx.toast('บรัมยังค้ำอยู่ พักแล้วกลับเข้าไปใหม่ได้'); return 'lost' }
+      const R = ctx.last()?.rescued || []; let k = 0; set(g, 'doorIn', still.replace(/1/g, () => R[k++] ? '0' : '1')); set(g, 'doorBack', true);
+    }
+    const lost = String(fl(g, 'doorIn') || '').split('1').length - 1;
+    await ctx.scene('ประตูที่เปิดไว้', [...(lost ? [tell('บานหินปิดสนิท บรัมวางมือบนมันอยู่นาน'), say('bram', 'บอกชื่อพวกเขาให้ข้าฟังที คราวนี้ข้าจะจำให้ครบ')] : [sibling('หมดแล้วบรัม ออกมาได้แล้ว!', 'ครบแล้ว ปล่อยได้แล้ว'), say('bram', 'เจ็ด … เจ็ดจริงด้วย'), tell('เขาก้าวออกมา บานหินชนกันข้างหลังเขา และครั้งนี้ไม่มีใครเคาะจากอีกฝั่ง')]),
+      ...(fl(g, 'vessel') === 'told' ? [tell('ทหารที่เคยปล่อยมือจากกว้านยื่นโล่คืนให้ บนโล่มีรอยบุบเป็นแนวยาวจากบานหิน')] : [tell('ทหารที่ถูกสั่งให้มาปิดประตูยืนมองคนที่ออกมา แล้วคนหนึ่งเดินไปเก็บโล่มาคืนให้บรัม')]), say('bram', 'มันบุบแล้ว … ดี จะได้จำได้ว่าอันนี้ของข้า')]);
+    set(g, 'doorAll', !lost); set(g, 'doorLost', lost); set(g, 'bram5', 2); ctx.rep('village', lost ? 1 : 2, 'พาคนงานออกจากเหมือง'); return 'done';
+  }
+  /* the count: walk past everyone who came out, then tell Bram. If the number is short he knows, and there is one way back in */
+  const OUTSIDE = ['#############', '#############', '#...........#', '#...........#', '............#', '#...........#', '#...........#', '#############', '#############'], STAND = [[2, 2], [4, 3], [6, 2], [8, 3], [3, 6], [5, 5], [7, 6]];
+  function countWalk(g, ctx, left, again) {
+    const n = INSIDE - left, seen = new Set(); let L = null;
+    const who = i => ({ id: 'p' + i, c: STAND[i][0], r: STAND[i][1], icon: seen.has(i) ? '✅' : '🧍', name: seen.has(i) ? 'คนที่ ' + ([...seen].indexOf(i) + 1) : 'คนที่ออกมา' });
+    return ctx.area({ title: 'หน้าบานหิน', sub: 'บรัม: นับอีกที · เดินผ่านทุกคนที่ออกมา แล้วไปบอกเขา', biome: 'mine', seed: 7798, dang: 0, foes: [], map: OUTSIDE, lit: true, pace: .01, start: { c: 0, r: 4 }, status: () => ` · นับแล้ว ${seen.size} คน`,
+      spots: [...Array.from({ length: n }, (_, i) => ({ ...who(i), kind: 'mark' })), { id: 'bram', c: 11, r: 4, icon: '🛡️', name: 'บรัม · บอกว่านับได้กี่คน', async run() {
+        if (seen.size < n) { ctx.say('<b>บรัม</b>: ยังไม่หมดนะ ข้าเห็นคนที่เจ้ายังไม่ได้เดินผ่าน'); return 'back' }
+        if (!left) return 'finish:all';
+        L.drop('bram'); if (!again) return 'finish:on'; ctx.say('<b>บรัม</b>: ' + n + ' … ไม่ใช่ เจ็ด ข้าได้ยินเจ็ด ยังมีคนอยู่ข้างใน ' + left + ' คน', 7000);
+        L.add({ id: 'in', c: 11, r: 3, icon: '⛏', foe: true, name: 'ลอดกลับเข้าไป · ได้ครั้งเดียว', run: async () => 'finish:back' }); L.add({ id: 'on', c: 11, r: 5, icon: '🪨', name: 'บอกให้บรัมปล่อยบานหิน', run: async () => 'finish:on' }); return 'back' } }],
+      onStep(pos, live) { L = live; for (let i = 0; i < n; i++) if (!seen.has(i) && hexDist(pos, { c: STAND[i][0], r: STAND[i][1] }) <= 1) { seen.add(i); live.put('p' + i, STAND[i][0], STAND[i][1], who(i)); ctx.say('<b>บรัม</b>: คนที่ ' + seen.size) } return null } });
+  }
   /* ---------- what stays changed in the world ---------- */
   /* the pedlar's honey is cheaper once Odric has his whole hive back (js/bag.js) */
   const price = (g, k, p) => k === 'energyDrink' && fl(g, 'hive') === 'all' && num(fl(g, 'bees')) >= 3 ? Math.round(p * .75) : p;
@@ -1251,9 +1343,9 @@
   const GROUPS = { main: 'เรื่องหลัก', saga: 'เรื่องใหญ่ข้างทาง', tale: 'เรื่องเล่าในเมือง', team: 'เส้นทางของทีม', work: 'งานจ้าง' };
   const SAGA = { 'ชื่อที่ไม่ได้ลงกลับ': 'สายอุโมงค์เหมืองเก่า', 'รอยที่ใหญ่เกินไป': 'สายอุโมงค์เหมืองเก่า', 'ไม้ค้ำสี่ต้น': 'สายอุโมงค์เหมืองเก่า', 'อุโมงค์เหมืองเก่า': 'สายอุโมงค์เหมืองเก่า' };
   /* how far a quest reaches into the main story: 'none' | 'expands' | 'changes' (it is read by js/endings.js or its flags) · for the makers only, never shown */
-  const TIE = { 'ชื่อที่ไม่ได้ลงกลับ': 'changes', 'ไม้ค้ำสี่ต้น': 'changes', 'อุโมงค์เหมืองเก่า': 'changes', 'รอยที่ใหญ่เกินไป': 'expands', 'เกวียนที่หนักขาไป': 'changes', 'เวรสุดท้าย': 'expands', 'ค่าหัวผู้หนีทัพ': 'changes', 'เวรยามคืนหนึ่ง': 'expands', 'แม่ที่ป่วย': 'expands', 'โล่สองบาน': 'expands' };
+  const TIE = { 'ชื่อที่ไม่ได้ลงกลับ': 'changes', 'ไม้ค้ำสี่ต้น': 'changes', 'อุโมงค์เหมืองเก่า': 'changes', 'รอยที่ใหญ่เกินไป': 'expands', 'เกวียนที่หนักขาไป': 'changes', 'เวรสุดท้าย': 'expands', 'ค่าหัวผู้หนีทัพ': 'changes', 'เวรยามคืนหนึ่ง': 'expands', 'แม่ที่ป่วย': 'expands', 'คนออกคำสั่ง': 'changes', 'ประตูที่เปิดไว้': 'changes', 'โล่สองบาน': 'expands' };
   /* the team's paths: whose story it is */
-  const TEAM = { 'เวรสุดท้าย': 'บรัม', 'ค่าหัวผู้หนีทัพ': 'บรัม', 'ตราสาย Guardian': 'อาชีพ', 'เวรยามคืนหนึ่ง': 'อาชีพ', 'แม่ที่ป่วย': 'บรัม', 'ประตูเหนือปิด': 'บรัม', 'โล่สองบาน': 'อาชีพ' };
+  const TEAM = { 'เวรสุดท้าย': 'บรัม', 'ค่าหัวผู้หนีทัพ': 'บรัม', 'ตราสาย Guardian': 'อาชีพ', 'เวรยามคืนหนึ่ง': 'อาชีพ', 'แม่ที่ป่วย': 'บรัม', 'คนออกคำสั่ง': 'บรัม', 'ประตูที่เปิดไว้': 'บรัม', 'ประตูเหนือปิด': 'บรัม', 'โล่สองบาน': 'อาชีพ' };
   const groupOf = q => TEAM[q] ? 'team' : SAGA[q] ? 'saga' : 'tale', tieOf = q => TIE[q] || 'none';
   /* the tracker lists quests that were taken; an offer shows only as a ◇ at the person in town */
   const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, group: groupOf(s.quest), groupName: GROUPS[groupOf(s.quest)], saga: SAGA[s.quest] || TEAM[s.quest] || null, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
@@ -1278,6 +1370,8 @@
     if (name === 'ผู้กองโรว์แลนด์' && num(fl(g, 'fort')) >= 4) { L.push(fl(g, 'north') === 'fire' ? 'ไฟที่ป้อมเก่ายังติดอยู่ ถ้าผ่านไปทางนั้นก็พักได้ ผ้าห่มผืนหนาเป็นของข้า แต่ใช้ได้' : 'ทางเขาฝั่งป้อมเก่าเงียบดี ข้าลดเวรทางนั้นลงคนหนึ่ง ให้ไปนอนแทน'); L.push(fl(g, 'help') === 'men' ? 'คนขาหักเริ่มเดินได้แล้ว เขาขอไปยืนกำแพงป้อมเก่า ข้าบอกให้ยืนสองขาให้ได้ก่อน' : 'สี่คนนั้นเดินกลับมาเอง ช้า แต่ครบ ข้าวัดหน่วยลาดตระเวนที่คำหลังเท่านั้น') }
     if (name === 'ผู้กองโรว์แลนด์' && fl(g, 'edwin')) L.push(edwinOf(g) === 'free' ? 'มีคนมาถามว่าโรงนาทางตะวันตกว่างไหม ข้าตอบว่าไม่เคยมีโรงนา แผนที่ข้าเก่ามาก' : fl(g, 'edwin') === 'law' ? 'ข้าเขียนเรื่องแม่ของเอ็ดวินลงสำนวนแล้ว สองหน้า ตัวหนังสือบรรจงที่สุดในชีวิต' : 'เอ็ดวินเริ่มลงน้ำหนักขาได้แล้ว เขาถามถึงแม่ทุกเช้า ข้าให้คนไปดูที่วิหารมาบอก');
     if (name === 'จ่าฮาโรลด์' && fl(g, 'mum')) L.push(fl(g, 'mum') === 'missed' ? 'มีเทียนจุดหน้าวิหารทุกคืน ข้าให้ยามเดินอ้อมไปอีกทาง จะได้ไม่มีใครเตะล้ม' : fl(g, 'edwinExit') === 'pier' ? 'เช้านั้นเรือไปวิลโลว์ชอร์หนักกว่าในบัญชีหนึ่งคน ข้าเขียนว่ากระสอบเปียก' : fl(g, 'edwinExit') === 'post' ? 'เอ็ดวินเดินมาลงชื่อมอบตัวเอง ลายมือตรงกว่าตอนสมัครเป็นยามอีก' : 'มียายคนหนึ่งถูกพบเดินเล่นกลางดึกกับคนตัวใหญ่ ข้าเขียนในรายงานว่าลมดี');
+    if (name === 'จ่าฮาโรลด์' && num(fl(g, 'bram4')) === 2) L.push(fl(g, 'vessel') === 'told' ? 'มีสมุดเวรเก่าส่งกลับมาจากด่านทางเหนือ หน้าที่ขาดถูกแปะคืนแล้ว ข้าอ่านออกเสียงให้ทั้งป้อมฟัง' : 'ด่านทางเหนือเบิกฟืนเพิ่มทุกคืน ช่องเหตุผลเขียนว่า หนาว ข้าอนุมัติไปแล้ว');
+    if (name === 'โบดิล' && num(fl(g, 'bram5')) === 2) L.push(fl(g, 'doorLost') ? 'คนที่เจ้าพาออกมานั่งอยู่ข้างกองไฟทั้งคืน ไม่มีใครยอมนอนก่อน' : 'เจ็ดคน! ข้าต้มซุปหม้อใหญ่สุดที่มี พ่อตัวใหญ่ของเจ้ายังนับช้อนอยู่เลย');
     if (name === 'โบดิล' && num(fl(g, 'guard3')) >= 2) L.push(num(fl(g, 'pairs')) >= 4 ? 'พวกนั้นซ้อมตั้งแถวกันทุกเย็นเลย ตู้ข้าไม่มีประตูแล้ว แต่ข้าหลับสนิท' : 'ประตูตู้เหลือพิงอยู่ข้างเต็นท์ มีคนมายกซ้อมคนเดียวตอนดึก ข้าทำเป็นไม่เห็น');
     if (name === 'โบดิล' && fl(g, 'watchStamp')) L.push(fl(g, 'watch') === 'post' ? 'คนงานหลับกันทั้งคืนที่เจ้ายืนเวร มีข้าคนเดียวที่เห็นรอยเท้าหยุดอยู่นอกรั้ว' : 'คืนนั้นเต็นท์ขาดไปสองหลัง คนอยู่ครบ ข้าเย็บเองแหละ เบี้ยวหน่อยแต่กันลมได้');
     if (name === 'โทบี' && num(fl(g, 'run')) >= 4) L.push(fl(g, 'toby') === 'ran' ? 'ผมเป็นคนส่งสารจริงๆ แล้วนะพี่! วันนี้ยี่สิบสามรอบ ได้เงินทุกรอบด้วย' : 'ผมซ้อมวิ่งไปหอที่สามตอนกลางวันแล้ว ถึงก่อนที่พี่บอกอีก คราวหน้าผมไปได้แน่');
@@ -1309,9 +1403,10 @@
     if (fl(g, 'north')) L.push({ who: null, text: fl(g, 'north') === 'fire' ? 'ป้อมหิมะเก่าใต้ด่านเมียร์นูลมีไฟสามกองทุกคืน คนที่เดินลงมาจากช่องเขานับไฟก่อนนับก้าว' : 'หิมะกลบลานป้อมเก่าใต้ด่านเมียร์นูลจนเรียบ คนส่งฟืนเดินผ่านทุกเช้าโดยไม่ต้องหันไปมอง' });
     if (fl(g, 'cartEnd')) L.push({ who: null, text: fl(g, 'cartEnd') === 'darren' ? 'รายงานฉบับยาวของดาร์เรนถูกอ่านออกเสียงที่ดีปแคร์น มีสี่ชื่ออยู่ในนั้น หญิงคนหนึ่งลุกขึ้นยืนตอนได้ยินชื่อตัวเอง' : 'ที่กองไฟของผู้แสวงบุญทางเหนือ มีคนสี่คนเล่าเรื่องถนนที่ไม่เคยมีจริงให้เด็กๆ ฟัง และไม่บอกว่าเป็นเรื่องของตัวเอง' });
     if (fl(g, 'chain')) L.push({ who: null, text: fl(g, 'chain') === 'low' ? 'ที่ป้อมทาลมีร์ โซ่ข้ามแม่น้ำขึ้นสนิมอยู่ใต้น้ำ เด็กสองฝั่งจำไม่ได้แล้วว่ามันเคยมีไว้กั้นใคร' : 'ที่ป้อมทาลมีร์ กุญแจสองดอกยังคล้องคออยู่คนละฝั่ง ทุกเช้าโซ่ขยับพร้อมกันโดยไม่ต้องมีใครตะโกนนับ' });
+    if (num(fl(g, 'bram5')) === 2) L.push({ who: null, text: fl(g, 'doorLost') ? 'บรัมจำชื่อคนที่เหลือได้ทุกชื่อ เขาบอกว่าคราวนี้อย่างน้อยก็มีชื่อ' : fl(g, 'vessel') === 'told' ? 'ประตูเหนือของชอราซามีม้านั่งฝั่งนอกหนึ่งตัวกับระฆังหนึ่งใบ ใครมาถึงหลังปิดก็สั่นได้ บรัมเป็นคนตอกตะปูตัวสุดท้าย' : 'ทุกฤดูหนาวมีคนเอาฟืนไปวางนอกประตูเหนือ บางปีเป็นบรัม บางปีเป็นชายแก่ที่เดินกะเผลก' });
     if (!b) return L;
     return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
+  const api = { POST, STAND, OUTSIDE, vesselSum, WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

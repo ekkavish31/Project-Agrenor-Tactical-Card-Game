@@ -1387,7 +1387,42 @@
     intro: [{ who: null, text: 'เสียงวิ่งบนถนนดิน คนเดินทางสามคนหนีโจรมาทางด่าน บรัมยืนอยู่ที่ช่องประตูแล้ว มือข้างหนึ่งจับบานไม้' }, { who: 'bram', text: 'ประตูต้องปิด … ข้ารู้ว่ามันต้องปิด' }],
     hints: ['ให้ใครสักคนในทีมไปยืนติดกับคนเดินทาง เขาจะลุกวิ่งเข้าประตูเอง รอบละ 3 ช่อง', 'ถ้าโจรประชิดเขาโดยไม่มีคนของเราอยู่ข้าง ๆ เขาจะวิ่งไม่ได้', 'ครบ 5 รอบบรัมจะปิดประตู'] };
 
-  const SCENES = { ...LINES6, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1797 · "ประตูที่เปิดไว้" (js/side-quests.js · Bram, part 5): two leaves of stone slide together, Bram stands between them (sc.rescue, like closedGate, with `strain` instead of a number of rounds)
+     strain = what he can still bear: −1 a round, no loss in every second round while a friend stands beside him, −1 more while a soldier (sc.rescue.push) stands there and pushes. 0 = the door shuts, whoever is out is out.
+     Three rooms: near = three people, middle = two hurt ones who walk 2 cells a round, far = two behind a grating, the warder has the key (person.lock = his id). Reaching one of a group (person.group) gets the whole group up.
+     stoneDoorHelp = the soldiers of part 4 hold the right leaf (more strain) · stoneDoorShut = they come down to close it and are only driven back, never killed · '<id>.b0110000' = going back once for those still inside (1 = still there).
+     =================================================================================================== */
+  const CAPTIVES = [
+    { group: 'near', name: 'คนขุดแร่หนุ่ม', at: { u: 3, v: 1 }, step: 3, folk: { body: 'courier', head: 'twists', dress: 'rust', tone: 'brown', hair: 'm-black' } },
+    { group: 'near', name: 'หญิงแบกแร่', at: { u: 4, v: 1 }, step: 3, folk: { body: 'mother', head: 'silvercrop', dress: 'slate', seam: [0, 6] } },
+    { group: 'near', name: 'ชายถือตะเกียงดับ', at: { u: 4, v: 2 }, step: 3, folk: { body: 'lamplighter', head: 'goatee', dress: 'slate', tone: 'olive' } },
+    { group: 'mid', name: 'ชายขาเจ็บ', at: { u: -4, v: -1 }, step: 2, folk: { body: 'carpenter', head: 'flatcap', dress: 'wine', tone: 'deep', scarf: 'umberc' } },
+    { group: 'mid', name: 'ชายพันแขน', at: { u: -4, v: -2 }, step: 2, folk: { body: 'cobbler', head: 'moustache', dress: 'navy', tone: 'tan' } },
+    { group: 'far', name: 'คนครัวของเหมือง', at: { u: 4, v: -5 }, step: 3, lock: 'keys', folk: { body: 'sweeper', head: 'topknot', dress: 'forest', tone: 'olive', hair: 'm-black' } },
+    { group: 'far', name: 'ชายที่จำทางได้', at: { u: 5, v: -4 }, step: 3, lock: 'keys', folk: { body: 'cobbler', head: 'goatee', dress: 'rust', tone: 'olive' } }];
+  const DOOR_WORDS = { all: 'ออกมาครบแล้ว ปล่อยได้แล้ว', gather: 'ทุกคนออกมาแล้ว · ไปบอกบรัมที่ประตู', shut: 'ข้า … ไม่ไหวแล้ว', shutAlone: 'บานหินเลื่อนมาชนกัน', left: (n, k) => 'ยังอยู่ข้างใน ' + n + ' คน · ข้ายังไหวอีก ' + k, inside: 'ลอดประตูออกมาแล้ว', bar: 'ศัตรูขวางอยู่', run: 'กำลังเดินไปที่ประตู', gate: (n, m, k) => `ออกมาแล้ว ${n}/${m} · บรัมยังทนได้อีก ${k}`, locked: 'ติดลูกกรง ต้องล้มผู้คุมที่ถือกุญแจก่อน' };
+  const stoneDoor = (id, help) => ({ id, name: 'ทางลงชั้นล่าง · บานหินสองบาน', R: 6, biome: 'hills', poi: 'mine', look: 'stoneDoor', noFlee: true, ...(help ? { workers: [{ u: 1, v: 4 }, { u: 2, v: 4 }] } : {}),
+    obj: { type: 'escort', cells: [{ u: 0, v: 2 }, { u: -1, v: 3 }, { u: 1, v: 3 }], text: 'พาคนทั้งเจ็ดออกมาก่อนบรัมหมดแรง แล้วไปยืนข้างเขา' },
+    map: ['xxxxxxxxxxxxx', 'xxxxxxx.....x', 'xxxxxxx.....x', 'xxxxxx..xxxxx', 'x....x..xxxxx', 'x.......xxxxx', 'x....x..x...x', 'xxxxxx......x', 'xxx.....x...x', 'x...........x', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 1 }, allies: [{ u: -1, v: 2 }, { u: 1, v: 2 }, { u: 1, v: 3 }], at: { bram: { u: 0, v: 3 } },
+    enemies: [{ id: 'm1', kind: 'murk', u: 0, v: -2, hp: .7, ct: 6 }, { id: 'm2', kind: 'murk', u: -3, v: 0, hp: .7, ct: 8 }, { id: 'm3', kind: 'bat', u: 4, v: 0, ct: 4 }, { id: 'keys', kind: 'soldier', u: 2, v: -4, ct: 2, name: 'ผู้คุมถือกุญแจ', hp: .5, atkMul: .75, hold: 1 }],
+    rescue: { strain: help ? 14 : 12, by: 'bram', words: DOOR_WORDS, people: CAPTIVES, ...(help ? {} : { push: 'ทหารด่าน' }) },
+    ...(help ? {} : { waves: { kind: 'soldier', first: 3, everyRounds: 2, per: 1, cap: 4, count: 2, mouths: [{ u: -5, v: 3 }, { u: 5, v: 3 }], as: { name: 'ทหารด่าน', hpMul: .6, atkMul: .75 } },
+      waveHint: 'มีเสียงรองเท้าทหารลงมาจากบันไดข้าง', waveSay: 'ทหารด่านมาปิดประตูตามคำสั่ง!', waveLog: 'ทหารด่านวิ่งลงมาจากบันไดข้าง' }),
+    intro: [{ who: null, text: 'บานหินสองบานเลื่อนเข้าหากัน บรัมทิ้งค้อน เอาโล่ขัดบานซ้าย แล้วเอาหลังยันบานขวา ช่องที่เหลือกว้างเท่าตัวเขาพอดี' }, { who: 'bram', text: 'บานนี้ไม่มีกว้านฝั่งเรา … ดี ข้าเบื่อกว้านแล้ว' },
+      ...(help ? [{ who: null, text: 'ทหารสองนายวิ่งมาถึง คนหน้าสุดคือคนที่เคยปล่อยมือจากกว้าน เขาไม่ได้ถามอะไร แค่เอาไหล่ยันบานขวา' }] : [])],
+    hints: ['เดินไปยืนติดคนในห้องไหน คนทั้งห้องจะลุกเดินออกมาเอง · ห้องขวาใกล้ ห้องซ้ายมีคนเจ็บเดินช้า ห้องบนผู้คุมถือกุญแจ', 'บรัมเหนื่อยลงทุกรอบ ถ้ามีเพื่อนยืนติดเขาไว้ เขาจะทนได้นานขึ้น', help ? 'ทหารด่านช่วยยันบานขวาอยู่ บรัมทนได้นานกว่าปกติ' : 'ทหารจะลงมาดันบานปิด อย่าให้เข้าถึงตัวบรัม'] });
+  const stoneDoorHelp = stoneDoor('stoneDoorHelp', true), stoneDoorShut = stoneDoor('stoneDoorShut', false), backs = {};
+  /* the one way back in: only those still there, the warder is gone, two shadows, half of the strength */
+  function doorBack(id) {
+    if (backs[id]) return backs[id]; const m = /^(stoneDoorHelp|stoneDoorShut)\.b([01]{7})$/.exec(id); if (!m || !m[2].includes('1')) return null; const b = m[1] === 'stoneDoorHelp' ? stoneDoorHelp : stoneDoorShut, { waves, ...o } = b;
+    return backs[id] = { ...o, id, enemies: [{ id: 'm1', kind: 'murk', u: 0, v: -2, ct: 6 }, { id: 'm2', kind: 'murk', u: 1, v: 0, ct: 8 }], obj: { ...b.obj, text: 'พาคนที่เหลือออกมาก่อนบรัมหมดแรง แล้วไปยืนข้างเขา' },
+      rescue: { ...b.rescue, push: null, strain: 7, people: CAPTIVES.filter((p, i) => m[2][i] === '1').map(({ lock, ...p }) => p) },
+      intro: [{ who: 'bram', text: 'ข้านับแล้ว ยังไม่ครบ … ไปเถอะ ข้ายืนได้อีกรอบเดียว' }], hints: ['ทุกคนที่เหลือเดินออกมาเองเมื่อมีคนไปถึง', 'เที่ยวนี้เที่ยวสุดท้าย'] };
+  }
+
+  const SCENES = { ...LINES6, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1565,28 +1600,38 @@
       if (N.said < S.lines.length && r % 2 === 1) steps.push({ type: 'say', unit: st.units.find(u => u.key === S.by && api.alive(u)) || hu, text: S.name + ': ' + S.lines[N.said++] });
     }
     /* v98.1796 · people who run for a gate once somebody reached them (sc.rescue) */
-    const rescueOf = st => st.rescue = st.rescue || { shut: false, people: sc.rescue.people.map(p => ({ u: p.at.u, v: p.at.v, up: false, in: false, held: false })) };
+    const rescueOf = st => st.rescue = st.rescue || { shut: false, strain: sc.rescue.strain || 0, people: sc.rescue.people.map(p => ({ u: p.at.u, v: p.at.v, up: false, in: false, held: false })) };
     /* passing by is enough: whoever ends a walk beside a crouching traveller gets him / her on the feet; the lead beside Bram with everybody in = over */
-    function reached(st, u) { const N = rescueOf(st), S = sc.rescue; N.people.forEach((p, i) => { if (!p.in && !p.up && beside(u, p)) { p.up = true; st.log.push(S.people[i].name + 'ลุกขึ้นวิ่ง') } }); if (u.id === 'hero' && N.people.every(p => p.in)) { const by = st.units.find(x => x.key === S.by && api.alive(x)); if (by && beside(u, by)) { st.outcome = 'win'; st.wonBy = 'open' } } }
+    const RW = { all: 'ครบสาม … ข้านับแล้ว ประตูยังเปิดอยู่', gather: 'เข้ามาครบแล้ว · ไปยืนข้างบรัมที่ประตู', shut: 'ข้าปิดแล้ว', shutAlone: 'ประตูปิดลง', left: (n, k) => 'ยังอยู่ข้างนอก ' + n + ' คน · เหลือ ' + k + ' รอบ', inside: 'เข้าประตูแล้ว', ...(sc.rescue?.words || {}) };
+    /* behind a grating until the one with the key is down */
+    const locked = (st, i) => { const L = sc.rescue.people[i].lock; return !!L && st.units.some(x => x.sceneId === L && api.alive(x)) };
+    const rescueLeft = st => sc.rescue.strain ? Math.max(0, rescueOf(st).strain) : Math.max(0, sc.rescue.turns - (st.round || 1) + 1);
+    /* the stone door has three cells before it and friends may fill them: two cells away is near enough there */
+    const home = (u, by) => beside(u, by) || !!sc.rescue.strain && Math.abs(u.u - by.u) + Math.abs(u.v - by.v) <= 2;
+    /* a soldier who came to shut the door walks to Bram; once beside him he stays and fights */
+    const outBy = (st, u) => { const by = st.units.find(x => x.key === sc.rescue.by && api.alive(x)); return !by || beside(u, by) };
+    function wake(st, i) { const S = sc.rescue, N = rescueOf(st), G = S.people[i].group; if (locked(st, i)) return; S.people.forEach((q, j) => { const p = N.people[j]; if (p.up || p.in || j !== i && (!G || q.group !== G)) return; p.up = true; st.log.push(q.name + 'ลุกขึ้นวิ่ง') }) }
+    function reached(st, u) { const N = rescueOf(st), S = sc.rescue; N.people.forEach((p, i) => { if (!p.in && !p.up && beside(u, p)) wake(st, i) }); if (u.id === 'hero' && N.people.every(p => p.in)) { const by = st.units.find(x => x.key === S.by && api.alive(x)); if (by && home(u, by)) { st.outcome = 'win'; st.wonBy = 'open' } } }
     const outside = st => rescueOf(st).people.filter(p => !p.in);
     function rescueTurn(st, r, steps) {
       const S = sc.rescue, N = rescueOf(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero'), by = st.units.find(u => u.key === S.by && api.alive(u)), k = (u, v) => u + ',' + v, gold = new Set(sc.obj.cells.map(c => k(c.u, c.v)));
       if (r < 2) return; let inNow = 0;
       N.people.forEach((p, i) => {
         if (p.in) return; const near = side => st.units.find(x => x.side === side && api.alive(x) && beside(x, p)), ours = near('hero'), foe = near('monster'), was = p.up;
-        if (ours && !p.up) { p.up = true; st.log.push(S.people[i].name + 'ลุกขึ้นวิ่ง') }
+        if (ours && !p.up) wake(st, i); p.locked = locked(st, i);
         p.held = !!(foe && !ours); if (!p.up || p.held) { if (p.held && was) steps.push({ type: 'say', unit: foe, text: 'ขวาง' + S.people[i].name + 'ไว้!' }); return }
         const block = (u, v) => st.units.some(x => x.side === 'monster' && api.alive(x) && x.u === u && x.v === v), full = (u, v) => st.units.some(x => api.alive(x) && x.u === u && x.v === v) || N.people.some(q => q !== p && !q.in && q.u === u && q.v === v);
         const from = new Map([[k(p.u, p.v), null]]), q = [{ u: p.u, v: p.v }]; let goal = null;
         while (q.length && !goal) { const c = q.shift(); if (gold.has(k(c.u, c.v))) { goal = c; break } for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const u = c.u + a, v = c.v + b; if (from.has(k(u, v)) || !walk(sc, u, v) || block(u, v)) continue; from.set(k(u, v), c); q.push({ u, v }) } }
         if (!goal) return; const path = []; for (let c = goal; c; c = from.get(k(c.u, c.v))) path.unshift(c);
-        if (path.length - 1 <= S.step) { p.in = true; p.u = goal.u; p.v = goal.v; inNow++; st.log.push(S.people[i].name + 'เข้าประตูแล้ว'); return }
-        let j = S.step; while (j > 0 && full(path[j].u, path[j].v)) j--; p.u = path[j].u; p.v = path[j].v;
+        const step = S.people[i].step || S.step; if (path.length - 1 <= step) { p.in = true; p.u = goal.u; p.v = goal.v; inNow++; st.log.push(S.people[i].name + RW.inside); return }
+        let j = step; while (j > 0 && full(path[j].u, path[j].v)) j--; p.u = path[j].u; p.v = path[j].v;
       });
       const left = outside(st).length;
-      if (!left) { if (!by) { st.outcome = 'win'; st.wonBy = 'shut'; return } if (beside(hu, by)) { st.outcome = 'win'; st.wonBy = 'open'; steps.push({ type: 'say', unit: by, text: 'ครบสาม … ข้านับแล้ว ประตูยังเปิดอยู่', big: true }); return } if (inNow || r % 2 === 0) steps.push({ type: 'say', unit: by, text: 'เข้ามาครบแล้ว · ไปยืนข้างบรัมที่ประตู', big: true }); return }
-      if (r > S.turns) { N.shut = true; st.outcome = 'win'; st.wonBy = 'shut'; steps.push({ type: 'say', unit: by || hu, text: by ? 'ข้าปิดแล้ว' : 'ประตูปิดลง', big: true }); return }
-      steps.push({ type: 'say', unit: by || hu, text: 'ยังอยู่ข้างนอก ' + left + ' คน · เหลือ ' + (S.turns - r + 1) + ' รอบ', big: true });
+      if (S.strain && left) { const near = st.units.filter(x => by && x !== by && api.alive(x) && beside(x, by)), push = S.push ? near.filter(x => x.side === 'monster' && x.fromWave).length ? 1 : 0 : 0; N.strain -= (near.some(x => x.side === 'hero') && r % 2 ? 0 : 1) + push; if (push) steps.push({ type: 'say', unit: by, text: 'ทหารดันบานเข้ามา บรัมเหนื่อยเร็วขึ้น!' }) }
+      if (!left) { if (!by) { st.outcome = 'win'; st.wonBy = 'shut'; return } if (home(hu, by)) { st.outcome = 'win'; st.wonBy = 'open'; steps.push({ type: 'say', unit: by, text: RW.all, big: true }); return } if (inNow || r % 2 === 0) steps.push({ type: 'say', unit: by, text: RW.gather, big: true }); return }
+      if (S.strain ? N.strain <= 0 || !by : r > S.turns) { N.shut = true; st.outcome = 'win'; st.wonBy = 'shut'; steps.push({ type: 'say', unit: by || hu, text: by ? RW.shut : RW.shutAlone, big: true }); return }
+      steps.push({ type: 'say', unit: by || hu, text: RW.left(left, rescueLeft(st)), big: true });
     }
     const touchOf = st => st.touch = st.touch || { awake: false, still: 0, done: null };
     const answer = (st, id) => { touchOf(st).done = id; st.outcome = 'win'; st.wonBy = id };
@@ -1637,10 +1682,11 @@
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
       busy: (st, u) => !!(sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
       /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
-      seek: (st, u) => sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
+      seek: (st, u) => sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
       /* nobody walks through the person who is led out (js/flat-battle.js kind) */
       taken: (st, u, v) => sc.rescue ? outside(st).some(p => p.u === u && p.v === v) : !!sc.escort && escortOf(st).u === u && escortOf(st).v === v,
       escortAt: st => sc.escort ? escortOf(st) : null,
+      rescueLeft: st => sc.rescue ? rescueLeft(st) : 0,
       rescueAt: st => sc.rescue ? rescueOf(st).people : null,
       /* stepping on the thing that takes you away answers at once (js/flat-battle.js move) */
       onStep(st, u) { if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
@@ -1731,7 +1777,7 @@
   const EDIT_KEY = 'set-piece-edits-v1';
   const edits = () => { try { const o = JSON.parse(root.localStorage?.getItem(EDIT_KEY) || '{}'); return o && typeof o === 'object' ? o : {} } catch (e) { return {} } };
   const FIELDS = ['R', 'map', 'hero', 'allies', 'enemies'];
-  function merged(id) { if (String(id).includes('.')) return pitHelp(id); const b = SCENES[id]; if (!b) return null; const e = edits()[id]; if (!e || typeof e !== 'object') return b; const o = { ...b };
+  function merged(id) { if (String(id).includes('.')) return pitHelp(id) || doorBack(id); const b = SCENES[id]; if (!b) return null; const e = edits()[id]; if (!e || typeof e !== 'object') return b; const o = { ...b };
     for (const f of FIELDS) if (e[f] != null) o[f] = e[f];
     /* an edit that does not describe a valid square map is ignored (never break the fight for a bad draft) */
     const n = 2 * o.R + 1; if (!Array.isArray(o.map) || o.map.length !== n || o.map.some(r => typeof r !== 'string' || r.length !== n)) return b; return o }
