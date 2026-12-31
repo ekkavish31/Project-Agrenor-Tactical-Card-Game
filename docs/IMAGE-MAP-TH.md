@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6298 ไฟล์ (492.9 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6298 ไฟล์ (492.5 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,11 +17,11 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 495 | 40.5 MB | `assets/portraits` 492 · `assets/generated-village` 3 | 127 | 4 |
-| 🧑‍🎤 ตัวเอก | 1112 | 35.1 MB | `assets/tactics` 752 · `assets/characters` 348 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1069 | 6 |
+| 🧑‍🎤 ตัวเอก | 1112 | 34.5 MB | `assets/tactics` 752 · `assets/characters` 348 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1069 | 6 |
 | 👥 ชาวบ้าน / NPC | 557 | 11.2 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.7 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 623 | 96.6 MB | `assets/enemies` 623 | 582 | 0 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1370 | 28.5 MB | `assets/tactics` 1369 · `assets/generated-village` 1 | 361 | 6 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1370 | 28.7 MB | `assets/tactics` 1369 · `assets/generated-village` 1 | 361 | 6 |
 | 🃏 การ์ด | 514 | 68.7 MB | `assets/cards` 512 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 414 | 2 |
 | 🎛 UI · ไอคอน · เมนู | 357 | 19.9 MB | `assets/ui` 177 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
