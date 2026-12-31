@@ -377,4 +377,22 @@ test('Kier', () => {
   { const st = mkM({ allies: [], monsters: F([[8, 8, 60]]) }); st.deck.combat.hand[0] = { id: 'callKier', uid: 'q' }; assert.match(B.combatBlock(st, 0), /ไม่ได้อยู่/) }
   assert.equal(B.ITEM.oldWoodSword.call, 'kier');
 });
+/* v98.1799 · Sigrid: the swing for herself alone, "หมาป่าตัวสุดท้าย", "บทที่สวดจบ", "เหรียญเจ็ดกอง" and the card "เรียกซิกริด" */
+test('Sigrid', () => {
+  const T = (extra = {}, more = []) => [{ u: 1, v: 1, key: 'sigrid', name: 'ซิกริด', hp: 40, maxHp: 40, atk: 10, def: 0, move: 3, range: 1, ...extra }, ...more], F = l => l.map(([u, v, hp]) => ({ u, v, hp, maxHp: hp, atk: 10 })), MIL = { u: 1, v: 2, key: 'mil', name: 'มิล', hp: 10, maxHp: 30, atk: 5 };
+  const dark = stage => ({ dark: { stage, left: 3 } }), G = st => B.allies(st)[0], M = st => st.units.filter(u => u.side === 'monster');
+  { const st = mkM({ allies: T(dark(1), [MIL]), monsters: F([[2, 1, 50], [3, 1, 50], [6, 6, 50]]) }), g = G(st), r = B.allySkill(st, g.id, 'alone'); assert.ok(r.ok, r.reason); assert.deepEqual(M(st).map(m => m.hp), [28, 28, 50]); assert.equal(g.hp, 36); assert.equal(B.allies(st)[1].hp, 10, 'nobody hurt yet') }
+  { const st = mkM({ allies: T(dark(2), [MIL]), monsters: F([[2, 1, 50]]) }), r = B.allySkill(st, G(st).id, 'alone'); assert.equal(M(st)[0].hp, 18); assert.equal(B.allies(st)[1].hp, 4); assert.equal(r.friends.length, 1) }
+  { const st = mkM({ allies: T(dark(3), [MIL]), monsters: F([[2, 1, 50]]) }), r = B.allySkill(st, G(st).id, 'alone'); assert.equal(M(st)[0].hp, 20); assert.equal(M(st)[0].stun, 1); assert.equal(B.allies(st)[1].hp, 1, 'never the last HP'); assert.equal(G(st).hp, 32); assert.ok(r.friends[0].damage === 9) }
+  { const st = mkM({ allies: T(dark(1)), monsters: F([[8, 8, 20]]) }); assert.match(B.allySkill(st, G(st).id, 'alone').reason, /2 ช่อง/) }
+  const swing = (learn, more, foes) => { const st = mkM({ allies: T({ learn }, more), monsters: F(foes) }); st.turn = 'monster'; return [st, B.aiAct(st, G(st))] };
+  { const [st, l] = swing(['last'], [], [[2, 1, 90], [1, 2, 90], [4, 4, 90]]), a = l.find(x => x.type === 'attack'), hit = M(st).map(m => 90 - m.hp); assert.equal(a.swept.length, 1); assert.ok(hit[0] > 0 && hit[1] > 0 && hit[2] === 0 && Math.max(...hit) < 10, hit + '') }
+  { const [st, l] = swing(['last'], [], [[2, 1, 90]]); assert.ok(!l.find(x => x.type === 'attack').swept); assert.ok(90 - M(st)[0].hp >= 9, 'one foe: the whole strength') }
+  { const foes = [[2, 1, 90], [1, 3, 90]]; assert.ok(!swing(['last'], [MIL], foes)[1].find(x => x.type === 'attack').swept); const [st, l] = swing(['last', 'lastFull'], [MIL], foes); assert.equal(l.find(x => x.type === 'attack').swept.length, 1); assert.equal(B.skillsOf(G(st)).length, 1, 'a passive is no button') }
+  { const st = mkM({ allies: T({ learn: ['prayer'] }, [{ ...MIL, u: 2, v: 2 }]), monsters: F([[8, 8, 60]]) }), m = B.allies(st)[1]; m.stun = 1; m.sts = { poison: 2 }; const r = B.allySkill(st, G(st).id, 'prayer'); assert.ok(r.cleansed.length >= 1); assert.ok(!m.stun && !m.sts && m.guard === 5) }
+  { const st = mkM({ allies: T({ learn: ['seven'] }, [MIL]), monsters: F([[8, 8, 60]]) }); assert.ok(st.units.filter(u => u.side === 'hero').every(u => u.guard === 3)) }
+  { const st = mkM({ allies: T(), monsters: F([[8, 8, 60]]) }), h = B.hero(st); h.stamina = 50; st.deck.combat.hand[0] = { id: 'callSigrid', uid: 'q' }; const r = B.playCombat(st, 0); assert.ok(r.ok, r.reason); assert.deepEqual([h.guard, G(st).guard, h.stamina, B.dist(h, G(st))], [5, 5, 42, 1]) }
+  { const st = mkM({ allies: [], monsters: F([[8, 8, 60]]) }), h = B.hero(st); st.deck.combat.hand[0] = { id: 'callSigrid', uid: 'q' }; const why = B.combatBlock(st, 0); assert.ok(!why || /ไม่ได้อยู่/.test(why)) }
+  assert.equal(B.ITEM.seventhPile.call, 'sigrid');
+});
 console.log('flat battle: ' + n + ' tests passed');

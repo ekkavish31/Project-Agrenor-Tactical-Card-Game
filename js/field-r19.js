@@ -404,7 +404,7 @@ function rim() {
   for (const c of X) for (const [a, b] of N4) { if (!open(c.u + a, c.v + b)) continue; const tx = abs(b), tz = abs(a), ox = cx(c.u) + a * (CELL / 2 - I), oz = cx(c.v) + b * (CELL / 2 - I), id = idOf(c.u, c.v, 1);
     const end = e => { const q = at(c.u + tx * e, c.v + tz * e), go = q && q.ch === 'x' && open(c.u + tx * e + a, c.v + tz * e + b); if (go) return CELL / 2; const inner = !(q && q.ch === 'x'), l = inner ? CELL / 2 - I : CELL / 2 + I, px = ox + tx * e * l, pz = oz + tz * e * l; posts.set(px.toFixed(1) + ',' + pz.toFixed(1), [px, pz, id]); return l };
     const e0 = end(-1), e1 = end(1); KIT.wall([ox - tx * e0, oz - tz * e0], [ox + tx * e1, oz + tz * e1], H, () => .5, .155, ROCK, id, { cap: true, course: .24, sway: SOFT }) }
-  for (const c of X) if (N4.filter(([a, b]) => open(c.u + a, c.v + b)).length > 1 && max(abs(c.u), abs(c.v)) >= R - 1) place(model('plant-bush-flowers'), cx(c.u), cx(c.v), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 6, size: .5 });
+  if (MODELS['plant-bush-flowers']) for (const c of X) if (N4.filter(([a, b]) => open(c.u + a, c.v + b)).length > 1 && max(abs(c.u), abs(c.v)) >= R - 1) place(model('plant-bush-flowers'), cx(c.u), cx(c.v), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 6, size: .5 });
   for (const [x, z, id] of posts.values()) { const [X, Z] = SOFT ? KIT.sway(x, z) : [x, z]; KIT.post(X, Z, H(x, z), .68, .23, ROCK, id) };
 }
 /* beyond the field · far things show only while they are behind it, so nothing tall ever stands between the player and the fight */
