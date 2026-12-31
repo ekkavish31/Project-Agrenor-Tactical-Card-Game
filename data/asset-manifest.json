@@ -9206,7 +9206,7 @@
     "assets/enemies/bandit-back.webp"
    ],
    "sourceFlip": true,
-   "renderHeight": 1.0
+   "renderHeight": 1
   },
   {
    "id": "enemy-anim-bandit-ne-strike",
@@ -9255,7 +9255,7 @@
     "assets/enemies/bandit-back.webp"
    ],
    "sourceFlip": true,
-   "renderHeight": 1.0
+   "renderHeight": 1
   },
   {
    "id": "enemy-anim-bandit-se-hit",
@@ -20597,7 +20597,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -20695,7 +20695,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -20751,7 +20751,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -20814,7 +20814,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -20877,7 +20877,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -20926,7 +20926,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -20975,7 +20975,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21031,7 +21031,7 @@
     0.966
    ],
    "barHeight": 0.979,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21605,7 +21605,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21703,7 +21703,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21759,7 +21759,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21822,7 +21822,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21885,7 +21885,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21934,7 +21934,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -21983,7 +21983,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -22039,7 +22039,7 @@
     0.9683
    ],
    "barHeight": 0.826,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -26659,7 +26659,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -26757,7 +26757,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -26813,7 +26813,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -26876,7 +26876,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -26939,7 +26939,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -26988,7 +26988,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -27037,7 +27037,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -27093,7 +27093,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -27163,7 +27163,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -27219,7 +27219,7 @@
     0.9673
    ],
    "barHeight": 0.764,
-   "renderHeight": 1.0,
+   "renderHeight": 1,
    "animation": {
     "columns": 6,
     "rows": 3,
@@ -113680,8 +113680,260 @@
    }
   },
   {
-   "id": "male-slash2-1312-0",
-   "file": "assets/characters/hero-male/attack/slash2-1.webp",
+   "id": "male-slash-reel-1",
+   "file": "assets/characters/hero-male/attack/slash-r1.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 1
+  },
+  {
+   "id": "male-slash-reel-2",
+   "file": "assets/characters/hero-male/attack/slash-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 2
+  },
+  {
+   "id": "male-slash-reel-3",
+   "file": "assets/characters/hero-male/attack/slash-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 3
+  },
+  {
+   "id": "male-slash-reel-4",
+   "file": "assets/characters/hero-male/attack/slash-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 4
+  },
+  {
+   "id": "male-slash-reel-5",
+   "file": "assets/characters/hero-male/attack/slash-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 5
+  },
+  {
+   "id": "male-slash-reel-6",
+   "file": "assets/characters/hero-male/attack/slash-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 6
+  },
+  {
+   "id": "male-slash-reel-7",
+   "file": "assets/characters/hero-male/attack/slash-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 7
+  },
+  {
+   "id": "male-slash-reel-8",
+   "file": "assets/characters/hero-male/attack/slash-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash",
+   "frame": 8
+  },
+  {
+   "id": "male-thrust-reel-1",
+   "file": "assets/characters/hero-male/attack/thrust-r1.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 1
+  },
+  {
+   "id": "male-thrust-reel-2",
+   "file": "assets/characters/hero-male/attack/thrust-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 2
+  },
+  {
+   "id": "male-thrust-reel-3",
+   "file": "assets/characters/hero-male/attack/thrust-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 3
+  },
+  {
+   "id": "male-thrust-reel-4",
+   "file": "assets/characters/hero-male/attack/thrust-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 4
+  },
+  {
+   "id": "male-thrust-reel-5",
+   "file": "assets/characters/hero-male/attack/thrust-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 5
+  },
+  {
+   "id": "male-thrust-reel-6",
+   "file": "assets/characters/hero-male/attack/thrust-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 6
+  },
+  {
+   "id": "male-thrust-reel-7",
+   "file": "assets/characters/hero-male/attack/thrust-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 7
+  },
+  {
+   "id": "male-thrust-reel-8",
+   "file": "assets/characters/hero-male/attack/thrust-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 8
+  },
+  {
+   "id": "male-thrust-reel-9",
+   "file": "assets/characters/hero-male/attack/thrust-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 9
+  },
+  {
+   "id": "male-thrust-reel-10",
+   "file": "assets/characters/hero-male/attack/thrust-r10.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 10
+  },
+  {
+   "id": "male-slash2-reel-1",
+   "file": "assets/characters/hero-male/attack/slash2-r1.webp",
    "category": "allies",
    "status": "final",
    "size": [
@@ -113694,8 +113946,8 @@
    "frame": 1
   },
   {
-   "id": "male-slash2-1312-1",
-   "file": "assets/characters/hero-male/attack/slash2-2.webp",
+   "id": "male-slash2-reel-2",
+   "file": "assets/characters/hero-male/attack/slash2-r2.webp",
    "category": "allies",
    "status": "final",
    "size": [
@@ -113705,12 +113957,11 @@
    "transparent": true,
    "view": "SW",
    "pose": "slash2",
-   "frame": 2,
-   "artRevision": "v98.1721"
+   "frame": 2
   },
   {
-   "id": "male-slash2-1312-2",
-   "file": "assets/characters/hero-male/attack/slash2-3.webp",
+   "id": "male-slash2-reel-3",
+   "file": "assets/characters/hero-male/attack/slash2-r3.webp",
    "category": "allies",
    "status": "final",
    "size": [
@@ -113720,12 +113971,11 @@
    "transparent": true,
    "view": "SW",
    "pose": "slash2",
-   "frame": 3,
-   "artRevision": "v98.1721"
+   "frame": 3
   },
   {
-   "id": "male-slash2-1312-3",
-   "file": "assets/characters/hero-male/attack/slash2-4.webp",
+   "id": "male-slash2-reel-4",
+   "file": "assets/characters/hero-male/attack/slash2-r4.webp",
    "category": "allies",
    "status": "final",
    "size": [
@@ -113735,8 +113985,217 @@
    "transparent": true,
    "view": "SW",
    "pose": "slash2",
-   "frame": 4,
-   "artRevision": "v98.1721"
+   "frame": 4
+  },
+  {
+   "id": "male-slash2-reel-5",
+   "file": "assets/characters/hero-male/attack/slash2-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 5
+  },
+  {
+   "id": "male-slash2-reel-6",
+   "file": "assets/characters/hero-male/attack/slash2-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 6
+  },
+  {
+   "id": "male-slash2-reel-7",
+   "file": "assets/characters/hero-male/attack/slash2-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 7
+  },
+  {
+   "id": "male-slash2-reel-8",
+   "file": "assets/characters/hero-male/attack/slash2-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 8
+  },
+  {
+   "id": "male-slash2-reel-9",
+   "file": "assets/characters/hero-male/attack/slash2-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 9
+  },
+  {
+   "id": "male-slash2-reel-10",
+   "file": "assets/characters/hero-male/attack/slash2-r10.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 10
+  },
+  {
+   "id": "male-slash-ne-reel-1",
+   "file": "assets/characters/hero-male/attack/slash-ne-r1.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1
+  },
+  {
+   "id": "male-slash-ne-reel-2",
+   "file": "assets/characters/hero-male/attack/slash-ne-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2
+  },
+  {
+   "id": "male-slash-ne-reel-3",
+   "file": "assets/characters/hero-male/attack/slash-ne-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3
+  },
+  {
+   "id": "male-slash-ne-reel-4",
+   "file": "assets/characters/hero-male/attack/slash-ne-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4
+  },
+  {
+   "id": "male-slash-ne-reel-5",
+   "file": "assets/characters/hero-male/attack/slash-ne-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 5
+  },
+  {
+   "id": "male-slash-ne-reel-6",
+   "file": "assets/characters/hero-male/attack/slash-ne-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 6
+  },
+  {
+   "id": "male-slash-ne-reel-7",
+   "file": "assets/characters/hero-male/attack/slash-ne-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 7
+  },
+  {
+   "id": "male-slash-ne-reel-8",
+   "file": "assets/characters/hero-male/attack/slash-ne-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 8
+  },
+  {
+   "id": "male-slash-ne-reel-9",
+   "file": "assets/characters/hero-male/attack/slash-ne-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "slash",
+   "frame": 9
   },
   {
    "id": "male-bowdraw-1312-4",
@@ -119420,118 +119879,6 @@
    "variant": "male"
   },
   {
-   "id": "hero-male-attack-slash-ne-1",
-   "file": "assets/characters/hero-male/attack/slash-ne-1.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "back view (NE), one-handed sword slash, frame 1 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 1 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-slash.ne",
-   "frame": 1,
-   "frames": 4
-  },
-  {
-   "id": "hero-male-attack-slash-ne-2",
-   "file": "assets/characters/hero-male/attack/slash-ne-2.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "back view (NE), one-handed sword slash, frame 2 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 2 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-slash.ne",
-   "frame": 2,
-   "frames": 4
-  },
-  {
-   "id": "hero-male-attack-slash-ne-3",
-   "file": "assets/characters/hero-male/attack/slash-ne-3.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "back view (NE), one-handed sword slash, frame 3 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 3 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-slash.ne",
-   "frame": 3,
-   "frames": 4
-  },
-  {
-   "id": "hero-male-attack-slash-ne-4",
-   "file": "assets/characters/hero-male/attack/slash-ne-4.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "back view (NE), one-handed sword slash, frame 4 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), one-handed sword slash, frame 4 of 4 matching the SW slash set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-slash.ne",
-   "frame": 4,
-   "frames": 4
-  },
-  {
    "id": "hero-male-attack-thrust-ne-1",
    "file": "assets/characters/hero-male/attack/thrust-ne-1.webp",
    "category": "anim-hero-male",
@@ -121255,106 +121602,6 @@
    "pose": "attack-strike",
    "animPlan": "hero-male",
    "animKey": "attack-strike.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-slash-ne-1-grip",
-   "file": "assets/characters/hero-male/attack/slash-ne-1-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-slash-ne-1: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-1: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-slash-ne-2-grip",
-   "file": "assets/characters/hero-male/attack/slash-ne-2-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-slash-ne-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-slash-ne-3-grip",
-   "file": "assets/characters/hero-male/attack/slash-ne-3-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-slash-ne-3: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-3: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-3: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-slash-ne-4-grip",
-   "file": "assets/characters/hero-male/attack/slash-ne-4-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-slash-ne-4: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-slash-ne-4: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · ฟัน (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-slash-ne-4: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-slash",
-   "animPlan": "hero-male",
-   "animKey": "attack-slash.grip",
    "studioOwner": {
     "id": "hero",
     "name": "ตัวหลัก · Hero",
@@ -124207,8 +124454,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124252,8 +124499,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124297,8 +124544,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124342,8 +124589,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124387,8 +124634,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124432,8 +124679,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124477,8 +124724,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124522,8 +124769,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124567,8 +124814,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124612,8 +124859,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124657,8 +124904,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124702,8 +124949,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124747,8 +124994,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124792,8 +125039,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124837,8 +125084,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124882,8 +125129,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124927,8 +125174,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -124972,8 +125219,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125017,8 +125264,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125062,8 +125309,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125107,8 +125354,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125152,8 +125399,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125197,8 +125444,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125242,8 +125489,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125287,8 +125534,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125332,8 +125579,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125377,8 +125624,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125422,8 +125669,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125467,8 +125714,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125512,8 +125759,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125557,8 +125804,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125602,8 +125849,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125647,8 +125894,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125692,8 +125939,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125737,8 +125984,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125782,8 +126029,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125827,8 +126074,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125872,8 +126119,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125917,8 +126164,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -125962,8 +126209,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -126007,8 +126254,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -126052,8 +126299,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -126097,8 +126344,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -126142,8 +126389,8 @@
     0.5,
     1
    ],
-   "barHeight": 1.0,
-   "renderHeight": 1.0,
+   "barHeight": 1,
+   "renderHeight": 1,
    "animation": {
     "columns": 2,
     "rows": 1,
@@ -130860,22 +131107,22 @@
      1
     ],
     "timings": [
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
     ],
     "loop": true,
     "renderHeights": [
@@ -131030,22 +131277,22 @@
      1
     ],
     "timings": [
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
     ],
     "loop": true,
     "renderHeights": [
@@ -131513,7 +131760,7 @@
    "transparent": true,
    "pivot": [
     0.4978,
-    1.0
+    1
    ],
    "barHeight": 2.2212,
    "renderHeight": 0.4502,
@@ -131579,67 +131826,67 @@
     "pivots": [
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ],
      [
       0.4978,
-      1.0
+      1
      ]
     ],
     "barHeights": [
@@ -131683,7 +131930,7 @@
    "transparent": true,
    "pivot": [
     0.5123,
-    1.0
+    1
    ],
    "barHeight": 2.1464,
    "renderHeight": 0.4659,
@@ -131749,67 +131996,67 @@
     "pivots": [
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ],
      [
       0.5123,
-      1.0
+      1
      ]
     ],
     "barHeights": [
@@ -131880,22 +132127,22 @@
      1
     ],
     "timings": [
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
     ],
     "loop": true,
     "renderHeights": [
@@ -132050,22 +132297,22 @@
      1
     ],
     "timings": [
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0,
-     20.0
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20,
+     20
     ],
     "loop": true,
     "renderHeights": [
@@ -145495,24 +145742,44 @@
       "createdAt": "2026-11-30T02:22:37.000Z",
       "frames": [
        {
-        "assetId": "studio-hero-sw-slash-seed-1",
-        "src": "assets/characters/hero-male/attack/slash-1.webp",
-        "ms": 90
+        "assetId": "male-slash-reel-1",
+        "src": "assets/characters/hero-male/attack/slash-r1.webp",
+        "ms": 70
        },
        {
-        "assetId": "studio-hero-sw-slash-seed-2",
-        "src": "assets/characters/hero-male/attack/slash-2.webp",
-        "ms": 120
+        "assetId": "male-slash-reel-2",
+        "src": "assets/characters/hero-male/attack/slash-r2.webp",
+        "ms": 70
        },
        {
-        "assetId": "studio-hero-sw-slash-seed-3",
-        "src": "assets/characters/hero-male/attack/slash-3.webp",
-        "ms": 110
+        "assetId": "male-slash-reel-3",
+        "src": "assets/characters/hero-male/attack/slash-r3.webp",
+        "ms": 70
        },
        {
-        "assetId": "studio-hero-sw-slash-seed-4",
-        "src": "assets/characters/hero-male/attack/slash-4.webp",
-        "ms": 160
+        "assetId": "male-slash-reel-4",
+        "src": "assets/characters/hero-male/attack/slash-r4.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash-reel-5",
+        "src": "assets/characters/hero-male/attack/slash-r5.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash-reel-6",
+        "src": "assets/characters/hero-male/attack/slash-r6.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash-reel-7",
+        "src": "assets/characters/hero-male/attack/slash-r7.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash-reel-8",
+        "src": "assets/characters/hero-male/attack/slash-r8.webp",
+        "ms": 70
        }
       ]
      }
@@ -145532,24 +145799,54 @@
       "createdAt": "2026-11-30T02:22:37.000Z",
       "frames": [
        {
-        "assetId": "studio-hero-sw-thrust-seed-1",
-        "src": "assets/characters/hero-male/attack/thrust-1.webp",
-        "ms": 90
+        "assetId": "male-thrust-reel-1",
+        "src": "assets/characters/hero-male/attack/thrust-r1.webp",
+        "ms": 70
        },
        {
-        "assetId": "studio-hero-sw-thrust-seed-2",
-        "src": "assets/characters/hero-male/attack/thrust-2.webp",
-        "ms": 120
+        "assetId": "male-thrust-reel-2",
+        "src": "assets/characters/hero-male/attack/thrust-r2.webp",
+        "ms": 70
        },
        {
-        "assetId": "studio-hero-sw-thrust-seed-3",
-        "src": "assets/characters/hero-male/attack/thrust-3.webp",
-        "ms": 90
+        "assetId": "male-thrust-reel-3",
+        "src": "assets/characters/hero-male/attack/thrust-r3.webp",
+        "ms": 70
        },
        {
-        "assetId": "studio-hero-sw-thrust-seed-4",
-        "src": "assets/characters/hero-male/attack/thrust-4.webp",
-        "ms": 180
+        "assetId": "male-thrust-reel-4",
+        "src": "assets/characters/hero-male/attack/thrust-r4.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust-reel-5",
+        "src": "assets/characters/hero-male/attack/thrust-r5.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust-reel-6",
+        "src": "assets/characters/hero-male/attack/thrust-r6.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust-reel-7",
+        "src": "assets/characters/hero-male/attack/thrust-r7.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust-reel-8",
+        "src": "assets/characters/hero-male/attack/thrust-r8.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust-reel-9",
+        "src": "assets/characters/hero-male/attack/thrust-r9.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust-reel-10",
+        "src": "assets/characters/hero-male/attack/thrust-r10.webp",
+        "ms": 70
        }
       ]
      }
@@ -145605,24 +145902,54 @@
       "loop": false,
       "frames": [
        {
-        "assetId": "male-slash2-1312-0",
-        "src": "assets/characters/hero-male/attack/slash2-1.webp",
-        "ms": 90
+        "assetId": "male-slash2-reel-1",
+        "src": "assets/characters/hero-male/attack/slash2-r1.webp",
+        "ms": 70
        },
        {
-        "assetId": "male-slash2-1312-1",
-        "src": "assets/characters/hero-male/attack/slash2-2.webp",
-        "ms": 120
+        "assetId": "male-slash2-reel-2",
+        "src": "assets/characters/hero-male/attack/slash2-r2.webp",
+        "ms": 70
        },
        {
-        "assetId": "male-slash2-1312-2",
-        "src": "assets/characters/hero-male/attack/slash2-3.webp",
-        "ms": 90
+        "assetId": "male-slash2-reel-3",
+        "src": "assets/characters/hero-male/attack/slash2-r3.webp",
+        "ms": 70
        },
        {
-        "assetId": "male-slash2-1312-3",
-        "src": "assets/characters/hero-male/attack/slash2-4.webp",
-        "ms": 180
+        "assetId": "male-slash2-reel-4",
+        "src": "assets/characters/hero-male/attack/slash2-r4.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash2-reel-5",
+        "src": "assets/characters/hero-male/attack/slash2-r5.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash2-reel-6",
+        "src": "assets/characters/hero-male/attack/slash2-r6.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash2-reel-7",
+        "src": "assets/characters/hero-male/attack/slash2-r7.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash2-reel-8",
+        "src": "assets/characters/hero-male/attack/slash2-r8.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash2-reel-9",
+        "src": "assets/characters/hero-male/attack/slash2-r9.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-slash2-reel-10",
+        "src": "assets/characters/hero-male/attack/slash2-r10.webp",
+        "ms": 70
        }
       ]
      }
