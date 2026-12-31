@@ -1,4 +1,4 @@
-/* v98.1796 · BOND DARK — what happens to a companion who was pushed too far (js/bond.js due): Bram's table approved 31 Dec 2026 (https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC)
+/* v98.1796 · BOND DARK — what happens to a companion who was pushed too far (js/bond.js due). Ren and Berg: v98.1801. Bram's table approved 31 Dec 2026 (https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC)
      break  −7 "คืนที่ประตูปิด": the fight closedGate (js/set-pieces.js sc.rescue) decides. All three in and the lead beside him = he opens it himself, back to −3 (once in a game).
             Otherwise he lays the shield down: let him go (he leaves the guard whistle) or ask him to stay (−8). His dark move used in this fight = forced = −8.
      shut   −9: he shut the gate of Chorasa on his own. Its people do not talk about work for three days. If he was never made up with: open it yourself (lakenhold) → −3.
@@ -145,7 +145,86 @@
       await ctx.scene('กองไฟที่สอง', [tell('กองไฟของซิกริดเย็นแล้ว บนผ้ามีเหรียญกองเดียว ไม่ได้แบ่ง'), tell('หลายวันต่อมา คนขนขนสัตว์จากทางเหนือเล่าว่ามีหญิงคนหนึ่งยืนรับหมาป่าทั้งฝูงแทนหมู่บ้าน เธอรอด แต่แขนขวาไม่ได้กลับมาด้วย'), say('sib', 'เขาบอกไหมว่ามีใครอยู่กับเธอ'), tell('คนขนขนสัตว์ส่ายหน้า')]);
       leave(g, ctx.S, 'lost', SG); ctx.toast('ซิกริดกลับขึ้นเหนือ และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('ซิกริดกลับขึ้นเหนือคนเดียว'); return 'done' } }
   };
-  const PEOPLE = { bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
+
+  /* ---------- v98.1801 · REN (approved table 31 Dec 2026): −7 he aims at the wrong man · −9 two nights alone · −10 gone after the pack (he is 17: never dead) ---------- */
+  const RN = 'ren', RT = 'ลูกธนูที่ชี้ผิดคน';
+  async function renStay(g, ctx, forced) {
+    await ctx.scene(RT, forced ? [tell('เรนยิงโดยไม่ได้มองหน้าใคร คุณเป็นคนสั่ง และเขาก็ยิง'), say(RN, 'เห็นไหม … ไม่ต้องถามก่อนก็ได้')] : [say(RN, 'อยู่ก็ได้ แต่คราวหน้าอย่ามายืนขวางข้า')]);
+    B().put(RN, -8); rec(g, RN).uses = 0; ctx.toast('เรนยังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่ายิงก่อนถามแรงเต็มที่ แต่เขาอาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function renPart(g, ctx) {
+    await ctx.scene(RT, [tell('เรนปลดสายธนูออก มือเขาสั่นจนต้องทำสองครั้ง'), say(RN, 'ถ้าข้าอยู่ต่อ ข้าก็จะยิงอีก … ข้ารู้ตัว')]);
+    let v = null; while (!v) v = await ctx.choose(RT, 'เรนยืนถือธนูที่ไม่มีสาย เขาไม่มองหน้าคุณ แต่ยังไม่เดินไปไหน', [
+      { label: 'กลับบ้านไปพักก่อน เรน', value: 'go', desc: 'เขาจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ต่อเถอะ ข้ายังต้องใช้ธนูของเจ้า', value: 'stay', desc: 'เขาจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: RN, must: true });
+    if (v === 'stay') return renStay(g, ctx, false);
+    await ctx.scene(RT, [tell('เขาหยิบลูกธนูเก่าดอกหนึ่งวางในมือคุณ ขนหางของมันเหลือครึ่งเดียว'), say(RN, 'ของพ่อ ยิงขึ้นฟ้าแล้วข้าจะเห็น … มันบินได้อีกครั้งเดียวแหละ'), tell('เขาเดินกลับไปทางเฟิร์นเวล เดินช้ากว่าที่เคยเห็นเขาเดิน')]);
+    leave(g, ctx.S, 'left', RN); B().put(RN, 0); ctx.goods('fatherArrow', 1); ctx.toast('เรนออกจากทีมไปด้วยดี · ได้ลูกธนูของพ่อ ยิงในศึกเพื่อเรียกเขามาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('เรนออกจากทีมไปด้วยดี ทิ้งลูกธนูของพ่อไว้ให้'); return 'done';
+  }
+  const REN = {
+    break: { id: 'renBreak', quest: RT, goal: RT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, RN); if (b.made) return renPart(g, ctx);
+      await ctx.scene(RT, [tell('คนขายของเก่าคนหนึ่งแวะมาขอไฟที่กองไฟของทีม เขาคาดเข็มขัดหนังเส้นหนึ่ง หัวเข็มขัดเป็นรูปหัวกวาง'), say(RN, 'นั่นของพ่อข้า … เจ้าอยู่ที่นั่นใช่ไหม เจ้าปล่อยพ่อข้าตายแล้วเอาของเขามา'), tell('ชายคนนั้นวิ่งหนีไปทางโขดหิน เรนวิ่งขึ้นไปอีกฝั่ง ธนูอยู่ในมือแล้ว'), say('sib', 'คนนั้นอายุไม่ถึงยี่สิบเลยนะ สิบปีก่อนเขายังเด็กอยู่เลย!')]);
+      for (;;) {
+        const r = await ctx.battle('wolf', .5, { n: 3, obj: '', scene: 'renWrongMan', practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(RN)) return renStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(RT, [tell('คนขายของเก่าถอดเข็มขัดวางไว้บนหิน แล้วบอกชื่อตลาดที่เขาซื้อมา เรนฟังจนจบ'), say(RN, 'เขาไม่ได้โกหก ข้ารู้ตั้งแต่ดอกแรกแล้ว … แต่มือข้าไม่หยุด'), say('hero', 'มันหยุดแล้ว'), say(RN, 'เพราะเจ้ายืนอยู่ตรงนั้น สามครั้ง … เจ้าบ้าหรือเปล่า'), tell('เขานั่งลงข้างกองไฟ แล้วเลื่อนที่ให้คุณนั่ง')]);
+            b.made = 1; b.uses = 0; B().put(RN, -3); ctx.toast('ปรับความเข้าใจกับเรนแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(RT, [tell('คนขายของเก่ายังหายใจอยู่ คนในค่ายใกล้ ๆ แบกเขาไปหาหมอ เข็มขัดหล่นอยู่บนพื้น หลังหัวเข็มขัดมีชื่อช่างหนังที่ยังมีชีวิตอยู่'), say(RN, '… มันไม่ใช่ของพ่อ')]); return renPart(g, ctx);
+        }
+        await ctx.scene(RT, [tell('หมาป่าต้อนทุกคนถอยลงมาจากโขดหิน เสียงสายธนูยังดังอยู่ข้างบน')]);
+        let v = null; while (!v) v = await ctx.choose(RT, 'เรนยังอยู่บนโขดหิน ชายคนนั้นก็ยังออกมาไม่ได้', [{ label: 'กลับขึ้นไป', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: 'sib', must: true });
+      } } },
+    shut: { id: 'renNights', quest: 'สองคืนที่เรนหายไป', goal: 'เรนออกล่าคนเดียว', location: 'camp', async play(g, ctx) {
+      const b = rec(g, RN); b.shut = 1; b.shutDay = +g.day || 0; try { root.Injury?.force?.(g, RN, 'arm', 'light') } catch (e) { }
+      await ctx.scene('สองคืนที่เรนหายไป', [tell('เรนหายไปสองคืน เขากลับมาตอนฟ้าสาง เดินกะเผลก กระบอกธนูว่างเปล่า ที่ไหล่มีรอยเขี้ยว'), say('sib', 'เจ้าไปไหนมา! แผลนั่น …'), say(RN, 'ล่า ข้าไล่มันเข้าไปทางธอร์นวอตช์ คืนนั้นพรานในค่ายเสียหมาไปสามตัว ไม่ใช่ความผิดข้าสักหน่อย'), tell('เขาไม่ยอมให้ใครดูแผล ถ้าคุณสั่งให้เขายิงก่อนถามอีกสามศึก เขาจะไม่อยู่กับทีมแล้ว')]);
+      ctx.toast('คนธอร์นวอตช์จะไม่คุยเรื่องงานกับเรา 3 วัน'); return 'done' } },
+    lost: { id: 'renLost', quest: 'เรนจากไป', goal: 'เรนจากไป', location: 'camp', async play(g, ctx) {
+      await ctx.scene('กระดาษใต้ก้อนหิน', [tell('ที่นอนของเรนว่าง มีกระดาษแผ่นหนึ่งทับด้วยก้อนหิน'), tell('"ข้าจะไปล่าฝูงเงาให้หมด ไม่ต้องตาม ข้าไม่ใช่เด็ก"'), say('sib', 'เขากลับมาได้ใช่ไหม'), tell('หลายวันต่อมามีคนเห็นควันไฟบาง ๆ บนสันเขาทุกคืน ไกลออกไปทีละนิด')]);
+      leave(g, ctx.S, 'lost', RN); ctx.toast('เรนออกล่าคนเดียว และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('เรนออกไปล่าฝูงเงาคนเดียว'); return 'done' } }
+  };
+  /* ---------- BERG: −7 travellers as bait · −9 traps on the highway · −10 the deep wood (not dead by points: only his part 5 can kill him) ---------- */
+  const BG = 'berg', GT = 'เหยื่อข้างกองไฟ';
+  async function bergStay(g, ctx, forced) {
+    await ctx.scene(GT, forced ? [tell('กับดักงับลงพร้อมกันตามที่คุณสั่ง คนเดินทางสองคนอยู่ตรงกลางพอดี'), say(BG, 'ได้ผล … เจ้าเห็นแล้วว่าได้ผล')] : [say(BG, 'อืม'), tell('เขาเก็บกับดักขึ้นบ่า และไม่ได้บอกว่าคืนพรุ่งนี้จะวางไว้ที่ไหน')]);
+    B().put(BG, -8); rec(g, BG).uses = 0; ctx.toast('เบิร์กยังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่าเหยื่อล่อแรงเต็มที่ แต่เขาอาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function bergPart(g, ctx) {
+    await ctx.scene(GT, [tell('เบิร์กเก็บกับดักทีละอัน เช็ดเลือดออกจากอันสุดท้ายนานกว่าอันอื่น'), say(BG, 'คู่ล่าข้าคงไม่ล่าด้วยวิธีนี้ … ข้าลืมไปแล้วว่าเขาล่ายังไง')]);
+    let v = null; while (!v) v = await ctx.choose(GT, 'เบิร์กวางกับดักทั้งหมดไว้หน้าคุณ แล้วมองไปทางถนนกลับบ้าน', [
+      { label: 'กลับไปหาเรนเถอะ เบิร์ก', value: 'go', desc: 'เขาจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ต่อ ข้ายังต้องใช้กับดักของเจ้า', value: 'stay', desc: 'เขาจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: BG, must: true });
+    if (v === 'stay') return bergStay(g, ctx, false);
+    await ctx.scene(GT, [tell('เขาปลดเขาสัตว์จากเอว มันเก่าจนขอบเรียบไปหมด'), say(BG, 'ข้ากับคู่ล่าเป่าเรียกกัน เป่าแล้วข้าจะมา … ครั้งเดียว มันร้าวแล้ว'), tell('เขาเดินไปตามถนนใหญ่ ไม่ได้ตัดเข้าป่าเหมือนทุกครั้ง')]);
+    leave(g, ctx.S, 'left', BG); B().put(BG, 0); ctx.goods('huntHorn', 1); ctx.toast('เบิร์กออกจากทีมไปด้วยดี · ได้เขาสัตว์เป่าเรียก เป่าในศึกเพื่อเรียกเขามาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('เบิร์กออกจากทีมไปด้วยดี ทิ้งเขาสัตว์เป่าเรียกไว้ให้'); return 'done';
+  }
+  const BERG = {
+    break: { id: 'bergBreak', quest: GT, goal: GT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, BG); if (b.made) return bergPart(g, ctx);
+      await ctx.scene(GT, [tell('เบิร์กก่อกองไฟกองที่สองไว้ห่างจากค่าย แล้วชวนคนเดินทางสองคนไปนอนตรงนั้น บอกว่าอุ่นกว่า'), say('sib', 'ใจดีจัง … แต่ทำไมเขาไม่บอกว่ารอบกองไฟมีกับดัก'), tell('เสียงหอนดังขึ้นจากป่าลึก เบิร์กไม่ได้ลุก เขากำลังรออยู่')]);
+      for (;;) {
+        const r = await ctx.battle('wolf', .5, { n: 3, obj: '', scene: 'bergBait', practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(BG)) return bergStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(GT, [tell('คนเดินทางสองคนนั่งห่มผ้าผืนเดียวกันข้างเบิร์ก พวกเขายังคิดว่าเบิร์กเป็นคนมาช่วย'), say(BG, 'บอกเขาไหม'), say('hero', 'เจ้าบอกเอง'), tell('เบิร์กเงียบไปนาน แล้วเขาก็บอก ทั้งหมด หญิงเก็บสมุนไพรลุกไปนั่งอีกฝั่งของกองไฟ คนขายเกลือยังนั่งอยู่ที่เดิม'), say(BG, 'ข้าลืมไปแล้วว่าการล่าต้องพาทุกคนกลับบ้านด้วย')]);
+            b.made = 1; b.uses = 0; B().put(BG, -3); ctx.toast('ปรับความเข้าใจกับเบิร์กแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(GT, [tell('ฝูงมาถึงกองไฟก่อน คนเดินทางหนีรอดไปได้ แต่คนหนึ่งเดินไม่ถนัดอีกแล้ว กับดักงับขาเขา ไม่ใช่หมาป่า')]); return bergPart(g, ctx);
+        }
+        await ctx.scene(GT, [tell('เบิร์กดึงคุณกลับมาหลังแนวกับดัก ฝูงถอยไปแค่ชายไม้ คนเดินทางยังหลับอยู่')]);
+        let v = null; while (!v) v = await ctx.choose(GT, 'กองไฟกองที่สองยังสว่างอยู่ คนสองคนยังนอนอยู่ข้างมัน', [{ label: 'เข้าไปปลุกพวกเขาอีกครั้ง', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: 'sib', must: true });
+      } } },
+    shut: { id: 'bergRoad', quest: 'กับดักบนถนนหลวง', goal: 'เบิร์กวางกับดักบนถนนหลวง', location: 'camp', async play(g, ctx) {
+      const b = rec(g, BG); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('กับดักบนถนนหลวง', [tell('เช้านี้มีเกวียนจอดขวางถนนหน้าธอร์นวอตช์ คนขับนั่งกุมเท้าอยู่ข้างทาง กับดักที่ข้างล้อมีชื่อสลักอยู่สองชื่อ'), say(BG, 'หมาป่าใช้ถนนนี้ตอนกลางคืน'), say('sib', 'คนก็ใช้ตอนกลางวันนะลุง!'), say(BG, 'คราวหน้าเขาจะมองพื้น'), tell('เขาไม่ได้เก็บกับดักคืน ถ้าคุณสั่งให้เขาล่อเหยื่ออีกสามศึก เขาจะไม่อยู่กับทีมแล้ว')]);
+      ctx.toast('คนธอร์นวอตช์จะไม่คุยเรื่องงานกับเรา 3 วัน'); return 'done' } },
+    lost: { id: 'bergLost', quest: 'เบิร์กจากไป', goal: 'เบิร์กจากไป', location: 'camp', async play(g, ctx) {
+      await ctx.scene('หินก้อนที่สาม', [tell('รอยเท้าของเบิร์กเดินผ่านหินก้อนที่สามเข้าไปในป่าลึก ก้าวยาวเท่ากันทุกก้าว ไม่มีรอยหยุด'), tell('ไม่มีรอยเดินกลับ บนหินมีธนูของเขาวางไว้ เช็ดสะอาดแล้ว'), say('sib', 'เขากลัวป่านี้มากไม่ใช่หรือ'), tell('บางคืนมีคนได้ยินเสียงเขาสัตว์เป่ามาจากข้างใน ไม่มีใครเป่าตอบ')]);
+      leave(g, ctx.S, 'lost', BG); ctx.toast('เบิร์กเดินเข้าป่าลึก และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('เบิร์กเดินเข้าป่าลึกและไม่กลับออกมา'); return 'done' } }
+  };
+  const PEOPLE = { ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
     if (!B() || !g?.village || g.village.story?.mode === 'active') return null;

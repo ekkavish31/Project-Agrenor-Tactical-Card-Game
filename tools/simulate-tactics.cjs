@@ -41,6 +41,16 @@ const ALONE_AT = [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: 0, v: 5 }], TRIAL_AT = [
 const PLANS = {
  knightNight: NIGHT, knightNightFew: NIGHT, knightNightKier: NIGHT, knightNightKierFew: NIGHT,
  /* v98.1799 · Sigrid (WHO=sigrid) */
+ renThree: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 1, v: 3 }, { u: -1, v: 3 }, { u: 0, v: 4 }] } },
+ renWrongMan: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: -4, v: -1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] }, 'ยืนขวาง แล้วพาออก': { go: [{ u: 1, v: -2, wait: 4 }, 'w1', 'w2', 'w3', { u: 4, v: 4 }, { u: 5, v: 4 }], allies: 'charge', at: [{ u: -4, v: -1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] } },
+ pineGrave: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: -1, v: 4 }] }, 'ทางกลางไปหาเบิร์ก': { go: [{ u: 0, v: -2 }, '*'], allies: 'charge', at: [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: -1, v: 4 }] }, 'อ้อมโคลนไปหาเบิร์ก': { go: [{ u: -3, v: 1 }, { u: -1, v: -3 }, '*'], allies: 'charge', at: [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: -1, v: 4 }] } },
+ emptyDen: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: -1, v: 5 }, { u: 1, v: 5 }, { u: 1, v: 4 }] } },
+ shadowPack: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 1, v: 3 }, { u: -1, v: 3 }, { u: 0, v: 4 }] } },
+ shadowPackLate: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: -1 }, { u: -1, v: 3 }, { u: 1, v: 3 }] }, 'ไปหาเรน': { go: [{ u: 0, v: 0 }, '*'], allies: 'charge', at: [{ u: 0, v: -1 }, { u: -1, v: 3 }, { u: 1, v: 3 }] } },
+ bergBait: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: 5 }, { u: -1, v: 3 }, { u: 1, v: 3 }] }, 'ปลุกซ้ายแล้วขวา': { go: [{ u: -3, v: -1 }, { u: 3, v: -1 }, { u: 0, v: 4 }], allies: 'charge', at: [{ u: 0, v: 5 }, { u: -1, v: 3 }, { u: 1, v: 3 }] }, 'ปลุกคนละข้าง แล้วไล่หมาป่า': { go: [{ u: 3, v: -1 }, { u: 0, v: 4 }], allies: 'charge', send: { 1: { u: -3, v: -1 } }, at: [{ u: 0, v: 5 }, { u: -1, v: 3 }, { u: 1, v: 3 }] }, 'ปลุกคนเดียวแล้วถอย': { go: [{ u: -3, v: -1 }, { u: 0, v: 4 }], allies: 'charge', at: [{ u: 0, v: 5 }, { u: -1, v: 3 }, { u: 1, v: 3 }] } },
+ stampede: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: 1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] }, 'ยืนข้างเบิร์ก': { go: [{ u: 1, v: 1, hold: 1 }], allies: 'charge', at: [{ u: 0, v: 1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] } },
+ 'stampede.123': { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: 1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] }, 'ยืนข้างเบิร์ก': { go: [{ u: 1, v: 1, hold: 1 }], allies: 'charge', at: [{ u: 0, v: 1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] } },
+ 'stampede.456': { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: 1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] }, 'ยืนข้างเบิร์ก': { go: [{ u: 1, v: 1, hold: 1 }], allies: 'charge', at: [{ u: 0, v: 1 }, { u: -1, v: 4 }, { u: 1, v: 4 }] } },
  sigridPass: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: -1 }, { u: 1, v: 4 }, { u: 0, v: 5 }] }, 'ไปยืนข้างซิกริดแล้วอยู่': { go: [{ u: 0, v: 0, hold: 1 }], allies: 'charge', at: [{ u: 0, v: -1 }, { u: 1, v: 4 }, { u: 0, v: 5 }] } },
  sigridWolves: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: 0, v: 5 }] }, 'ช่องกลางไปหาซิกริด': { go: [{ u: 0, v: -2 }, '*'], allies: 'charge', at: [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: 0, v: 5 }] }, 'ช่องขวาไปหาซิกริด': { go: [{ u: 4, v: 0 }, { u: 1, v: -3 }, '*'], allies: 'charge', at: [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: 0, v: 5 }] } },
  sigridSeventh: { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: [{ u: 1, v: 1 }, { u: 1, v: 3 }, { u: -1, v: 3 }] }, 'ยืนข้างไอนาร์': { go: [{ u: 0, v: 0, hold: 1 }], allies: 'charge', at: [{ u: 1, v: 1 }, { u: 1, v: 3 }, { u: -1, v: 3 }] } },
@@ -191,7 +201,7 @@ const PLANS = {
 if (process.env.PLANS) Object.assign(PLANS, JSON.parse(process.env.PLANS));
 /* monster numbers from js/monster-dex.js (generated from the game's own table) */
 require(J('monster-dex.js')); const MON = global.MONSTER_DEX;
-const ALLY = { kier: { hp: 48, atk: 13, move: 4, range: 1, el: 'fire' }, bram: { hp: 54, atk: 12, move: 4, range: 1, def: 2, el: 'earth' }, luna: { hp: 44, atk: 11, move: 3, range: 4, el: 'fusion' }, sigrid: { hp: 56, atk: 15, move: 5, range: 1, def: 2, el: 'ice' } }, STAR = process.env.WHO || 'kier';   /* WHO=sigrid: she takes Kier's place in the team */
+const ALLY = { kier: { hp: 48, atk: 13, move: 4, range: 1, el: 'fire' }, bram: { hp: 54, atk: 12, move: 4, range: 1, def: 2, el: 'earth' }, luna: { hp: 44, atk: 11, move: 3, range: 4, el: 'fusion' }, sigrid: { hp: 56, atk: 15, move: 5, range: 1, def: 2, el: 'ice' }, ren: { hp: 40, atk: 11, move: 4, range: 5, el: 'wind' }, berg: { hp: 50, atk: 13, move: 4, range: 4, el: 'earth' } }, STAR = process.env.WHO || 'kier';   /* WHO=sigrid: she takes Kier's place in the team */
 let seed = 1; const rng = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 };
 function save(lv) {
   const weapon = lv <= 3 ? { id: 1, kind: 'sword', recipe: 'sword', quality: 1 } : lv <= 6 ? { id: 1, kind: 'sword', recipe: 'fangBlade', quality: 2 } : { id: 1, kind: 'sword', recipe: 'frostBlade', quality: 3 }, pts = 2 * (lv - 1);
@@ -206,7 +216,7 @@ function start(lv, at) {
     monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, prop: !!e.prop, hold: e.hold || 0, stay: !!e.stay, post: e.post || null, role: e.role || null, ...(e.straps ? { straps: true, hp: e.straps, maxHp: e.straps } : {}) })) });
   for (const e of SC.enemies) if (e.fp > 1) { const u = st.units.find(x => x.sceneId === e.id); if (u) u.fp = e.fp }   /* a boss drawn ≥ 1.5× fills a block in the game too (js/town-battle.js BIG_SCALE) */
   for (const u of st.units) if (u.side === 'monster') { u.speed = Math.max(5, Math.min(10, 5 + (u.move || 3))); u.ct = u.ct ?? u.speed * 3 } else if (u.id !== 'hero') { u.speed = 8; u.ct = 40 }
-  let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), hurt: B.hurt, mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) });
+  let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), hurt: B.hurt, mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) }); st.rules.setup?.(st);
   return st }
 function fight(lv, plan) {
   const P0 = Array.isArray(plan) ? { go: plan } : plan, st = start(lv, P0.at), h = B.hero(st), goals = [...P0.go]; let stuck = 0, jam = 0;
