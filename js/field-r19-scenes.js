@@ -65,6 +65,7 @@
     watchCamp: { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 2 || Math.abs(v) < 1.6, far: 'pines', tent: 'sand', fires: [] },
     ...Object.fromEntries(['closedGate', 'edwinRun', 'edwinRunLate', 'mumRun', 'mumRunLate'].map(k => [k, { land: 'town', light: 'night', beyond: '#191b2a', paved: () => true, far: 'houses', lights: [] }])),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(n => ['doorLine' + n, { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 1.6 && v > -4 || v === 1, far: 'pines', tent: 'sand', fires: [] }])),
+    stoneDoor: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 1.6, far: 'cave', decor: [], lights: [[0, 3, 2, 'warm'], [4, 1, 1.4, 'warm'], [-4, -1, 1.4, 'warm'], [4, -4, 1.4, 'warm']] },
     guardYard: { calm: 1, land: 'town', light: 'day', path: () => true, far: 'houses' },
     goatStreet: { land: 'town', light: 'day', paved: () => true, far: 'houses' }
   };
@@ -84,7 +85,7 @@
   }
   /* a scene told apart only by its rules (SetPieces look) wears the clothes of the one it comes from */
   for (const [k, sc] of Object.entries(root.SetPieces?.SCENES || {})) if (sc.look && S[sc.look]) S[k] ||= S[sc.look];
-  const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && (id ? root.SetPieces?.get(id) : root.TacticFields?.fromQuery(q)), T = known ? S[id] : wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
+  const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && (id ? root.SetPieces?.get(id) : root.TacticFields?.fromQuery(q)), T = known ? S[id] : own?.look && S[own.look] || wild(q, own), map = known || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js */
   const O3 = root.Only3D; if (O3.test2d(q.get('look') === 'r19')) return;   /* test browsers that did not ask for 3D: a blank ground, quick to draw */
   /* v98.1736 · every place has something great round it (js/field-grand.js); goatStreet is the user's own map and stays as it is */
   if (id !== 'goatStreet') T.grand ||= T.light === 'mine' || T.far === 'cave' ? 'cave' : { houses: 'town', meadow: 'vale', forest: 'wood', swamp: 'wood', snow: 'ice', pines: 'crags' }[T.far] || { sand: 'coast', ash: 'ash', stone: 'canyon' }[T.land];

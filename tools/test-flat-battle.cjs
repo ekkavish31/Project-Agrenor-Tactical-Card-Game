@@ -353,4 +353,12 @@ test('v98.1676 · mixed jobs: every mix has its own card and trait that work', (
   st = mk({ trait: tr('kill', { st: 10 }) }, [{ u: 5, v: 4, hp: 1 }, { u: 9, v: 9, hp: 50 }]); st.deck.combat.hand[0] = { id: 'attack', uid: 'q' }; const r = B.playCombat(st, 0); assert.deepEqual(r.trait, ['แรง +10']);
   st = mk({ trait: tr('kill', { st: 10 }) }); st.deck.combat.hand[0] = { id: 'attack', uid: 'q' }; assert.equal(B.playCombat(st, 0).trait, undefined, 'nobody fell');
 });
+/* v98.1797 · the card "เรียกบรัม" and the full form of "ประตูไม่ปิด" */
+test('calling Bram', () => {
+  const T = (extra = {}) => [{ u: 6, v: 6, key: 'bram', name: 'บรัม', hp: 54, maxHp: 54, atk: 12, def: 0, ...extra }], F = [{ u: 8, v: 8, hp: 40, maxHp: 40, atk: 20 }], call = st => { B.hero(st).stamina = 100; st.deck.combat.hand[0] = { id: 'callBram', uid: 'q' }; return B.playCombat(st, 0) };
+  { const st = mkM({ allies: T(), monsters: F }), b = B.allies(st)[0], h = B.hero(st), r = call(st); assert.ok(r.ok !== false && r.ran?.path.length > 2); assert.ok(Math.max(Math.abs(b.u - h.u), Math.abs(b.v - h.v)) <= 1); assert.equal(b.guard, 8); assert.equal(h.guard, 8); assert.equal(h.stamina, 94) }
+  { const st = mkM({ allies: T({ learn: ['gate'] }), monsters: F }), b = B.allies(st)[0]; B.allySkill(st, b.id, 'gate'); call(st); assert.deepEqual([b.u, b.v, b.guard], [6, 6, 8]) }   // holds the door: stays
+  { const st = mkM({ allies: [], monsters: F }); call(st); assert.equal(B.hero(st).guard, 8) }
+  { const st = mkM({ allies: T({ learn: ['gate', 'gateFull'] }), monsters: F }), b = B.allies(st)[0]; assert.equal(B.skillsOf(b).filter(x => x.id === 'gate').length, 1); B.allySkill(st, b.id, 'gate'); assert.ok(b.shelter && b.shelterWall); const m = B.monster(st), R = B.reach(st, m, 99); assert.ok(R.size > 5 && ![...R.values()].some(c => B.dist(c, b) <= 1)); if (st.turn === 'hero') B.endTurn(st); for (let i = 0; i < 20 && st.turn !== 'hero'; i++) B.endTurn(st); assert.ok(b.shelter, 'second round') }
+});
 console.log('flat battle: ' + n + ' tests passed');
