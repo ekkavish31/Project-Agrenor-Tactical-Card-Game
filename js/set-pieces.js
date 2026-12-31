@@ -1584,7 +1584,46 @@
   const laid = {};
   function trapsLaid(id) { if (laid[id]) return laid[id]; const m = /^stampede\.([1-6]{1,3})$/.exec(id); return m ? laid[id] = { ...stampede, id, snares: [...new Set(m[1])].map(n => SETS[n - 1]), hints: [...stampede.hints, 'กับดักที่วางไว้จะหยุดสัตว์ตัวที่เหยียบหนึ่งตา คนของเราเดินผ่านช่องนั้นไม่ได้'] } : null }
 
-  const SCENES = { renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1802 · Luna (js/quests-luna.js · js/bond-dark.js). One rule for all three:
+     sc.marks {spots, by, keep, held, turns, teach, words}: cells of the old circuit. Whoever stands on one when a round begins has finished it (by = only that person can; she walks to them herself unless she is ordered to guard or follow).
+       all finished = win, wonBy 'open' · every foe down first = 'calm' (the rest is done in peace) · she falls = 'fell' · `turns` rounds over = 'shut'
+       keep = she kneels in the middle and does nothing · held = she is tied until one of us stands beside her · teach = after the first one she reads the strongest foe ("อ่านวงจร")
+     "lunaRuin" (part 1) · "lunaPage" (−7) · "lunaVault" / "lunaVaultHeld" (part 5)
+     =================================================================================================== */
+  const lunaRuin = { id: 'lunaRuin', name: 'ซากใต้เนิน · ห้องลายสี่ผนัง', R: 6, biome: 'hills', poi: 'mine', noFlee: true, look: 'pillarRoom',
+    obj: { type: 'escort', cells: [], text: 'กันหินเฝ้าซากไว้ จนลูน่าคัดลายครบ 4 จุด' },
+    map: ['nnnnnnnnnnnnn', 'nMMMMMMMMMMMn', 'nM.........Mn', 'nM..p...p..Mn', 'nM.........Mn', 'nM.........Mn', 'nM...p.p...Mn', 'nM.........Mn', 'nM..p...p..Mn', 'nM.........Mn', 'nM.........Mn', 'nMMM.....MMMn', 'nnnnnnnnnnnnn'],
+    hero: { u: 0, v: 3 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { luna: { u: 0, v: 4 } },
+    enemies: [{ id: 'g1', kind: 'golem', u: 0, v: -3, hp: .5, atkMul: .6, ct: 2, name: 'หินเฝ้าซาก' }, { id: 'g2', kind: 'golem', u: -4, v: -1, hp: .4, atkMul: .6, ct: 4, name: 'หินเฝ้าซาก' }, { id: 'g3', kind: 'golem', u: 4, v: -1, hp: .4, atkMul: .6, ct: 0, name: 'หินเฝ้าซาก' }],
+    marks: { by: 'luna', teach: 'circuit', spots: [{ u: -3, v: 2 }, { u: 3, v: 2 }, { u: -3, v: -1 }, { u: 3, v: -1 }], words: { unit: 'ลาย', did: 'คัดแล้ว', first: 'ลายนี้คือคำสั่งของพวกมัน … ข้าเห็นแล้วว่าตัวใหญ่จะเดินไปไหน!', next: ['อีกแผ่นเดียว … ไม่ใช่ สามแผ่น', 'อย่าชนข้อศอกข้านะ', 'แผ่นสุดท้าย!'], all: 'ครบแล้ว! หินหยุดเดินแล้ว ดูสิ!', fell: 'ลูน่าล้มทับสมุดของตัวเอง', goal: 'ลูน่าคัดลาย' } },
+    waves: { kind: 'golem', first: 3, everyRounds: 2, per: 1, cap: 3, count: 3, mouths: [{ u: 0, v: -4 }], as: { name: 'หินเฝ้าซาก', hpMul: .35, atkMul: .6 } }, waveHint: 'รูปสลักอีกตัวกะพริบตา', waveSay: 'หินอีกก้อนลุกแล้ว!', waveLog: 'หินเฝ้าซากก้าวออกจากผนัง',
+    intro: [{ who: null, text: 'ผนังสี่ด้านมีลายคนละแบบ พอลูน่าแตะปลายนิ้วลงบนลายแรก หินที่ดูเหมือนรูปสลักก็หันหน้ามาพร้อมกัน' }, { who: 'luna', text: 'ข้าต้องคัดให้ครบทั้งสี่ … กันพวกมันไว้หน่อยได้ไหม' }],
+    hints: ['ลูน่าเดินไปหาช่องสีเขียวเอง ยืนครบรอบแล้วจะคัดเสร็จหนึ่งลาย', 'คัดลายแรกได้ เธอจะเริ่มอ่านออกว่าหินตัวที่แรงที่สุดจะไปไหน'] };
+  const lunaPage = { id: 'lunaPage', name: 'ข้างค่าย · หน้าที่ไม่ควรมีใครอ่าน', R: 6, biome: 'forest', noFlee: true, night: true, look: 'pineWood',
+    obj: { type: 'escort', cells: [], text: 'ยืนปิดจุดวงจรให้ครบ 3 จุด ก่อนมันลามถึงค่าย' },
+    map: ['xxxxxxxxxxxxx', 'xxx.......xxx', 'xx.........xx', 'x...........x', 'x...#...#...x', 'x...........x', 'x...........x', 'x...........x', 'x..#.....#..x', 'x...........x', 'xx.........xx', 'xxx.......xxx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { luna: { u: 0, v: 0 } },
+    enemies: [{ id: 'm1', kind: 'murk', u: -3, v: -1, hp: .7, atkMul: .8, ct: 6, name: 'เงาจากหน้ากระดาษ' }, { id: 'm2', kind: 'murk', u: 3, v: -1, hp: .7, atkMul: .8, ct: 4, name: 'เงาจากหน้ากระดาษ' }, { id: 'm3', kind: 'murk', u: 0, v: -3, hp: .7, atkMul: .8, ct: 0, name: 'เงาจากหน้ากระดาษ' }],
+    marks: { keep: 'luna', turns: 8, spots: [{ u: -4, v: -1 }, { u: 4, v: -1 }, { u: 0, v: -4 }], words: { unit: 'จุดวงจร', did: 'ปิดแล้ว', next: ['ข้าหยุดอ่านไม่ได้ …', 'มันอ่านข้าอยู่', 'อย่ามองที่หน้ากระดาษ!'], all: '… เงียบแล้ว ข้าได้ยินเสียงเจ้าแล้ว', shut: 'แสงลามถึงผ้าใบของค่ายแล้ว', fell: 'ลูน่าล้มลงกลางวงจร', goal: 'ปิดจุดวงจร' } },
+    waves: { kind: 'murk', first: 3, everyRounds: 2, per: 1, cap: 4, count: 2, mouths: [{ u: 0, v: -5 }], as: { name: 'เงาจากหน้ากระดาษ', hpMul: .6, atkMul: .8 } }, waveHint: 'หน้ากระดาษพลิกเอง มีบางอย่างกำลังออกมา', waveSay: 'เงาอีกตัวลุกขึ้นจากเส้นหมึก!', waveLog: 'เงาออกมาจากหน้ากระดาษ',
+    intro: [{ who: null, text: 'เส้นแสงสีม่วงลากออกจากสมุดของลูน่าไปบนพื้นหญ้า เธอคุกเข่าอยู่กลางวง ปากขยับโดยไม่มีเสียง' }, { who: 'luna', text: '… อีกบรรทัดเดียว … อีกบรรทัดเดียว' }],
+    hints: ['ยืนบนช่องสีเขียวให้ถึงต้นรอบถัดไป จุดนั้นจะปิด เพื่อนช่วยยืนแทนได้', 'แยกกันไปคนละจุดจะเร็วกว่า ครบ 8 รอบวงจรจะถึงค่าย'] };
+  const lunaVault = { id: 'lunaVault', name: 'ห้องวงจรใต้เหมือง', R: 6, biome: 'hills', poi: 'mine', noFlee: true, look: 'lunaVault',
+    obj: { type: 'escort', cells: [], text: 'คุ้มกันลูน่าไปอ่านวงจรให้ครบ 4 จุด' },
+    map: ['nnnnnnnnnnnnn', 'nMMMMMMMMMMMn', 'nMM.......MMn', 'nM.........Mn', 'nM..p...p..Mn', 'nM.........Mn', 'nM...p.p...Mn', 'nM.........Mn', 'nM.........Mn', 'nMM..p.p..MMn', 'nMM.......MMn', 'nMMM.....MMMn', 'nnnnnnnnnnnnn'],
+    hero: { u: 0, v: 3 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { luna: { u: 0, v: 4 } },
+    enemies: [{ id: 's1', kind: 'soldier', u: -3, v: -1, ct: 6, name: 'ทหารเสบียงหลวง' }, { id: 's2', kind: 'soldier', u: 3, v: -1, ct: 4, name: 'ทหารเสบียงหลวง' }, { id: 'g1', kind: 'golem', u: 0, v: -2, hp: .6, atkMul: .7, ct: 0, name: 'หินเฝ้าวงจร' }],
+    marks: { by: 'luna', spots: [{ u: -3, v: 1 }, { u: 3, v: 1 }, { u: -3, v: -2 }, { u: 3, v: -2 }], words: { unit: 'วงจร', did: 'อ่านจบแล้ว', first: 'บรรทัดนี้บอกให้มันหายใจ … ข้าลบแล้ว', next: ['บรรทัดนี้บอกให้มันหิว', 'บรรทัดนี้ชื่อคน … ข้าจะจำไว้ให้', 'เหลือบรรทัดเดียว'], all: 'จบหน้าแล้ว … ไม่มีหน้าถัดไป', fell: 'ลูน่าล้มลง มือยังกดอยู่บนเส้นวงจร', goal: 'ลูน่าอ่านวงจร' } },
+    waves: { kind: 'soldier', first: 3, everyRounds: 2, per: 1, cap: 3, count: 3, mouths: [{ u: 0, v: -4 }], as: { name: 'ทหารเสบียงหลวง', hpMul: .6, atkMul: .8 } }, waveHint: 'มีเสียงรองเท้าบูตวิ่งลงบันได', waveSay: 'ทหารมาเพิ่ม!', waveLog: 'ทหารเสบียงหลวงลงมาจากบันไดด้านใน',
+    intro: [{ who: null, text: 'ใต้เหมืองชั้นที่ไม่มีในแผนที่ มีห้องหนึ่งที่ผนังทุกด้านเต็มไปด้วยลายเดียวกับในสมุดของลูน่า และมันกำลังสว่างขึ้นช้า ๆ' }, { who: 'luna', text: 'ข้าอ่านจากข้างในได้ … ขอแค่อย่าให้ใครมาพลิกหน้าก่อนข้าอ่านจบ' }],
+    hints: ['ลูน่าเดินไปหาช่องสีเขียวเอง ยืนครบรอบแล้วจะอ่านจบหนึ่งจุด', 'จะมีทหารลงมาเพิ่มอีกสามครั้ง อย่าให้ใครถึงตัวเธอ'] };
+  const lunaVaultHeld = { ...lunaVault, id: 'lunaVaultHeld', at: { luna: { u: 0, v: -4 } }, obj: { ...lunaVault.obj, text: 'ไปยืนข้างลูน่าเพื่อแก้มัด แล้วคุ้มกันเธออ่านวงจรให้ครบ 4 จุด' },
+    marks: { ...lunaVault.marks, held: true, words: { ...lunaVault.marks.words, loose: 'เจ้ามาจริงด้วย … ขอสมุดข้าคืนก่อน แล้วค่อยกอด', tied: 'ไปแก้มัดลูน่า' } }, waves: { ...lunaVault.waves, mouths: [{ u: 0, v: -3 }] },
+    intro: [{ who: null, text: 'ลูน่านั่งอยู่หลังโต๊ะในสุดของห้อง ข้อมือข้างหนึ่งล่ามไว้กับขาโต๊ะ รอบตัวมีกระดาษที่เธอถูกสั่งให้คัด ทุกแผ่นมีเส้นเบี้ยวอยู่เส้นหนึ่ง' }, { who: 'luna', text: 'ข้าคัดผิดให้พวกเขาทุกแผ่นเลย! … แต่พวกเขาเริ่มจับได้แล้ว' }],
+    hints: ['ไปยืนติดลูน่าก่อน เธอถึงจะลุกได้', 'หลังแก้มัด เธอจะเดินไปหาช่องสีเขียวเอง ยืนครบรอบแล้วจะอ่านจบหนึ่งจุด'] };
+
+  const SCENES = { lunaRuin, lunaPage, lunaVault, lunaVaultHeld, renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1820,6 +1859,22 @@
       if (r > sc.beside.turns) { besideSet(st, 'shut'); steps.push({ type: 'say', unit: he, text: BW.late, big: true }); return }
       if (r > 1) steps.push({ type: 'say', unit: he, text: BW.call[(r - 2) % BW.call.length] + (need ? ' · ยืนข้างแล้ว ' + (N.held || 0) + '/' + need : '') + ' · เหลืออีก ' + besideLeft(st) + ' รอบ' });
     }
+    /* v98.1802 · cells of the old circuit that somebody has to finish (sc.marks) */
+    const marksOf = st => st.marks = st.marks || { done: [], held: !!sc.marks.held }, marksLeft = st => sc.marks.spots.filter((c, i) => !marksOf(st).done.includes(i)), marker = st => keyed(st, sc.marks.by || sc.marks.keep);
+    const markCells = st => { if (st.obj) st.obj = { ...st.obj, cells: marksOf(st).held && marker(st) ? [...Array(9)].map((_, i) => ({ u: marker(st).u + i % 3 - 1, v: marker(st).v + (i / 3 | 0) - 1 })).filter(c => beside(c, marker(st)) && walk(sc, c.u, c.v)) : marksLeft(st).map(c => ({ u: c.u, v: c.v })) } };
+    function loosen(st) { const N = marksOf(st), she = marker(st); if (!N.held || !she || !st.units.some(x => x !== she && x.side === 'hero' && api.alive(x) && beside(x, she))) return false; N.held = false; if (she.tied) { she.control = true; she.tied = 0 } markCells(st); st.log.push(she.name + ' หลุดจากเชือกแล้ว'); return true }
+    function marksTurn(st, r, steps) {
+      const S = sc.marks, N = marksOf(st), W = S.words, she = marker(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero'), end = (v, text) => { st.outcome = 'win'; st.wonBy = v; steps.push({ type: 'say', unit: she && api.alive(she) ? she : hu, text, big: true }) };
+      if (!she || !api.alive(she)) { if (S.keep) return end('shut', W.fell); if (!N.fell) { N.fell = 1; st.obj = { ...st.obj, cells: [] }; steps.push({ type: 'say', unit: hu, text: W.fell + ' · ล้มศัตรูที่เหลือ', big: true }) } return }
+      if (loosen(st) || N.free) { N.free = 0; steps.push({ type: 'say', unit: she, text: W.loose, big: true }); return }
+      if (N.held || r < 2) { markCells(st); return }
+      let got = 0; S.spots.forEach((c, i) => { if (N.done.includes(i)) return; const x = st.units.find(x => x.side === 'hero' && api.alive(x) && x.u === c.u && x.v === c.v && (!S.by || x === she)); if (!x) return; N.done.push(i); got++; st.log.push(x.name + ': ' + W.unit + ' ' + W.did + ' ' + N.done.length + '/' + S.spots.length) });
+      markCells(st); if (N.done.length === S.spots.length) return end('open', W.all);
+      if (S.turns && r > S.turns) return end('shut', W.shut);
+      if (got && N.done.length === got && S.teach && !(she.learn || []).some(x => x.startsWith(S.teach))) she.learn = [...(she.learn || []), S.teach];
+      const left = S.turns ? ' · เหลืออีก ' + (S.turns - r + 1) + ' รอบ' : '';
+      if (got) steps.push({ type: 'say', unit: she, text: (N.done.length === got && W.first || W.next[(N.done.length - 1) % W.next.length]) + ' · ' + W.unit + W.did + ' ' + N.done.length + '/' + S.spots.length + left, big: true }); else if (left) steps.push({ type: 'say', unit: she, text: W.next[r % W.next.length] + left });
+    }
     /* v98.1799 · a hurt man who stays where he is (sc.keep) */
     const keepOf = st => st.keep = st.keep || { hp: sc.keep.hp }, guarded = st => st.units.some(x => x.side === 'hero' && api.alive(x) && (x.key === sc.keep.by || x.id === 'hero') && beside(x, sc.keep.at));
     function keepTurn(st, r, steps) {
@@ -1881,17 +1936,19 @@
       /* the tide: which cells are under water now · fire does not burn in it (js/flat-battle.js kind · combatBlock · skillBlock · itemBlock) */
       wet: (st, u, v) => wetAt(st, u, v),
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
-      busy: (st, u) => !!(sc.aim && u?.key === sc.aim.who && !u.control || sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
+      busy: (st, u) => !!(sc.marks && u?.key && (u.key === sc.marks.keep || u.key === sc.marks.by && marksOf(st).held) || sc.aim && u?.key === sc.aim.who && !u.control || sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
       /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
-      setup(st) { for (const c of sc.snares || []) (st.tiles ||= {})[c.u + ',' + c.v] = { k: 'snare', t: 99, dmg: 10, pass: 0 } },
-      seek: (st, u) => sc.aim && u?.key === sc.aim.who && u.side === 'hero' ? [{ u: u.u, v: u.v }] : sc.keep ? keepSeek(st, u) : sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.beside && u?.key === sc.beside.who && u.side === 'hero' && !besideOf(st).done ? [{ u: u.u, v: u.v }] : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
+      setup(st) { if (sc.marks) { const she = marker(st); if (she?.control && (sc.marks.keep || sc.marks.held)) { she.control = false; if (sc.marks.held) she.tied = 1 } markCells(st) } for (const c of sc.snares || []) (st.tiles ||= {})[c.u + ',' + c.v] = { k: 'snare', t: 99, dmg: 10, pass: 0 } },
+      seek: (st, u) => sc.marks ? sc.marks.by && u?.key === sc.marks.by && u.side === 'hero' && !marksOf(st).held && !['guard', 'follow'].includes(u.order) && marksLeft(st).length ? marksLeft(st) : null : sc.aim && u?.key === sc.aim.who && u.side === 'hero' ? [{ u: u.u, v: u.v }] : sc.keep ? keepSeek(st, u) : sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.beside && u?.key === sc.beside.who && u.side === 'hero' && !besideOf(st).done ? [{ u: u.u, v: u.v }] : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
       /* nobody walks through the person who is led out (js/flat-battle.js kind) */
       taken: (st, u, v) => sc.keep ? sc.keep.at.u === u && sc.keep.at.v === v : sc.rescue ? outside(st).some(p => p.u === u && p.v === v) : !!sc.escort && escortOf(st).u === u && escortOf(st).v === v,
-      escortAt: st => sc.escort ? escortOf(st) : null,
+      autoFights: !!sc.marks?.by,
+      escortAt: st => sc.marks ? !sc.marks.by || marksOf(st).held ? st.units.find(u => u.id === 'hero') : null : sc.escort ? escortOf(st) : null,
       keepAt: st => sc.keep ? { ...sc.keep.at, hp: keepOf(st).hp } : null,
       rescueLeft: st => sc.rescue ? rescueLeft(st) : 0,
       /* the state of the scene's own goal in one line (js/town-battle.js goal box) */
       goalLine(st) {
+        if (sc.marks) { const N = marksOf(st), S = sc.marks; return N.fell ? S.words.fell + ' · ล้มศัตรูที่เหลือ' : N.held ? S.words.tied : S.words.goal + ' ' + N.done.length + '/' + S.spots.length + (S.turns ? ' · เหลืออีก ' + Math.max(0, S.turns - (st.round || 1) + 1) + ' รอบ' : '') }
         if (sc.beside) { const d = besideOf(st).done; return (d ? (d === 'open' ? BW.done : BW.miss) + ' · ล้มศัตรูที่เหลือ' : BW.goal + (sc.beside.hold ? ' ' + (besideOf(st).held || 0) + '/' + sc.beside.hold + ' รอบ · เหลืออีก ' : 'ในอีก ') + besideLeft(st) + ' รอบ') }
         if (sc.first) return st.firstBy ? (st.firstBy === 'kept' ? sc.first.other : sc.first.mine) + ' · ล้มศัตรูที่เหลือ' : sc.first.goal;
         if (sc.aim) { const N = aimOf(st); return 'ขวางแนวยิงของเรน ' + Math.min(N.stood, sc.aim.need) + '/' + sc.aim.need + ' รอบ · ' + sc.escort.name + ' HP ' + N.hp + '/' + sc.aim.hp + (N.stood >= sc.aim.need ? ' · เรนลดธนูแล้ว พาเขาไปช่องสีเขียว' : '') }
@@ -1900,7 +1957,7 @@
         return '' },
       rescueAt: st => sc.rescue ? rescueOf(st).people : null,
       /* stepping on the thing that takes you away answers at once (js/flat-battle.js move) */
-      onStep(st, u) { if (sc.beside && !sc.beside.hold && u?.id === 'hero' && !st.outcome && !besideOf(st).done) { const he = keyed(st, sc.beside.who); if (he && api.alive(he) && beside(u, he)) besideSet(st, 'open') } if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
+      onStep(st, u) { if (sc.marks?.held && u?.side === 'hero' && !st.outcome && loosen(st)) marksOf(st).free = 1; if (sc.beside && !sc.beside.hold && u?.id === 'hero' && !st.outcome && !besideOf(st).done) { const he = keyed(st, sc.beside.who); if (he && api.alive(he) && beside(u, he)) besideSet(st, 'open') } if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
       fireBlock(st, rule, from, to) { if (to && sc.sway && this.busy(st, from)) return 'กำลังพูดกับ' + sc.sway.name + 'อยู่ รอบนี้โจมตีไม่ได้'; if (to && sc.chain && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
         if (stony(tgt)) { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
@@ -1912,6 +1969,7 @@
       shielded(st, tgt) { return stony(tgt) ? !wetAt(st, tgt.u, tgt.v) : !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
       pending(st) {
+        if (sc.marks) { if (sc.marks.turns) return true; const she = marker(st); st.wonBy = she && api.alive(she) ? 'calm' : 'fell' }
         if (sc.first) st.wonBy = st.firstBy || 'kept';
         if (sc.beside) { const he = keyed(st, sc.beside.who); if (!besideOf(st).done && !(he && api.alive(he))) besideOf(st).done = st.wonBy = 'shut'; return !besideOf(st).done }
         if (sc.trial) { const he = keyed(st, sc.trial.who), cap = st.units.find(x => x.sceneId === sc.trial.boss); const far = x => Math.max(Math.abs(x.u - cap.u), Math.abs(x.v - cap.v)), hu = st.units.find(x => x.id === 'hero'); st.wonBy = he && api.alive(he) && cap && (far(he) <= 1 || far(he) <= 2 && far(hu) > 1) ? 'led' : 'mine' }
@@ -1952,6 +2010,7 @@
         if (sc.escort) { escortTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.rescue) { rescueTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.beside) { besideTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.marks) { marksTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.keep) keepTurn(st, r, steps);
         if (sc.locked) { lockedTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.passing && r >= sc.passing.from) { const S = sc.passing, N = st.passing = st.passing || { n: 0 }; N.n++; st.log.push('เด็กถึงรั้ว ' + N.n + '/' + S.n);
@@ -1989,12 +2048,13 @@
     if (sc.touch) for (const p of [sc.touch.work, sc.touch.leave]) if (!vis.has(key(p.u, p.v))) err.push('thing to touch unreachable ' + p.u + ',' + p.v);
     if (sc.chain) for (const p of [...sc.chain.winches, ...(sc.chain.pin ? [sc.chain.pin] : []), ...sc.chain.mouths]) if (!vis.has(key(p.u, p.v))) err.push('chain spot unreachable ' + p.u + ',' + p.v);
     for (const c of sc.snares || []) if (!vis.has(key(c.u, c.v))) err.push('trap in a wall ' + c.u + ',' + c.v);
+    if (sc.marks) { for (const c of sc.marks.spots) if (!vis.has(key(c.u, c.v))) err.push('circuit spot in a wall ' + c.u + ',' + c.v); if (!sc.at?.[sc.marks.by || sc.marks.keep]) err.push('nobody for the circuit') }
     if (sc.aim && !sc.at?.[sc.aim.who]) err.push('nobody aims');
     if (sc.keep && !vis.has(key(sc.keep.at.u, sc.keep.at.v))) err.push('the kept man stands in a wall');
     if (sc.beside && !(sc.at?.[sc.beside.who] && vis.has(key(sc.at[sc.beside.who].u, sc.at[sc.beside.who].v)))) err.push('nobody to stand beside');
     if (sc.wind) for (const f of sc.wind.fires) { if (!vis.has(key(f.u, f.v))) err.push('fire spot unreachable ' + f.u + ',' + f.v); if (walk(sc, f.at.u, f.at.v) || Math.abs(f.at.u - f.u) + Math.abs(f.at.v - f.v) !== 1) err.push('brazier ' + f.id + ' must be a wall cell beside its spot') }
     const boss = sc.enemies.find(e => e.boss);
-    if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'escort') { for (const at of sc.rescue ? sc.rescue.people.map(p => p.at) : [sc.escort?.at]) if (!at || !vis.has(key(at.u, at.v))) err.push('escort needs a person on open ground'); for (const c of sc.obj.cells || []) if (!vis.has(key(c.u, c.v))) err.push('exit unreachable ' + c.u + ',' + c.v) } else if (sc.obj.type === 'survive') { if (!(sc.obj.turns > 0)) err.push('survive needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
+    if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'escort') { for (const at of sc.marks ? [] : sc.rescue ? sc.rescue.people.map(p => p.at) : [sc.escort?.at]) if (!at || !vis.has(key(at.u, at.v))) err.push('escort needs a person on open ground'); for (const c of sc.obj.cells || []) if (!vis.has(key(c.u, c.v))) err.push('exit unreachable ' + c.u + ',' + c.v) } else if (sc.obj.type === 'survive') { if (!(sc.obj.turns > 0)) err.push('survive needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
     return err;
   }
   /* ---------- v98.596 · แก้แผนที่ฉากตายตัวด้วย Editor (✏ ฉากตายตัว ในแท็บ ⚔ สนามต่อสู้) ----------

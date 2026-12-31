@@ -1,4 +1,4 @@
-/* v98.1796 · BOND DARK — what happens to a companion who was pushed too far (js/bond.js due). Ren and Berg: v98.1801. Bram's table approved 31 Dec 2026 (https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC)
+/* v98.1796 · BOND DARK — what happens to a companion who was pushed too far (js/bond.js due). Ren and Berg: v98.1801. Luna: v98.1802. Bram's table approved 31 Dec 2026 (https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC)
      break  −7 "คืนที่ประตูปิด": the fight closedGate (js/set-pieces.js sc.rescue) decides. All three in and the lead beside him = he opens it himself, back to −3 (once in a game).
             Otherwise he lays the shield down: let him go (he leaves the guard whistle) or ask him to stay (−8). His dark move used in this fight = forced = −8.
      shut   −9: he shut the gate of Chorasa on his own. Its people do not talk about work for three days. If he was never made up with: open it yourself (lakenhold) → −3.
@@ -224,7 +224,46 @@
       await ctx.scene('หินก้อนที่สาม', [tell('รอยเท้าของเบิร์กเดินผ่านหินก้อนที่สามเข้าไปในป่าลึก ก้าวยาวเท่ากันทุกก้าว ไม่มีรอยหยุด'), tell('ไม่มีรอยเดินกลับ บนหินมีธนูของเขาวางไว้ เช็ดสะอาดแล้ว'), say('sib', 'เขากลัวป่านี้มากไม่ใช่หรือ'), tell('บางคืนมีคนได้ยินเสียงเขาสัตว์เป่ามาจากข้างใน ไม่มีใครเป่าตอบ')]);
       leave(g, ctx.S, 'lost', BG); ctx.toast('เบิร์กเดินเข้าป่าลึก และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('เบิร์กเดินเข้าป่าลึกและไม่กลับออกมา'); return 'done' } }
   };
-  const PEOPLE = { ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
+  /* ---------- v98.1802 · LUNA (approved table 31 Dec 2026): −7 the page nobody should read · −9 a page is sold · −10 she works for Corvin in the mine ---------- */
+  const LN = 'luna', LT = 'หน้าที่เปิดเอง';
+  async function lunaStay(g, ctx, forced) {
+    await ctx.scene(LT, forced ? [tell('เงาหายไปหมดแล้ว แต่สมุดยังเปิดอยู่ที่หน้าเดิม คุณเป็นคนบอกให้เธออ่าน และเธอก็อ่าน'), say(LN, 'เห็นไหม … มันช่วยเรา มันแค่ขอนิดเดียวเอง')] : [say(LN, 'ข้าอยู่ก็ได้ แต่อย่าขอให้ข้าปิดหน้านั้นอีกนะ')]);
+    B().put(LN, -8); rec(g, LN).uses = 0; ctx.toast('ลูน่ายังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่าหน้าต้องห้ามแรงเต็มที่ แต่เธออาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function lunaPart(g, ctx) {
+    await ctx.scene(LT, [tell('ลูน่าเอาเชือกมัดสมุดไว้สามรอบ แล้วมัดอีกรอบ มือเธอยังแก้เชือกอยู่โดยที่เธอไม่รู้ตัว'), say(LN, 'ข้ายังได้ยินมันพลิกหน้าอยู่เลย … ที่หอสมุดมีตู้เหล็ก มีคนที่รู้วิธีปิดมัน')]);
+    let v = null; while (!v) v = await ctx.choose(LT, 'ลูน่ากอดสมุดที่มัดไว้แน่น เธอมองถนนไปเมืองหลวง แล้วหันมามองคุณ', [
+      { label: 'กลับไปที่หอสมุดเถอะ ลูน่า', value: 'go', desc: 'เธอจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ต่อก่อน ข้ายังต้องใช้หน้านั้น', value: 'stay', desc: 'เธอจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: LN, must: true });
+    if (v === 'stay') return lunaStay(g, ctx, false);
+    await ctx.scene(LT, [tell('เธอดึงกระดาษแผ่นหนึ่งออกมาให้คุณ ขอบเหลืองและมีรอยถ้วยชา'), say(LN, 'แผ่นแรกที่ข้าเคยคัด ผิดตั้งสองเส้น … ลากนิ้วตามแล้วข้าจะรู้ว่าเจ้าเรียก ได้ครั้งเดียวนะ หมึกมันเก่า'), tell('เธอเดินไปตามถนนใหญ่โดยไม่ได้อ่านอะไรระหว่างเดินเลย เป็นครั้งแรก')]);
+    leave(g, ctx.S, 'left', LN); B().put(LN, 0); ctx.goods('tracedSheet', 1); ctx.toast('ลูน่าออกจากทีมไปด้วยดี · ได้กระดาษคัดลายแผ่นแรก ใช้ในศึกเพื่อเรียกเธอมาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('ลูน่าออกจากทีมไปด้วยดี ทิ้งกระดาษคัดลายแผ่นแรกไว้ให้'); return 'done';
+  }
+  const LUNA = {
+    break: { id: 'lunaBreak', quest: LT, goal: LT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, LN); if (b.made) return lunaPart(g, ctx);
+      await ctx.scene(LT, [tell('กลางดึกมีแสงสีม่วงลอดออกมาจากหลังพุ่มไม้ ห่างจากค่ายไม่ถึงร้อยก้าว ที่นอนของลูน่าว่าง'), say('sib', 'เธอบอกว่าจะไปอ่านแค่หน้าเดียว … ตั้งแต่หัวค่ำแล้วนะ'), tell('ลูน่าคุกเข่าอยู่กลางวงแสง เส้นหมึกกำลังไหลออกจากสมุดไปทางค่าย')]);
+      for (;;) {
+        const r = await ctx.battle('murk', .5, { n: 3, obj: '', scene: 'lunaPage', practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(LN)) return lunaStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(LT, [tell('จุดสุดท้ายดับลงใต้เท้าของทุกคน สมุดปิดเองดังปั้ง ลูน่ากะพริบตาเหมือนเพิ่งตื่น'), say(LN, 'ข้าอ่านไปกี่หน้า'), say('hero', 'หน้าเดียว ทั้งคืน'), say(LN, '… ข้านึกว่าข้าอ่านมัน'), tell('เธอยื่นสมุดให้คุณถือ แล้วนอนหลับไปข้างกองไฟทั้งที่รองเท้ายังไม่ได้ถอด')]);
+            b.made = 1; b.uses = 0; B().put(LN, -3); ctx.toast('ปรับความเข้าใจกับลูน่าแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(LT, [tell('แสงลามถึงค่ายแล้วก็ดับไปเอง ผ้าใบขาดเป็นลายเดียวกับในสมุด ไม่มีใครเจ็บหนัก แต่ไม่มีใครกล้ากลับเข้าไปนอนข้างใน')]); return lunaPart(g, ctx);
+        }
+        await ctx.scene(LT, [tell('เงาผลักทุกคนถอยออกมาจากวงแสง ลูน่ายังคุกเข่าอยู่ที่เดิม ปากยังขยับไม่หยุด')]);
+        let v = null; while (!v) v = await ctx.choose(LT, 'แสงสีม่วงยังไหลเข้าหาค่ายช้า ๆ ลูน่ายังไม่ได้ยินใคร', [{ label: 'กลับเข้าไปในวงแสง', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: 'sib', must: true });
+      } } },
+    shut: { id: 'lunaSold', quest: 'หน้าที่หายไปหนึ่งหน้า', goal: 'ลูน่าขายสำเนาไปหนึ่งหน้า', location: 'camp', async play(g, ctx) {
+      const b = rec(g, LN); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('หน้าที่หายไปหนึ่งหน้า', [tell('ลูน่ากลับมาจากชอราซาพร้อมหมึกขวดใหม่สิบขวด หมึกแบบที่เธอไม่เคยซื้อไหว'), say('sib', 'เจ้าเอาเงินมาจากไหน'), say(LN, 'ข้าขายสำเนาไปหนึ่งหน้า คนของนายพลคอร์วินจ่ายไม่ต่อเลยสักคำ แค่หน้าเดียวเอง'), tell('คืนนั้นหินรูปสลักหน้าตลาดชอราซาเดินได้เอง มันพังแผงไปสามแผง ถ้าคุณสั่งให้เธอเปิดหน้าต้องห้ามอีกสามศึก เธอจะไม่อยู่กับทีมแล้ว')]);
+      ctx.toast('คนชอราซาจะไม่คุยเรื่องงานกับเรา 3 วัน'); return 'done' } },
+    lost: { id: 'lunaLost', quest: 'ลูน่าจากไป', goal: 'ลูน่าจากไป', location: 'camp', async play(g, ctx) {
+      await ctx.scene('โต๊ะที่มีตะเกียงดี', [tell('ที่นอนของลูน่าว่าง หมึกทุกขวดหายไป เหลือกระดาษแผ่นหนึ่งที่เขียนเร็วจนอ่านแทบไม่ออก'), tell('"เขามีหน้าที่เหลือทั้งหมดอยู่ใต้เหมือง มีโต๊ะ มีตะเกียงดี ๆ ด้วย ข้าต้องรู้ว่ามันจบยังไง"'), say('sib', 'เธอไม่ได้ถูกจับไปใช่ไหม'), tell('รอยเท้าบนถนนไปดีปแคร์นมีคู่เดียว ก้าวยาวและสม่ำเสมอ เหมือนคนที่รีบไปอ่านหนังสือต่อ')]);
+      leave(g, ctx.S, 'lost', LN); ctx.toast('ลูน่าไปทำงานให้คอร์วินใต้เหมือง และจะไม่กลับมาอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('ลูน่าไปทำงานให้คอร์วินใต้เหมือง'); return 'done' } }
+  };
+  const PEOPLE = { luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
     if (!B() || !g?.village || g.village.story?.mode === 'active') return null;
