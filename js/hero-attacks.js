@@ -27,11 +27,11 @@
     SETS[char] = Object.fromEntries(names.map(name => [name, { srcs: sequence(base, name) }]));
   }
   // Companion expansions share the master's timing, with their own picture and grip keys.
-  for (const name of ['thrust', 'slash2']) {
-    const set = SETS.kier[name], r = REELS[name];
+  for (const who of ['kier', 'mil']) for (const name of ['thrust', 'slash2']) {
+    const set = SETS[who][name] ||= {}, r = REELS[name];
     set.reelKey = name + '-r';
     set.srcs = Array.from({ length: r.wind + r.strike + r.follow.length }, (_, i) =>
-      `assets/tactics/companion-attacks/kier/${set.reelKey}${i + 1}.webp`);
+      `assets/tactics/companion-attacks/${who}/${set.reelKey}${i + 1}.webp`);
   }
   const heroine = 'assets/characters/hero-female/attack/';
   for (const name of available.female) {
@@ -113,7 +113,7 @@
     const match = /^(slash2|slash|thrust2|thrust|read):(\d+)$/.exec(pose);
     const name = match ? match[1] : pose, index = match ? Number(match[2]) - 1 : 0;
     const set = SETS[owner(char)]?.[name];
-    if (set?.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return { src: set.backSrcs[index], flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(set.backSrcs[index]) : null, anchorKey: set.backKey ? (set.backSrcs.length === 1 ? set.backKey : set.backKey + ':' + (index + 1)) : null };
+    if (set?.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return !set.backSrcs[index] ? null : { src: set.backSrcs[index], flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(set.backSrcs[index]) : null, anchorKey: set.backKey ? (set.backSrcs.length === 1 ? set.backKey : set.backKey + ':' + (index + 1)) : null };
     const src = set?.srcs[index];
     if (set?.reelKey && (dir === 'NE' || dir === 'NW')) return null;
     return src ? { src, flip: dir === 'SE' || dir === 'NE', ...(set.reelKey && { anchorKey: set.reelKey + ':' + (index + 1) }) } : null;

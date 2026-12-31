@@ -141,6 +141,40 @@
     }
    ],
    "sha1": "53658aad5cb88ce3232a60abd86d5f0a9307a0e1"
+  },
+  {
+   "id": "mil/thrust/sw",
+   "character": "mil",
+   "label": "มิล · แทงมือเดียว SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "expansion",
+   "master": "male/thrust/sw",
+   "status": "done",
+   "version": "v98.1791",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/companion-attacks/mil/thrust-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "5dc07e65383ee8df4eb8fa37e6fdf2fdfb9eeab8"
+  },
+  {
+   "id": "mil/slash2/sw",
+   "character": "mil",
+   "label": "มิล · ฟันสองมือ SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "expansion",
+   "master": "male/slash2/sw",
+   "status": "done",
+   "version": "v98.1791",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/companion-attacks/mil/slash2-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "2ac2a2a933dc872b3ca50d3c92c5efc8c420f1a4"
   }
  ],
  "notYet": [
