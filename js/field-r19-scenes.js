@@ -67,6 +67,7 @@
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(n => ['doorLine' + n, { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 1.6 && v > -4 || v === 1, far: 'pines', tent: 'sand', fires: [] }])),
     stoneDoor: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 1.6, far: 'cave', decor: [], lights: [[0, 3, 2, 'warm'], [4, 1, 1.4, 'warm'], [-4, -1, 1.4, 'warm'], [4, -4, 1.4, 'warm']] },
     pineGrave: { land: 'forest', light: 'day', path: (u, v) => Math.abs(u) < 1.6 && v > -5, far: 'pines', decor: [['decor-trail-cairn', 0, -4, 0, 1.1]] },   /* v98.1801 · the father's grave under the pine */
+    lunaVault: { land: 'mine', light: 'mine', pillar: 'shrine', cliff: 'ashlar', paved: () => true, path: () => false, far: 'cave', crystals: '#8d5bd0', decor: [], lights: [[-3, 1, 1.7, 'violet'], [3, 1, 1.7, 'violet'], [-3, -2, 1.6, 'violet'], [3, -2, 1.6, 'violet'], [0, 4, 2, 'warm'], [0, 0, 1.6, 'moon']] },   /* v98.1802 · the circuit room under the mine */
     pineWood: { land: 'forest', light: 'day', path: (u, v) => Math.abs(u) < 1.6 && v > -5, far: 'pines' },   /* v98.1801 · Ren's and Berg's fights in the wood */
     sigridPass: { land: 'snow', light: 'day', path: (u, v) => Math.abs(u) < 1.6 && v > -4, far: 'pines' },   /* v98.1799 · Sigrid's fights in the snow */
     northGate: { land: 'snow', light: 'night', beyond: '#191b2a', paved: (u, v) => v > 0 && Math.abs(u) < 2, far: 'pines', lights: [[-2, 3, 1.8, 'warm'], [2, 3, 1.8, 'warm']] },

@@ -58,6 +58,9 @@
   try { on = root.localStorage?.getItem(SAVE) === '1' } catch (e) { }
   const sigOf = st => st.turn + '|' + (st.cur?.id || '') + '|' + st.units.map(u => [u.id, u.u, u.v, u.hp, u.move, u.range, u.stun | 0, u.slowed | 0, u.bossT | 0, u.woke ? 1 : 0, u.enraged ? 1 : 0, u.sts?.bind | 0, u.sts?.sleep | 0].join()).join(';') + '|' + Object.entries(st.tiles || {}).map(([k, T]) => k + T.k).join() + '|' + (st.tide?.high ? 1 : 0);
   function read(FB, st) { const sig = sigOf(st); if (memo.sig !== sig || memo.st !== st) memo = { sig, st, threat: threat(FB, st), boss: st.units.map(u => boss(FB, st, u)).filter(Boolean) }; return memo }
+  /* v98.1802 · what Luna reads (FB.foeRead): the strongest foe's next turn, marked on the ground and written over it */
+  let seen = { sig: '' }, tell = null; function foresee(FB, st) { const sig = sigOf(st) + st.units.map(u => u.guard | 0).join(); if (seen.sig !== sig || seen.st !== st) { let R = null; try { R = FB.foeRead?.(st) || null } catch (e) { console.warn('foeRead', e) } seen = { sig, st, R } } return seen.R }
+  function tellText(R) { const w = R.target ? R.target.name + ' −' + R.damage : ''; return R.idle ? 'จะอยู่นิ่ง' : R.great ? 'จะใช้ ' + R.great + (w ? ' ใส่ ' + w : '') : R.target ? (R.to ? 'จะเดินมาตี ' : 'จะตี ') + w : R.charge ? 'จะรวบรวมพลัง' : 'จะเดินเข้ามา' }
 
   /* kinds of cell: 0 an enemy can come here · 1 the great skill lands here · 2 this card strikes here · 3 this card helps here · 4 who could strike the cell under the pointer */
   const GL = (() => {
@@ -112,10 +115,13 @@ void main(){float d=1.;if(ed.x>.5)d=min(d,c.x);if(ed.y>.5)d=min(d,c.y);if(ed.z>.
       R = R || read(FB, st); const k = key(over.u, over.v), who = R.threat.get(k) || [], big = R.boss.filter(b => b.cells.has(k)); if (FB.kind(st, over.u, over.v) !== 'blocked') B = { ...over, n: who.length, big };
       if (who.length) { const at = new Set(); for (const m of who) for (let i = 0; i < (m.fp || 1); i++) for (let j = 0; j < (m.fp || 1); j++) at.add(key(m.u + i, m.v + j)); layers.push([4, at]) }
     }
+    tell = calm && (st.turn === 'hero' || st.turn === 'ally') ? foresee(FB, st) : null;
+    if (tell && !tell.idle) { const at = new Set(); if (tell.to) at.add(key(tell.to.u, tell.to.v)); if (tell.target) at.add(key(tell.target.u, tell.target.v)); if (at.size) layers.push([4, at]) }
     if (layers.length) GL.draw(g, layers, X.poly, X.OV, X.t);
   }
   /* the count over the pointed cell: words, so they lie over the people · project(u, v) → px */
   function label(g, project, UNIT) {
+    if (tell && tell.foe.hp > 0) { const p = project(tell.foe.vu ?? tell.foe.u + .5, tell.foe.vv ?? tell.foe.v + .5), k = p.s || 1, s = tellText(tell), y = p.y - UNIT * 2.05 * k; g.save(); g.font = '700 14px AgThai,system-ui,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4.5; g.strokeStyle = 'rgba(16,10,8,.9)'; g.strokeText(s, p.x, y); g.fillStyle = '#cfe6ff'; g.fillText(s, p.x, y); g.restore() }
     if (!B) return; const p = project(B.u + .5, B.v + .5), k = p.s || 1, s = B.big.length ? 'ท่าใหญ่ลงช่องนี้' + (B.n ? ' · ศัตรูถึง ' + B.n : '') : B.n ? 'ศัตรูตีถึง ' + B.n + ' ตัว' : 'ศัตรูตีไม่ถึง', col = B.big.length ? '#ffcf7a' : B.n ? '#ffb3a4' : '#bdf3cb';
     g.save(); g.font = '700 14px AgThai,system-ui,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4.5; g.strokeStyle = 'rgba(16,10,8,.9)'; const y = p.y + UNIT * .34 * k + 6; g.strokeText(s, p.x, y); g.fillStyle = col; g.fillText(s, p.x, y); g.restore();
   }
@@ -130,6 +136,6 @@ void main(){float d=1.;if(ed.x>.5)d=min(d,c.x);if(ed.y>.5)d=min(d,c.y);if(ed.z>.
     root.addEventListener('keydown', e => { if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select') || !document.getElementById('dangerBtn')) return; toggle() });
     root.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; if (typeof cv === 'undefined' || e.target !== cv || !document.getElementById('dangerBtn')) { over = null; return } const w = world(e), c = inv(w.x, w.y); over = c ? { u: Math.floor(c.u), v: Math.floor(c.v) } : null }, { passive: true });
   }
-  const api = { threat, boss, card, charged, draw, label, mount, toggle, get on() { return on }, aim: a => { aim = a }, over: c => { over = c } };
+  const api = { threat, boss, card, tellText, charged, draw, label, mount, toggle, get on() { return on }, aim: a => { aim = a }, over: c => { over = c } };
   root.BattleDanger = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
