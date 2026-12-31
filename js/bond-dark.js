@@ -352,7 +352,46 @@
       await ctx.scene('มือที่ยังอุ่น', [tell('เช้านี้โอลเวนไม่ลุกขึ้นมาบ่นเรื่องกาแฟ เขาหายใจช้ามาก หน้าผากเย็น แต่ฝ่ามือสองข้างยังอุ่นอยู่'), say('sib', 'โอลเวน … โอลเวน เช้าแล้วนะ'), tell('นักบวชที่วิหารบอกว่าเคยเห็นแบบนี้สองครั้ง คนที่ให้ไฟไปหมดแล้วไม่เหลือไว้ตื่น เขาอาจหลับไปอีกหลายปี'), tell('คุณวางค้อนเล็กของพ่อไว้ในมือเขา นิ้วของเขางอเข้าหามันเอง')]);
       leave(g, ctx.S, 'lost', OL); ctx.toast('โอลเวนหลับอยู่ที่วิหาร และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('โอลเวนหลับลึกอยู่ที่วิหาร'); return 'done' } }
   };
-  const PEOPLE = { olwen: { events: OLWEN, town: 'thornwatch' }, nadia: { events: NADIA, town: 'lakenhold' }, luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
+  /* ---------- v98.1805 · ORLA (approved table 31 Dec 2026): −7 she falls at night among her sick and will not stop; nurse three of them for her, then stand beside her · −9 gone every night, begins each fight with half her HP (js/bond.js param) · −10 she lies in the temple for good ---------- */
+  const ORK = 'orla', ORT = 'ยังไม่เสร็จเลย';
+  async function orlaStay(g, ctx, forced) {
+    await ctx.scene(ORT, forced ? [tell('คนไข้ทุกคนลุกขึ้นนั่งได้ก่อนฟ้าสาง ออร์ลาไม่ได้ลุก เธอรับทุกอย่างไว้เอง เพราะคุณบอกให้เธอทำ'), say(ORK, 'เห็นไหม … ข้ายังไหว')] : [say(ORK, 'ดี … เพราะข้าก็ไม่ได้คิดจะหยุดอยู่แล้ว'), tell('เธอผูกผ้าพันแผลรอบข้อมือตัวเองแน่นขึ้นอีกรอบ เพื่อไม่ให้มือสั่น')]);
+    B().put(ORK, -8); rec(g, ORK).uses = 0; ctx.toast('ออร์ลายังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่ารับไว้เองแรงเต็มที่ แต่เธออาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function orlaPart(g, ctx) {
+    await ctx.scene(ORT, [tell('ออร์ลานั่งม้วนผ้าพันแผลอยู่บนขั้นบันไดกระท่อม ม้วนเสร็จแล้วคลี่ออก แล้วม้วนใหม่'), say(ORK, 'วิหารใหญ่ริมแม่น้ำเขียนมาเรียกข้ากลับ ที่นั่นมีคนผลัดเวรกัน … ข้าเคยคิดว่าคนผลัดเวรคือคนขี้เกียจ')]);
+    let v = null; while (!v) v = await ctx.choose(ORT, 'เธอไม่ได้ขออนุญาต เธอแค่รอให้ใครสักคนพูดออกมา', [
+      { label: 'กลับไปพักเถอะ', value: 'go', desc: 'เธอจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ต่อก่อน พวกเรายังต้องมีเจ้า', value: 'stay', desc: 'เธอจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: ORK, must: true });
+    if (v === 'stay') return orlaStay(g, ctx, false);
+    await ctx.scene(ORT, [tell('เธอวางผ้าพันแผลม้วนสุดท้ายลงบนมือคุณ แล้วพับนิ้วคุณปิดทับมันไว้'), say(ORK, 'ผืนนี้ข้าเก็บไว้ให้ตัวเอง แต่ข้าไม่เคยใช้สักที … ถ้าล้มจริง ๆ คลี่มันออก ข้าจะมา ได้ครั้งเดียวนะ'), tell('เธอเดินลงไปทางแม่น้ำโดยไม่ถือตะเกียง ฟ้าสว่างพอแล้ว')]);
+    leave(g, ctx.S, 'left', ORK); B().put(ORK, 0); ctx.goods('lastWrap', 1); ctx.toast('ออร์ลาออกจากทีมไปด้วยดี · ได้ผ้าพันแผลผืนสุดท้าย ใช้ในศึกเพื่อเรียกเธอมาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('ออร์ลาออกจากทีมไปด้วยดี ทิ้งผ้าพันแผลผืนสุดท้ายไว้ให้'); return 'done';
+  }
+  const ORLA = {
+    break: { id: 'orlaBreak', quest: ORT, goal: ORT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, ORK); if (b.made) return orlaPart(g, ctx);
+      await ctx.scene(ORT, [tell('ออร์ลาไม่ได้กลับมากินข้าวเย็น มีเด็กคนหนึ่งวิ่งมาที่ค่าย ถือตะเกียงของเธอมาด้วย'), say('sib', 'ตะเกียงนาง … ไปกันเถอะ'), tell('กระท่อมชายป่ามีคนไข้สามคนนอนอยู่กลางลาน ออร์ลาอยู่ตรงกลาง พยายามลุกเป็นครั้งที่เท่าไรก็ไม่มีใครนับ')]);
+      for (;;) {
+        const r = await ctx.battle('blightWolf', .5, { n: 2, obj: '', scene: 'orlaNight', night: 1, practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(ORK)) return orlaStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(ORT, [tell('ถ้วยสุดท้ายว่างแล้ว คุณนั่งลงข้างเธอ ไหล่ชนไหล่ เธอไม่ได้ขยับหนี'), say(ORK, 'ข้าโกรธเจ้า ที่เจ้าทำได้ … โดยไม่มีข้า'), say('hero', 'พวกเราสี่คน กับทั้งคืน ถึงทำได้เท่าที่เจ้าทำคนเดียว'), tell('เธอหัวเราะ แล้วไอ แล้วเป็นครั้งแรกที่เธอขอน้ำ')]);
+            b.made = 1; b.uses = 0; B().put(ORK, -3); ctx.toast('ปรับความเข้าใจกับออร์ลาแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(ORT, [tell('ฟ้าสางก่อนถ้วยสุดท้าย ออร์ลาคลานไปป้อนเอง แล้วล้มลงข้างเตียงนั้น คนไข้เป็นคนเอาผ้าห่มมาคลุมให้เธอ')]); return orlaPart(g, ctx);
+        }
+        await ctx.scene(ORT, [tell('ทุกคนถอยออกมาที่แนวรั้ว เสียงหอนยังวนอยู่รอบกระท่อม ออร์ลายังนั่งอยู่กลางลาน เธอไม่ยอมให้ใครหามออกมา')]);
+        let v = null; while (!v) v = await ctx.choose(ORT, 'คนไข้ยังรออยู่ ยังพอมีเวลาก่อนฟ้าสาง', [{ label: 'กลับเข้าไปที่กระท่อม', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: 'sib', must: true });
+      } } },
+    shut: { id: 'orlaGoneNights', quest: 'ที่นอนที่ว่างทุกคืน', goal: 'ออร์ลาหายไปทุกคืน', location: 'camp', async play(g, ctx) {
+      const b = rec(g, ORK); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('ที่นอนที่ว่างทุกคืน', [tell('ผ้าห่มของออร์ลาพับเรียบมาหลายเช้าแล้ว เธอกลับมาตอนฟ้าสาง มีรอยเลือดของคนอื่นที่แขนเสื้อ และไม่มีใครรู้ว่าเธอไปรักษาใคร'), say('sib', 'เจ้านอนบ้างหรือเปล่า'), say(ORK, 'ข้านอนตอนเดิน'), tell('เธอไม่ได้ล้อเล่น ต่อไปนี้เธอจะเข้าศึกด้วยแรงที่เหลืออยู่ครึ่งเดียว ถ้าคุณสั่งให้เธอรับไว้เองอีกสามศึก เธอจะไม่ลุกขึ้นมาอีก')]);
+      ctx.toast('ออร์ลาเริ่มศึกด้วยเลือดครึ่งเดียว'); return 'done' } },
+    lost: { id: 'orlaLost', quest: 'ออร์ลาไม่ลุก', goal: 'ออร์ลาไม่ลุกขึ้นมา', location: 'camp', async play(g, ctx) {
+      await ctx.scene('เตียงที่ห้า', [tell('เช้านี้ผ้าห่มของออร์ลาไม่ได้พับ เธอยังอยู่ใต้มัน ตาลืม แต่ยกมือไม่ขึ้น'), say(ORK, 'ขอโทษนะ … วันนี้ข้าไม่ไหว'), tell('ไม่มีใครเคยได้ยินเธอพูดประโยคนี้มาก่อน'), say('sib', 'ไม่เป็นไร … ไม่เป็นไรเลย'), tell('พวกคุณหามเธอไปที่วิหาร นักบวชบอกว่าเธอจะไม่ตาย แต่ร่างกายของเธอให้คนอื่นไปหมดแล้ว เธอจะอยู่บนเตียงนั้น ให้คนอื่นป้อนยาให้บ้าง')]);
+      leave(g, ctx.S, 'lost', ORK); ctx.toast('ออร์ลาพักอยู่ที่วิหาร และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('ออร์ลาล้มป่วยหนัก อยู่ที่วิหารถาวร'); return 'done' } }
+  };
+  const PEOPLE = { orla: { events: ORLA }, olwen: { events: OLWEN, town: 'thornwatch' }, nadia: { events: NADIA, town: 'lakenhold' }, luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
     if (!B() || !g?.village || g.village.story?.mode === 'active') return null;
