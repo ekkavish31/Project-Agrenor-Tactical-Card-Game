@@ -1,25 +1,36 @@
-/* v98.1780 · node tools/e2e-team-classes.cjs — the job page for the whole team, and a companion's class in the real battle page. SP=<dir> saves screenshots. */
+/* v98.1780 · node tools/e2e-team-classes.cjs — the job page for the whole team, and a companion's class in the real battle page. ONLY=page or ONLY=battle runs one half. SP=<dir> saves screenshots. */
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), SP = process.env.SP;
+const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), SP = process.env.SP, ONLY = process.env.ONLY;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '✓ ' : '✗ ') + m) };
 server.listen(0, async () => {
-  const B = 'http://127.0.0.1:' + server.address().port + '/', br = await require('playwright').chromium.launch(), p = await br.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
+  const B = 'http://127.0.0.1:' + server.address().port + '/', br = await require('playwright').chromium.launch(), p = await br.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: +process.env.DPR || 1 }), errs = []; p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
   try {
-    await p.goto(B + 'index.html?skipTitle=1'); await p.waitForFunction(() => window.JobsUI && window.Progression && typeof s !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(2500);
+    await p.goto(B + 'index.html?skipTitle=1', { timeout: 40000 }); await p.waitForFunction(() => window.JobsUI && window.Progression && typeof s !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(2500);
     await p.evaluate(() => { s.village.story = Object.assign(s.village.story || {}, { mode: 'done', closed: false }); s.village.party = [['sib', 'น้องสาว'], ['bram', 'บรัม'], ['kier', 'เคียร์'], ['orla', 'ซิสเตอร์ออร์ลา']].map(([key, name]) => ({ key, name, hp: 50, max: 50, level: 3 })); save() });
     await p.waitForFunction(() => Progression.jobsOf(s).job === 'warrior', null, { timeout: 8000 }).catch(() => {}); ok(await p.evaluate(() => Progression.jobsOf(s).job) === 'warrior', 'the lead has a class once the prologue is over');
     await p.evaluate(() => { Progression.gainJob(Progression.personOf(s, 'bram'), 300); JobsUI.open() }); await p.addStyleTag({ content: '#cutscene,#questAnnouncement{display:none!important}' });   /* the forced story state starts a village scene and a quest banner over the page */
+    if (ONLY !== 'battle') {
     ok(await p.locator('#jobsUI .ju-who').count() === 5, 'five people on the page'); ok(await p.locator('#jobsUI .ju-who[data-who=bram] i').count() === 1, 'Bram is marked ready');
     await p.click('#jobsUI .ju-who[data-who=bram]'); ok(/โล่สองบาน/.test(await p.locator('#jobsUI .ju-up').innerText()), 'the page names the promotion quest'); await p.waitForTimeout(2500); ok(await p.getAttribute('#jobsUI .ju-hero', 'data-ready') === 'bram', 'Bram stands on the dais'); if (SP) await p.screenshot({ path: SP + '/jobs-bram.png' });
     await p.click('#jobsUI .ju-line[data-sel=rogue]', { force: true }); ok(/ยังไม่ยอมเป็น/.test(await p.locator('#jobsUI .ju-det').innerText()) && await p.locator('#jobsUI [data-wear]').isDisabled(), 'a closed line says why and cannot be worn'); if (SP) await p.screenshot({ path: SP + '/jobs-closed.png' });
     await p.click('#jobsUI .ju-line[data-sel=warrior]', { force: true }); await p.click('#jobsUI [data-wear]'); ok(await p.evaluate(() => Progression.jobLines(Progression.personOf(s, 'bram')).join() + '/' + Progression.jobLines(s).join()) === 'warrior/warrior' && /Warrior/.test(await p.locator('#jobsUI .ju-who[data-who=bram]').innerText()), 'Bram changes class, the lead does not');
     await p.click('#jobsUI .ju-who[data-who=sib]'); await p.waitForTimeout(2500); ok(!!await p.getAttribute('#jobsUI .ju-hero', 'data-ready'), 'the sibling stands on the dais'); if (SP) await p.screenshot({ path: SP + '/jobs-sib.png' });
+    /* v98.1781 · mixing by pressing classes in and out; a tier on the road clears the mix */
+    await p.evaluate(() => { for (const k of ['warrior', 'mage', 'ranger']) { Progression.jobsOf(s).jobs[k] = { lv: k === 'warrior' ? 7 : 4, jp: 0 } } }); await p.click('#jobsUI .ju-who[data-who=hero]'); await p.click('#jobsUI .ju-line[data-sel=warrior]', { force: true });
+    await p.click('#jobsUI [data-mix=mage]'); await p.click('#jobsUI [data-mix=ranger]'); ok(await p.locator('#jobsUI .ju-mixin.in').count() === 2 && !await p.locator('#jobsUI [data-wear]').isDisabled(), 'two classes mixed into an Expert line'); if (SP) await p.screenshot({ path: SP + '/jobs-mix.png' });
+    await p.click('#jobsUI [data-mix=ranger]'); ok(await p.locator('#jobsUI .ju-mixin.in').count() === 1, 'pressing again takes it out'); await p.click('#jobsUI [data-wear]'); ok(await p.evaluate(() => Progression.jobLines(s).join()) === 'warrior,mage', 'the button wears the path'); if (SP) { await p.waitForTimeout(2000); await p.screenshot({ path: SP + '/jobs-worn.png' }) }
+    await p.click('#jobsUI [data-tier="2"]'); ok(await p.locator('#jobsUI .ju-mixin.in').count() === 0, 'a form of the line clears the mix'); await p.click('#jobsUI [data-wear]'); ok(await p.evaluate(() => Progression.jobLines(s).join()) === 'warrior', 'back to one line'); if (SP) { await p.waitForTimeout(2000); await p.screenshot({ path: SP + '/jobs-one.png' }); await p.setViewportSize({ width: 1280, height: 720 }); await p.screenshot({ path: SP + '/jobs-720.png' }); await p.setViewportSize({ width: 1440, height: 900 }) }
+    ok(await p.evaluate(() => { const e = document.querySelector('#jobsUI .ju-pn'); return e.scrollHeight <= e.clientHeight + 1 }), 'the page fits 1440 × 900 without scrolling');
+    }
+    if (ONLY !== 'page') {
+    if (ONLY) await p.evaluate(() => Progression.wearPath(Progression.personOf(s, 'bram'), ['warrior']));
     const q = await p.evaluate(() => Progression.battleParam(s, Progression.recipes)); const b = await br.newPage({ viewport: { width: 1440, height: 900 } }); b.on('pageerror', e => errs.push('battle: ' + e.message));
     await b.goto(B + 'battle-field.html?battle=1&embed=1&sandbox=1&r=7&seed=4100&m=wolf&ms=wolf*2,wolf*2&party=sib:50:50:charge:3:0,bram:54:54:charge:3:0,orla:40:40:charge:3:0&' + q); await b.waitForFunction(() => window.__SANDBOX, null, { timeout: 60000 });
     const U = await b.waitForFunction(() => { try { const u = __SANDBOX.units(); return u.length > 3 && u.filter(x => x.side === 'hero').map(x => [x.key || x.id, x.atk, x.maxHp, x.armor, (x.lines || []).join()]) } catch (e) { return null } }, null, { timeout: 60000 }).then(h => h.jsonValue()).catch(() => null);
     console.log(JSON.stringify(U)); const br2 = U?.find(x => x[0] === 'bram'); ok(br2 && br2[4] === 'warrior' && br2[1] === 12 + 2 + 3 + 3 && br2[2] === 50 && br2[3] === 1, 'Bram fights as a Warrior'); if (SP) { await b.waitForTimeout(4000); await b.screenshot({ path: SP + '/battle.png' }) }
+    }
     ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '))
   } catch (e) { ok(false, e.message.slice(0, 1500)); if (SP) await p.screenshot({ path: SP + '/fail.png' }) }
   await br.close(); server.close(); console.log(`team classes: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0) });
