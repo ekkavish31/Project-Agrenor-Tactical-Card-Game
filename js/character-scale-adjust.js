@@ -24,5 +24,7 @@
   function heroPose(walking, dir, look) { const D = root.CHARACTER_SCALE_ADJUST; if (!D?.pose) return 1; let l = look; if (!l) { try { l = root.HeroVariant?.get?.() } catch (e) { } } return poseFactor(l === 'female' ? 'hero-female' : 'hero', walking ? 'walk' : 'idle', D, dir) }
   /* v98.1564 · the size of ONE picture (drawn sets do not all show the figure at the same scale): 'assets/characters/hero-male/cast/cast-sw-1.webp?v=…' → frame['characters/hero-male/cast/cast-sw-1'] · 1 when nothing is set */
   function frameFactor(src, data) { const d = data || root.CHARACTER_SCALE_ADJUST || {}; return num(d.frame?.[String(src || '').replace(/[?#].*$/, '').replace(/^.*?assets\//, '').replace(/\.\w+$/, '')]) }
-  root.CharScaleAdjust = { factor, poseFactor, heroPose, frameFactor };
+  /* v98.1785 · how far ONE picture is moved so that its feet stand on the ground line (px of the 384 frame, minus = up): some were drawn a few px below or above it. Everything placed on the picture (weapon, outfit, eyes) moves with it. */
+  function footShift(src, data) { const d = data || root.CHARACTER_SCALE_ADJUST || {}, v = d.shift?.[String(src || '').replace(/[?#].*$/, '').replace(/^.*?assets\//, '').replace(/\.\w+$/, '')]; return typeof v === 'number' && Math.abs(v) < 40 ? v / 384 : 0 }
+  root.CharScaleAdjust = { factor, poseFactor, heroPose, frameFactor, footShift };
 })(globalThis);

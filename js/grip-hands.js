@@ -6,8 +6,10 @@
 (function (root) {
   'use strict';
   const ELBOW = {
-    'hero-male': { guard: [-100, -30], 'stance:heavy': [75, 60], 'stance:long': [65, 75], 'slash:1': [-25], 'slash:2': [15], 'slash:3': [35], 'slash:4': [140], 'slash:5': [156], 'slash:6': [150], 'slash:7': [146], 'thrust:1': [0], 'thrust:2': [60], 'thrust:3': [0], 'thrust:4': [30],
-      'slash2:1': [-50, -95], 'slash2:2': [null, 60, 38], 'slash2:3': [null, 70, 45], 'slash2:4': [null, 75, 60], 'thrust2:1': [135, 60], 'thrust2:2': [40, 75], 'thrust2:3': [30, 40], 'thrust2:4': [30, 35] },
+    'hero-male': { guard: [-100, -30], 'stance:heavy': [75, 60], 'stance:long': [65, 75], 'slash:1': [-90], 'slash:2': [-25], 'slash:3': [140], 'slash:4': [140], 'slash:5': [140], 'slash:6': [140], 'slash:7': [140], 'slash:8': [140],
+      'thrust:1': [134], 'thrust:2': [202], 'thrust:3': [5], 'thrust:4': [5], 'thrust:5': [5], 'thrust:6': [5], 'thrust:7': [5], 'thrust:8': [5], 'thrust:9': [5], 'thrust:10': [5],
+      'slash2:1': [-50, -95], 'slash2:2': [-70, -110], 'slash2:3': [-20, -25], 'slash2:4': [-8, -10], 'slash2:5': [45, 50], 'slash2:6': [45, 50], 'slash2:7': [45, 50], 'slash2:8': [45, 50], 'slash2:9': [45, 50], 'slash2:10': [45, 50],
+      'thrust2:1': [135, 60], 'thrust2:2': [40, 75], 'thrust2:3': [30, 40], 'thrust2:4': [150, 60] },
     'hero-female': { guard: [-100, -30], 'stance:heavy': [-100, 25], 'stance:long': [-20, 80], 'slash:1': [-115], 'slash:2': [-35], 'slash:3': [45], 'slash:4': [50], 'slash:5': [50], 'slash:6': [50], 'slash:7': [50], 'thrust:1': [60], 'thrust:2': [-20], 'thrust:3': [0], 'thrust:4': [20],
       'slash2:1': [-50, -85], 'slash2:2': [0, 20], 'slash2:3': [55, 40], 'slash2:4': [80, 80], 'thrust2:1': [45, 80], 'thrust2:2': [5, 90], 'thrust2:3': [5, 115], 'thrust2:4': [20, 60] },
     bram: { guard: [-60, 215], 'slash2:1': [200, 'own'], 'slash2:2': ['own', 'own'], 'slash2:3': ['own', 'own'], 'slash2:4': ['own', 'own'], 'slash2:5': ['own', 'own'], 'slash2:6': ['own', 'own'], 'slash2:7': ['own', 'own'] },
@@ -22,7 +24,7 @@
   /* v98.1730 · WHICH hand, in the picture facing SW: the arm on the viewer's left is the right one, so a pair is R, L · here the pictures with crossed arms.
      Both thumbs point to the weapon's head, so hand + the side its wrist is on decide what the camera sees: a right hand with its wrist on the right of the shaft (head up) shows the palm side,
      fingertips over the shaft; the left hand there shows its back, the shaft behind it. The user (28 Dec): "ดูแนวแขน มุมกล้อง ก่อนเลือกใช้มือ และทิศมือ" */
-  const HAND = { 'hero-male|slash2:1': 'LR', 'hero-female|slash2:1': 'LR', 'bram|guard': 'LR' };
+  const HAND = { 'hero-male|slash2:1': 'LR', 'hero-male|slash2:2': 'LR', 'hero-female|slash2:1': 'LR', 'bram|guard': 'LR' };
   /* 'own' instead of a direction = the picture's own fist already closes the right way (Bram's sheets, drawn for a hammer): no other hand, the fist itself goes over the shaft.
      Its outline round the fist's point, shares of the frame, so nothing behind the hand comes along (user, 28 Dec: "บรัมยังแปลกๆ") */
   const OWN = {

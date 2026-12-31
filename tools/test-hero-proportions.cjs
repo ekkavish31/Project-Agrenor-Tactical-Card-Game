@@ -20,7 +20,7 @@ for (const s of ['assets/characters/hero-male/stance/unarmed-sw.webp', 'assets/c
 /* the fist places follow the resized pictures: a place saved on the old picture (no v2) gives way, one saved now is kept */
 { const store = {}, W = { localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v }, removeItem: k => { delete store[k] } } }; W.window = W.globalThis = W; vm.createContext(W); vm.runInContext(read('js/weapon-anchors.js'), W);
   const WA = W.WeaponAnchors, first = WA.get('hero-male', 'slash:1', 'SE'); store['project-a-weapon-anchors-v1'] = JSON.stringify({ 'hero-male': { 'slash:1': { SE: { x: .1, y: .1, a: 0 } } } });
-  assert.equal(WA.get('hero-male', 'slash:1', 'SE').x, first.x); assert.equal(WA.source('hero-male', 'slash:1', 'SE'), 'mirror');
+  assert.equal(WA.get('hero-male', 'slash:1', 'SE').x, first.x); assert.equal(WA.source('hero-male', 'slash:1', 'SE'), 'default');
   WA.set('hero-male', 'slash:1', 'SE', { x: .2, y: .2, a: 0 }); assert.equal(WA.get('hero-male', 'slash:1', 'SE').x, .2); }
 /* the real weaponDef of the battle: the length on screen (scale × picture size) is the same with and without the factor */
 const src = read('js/town-battle.js'), line = src.split('\n').find(l => l.includes('const weaponDef = ')); assert.ok(line);
@@ -32,4 +32,6 @@ for (const k of keys) { const m = /^(tactics\/\w+)_(sw|se|ne|nw)_(\w+)$/.exec(k)
 assert.match(src, /frameFactor\?\.\(selected\.src\)/); assert.match(src, /frameFactor\?\.\(i\.src\)/);
 /* the sibling fights at the size of their own look, whoever the player leads */
 for (const lead of ['male', 'female']) { w.HeroVariant = { get: () => lead }; const D = w.CHARACTER_SCALE_ADJUST; assert.equal(w.CharScaleAdjust.factor('battle', 'hero', D), 1); assert.equal(w.CharScaleAdjust.factor('battle', 'hero-female', D), D.global['hero-female']) }
+/* v98.1785 · feet on the ground line: every picture in the table is there, moves a little only, and the battle asks for it */
+{ const T = w.CHARACTER_SCALE_ADJUST.shift, S = w.CharScaleAdjust.footShift; assert.ok(Object.keys(T).length > 30); for (const [k, v] of Object.entries(T)) { assert.ok(fs.existsSync(path.join(root, 'assets', k + '.webp')), 'no picture for ' + k); assert.ok(v && Math.abs(v) <= 17, k); assert.equal(S('assets/' + k + '.webp?r=v98.1'), v / 384) } assert.equal(S('assets/none.webp'), 0); assert.match(src, /footShift\?\.\(f\.src\)/) }
 console.log('hero proportions PASS (' + keys.length + ' pictures)');

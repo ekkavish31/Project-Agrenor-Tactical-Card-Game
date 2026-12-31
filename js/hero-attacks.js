@@ -4,10 +4,18 @@
   'use strict';
   const BASE = 'assets/characters/hero-male/attack/';
   const sequence = (base, name, ext = 'webp') => [1, 2, 3, 4].map(i => `${base}${name}-${i}.${ext}`);
+  /* v98.1785 · REELS (user, 31 Dec 2026: his own 8-picture sheet and three clips): one drawn movement of 8-10 pictures instead of four and their in-betweens.
+     wind / strike = how many pictures the wind-up and the blow take (spread over the profile's windMs / strikeMs; the wind-up holds its last one) · follow = ms of each picture after the blow, the last one stays.
+     The body leans and the cape flies in the pictures themselves, so the code adds no follow-through of its own. */
+  const REELS = {
+    slash: { wind: 1, strike: 2, follow: [70, 70, 75, 80, 90] }, 'slash-ne': { wind: 2, strike: 2, follow: [65, 70, 75, 80, 90] },
+    thrust: { wind: 2, strike: 2, follow: [60, 65, 70, 75, 80, 90] }, slash2: { wind: 2, strike: 3, follow: [70, 75, 80, 85, 90] }
+  };
+  const reelFiles = (name, n) => Array.from({ length: n }, (_, i) => `${BASE}${name}-r${i + 1}.webp`);
   const SETS = {
     male: {
-      slash: { srcs: sequence(BASE, 'slash') }, thrust: { srcs: sequence(BASE, 'thrust') },
-      thrust2: { srcs: sequence(BASE, 'thrust2') }, slash2: { srcs: sequence(BASE, 'slash2') },   /* v98.1394 · the male two-hand slash / bow / read pictures are WebP now (they were PNG — the game asked for .webp first and fell back: 6 × 404 per page) */
+      slash: { srcs: reelFiles('slash', 8) }, thrust: { srcs: reelFiles('thrust', 10) },
+      thrust2: { srcs: sequence(BASE, 'thrust2') }, slash2: { srcs: reelFiles('slash2', 10) },   /* v98.1394 · the male two-hand slash / bow / read pictures are WebP now (they were PNG — the game asked for .webp first and fell back: 6 × 404 per page) */
       bowdraw: { srcs: [BASE + 'bowdraw.webp'] }, read: { srcs: [BASE + 'read.webp'] }
     }
   };
@@ -35,14 +43,15 @@
   SETS.bram.read = { srcs: castFrames('sw'), backSrcs: castFrames('ne') };
   /* v98.1448 · the male lead's own REAR-VIEW (NE) attack pictures: NE plays them, NW = the same picture mirrored; each has a -grip.webp (the weapon's place, purple)
      so the part of the weapon in front of the body is drawn over it. A picture that is not there (or not loaded yet) → the old front picture mirrored, as before. */
-  for (const name of ['slash', 'thrust', 'slash2', 'thrust2']) Object.assign(SETS.male[name], { backSrcs: sequence(BASE, name + '-ne'), backKey: name + '-ne', checkBack: true });
+  for (const name of ['thrust', 'slash2', 'thrust2']) Object.assign(SETS.male[name], { backSrcs: sequence(BASE, name + '-ne'), backKey: name + '-ne', checkBack: true });
+  Object.assign(SETS.male.slash, { backSrcs: reelFiles('slash-ne', 9), backKey: 'slash-ne' });   /* the whole weapon lies behind the body in these: no purple guide */
   for (const name of ['bowdraw', 'read']) Object.assign(SETS.male[name], { backSrcs: [BASE + name + '-ne.webp'], backKey: name + '-ne', checkBack: true });
   /* v98.1689 · the two archers of the team draw the bow like the leads: one picture, front and rear */
   for (const who of ['ren', 'berg']) { const at = `assets/tactics/companion-attacks/${who}/bowdraw`; SETS[who] = { bowdraw: { srcs: [at + '.webp'], backSrcs: [at + '-ne.webp'], backKey: 'bowdraw-ne' } } }
   /* v98.1700 · the picture the wind-up is HELD on = the one with the weapon farthest back. In the sets below that is picture 1 (picture 2 is the blow already on its way down or out,
      so the fighter stood charging with the weapon in front); picture 2 then opens the strike. In every other set picture 1 leads into picture 2, as drawn. front = SW / SE, back = NE / NW. */
   const HOLD1 = {
-    male: { slash2: 'both', thrust2: 'both' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
+    male: { slash2: 'back', thrust2: 'both' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
     kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { slash: 'both', thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
     sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
@@ -51,13 +60,13 @@
   /* v98.1761 · TWO GROUPS, each with its own timing (user, 30 Dec 2026: "ฟัน/ทุบมือเดียว … ยกเว้น Bram กับ Sigrid ที่ฟัน/ทุบสองมือ ต้องจัดกลุ่มแยกกัน"). A fighter may be in both: put the pictures 5–7 and rear 5–7 in the folder and the name in `who`.
      after / ms = how long picture 3 stays after the blow, then pictures 5, 6, 7 · follow = the body goes on into the blow and comes back (js/town-battle.js poseTarget): from when, how long, px, radians · still = sides whose pictures do that already */
   const GROUPS = {
-    slash: { hands: 1, who: ['male', 'female', 'kier', 'bram', 'sigrid', 'luna'], after: 65, ms: [50, 60, 75], follow: { after: 40, ms: 330, px: 5, rot: .07 }, still: ['male:front'] },
+    slash: { hands: 1, who: ['female', 'kier', 'bram', 'sigrid', 'luna'], after: 65, ms: [50, 60, 75], follow: { after: 40, ms: 330, px: 5, rot: .07 }, still: [] },
     slash2: { hands: 2, who: ['bram', 'sigrid'], after: 65, ms: [60, 70, 85], follow: { after: 40, ms: 380, px: 6, rot: .085 }, still: [] }
   };
   const dirOf = who => who === 'male' ? BASE : who === 'female' ? heroine : `assets/tactics/companion-attacks/${who}/`;
   for (const [name, G] of Object.entries(GROUPS)) for (const who of G.who) Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${dirOf(who)}${name}-${i}.webp`), ...(SETS[who][name].backSrcs && { backMid: [5, 6, 7].map(i => `${dirOf(who)}${name}-ne-${i}.webp`) }) });
   const groupOf = name => GROUPS[name.replace(/-ne$/, '')] || GROUPS.slash;
-  function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (!set?.mid) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
+  function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (!set?.mid || (owner(char) === 'male' && reelOf(set.name))) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
   const midFiles = () => Object.values(SETS).flatMap(sets => Object.values(sets).flatMap(s => [...(s.mid || []), ...(s.backMid || [])]));
   function midAt(set, frames, past) {   /* past = ms since the blow landed */
     const MID = groupOf(set.name);
@@ -78,7 +87,7 @@
   const hasBack = set => !set.checkBack || set.backSrcs.map(probe).every(Boolean);
   const backFiles = () => Object.values(SETS.male).filter(s => s.checkBack)
     .flatMap(s => s.backSrcs.flatMap(f => [f, gripOf(f)]))
-    .concat(Object.values(SETS.female).flatMap(s => s.backSrcs));
+    .concat(SETS.male.slash.backSrcs, Object.values(SETS.female).flatMap(s => s.backSrcs));
   const owner = char => char.startsWith('hero-') ? char.slice(5) : char;
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
   const SET_OF_WEAPON = { spear: 'thrust2', staff: 'thrust2', hammer: 'slash2', log: 'slash2', axe: 'slash2', bow: 'bowdraw', tome: 'read' };
@@ -93,7 +102,7 @@
     return set ? { name, ...set } : null;
   }
   function frameInfo(char, pose, dir) {
-    const match = /^(slash2|slash|thrust2|thrust|read):(\d)$/.exec(pose);
+    const match = /^(slash2|slash|thrust2|thrust|read):(\d+)$/.exec(pose);
     const name = match ? match[1] : pose, index = match ? Number(match[2]) - 1 : 0;
     const set = SETS[owner(char)]?.[name];
     if (set?.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return { src: set.backSrcs[index], flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(set.backSrcs[index]) : null, anchorKey: set.backKey ? (set.backSrcs.length === 1 ? set.backKey : set.backKey + ':' + (index + 1)) : null };
@@ -111,12 +120,22 @@
     if (dir === 'NE' || dir === 'NW') return set.backSrcs && hasBack(set) ? set.backSrcs.map(src => ({ src, flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(src) : null })) : null;
     return set.srcs.map(src => ({ src, flip: dir === 'SE' || dir === 'NE' }));
   }
+  /* which picture of a reel is on at this moment, and how long it stays (ms): the weapon turns from the last picture's angle to this one's in that time */
+  const reelOf = key => REELS[key] || null;
+  function reelAt(R, count, pose, e, P) {
+    if (pose === 'windup') { const T = P.windMs / R.wind, i = Math.min(R.wind - 1, Math.max(0, Math.floor(e / T))); return { n: i + 1, T, e: e - i * T, part: 'wind' } }
+    if (e < P.strikeMs) { const T = P.strikeMs / R.strike, i = Math.min(R.strike - 1, Math.max(0, Math.floor(e / T))); return { n: R.wind + i + 1, T, e: e - i * T, part: 'strike' } }
+    let p = e - P.strikeMs, i = 0; while (i < R.follow.length - 1 && p >= R.follow[i]) p -= R.follow[i++];
+    return { n: Math.min(count, R.wind + R.strike + i + 1), T: R.follow[i], e: p, part: 'follow' };
+  }
   function pick(char, weapon, pose, elapsed, profile, dir, dirTable, style) {
     if (!['windup', 'strike'].includes(pose)) return null;
     const set = setFor(char, weapon, style);
     if (!set || !profile) return null;
     const frames = framesOf(set, char, dirTable, dir);
     if (!frames) return null;
+    const reel = owner(char) === 'male' && /-r\d+\.webp$/.test(frames[0].src) && reelOf(frames[0].back ? set.backKey : set.name);
+    if (reel) { const k = frames[0].back ? set.backKey : set.name, r = reelAt(reel, frames.length, pose, elapsed, profile), f = frames[r.n - 1]; return { ...f, n: r.n, hold: reel.wind, reel: r, name: set.name, keyBase: k, anchorKey: k + ':' + r.n } }
     const hold = holdOf(char, set.name, dir);
     const n = frames.length === 1 ? 1 : pose === 'windup' ? (hold === 1 || elapsed < profile.windMs * .45 ? 1 : 2)
       : hold === 1 && elapsed < profile.strikeMs * LEAD_IN ? 2 : (elapsed < profile.strikeMs + profile.hold * .5 ? 3 : 4);
@@ -128,5 +147,5 @@
     const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
     return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };
+  root.HeroAttacks = { SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, REELS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };
 })(globalThis);

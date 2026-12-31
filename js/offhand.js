@@ -11,7 +11,7 @@
     male: {
       'dual:SW': { m: [.338, .485, -114], o: [.672, .515, 127] }, 'dual:NE': { m: [.672, .52, 128], o: [.29, .505, -127] },
       'shield:SW': { m: [.29, .445, -35], o: [.644, .427, 0] }, 'shield:NE': { m: [.72, .45, 27], o: [.315, .38, 0] },
-      'tome:SW': { m: [.29, .418, -20], o: [.642, .353, 0] }, 'tome:NE': { m: [.70, .32, 33], o: [.315, .265, 0] },
+      'tome:SW': { m: [.29, .418, -20], o: [.642, .353, 0] }, 'tome:NE': { m: [.716, .406, 12], o: [.318, .30, 0] },
       'orb:SW': { m: [.285, .445, -36], o: [.607, .35, 0] }, 'orb:NE': { m: [.728, .45, 27], o: [.299, .305, 0] }
     },
     female: {
@@ -24,10 +24,10 @@
   /* the left hand in the attack pictures (js/hero-attacks.js anchor keys) */
   const HAND = {
     male: {
-      'slash:1': [.568, .471], 'slash:2': [.544, .457], 'slash:3': [.774, .378], 'slash:4': [.723, .389], 'slash:5': [.715, .357], 'slash:6': [.715, .36], 'slash:7': [.725, .366],
-      'thrust:1': [.757, .265], 'thrust:2': [.712, .258], 'thrust:3': [.716, .265], 'thrust:4': [.73, .258],
-      'slash-ne:1': [.609, .406], 'slash-ne:2': [.293, .265], 'slash-ne:3': [.293, .292], 'slash-ne:4': [.706, .31], 'slash-ne:5': [.706, .31], 'slash-ne:6': [.706, .31], 'slash-ne:7': [.706, .31],
-      'thrust-ne:1': [.266, .248], 'thrust-ne:2': [.293, .251], 'thrust-ne:3': [.249, .337], 'thrust-ne:4': [.259, .241]
+      'slash:1': [.716, .469], 'slash:2': [.836, .409], 'slash:3': [.755, .307], 'slash:4': [.750, .286], 'slash:5': [.760, .299], 'slash:6': [.755, .302], 'slash:7': [.750, .302], 'slash:8': [.753, .302],
+      'thrust:1': [.703, .260], 'thrust:2': [.706, .273], 'thrust:3': [.703, .276], 'thrust:4': [.693, .266], 'thrust:5': [.708, .266], 'thrust:6': [.698, .268], 'thrust:7': [.706, .268], 'thrust:8': [.708, .268], 'thrust:9': [.698, .271], 'thrust:10': [.698, .271],
+      'slash-ne:1': [.273, .378], 'slash-ne:2': [.312, .443], 'slash-ne:3': [.253, .378], 'slash-ne:4': [.260, .339], 'slash-ne:5': [.250, .359], 'slash-ne:6': [.229, .354], 'slash-ne:7': [.260, .365], 'slash-ne:8': [.234, .344], 'slash-ne:9': [.216, .349],
+      'thrust-ne:1': [.266, .248], 'thrust-ne:2': [.135, .307], 'thrust-ne:3': [.249, .337], 'thrust-ne:4': [.259, .241]
     },
     female: {
       'slash:1': [.661, .567], 'slash:2': [.678, .557], 'slash:3': [.62, .54], 'slash:4': [.613, .54], 'slash:5': [.613, .54], 'slash:6': [.613, .54], 'slash:7': [.613, .54],
@@ -45,7 +45,7 @@
   /* taking a blow */
   const HIT = { male: { SW: [.641, .543], NE: [.267, .528] }, female: { SW: [.598, .533], NE: [.228, .517] } };
   /* rear pictures where the left hand swings round in front of the chest: seen past the body, so what it holds is drawn over */
-  const FRONT = ['slash-ne:1', 'slash-ne:4', 'slash-ne:5', 'slash-ne:6', 'slash-ne:7'];
+  const FRONT = { female: ['slash-ne:1', 'slash-ne:4', 'slash-ne:5', 'slash-ne:6', 'slash-ne:7'] };   /* the male lead's left hand stays behind him, beside the cape (v98.1785) */
   const MIR = { SE: 'SW', NW: 'NE' }, away = dir => dir === 'NE' || dir === 'NW';
   /* the thing itself: its height on the 384 frame · how far its middle sits from the hand · tools/build-offhand-art.py makes orb and shield-back */
   const THING = { shield: { h: .278, src: 'assets/tactics/shield.webp', back: 'assets/tactics/shield-back.webp', up: .01 }, tome: { h: .19, src: 'assets/tactics/tome.webp', up: .05 }, orb: { h: .09, src: 'assets/tactics/orb.webp', up: .055 } };
@@ -64,7 +64,7 @@
   function at(off, o) {
     if (!valid(off)) return null; if (o.stance) return o.stance.off || null;
     const back = away(o.dir), dual = off.hold === 'dual', T = THING[off.hold]; let h = null, a = back ? -118 : 118, over = !back;
-    if (o.atk) { h = HAND[o.look]?.[o.atk.anchorKey]; if (off.hold !== 'shield' && FRONT.includes(o.atk.anchorKey)) { over = true; a = 118 } }
+    if (o.atk) { h = HAND[o.look]?.[o.atk.anchorKey]; if (off.hold !== 'shield' && FRONT[o.look]?.includes(o.atk.anchorKey)) { over = true; a = 118 } }
     else if (o.hit) h = HIT[o.look]?.[MIR[o.dir] || o.dir];
     else if (o.walk) { if (dual) return { stow: true, over: back }; const n = +(/frame-(\d+)/.exec(o.walk)?.[1] || 0); if (!back) { h = WALK[o.look]?.[n - 1] } else if (off.hold === 'shield') h = NE_WALK }
     if (!h) return null; const flip = !!MIR[o.dir], up = !T ? 0 : o.walk ? (off.hold === 'orb' ? -.03 : 0) : T.up;   /* an orb hangs under the fingers while walking */
