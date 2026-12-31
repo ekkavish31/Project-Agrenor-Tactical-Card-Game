@@ -17,7 +17,7 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 495 | 40.5 MB | `assets/portraits` 492 · `assets/generated-village` 3 | 127 | 4 |
-| 🧑‍🎤 ตัวเอก | 1112 | 35.3 MB | `assets/tactics` 752 · `assets/characters` 348 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1069 | 6 |
+| 🧑‍🎤 ตัวเอก | 1112 | 35.2 MB | `assets/tactics` 752 · `assets/characters` 348 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1069 | 6 |
 | 👥 ชาวบ้าน / NPC | 557 | 11.2 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.7 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 623 | 96.6 MB | `assets/enemies` 623 | 582 | 0 |
