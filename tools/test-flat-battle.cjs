@@ -395,6 +395,25 @@ test('Sigrid', () => {
   { const st = mkM({ allies: [], monsters: F([[8, 8, 60]]) }), h = B.hero(st); st.deck.combat.hand[0] = { id: 'callSigrid', uid: 'q' }; const why = B.combatBlock(st, 0); assert.ok(!why || /ไม่ได้อยู่/.test(why)) }
   assert.equal(B.ITEM.seventhPile.call, 'sigrid');
 });
+/* v98.1805 · Orla: "รับไว้เอง", the last vial, nobody left behind, the fever, her card and her bandage */
+test('Orla', () => {
+  const O = (x = {}) => ({ u: 1, v: 1, key: 'orla', name: 'ออร์ลา', hp: 40, maxHp: 40, atk: 7, def: 0, move: 3, range: 3, healer: true, ...x }), bram = (u, v, x) => ({ u, v, key: 'bram', name: 'บรัม', hp: 50, maxHp: 50, atk: 10, ...x }), G = st => B.allies(st)[0], F = st => B.allies(st)[1], H = st => B.hero(st), M = st => st.units.find(u => u.side === 'monster');
+  const mk = (a, more = [], m = {}) => { const st = mkM({ allies: [a, ...more], monsters: [{ u: 7, v: 1, hp: 90, maxHp: 90, atk: 10, move: 4, range: 1, ...m }] }); st.ct = true; return st }, dark = (stage, x) => ({ dark: { stage, left: 3, ...x } });
+  for (const [s, give, own, more] of [[1, 12, 32, 0], [2, 18, 30, .25], [3, 28, 24, .5]]) { const st = mk(O(dark(s)), [bram(5, 1, { hp: 10 })]); H(st).hp = 10; const r = B.allySkill(st, G(st).id, 'takeon'); assert.ok(r.ok, r.reason); assert.equal(H(st).hp, 10 + give); assert.equal(F(st).hp, 10 + give); assert.equal(G(st).hp, own); if (more) { const h0 = G(st).hp; B.hurt(st, G(st), 8); assert.equal(h0 - G(st).hp, Math.round(8 * (1 + more))) } G(st).cd = 0; assert.equal(B.allySkill(st, G(st).id, 'takeon').reason, 'ใช้ได้ศึกละครั้ง') }
+  { const st = mk(O(dark(1))); H(st).hp = H(st).maxHp; G(st).hp = 9; assert.match(B.allySkill(st, G(st).id, 'takeon').reason, /เลือดเต็ม/) }
+  { const st = mk(O({ learn: ['vial'] }), [bram(5, 1)]); F(st).hp = 14; assert.equal(B.care(st).length, 1); assert.equal(F(st).hp, 22); H(st).hp = 1; assert.equal(B.care(st).length, 0, 'once a fight') }
+  { const st = mk(O({ learn: ['vial'] }), [bram(5, 1)]); F(st).hp = 15; assert.equal(B.care(st).length, 0, 'at 30 % she waits') }
+  for (const learn of [['vial', 'lift'], ['vial', 'lift', 'liftFull']]) { const st = mk(O({ learn }), [bram(5, 1)]); H(st).hp = 0; F(st).hp = 0; assert.equal(B.checkOutcome(st), null); st.turn = 'monster'; const L = B.care(st); assert.equal(L.length, 1); assert.equal(L[0].target, H(st), 'the lead first'); assert.equal(H(st).hp, Math.ceil(H(st).maxHp * .3)); assert.equal(F(st).hp, 0); if (learn.length > 2) assert.equal(B.queue(st, 1, false)[0], H(st), 'he acts at once'); H(st).hp = 0; assert.equal(B.checkOutcome(st), 'lose') }
+  { const st = mk(O({ learn: ['lift'], hp: 0 })); H(st).hp = 0; assert.equal(B.checkOutcome(st), 'lose', 'she has to stand') }
+  { const st = mk(O({ learn: ['lift'] }), [bram(5, 1, { hp: 0 })]); assert.equal(B.care(st).length, 0, 'he was down before the fight') }
+  { const st = mk(O({ learn: ['lift'] }), [bram(5, 1)]); F(st).hp = 0; M(st).u = 5; M(st).v = 1; B.care(st); assert.ok(F(st).hp > 0 && !(F(st).u === 5 && F(st).v === 1), 'his cell is taken: beside it') }
+  { const st = mk(O({ learn: ['lift'] }), [], { u: 4, v: 1, atk: 900 }); H(st).hp = 5; const r = B.endTurnCT(st); if (r.steps.some(s => s.type === 'attack' && s.target === H(st))) assert.ok(r.steps.some(s => s.lift), 'a real blow, a real lift') }
+  { const st = mk(O({ learn: ['fever'] }), [bram(3, 1), bram(7, 2)]); F(st).sts = { poison: 2 }; F(st).stun = 1; const r = B.allySkill(st, G(st).id, 'fever'); assert.ok(r.ok, r.reason); assert.ok(!F(st).sts && !F(st).stun); assert.equal(B.inflict(st, F(st), 'poison', 1), null); assert.equal(B.inflict(st, B.allies(st)[2], 'poison', 1), 'poison', 'too far away'); B.beginHeroTurn(st); assert.ok(!G(st).pure, 'one round') }
+  for (const [learn, n] of [[[], 15], [['cloak'], 17]]) { const st = mk(O({ learn })); H(st).hp = 10; B.allySkill(st, G(st).id); assert.equal(H(st).hp, 10 + n) }
+  { const st = mk(O()), h = H(st); h.hp = 10; h.sts = { poison: 2, weak: 2 }; h.stamina = 50; st.deck.combat.hand[0] = { id: 'callOrla', uid: 'q' }; const r = B.playCombat(st, 0); assert.ok(r.ok, r.reason); assert.equal(h.hp, 22); assert.equal(Object.keys(h.sts).length, 1); assert.equal(h.stamina, 42) }
+  { const st = mk(O({ hp: 0 })); H(st).hp = 10; st.deck.combat.hand[0] = { id: 'callOrla', uid: 'q' }; assert.match(B.playCombat(st, 0).reason, /ไม่ได้อยู่/) }
+  assert.equal(B.ITEM.lastWrap.call, 'orla');
+});
 /* v98.1804 · Olwen: "ไฟเกินกำลัง", the fourth telling, the word people hear, the fire that stays, his card and his lamp */
 test('Olwen', () => {
   const O = (x = {}) => ({ u: 1, v: 1, key: 'olwen', name: 'โอลเวน', hp: 40, maxHp: 40, atk: 11, def: 0, move: 3, range: 4, weapon: 'staff', ...x }), F = l => l.map(([u, v, hp, x]) => ({ u, v, hp, maxHp: hp, atk: 10, move: 4, range: 1, ...x })), G = st => B.allies(st)[0], M = st => st.units.filter(u => u.side === 'monster'), bram = (u, v) => ({ u, v, key: 'bram', name: 'บรัม', hp: 50, maxHp: 50, atk: 10 }), mk = (a, m, more = []) => mkM({ allies: [a, ...more], monsters: F(m) }), dark = stage => ({ dark: { stage, left: 3 } });
