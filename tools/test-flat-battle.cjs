@@ -395,4 +395,24 @@ test('Sigrid', () => {
   { const st = mkM({ allies: [], monsters: F([[8, 8, 60]]) }), h = B.hero(st); st.deck.combat.hand[0] = { id: 'callSigrid', uid: 'q' }; const why = B.combatBlock(st, 0); assert.ok(!why || /ไม่ได้อยู่/.test(why)) }
   assert.equal(B.ITEM.seventhPile.call, 'sigrid');
 });
+/* v98.1800 · Ren and Berg: "ยิงก่อนถาม", "เหยื่อล่อ", the first shot, "รอจังหวะ", "อ่านรอย", traps, "กลิ่นฝูง", their cards and items */
+test('Ren and Berg', () => {
+  const REN = (x = {}) => ({ u: 1, v: 1, key: 'ren', name: 'เรน', hp: 40, maxHp: 40, atk: 11, def: 0, move: 4, range: 5, ...x }), BERG = (x = {}) => ({ u: 1, v: 1, key: 'berg', name: 'เบิร์ก', hp: 50, maxHp: 50, atk: 13, def: 0, move: 4, range: 4, ...x });
+  const F = l => l.map(([u, v, hp, x]) => ({ u, v, hp, maxHp: hp, atk: 10, move: 4, range: 1, ...x })), dark = stage => ({ dark: { stage, left: 3 } }), G = st => B.allies(st)[0], M = st => st.units.filter(u => u.side === 'monster'), mk = (a, m) => mkM({ allies: [a], monsters: F(m) });
+  { const st = mk(REN(dark(1)), [[5, 1, 90], [8, 8, 90]]), r = B.allySkill(st, G(st).id, 'shoot'); assert.ok(r.ok, r.reason); assert.equal(90 - M(st)[0].hp, 40); assert.equal(G(st).hp, 36); assert.equal(G(st).u, 1); assert.equal(r.shots.length, 1) }
+  { const st = mk(REN(dark(2)), [[3, 1, 20], [5, 1, 90]]), r = B.allySkill(st, G(st).id, 'shoot'); assert.equal(r.shots.length, 2, 'the first fell: a second shot'); assert.equal(M(st)[1].hp, 50) }
+  { const st = mk(REN(dark(2)), [[3, 1, 90], [5, 1, 90]]), r = B.allySkill(st, G(st).id, 'shoot'); assert.equal(r.shots.length, 1, 'nobody fell: one shot') }
+  { const st = mk(REN(dark(1)), [[8, 8, 90]]); assert.match(B.allySkill(st, G(st).id, 'shoot').reason, /6 ช่อง/) }
+  { const st = mk(BERG(dark(1)), [[4, 1, 90], [1, 3, 90], [8, 8, 90]]), g = G(st), r = B.allySkill(st, g.id, 'bait'); assert.ok(r.ok, r.reason); assert.deepEqual(M(st).map(m => m.hp), [82, 82, 90]); assert.ok(M(st).slice(0, 2).every(m => B.dist(m, g) === 1 && m.stun === 1)); assert.equal(g.hp, 45) }
+  { const st = mk(REN({ learn: ['wait'] }), [[4, 1, 200]]); st.turn = 'monster'; B.aiAct(st, G(st)); const d1 = 200 - M(st)[0].hp; assert.equal(G(st).aim, 1, 'he stood still'); B.aiAct(st, G(st)); const d2 = 200 - d1 - M(st)[0].hp; assert.ok(d2 > d1 * 1.2 && d2 < d1 * 1.45, d1 + ' ' + d2) }
+  { const st = mk(REN({ learn: ['read'] }), [[4, 1, 200]]), r = B.allySkill(st, G(st).id, 'read'); assert.ok(r.ok, r.reason); assert.equal(r.tracked, M(st)[0]) }
+  const trapped = learn => { const st = mk(BERG({ learn, u: 3, v: 0 }), [[7, 0, 90]]); const r = B.allySkill(st, G(st).id, learn[learn.length - 1]); assert.ok(r.ok, r.reason); return [st, r] };
+  { const [st, r] = trapped(['back', 'trap']), k = r.trapAt.u + ',' + r.trapAt.v, m = M(st)[0]; assert.equal(st.tiles[k].k, 'snare'); assert.ok(B.dist(r.trapAt, G(st)) <= 3); st.turn = 'monster'; const l = B.aiAct(st, m), i = l.findIndex(x => x.kind === 'snare'); assert.ok(i > 0, 'he walked into it'); assert.equal(m.hp, 80); assert.equal(m.u + ',' + m.v, k); assert.ok(!l.some(x => x.type === 'attack' && x.unit === m), 'his turn is lost'); assert.ok(!st.tiles[k], 'one trap, one foe') }
+  { const st = mk(BERG({ learn: ['scent'] }), [[2, 1, 90], [8, 8, 90]]), r = B.allySkill(st, G(st).id, 'scent'); assert.ok(r.ok, r.reason); assert.equal(B.dist(M(st)[0], G(st)), 2); assert.equal(r.scared.length, 1) }
+  { const st = mk(REN({ learn: ['wait', 'waitFull'], u: 0, v: 8 }), [[8, 6, 90]]), g = G(st), m = M(st)[0]; g.aim = 1; st.turn = 'monster'; const l = B.aiAct(st, m); if (B.dist(m, g) <= 5) { assert.ok(l.some(x => x.watch)); assert.equal(g.aim, 1, 'the aim stays') } else assert.ok(!l.some(x => x.watch)) }
+  const card = (id, a, foes) => { const st = mk(a, foes), h = B.hero(st); h.stamina = 50; st.deck.combat.hand[0] = { id, uid: 'q' }; const r = B.playCombat(st, 0); assert.ok(r.ok, r.reason); return [st, r, h] };
+  { const [st, r, h] = card('callRen', REN(), [[4, 1, 90]]); assert.equal(M(st)[0].hp, 74); assert.equal(h.stamina, 42); assert.equal(r.shotBy.unit, G(st)) }
+  { const [st, r, h] = card('callBerg', BERG(), [[4, 1, 90]]); assert.equal(M(st)[0].hp, 82); assert.equal(M(st)[0].stun, 1); assert.equal(h.stamina, 40); assert.ok(r.shotBy.stun) }
+  assert.deepEqual([B.ITEM.fatherArrow.call, B.ITEM.huntHorn.call], ['ren', 'berg']);
+});
 console.log('flat battle: ' + n + ' tests passed');
