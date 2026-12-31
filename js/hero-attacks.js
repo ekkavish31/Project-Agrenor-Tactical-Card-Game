@@ -6,6 +6,7 @@
   const sequence = (base, name, ext = 'webp') => [1, 2, 3, 4].map(i => `${base}${name}-${i}.${ext}`);
   /* v98.1785 · REELS (user, 31 Dec 2026: his own 8-picture sheet and three clips): one drawn movement of 8-10 pictures instead of four and their in-betweens.
      wind / strike = how many pictures the wind-up and the blow take (spread over the profile's windMs / strikeMs; the wind-up holds its last one) · follow = ms of each picture after the blow, the last one stays.
+     FINISHED PICTURES (data/video-poses.json): do not regenerate or overwrite the -rN files unless Arze asks.
      The body leans and the cape flies in the pictures themselves, so the code adds no follow-through of its own. */
   const REELS = {
     slash: { wind: 1, strike: 2, follow: [70, 70, 75, 80, 90] }, 'slash-ne': { wind: 2, strike: 2, follow: [65, 70, 75, 80, 90] },
