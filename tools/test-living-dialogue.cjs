@@ -39,7 +39,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    window.done=Cutscene.play({bg,mode,pan:'in',fx:['motes','embers','lanterns','stars','fireflies','dust','rays'],lines:[{text:'…'}]});
   },[B.IMG[key],mode]);
   const finish=async()=>{await page.keyboard.press('Escape');await page.evaluate(()=>window.done);assert.equal(await page.locator('.cs-layers').count(),0)};
-  for(const key of [...moving,'camp']){
+  for(const key of [...moving,'mine']){
    const p=LivingDialogue.profile(B.IMG[key]);
    await play(key);
    const host=page.locator('.cs-bg:not(.cs-bg-next)');
@@ -48,7 +48,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    if(p.parts.length)await page.waitForSelector('.cs-layers [data-layer]');
    assert.equal(await page.locator('.cs-canvas,.cs-rays,.cs-bg canvas:not(.cs-courtyard)').count(),0);
    assert.equal(await host.locator('.cs-courtyard').count(),p.atlas?1:0);
-   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge','farm','healer','village-gate','guild'].includes(key)){
+   if(['wheat-field','granary','vinehollow','vineyard','fernvale-elder','fernvale-fisher','square','home','house','forge','farm','healer','village-gate','guild','forest'].includes(key)){
     // Compare identical samples on the actual receivers. Other layers still move.
     const changes=await host.locator('.cs-plate').evaluate(async (base,{id,atlas})=>{
      const sheet=new Image();sheet.src=atlas;await sheet.decode();
@@ -56,6 +56,7 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
      const c=document.createElement('canvas');c.width=1168;c.height=657;
      const ctx=c.getContext('2d',{willReadFrequently:true});
      const patches={
+       forest:[[367,345,152,53],[767,396,215,76]],
        'wheat-field':[[679,558,252,92]],granary:[[345,445,110,45],[540,173,181,77],[885,120,199,84]],
        vinehollow:[[438,558,272,88]],vineyard:[[326,500,270,93]],
        'fernvale-elder':[[255,475,258,119],[670,218,106,11]],
@@ -89,14 +90,26 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
       const a=sample();
       await new Promise(resolve=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)),790));
       const b=sample();
+      // A pendulum can revisit its starting angle. Sample the campsite over several beats.
+      const frames=[b];
+      if(id==='camp')for(const delay of [440,720]){
+        await new Promise(resolve=>setTimeout(()=>requestAnimationFrame(resolve),delay));
+        frames.push(sample());
+      }
       const diff=(x,y,w,h)=>{
         let n=0;
         for(let i=y;i<y+h;i++)for(let j=x;j<x+w;j++){
           const k=4*(Math.round(i*s)*canvas.width+Math.round(j*s));
-          if(Math.abs(a[k]-b[k])>3)n++;
+          if(frames.some(frame=>Math.abs(a[k]-frame[k])>3))n++;
         }
         return n;
       };
+      if(id==='forest')return {
+        canopy:diff(618,5,497,94),flowers:diff(38,520,154,99),stream:diff(139,331,65,35),pines:diff(781,202,69,51),
+        fixed:[diff(110,201,60,28),diff(1053,160,39,62),diff(468,99,70,88),diff(1014,279,58,22),diff(582,509,110,47)]};
+      if(id==='camp')return {
+        lantern:diff(343,110,50,74),boughs:diff(950,0,209,167),lake:diff(880,307,95,42),coals:diff(542,423,125,41),
+        fixed:[diff(263,165,43,65),diff(378,336,9,49),diff(493,309,87,66),diff(220,380,97,39),diff(655,65,88,76),diff(876,468,131,89)]};
       if(id==='village-gate')return {
         canopy:diff(83,5,471,92),flowers:diff(4,409,168,141),vines:diff(784,120,204,132),hillside:diff(320,215,160,42),
         fixed:[diff(230,285,55,108),diff(679,259,49,178),diff(877,389,43,54),diff(1017,344,118,71),diff(392,311,33,35),diff(586,487,57,39)]};
