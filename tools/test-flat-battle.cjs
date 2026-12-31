@@ -395,7 +395,7 @@ test('Sigrid', () => {
   { const st = mkM({ allies: [], monsters: F([[8, 8, 60]]) }), h = B.hero(st); st.deck.combat.hand[0] = { id: 'callSigrid', uid: 'q' }; const why = B.combatBlock(st, 0); assert.ok(!why || /ไม่ได้อยู่/.test(why)) }
   assert.equal(B.ITEM.seventhPile.call, 'sigrid');
 });
-/* v98.1800 · Ren and Berg: "ยิงก่อนถาม", "เหยื่อล่อ", the first shot, "รอจังหวะ", "อ่านรอย", traps, "กลิ่นฝูง", their cards and items */
+/* v98.1801 · Ren and Berg: "ยิงก่อนถาม", "เหยื่อล่อ", the first shot, "รอจังหวะ", "อ่านรอย", traps, "กลิ่นฝูง", their cards and items */
 test('Ren and Berg', () => {
   const REN = (x = {}) => ({ u: 1, v: 1, key: 'ren', name: 'เรน', hp: 40, maxHp: 40, atk: 11, def: 0, move: 4, range: 5, ...x }), BERG = (x = {}) => ({ u: 1, v: 1, key: 'berg', name: 'เบิร์ก', hp: 50, maxHp: 50, atk: 13, def: 0, move: 4, range: 4, ...x });
   const F = l => l.map(([u, v, hp, x]) => ({ u, v, hp, maxHp: hp, atk: 10, move: 4, range: 1, ...x })), dark = stage => ({ dark: { stage, left: 3 } }), G = st => B.allies(st)[0], M = st => st.units.filter(u => u.side === 'monster'), mk = (a, m) => mkM({ allies: [a], monsters: F(m) });

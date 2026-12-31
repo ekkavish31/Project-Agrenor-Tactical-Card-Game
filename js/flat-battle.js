@@ -168,7 +168,7 @@
     pull: { range: 3, dmg: 6, st: 8, pull: 1, fx: 'arcane' }, line: { range: 1, dmg: 16, st: 12, fx: 'spear' }, quake: { range: 1, dmg: 10, st: 16, fx: 'earth', aoe: 'splash' },
     aimed: { range: 1, dmg: 26, st: 20, fx: 'rapier' }, whirl: { range: 1, dmg: 14, st: 14, fx: 'wind', aoe: 'self' }, twin: { range: 1, dmg: 10, st: 12, hits: 2, fx: 'knife' },
     guard: { self: true, guard: 8, st: 0, fx: 'shield' }, standWatch: { self: true, guard: 8, brace: 1, st: 4, fx: 'shield' },   /* v98.1795 · given by the quest โล่สองบาน */
-    callRen: { self: true, shotAlly: 'ren', dmg: 16, reach: 6, st: 8, fx: 'arrow' },   /* v98.1800 · given by the quest หลุมศพใต้ต้นสน (numbers approved 31 Dec 2026): Ren shoots the foe you point at */
+    callRen: { self: true, shotAlly: 'ren', dmg: 16, reach: 6, st: 8, fx: 'arrow' },   /* v98.1801 · given by the quest หลุมศพใต้ต้นสน (numbers approved 31 Dec 2026): Ren shoots the foe you point at */
     callBerg: { self: true, snareAlly: 'berg', dmg: 8, stun: 1, st: 10, fx: 'arrow' },   /* the same quest: Berg pins the foe nearest to you */
     callSigrid: { self: true, guard: 5, callAlly: 'sigrid', counter: 1, st: 8, fx: 'shield' },   /* v98.1799 · given by the quest คนที่เจ็ด: she comes to your side, both get the guard, you strike back once (numbers approved 31 Dec 2026) */
     callKier: { self: true, dashAlly: 'kier', dmg: 16, st: 8, fx: 'sword' },   /* v98.1798 · given by the quest ลำธารเดิม: Kier dashes to the foe you point at (numbers approved 31 Dec 2026) */
@@ -320,7 +320,7 @@
   /* v98.1796 · "ปิดประตู" (DARK.bram): the companion who has shut the door · shutOut = that one when `unit` is a friend left outside and the door is shut for good (full stage) */
   const doorOf = st => st.units.find(u => u.side === 'hero' && u.door && alive(u));
   const shutOut = (st, unit) => { const D = unit.side === 'hero' && doorOf(st); return D && D !== unit && D.door.lock && dist(unit, D) > 1 ? D : null };
-  /* v98.1800 · Berg's trap (tile 'snare', T.pass = the full form): a friend does not walk over it unless it is the full form; a foe does not see it */
+  /* v98.1801 · Berg's trap (tile 'snare', T.pass = the full form): a friend does not walk over it unless it is the full form; a foe does not see it */
   const snareShut = (st, unit, u, v) => { const T = unit.side === 'hero' && st.tiles?.[u + ',' + v]; return !!T && T.k === 'snare' && !T.pass };
   /* a foe walks along `path`: the first trap on it holds him there → the cut path and what the trap did, or null */
   function snared(st, u, path) {
@@ -332,7 +332,7 @@
     const F = unit.fp || st.fp || 1, best = new Map([[key(unit.u, unit.v), { u: unit.u, v: unit.v, cost: 0, from: null, fp: unit.fp }]]), open = [best.get(key(unit.u, unit.v))];   /* v98.1438 · entries carry the walker's fp so dist(entry, foe) is block-aware */
     if (unit.sts?.bind) return best;   /* bound: no step for anyone, hero or not */
     const K = unit.side === 'monster' ? st.units.filter(x => x.side === 'hero' && x.shelter && x.shelterWall && alive(x)) : [];   /* v98.1797 · nobody hostile walks through the cells beside the one who keeps the door open */
-    const easy = unit.side === 'hero' && st.ease >= (st.turns || 1);   /* v98.1800 · "รู้ทางกลับ" (Berg) */
+    const easy = unit.side === 'hero' && st.ease >= (st.turns || 1);   /* v98.1801 · "รู้ทางกลับ" (Berg) */
     const D = shutOut(st, unit);   /* v98.1796 · the closed door lets no friend in */
     while (open.length) {
       open.sort((a, b) => a.cost - b.cost); const c = open.shift();
@@ -452,7 +452,7 @@
       if (g) { const r = hurt(st, g, raw * (1 - LEARN.bram.gate.cut), { ...o, took: true }), notes = [g.name + 'รับแทน −' + r.damage]; notes.took = { unit: g, damage: r.damage }; st.log.push(g.name + ' รับแทน ' + tgt.name + ' −' + r.damage); return { damage: 0, notes } } }
     const door = tgt.side === 'hero' && !o?.took && doorOf(st), doorIn = door && (tgt === door || dist(tgt, door) <= 1); if (door) raw *= doorIn ? 1 - door.door.cut : 1 + door.door.out;
     const rush = tgt.side === 'hero' && !o?.took && st.units.find(u => u.side === 'hero' && u.rush && alive(u)), open = rush ? (tgt === rush ? rush.rush.self : rush.rush.out) : 0; if (open) raw *= 1 + open;   /* v98.1798 · "ไม่หันกลับ" */
-    const prey = tgt.side === 'monster' && st.units.find(u => u.track?.t === tgt && alive(u)); if (prey) raw *= 1 + prey.track.by;   /* v98.1800 · "อ่านรอย" */
+    const prey = tgt.side === 'monster' && st.units.find(u => u.track?.t === tgt && alive(u)); if (prey) raw *= 1 + prey.track.by;   /* v98.1801 · "อ่านรอย" */
     let d = Math.max(1, Math.round(raw)), notes = [];
     if (prey) notes.push('อ่านรอย +' + Math.round(prey.track.by * 100) + '%');
     if (open) notes.push((tgt === rush ? ({ kier: 'พุ่งเกินแนว +' })[rush.key] || 'เปิดช่องให้ตี +' : 'แนวขาด +') + Math.round(open * 100) + '%');
@@ -605,7 +605,7 @@
     const atk = u.atk; u.atk = Math.max(1, Math.round(atk * L.part)); st.log.push(u.name + ' ' + L.name); let at; try { at = strike(st, u, b.t) } finally { u.atk = atk }
     steps.push({ unit: u, type: 'attack', ranOn: true, target: b.t, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }); return steps;
   }
-  /* v98.1800 · the trap bites: `dmg`, and he loses this turn (stepped on it himself) or the next one (frightened into it) */
+  /* v98.1801 · the trap bites: `dmg`, and he loses this turn (stepped on it himself) or the next one (frightened into it) */
   function trapBite(st, u, dmg, stun) { const h = hurt(st, u, dmg); if (stun && alive(u)) { u.stun = 1; u.stunBy = 'bind' } st.log.push(u.name + ' เหยียบกับดัก −' + h.damage); checkOutcome(st); return h.damage }
   /* an AI unit has walked `path`: Berg's trap may hold him on the way, Ren may shoot at him as he comes into reach ("รอจังหวะ" full form). true = his turn is over */
   function walked(st, u, path, steps) {
@@ -818,7 +818,7 @@
     const L = a.side === 'hero' && learned(a).find(x => x.sweep); if (!L || dist(a, t) > 1) return null; const by = [a, ...(L.friend ? st.units.filter(f => f !== a && f.side === 'hero' && alive(f) && dist(f, a) <= 1) : [])];
     const others = opponents(st, a).filter(o => o !== t && alive(o) && by.some(b => dist(b, o) <= 1)); return others.length ? { others, part: L.sweep, name: L.name } : null;
   }
-  /* v98.1800 · Ren: the first arrow of the fight, and the one he waited for (each counts once) */
+  /* v98.1801 · Ren: the first arrow of the fight, and the one he waited for (each counts once) */
   const firstShot = a => { if (a.side !== 'hero' || a.shotOnce) return 0; const L = learned(a).find(x => x.firstCrit); if (!L) return 0; a.shotOnce = 1; return L.firstCrit };
   const aimOf = a => { if (!a.aim) return 0; a.aim = 0; return learned(a).find(x => x.aim)?.aim || 0 };
   function strike(st, a, t) {
@@ -892,7 +892,7 @@
       prayer: { id: 'prayer', name: 'บทที่สวดจบ', cleanse: true, near: 2, ward: 5, fx: 'heal', desc: 'เพื่อนในระยะ 2 ช่องหายสถานะร้าย และได้ป้องกัน 5' },
       lastFull: { id: 'last', name: 'หมาป่าตัวสุดท้าย', passive: true, sweep: .7, friend: 1, over: 'last', desc: 'ซิกริดฟันโดนศัตรูทุกตัวที่ติดเธอและติดเพื่อนที่ยืนข้างเธอ แรง 70% เมื่อโดนได้ 2 ตัวขึ้นไป' }
     },
-    /* v98.1800 · Ren and Berg (numbers approved 31 Dec 2026, the same table) */
+    /* v98.1801 · Ren and Berg (numbers approved 31 Dec 2026, the same table) */
     ren: {
       first: { id: 'first', name: 'นัดแรก', passive: true, firstCrit: .2, desc: 'ลูกธนูดอกแรกของศึก โอกาสคริติคอล +20%' },
       wait: { id: 'wait', name: 'รอจังหวะ', passive: true, aim: .3, desc: 'ตาไหนเรนไม่ขยับ ดอกถัดไปแรงขึ้น 30% และทะลุเกราะ' },
@@ -929,7 +929,7 @@
       { dmg: 30, self: .2, hurt: 12, stun: 1 }],
       desc: (S, pc) => `เหวี่ยงขวานรอบตัว ศัตรูทุกตัวในระยะ 2 ช่อง −${S.dmg}${S.stun ? ' และหยุด 1 เทิร์น' : ''} · ใช้ได้ศึกละครั้ง`,
       cost: (S, pc) => `HP ซิกริด −${pc(S.self)}` + (S.hurt ? ` · คนที่ยืนติดเธอโดน ${S.hurt}` : '') },
-    /* v98.1800 · shot = how far · chain, vuln, out as Kier's */
+    /* v98.1801 · shot = how far · chain, vuln, out as Kier's */
     ren: { id: 'shoot', name: 'ยิงก่อนถาม', dark: true, fx: 'arrow', look: 'allyAim', stages: [
       { shot: 6, dmg: 40, chain: 1, self: .1 },
       { shot: 6, dmg: 40, chain: 2, self: .1, vuln: .5 },
@@ -961,12 +961,12 @@
   function dashHit(st, a, t, dmg, walk) { const S = dashSpot(st, a, t, walk), path = S.to.cost > 0 ? S.path : []; a.u = S.to.u; a.v = S.to.v; a.face = faceOf(a, t); const h = hurt(st, t, dmg); return { target: t, path, damage: h.damage, notes: h.notes } }
   const mendWho = (st, a, n) => st.units.filter(f => f.side === 'hero' && f !== a && alive(f) && f.hp < f.maxHp && dist(f, a) <= n).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0] || null;
   const friendsIn = (st, a, n) => st.units.filter(f => f.side === 'hero' && f !== a && alive(f) && dist(f, a) <= n);
-  /* v98.1800 · Ren and Berg */
+  /* v98.1801 · Ren and Berg */
   const shotAt = (st, a, n) => { const L = opponents(st, a).filter(o => alive(o) && dist(o, a) <= n).sort((x, y) => dist(x, a) - dist(y, a) || x.hp - y.hp); return L.find(o => o.id === st.target) || L[0] || null };
-  /* where Berg lays the trap: on the way of the foe you point at (else the nearest one) to the nearest of us, within his reach */
+  /* where Berg lays the trap: on the way of the foe you point at (else the nearest one) to the nearest of us (or, when that way is out of his reach, to himself) */
   function trapSpot(st, a, sk) {
     const us = st.units.filter(x => x.side === 'hero' && alive(x)), L = opponents(st, a).filter(o => alive(o) && !o.fly && !o.passive).sort((x, y) => (y.id === st.target) - (x.id === st.target) || dist(x, a) - dist(y, a));
-    for (const o of L) { const goal = us.slice().sort((x, y) => dist(x, o) - dist(y, o))[0], f = distField(st, goal); let c = { u: o.u, v: o.v }, d = f.get(key(c.u, c.v));
+    for (const o of L) for (const goal of new Set([us.slice().sort((x, y) => dist(x, o) - dist(y, o))[0], a])) { const f = distField(st, goal); let c = { u: o.u, v: o.v }, d = f.get(key(c.u, c.v));
       for (let i = 0; i < 40 && d > 0; i++) { let n = null; for (const [du, dv] of DIRS) { const x = f.get(key(c.u + du, c.v + dv)); if (x !== undefined && x < d) { d = x; n = { u: c.u + du, v: c.v + dv } } } if (!n) break; c = n; if (dist(c, a) <= sk.trap && free(st, c.u, c.v, null) && !st.tiles?.[c.u + ',' + c.v]) return c } }
     return null;
   }
@@ -1126,7 +1126,7 @@
     shareBrew: { aura: { r: 1, heal: 12 }, fx: 'heal' }, teamTonic: { aura: { r: 1, cure: 1 }, fx: 'heal' }, rallyHorn: { aura: { r: 2, amp: 1.25 }, fx: 'arcane' }, groundNail: { brace: 2, fx: 'earth' },
     /* v98.1796 · Bram went away on good terms: blown once in the whole game, he comes back for three rounds (st.mkAlly = the page makes the unit) */
     guardWhistle: { call: 'bram', n: 3, fx: 'shield' },
-    fatherArrow: { call: 'ren', n: 3, fx: 'arrow' }, huntHorn: { call: 'berg', n: 3, fx: 'arrow' },   /* v98.1800 · Ren's and Berg's */
+    fatherArrow: { call: 'ren', n: 3, fx: 'arrow' }, huntHorn: { call: 'berg', n: 3, fx: 'arrow' },   /* v98.1801 · Ren's and Berg's */
     seventhPile: { call: 'sigrid', n: 3, fx: 'blunt' },   /* v98.1799 · the same from Sigrid */
     oldWoodSword: { call: 'kier', n: 3, fx: 'sword' }   /* v98.1798 · the same from Kier */
   };

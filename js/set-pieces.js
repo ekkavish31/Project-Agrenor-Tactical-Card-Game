@@ -1506,10 +1506,10 @@
     hints: ['ไปยืนติดคนกลุ่มไหน ทั้งกลุ่มจะลุกวิ่งมาที่ประตูเอง · เด็กกับครูวิ่งช้ากว่าใคร', 'ซิกริดเหนื่อยลงทุกรอบ ถ้ามีเพื่อนยืนติดเธอไว้ เธอจะทนได้นานขึ้น', 'หมดแรงเมื่อไร ประตูจะลงมา คนที่เหลือต้องอ้อมทางเขา'] };
 
   /* ===================================================================================================
-     v98.1800 · Ren and Berg (js/bond-dark.js · js/quests-ren-berg.js). Three small rules:
+     v98.1801 · Ren and Berg (js/bond-dark.js · js/quests-ren-berg.js). Three small rules:
      sc.first {who} "renThree": who draws the first blood of the fight decides, st.wonBy 'ren' | 'kept'.
      sc.aim {who, hit, hp, need} "renWrongMan" (−7): sc.escort, and from the 2nd round on Ren shoots at that man every round unless somebody of the team (not Ren) stands in the line, or a rock does.
-       The way out opens once the lead himself stood in the line `need` times. The man down = win, wonBy 'shut'. Ren stays where he stands and shoots nobody else by himself.
+       Once the lead stood in the line `need` times he lowers the bow and the way out opens. The man down = win, wonBy 'shut'. Ren stays where he stands and shoots nobody else by himself.
      sc.snares [{u, v}]: Berg's traps lie there from the start (js/flat-battle.js tile 'snare'): foes are held, friends have to walk round, and so do the people who run (sc.rescue).
      "stampede" (Berg, part 5) = sc.beside.hold; "stampede.135" = the places where the player laid the traps before (SETS).
      =================================================================================================== */
@@ -1526,20 +1526,23 @@
     map: ['xxxxxxxxxxxxx', 'x...........x', 'x...........x', 'x....#......x', 'x...........x', 'x........#..x', 'x...........x', 'x...#.......x', 'x.......#...x', 'x...........x', 'x...........x', 'xx..........x', 'xxxxxxxxxxxxx'],
     hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { ren: { u: -4, v: -1 } },
     enemies: [{ id: 'w1', kind: 'wolf', u: 4, v: -4, hp: .8, atkMul: .8, ct: 4, grab: true }, { id: 'w2', kind: 'wolf', u: 5, v: -1, hp: .8, atkMul: .8, ct: 2 }, { id: 'w3', kind: 'wolf', u: 1, v: -5, hp: .8, atkMul: .8, ct: 0 }],
-    escort: { name: 'ชายเก็บของป่า', folk: { body: 'carpenter', head: 'goatee', dress: 'slate', tone: 'tan', scarf: 'umberc' }, lines: ['ข้าเก็บมันได้! ข้าไม่ได้ฆ่าใคร!', 'เขายิงข้าจริง ๆ หรือ'], at: { u: 2, v: -2 }, step: 2, hold: 3, by: '', exits: [{ id: 'open', side: 'ทางขวา', name: 'ทางลงลำธาร', cells: [{ u: 5, v: 3 }, { u: 5, v: 4 }, { u: 5, v: 5 }] }] },
-    aim: { who: 'ren', hit: 10, hp: 30, need: 2 },
+    escort: { name: 'คนขายของเก่า', folk: { body: 'carpenter', head: 'goatee', dress: 'slate', tone: 'tan', scarf: 'umberc' }, lines: ['ข้าซื้อเข็มขัดนี่มา! ข้าไม่ได้ฆ่าใคร!', 'เขายิงข้าจริง ๆ หรือ'], at: { u: 2, v: -2 }, step: 2, hold: 5, by: '', exits: [{ id: 'open', side: 'ทางขวา', name: 'ทางลงลำธาร', cells: [{ u: 5, v: 3 }, { u: 5, v: 4 }, { u: 5, v: 5 }] }] },
+    aim: { who: 'ren', hit: 10, hp: 30, need: 3 },
     waves: { kind: 'wolf', first: 4, everyRounds: 3, per: 1, cap: 3, count: 1, mouths: [{ u: 5, v: -5 }], as: { name: 'หมาป่า', hpMul: .7, atkMul: .8 } }, waveHint: 'มีเสียงหอนใกล้เข้ามา', waveSay: 'หมาป่ามาเพิ่ม!', waveLog: 'หมาป่าลงมาจากโขดหิน',
-    intro: [{ who: null, text: 'ชายคนหนึ่งยกมือสองข้างอยู่กลางลานหิน บนโขดฝั่งตรงข้าม เรนน้าวสายธนูจนสุด' }, { who: 'ren', text: 'มันมีมีดของพ่อ … ถอยไป อย่ามายืนตรงนั้น' }],
-    hints: ['เรนจะยิงชายคนนั้นทุกรอบ เว้นแต่มีคนหรือก้อนหินขวางแนวระหว่างเขาสองคน', 'ตัวคุณเองต้องยืนขวางให้ครบ 2 รอบ เรนถึงจะปล่อยให้พาชายคนนั้นออกไป', 'ชายคนนั้นเดินตามคุณรอบละ 2 ช่อง'] };
+    intro: [{ who: null, text: 'ชายคนหนึ่งยกมือสองข้างอยู่กลางลานหิน บนโขดฝั่งตรงข้าม เรนน้าวสายธนูจนสุด' }, { who: 'ren', text: 'มันคาดเข็มขัดของพ่อ … ถอยไป อย่ามายืนตรงนั้น' }],
+    hints: ['เรนจะยิงชายคนนั้นทุกรอบ เว้นแต่มีคนหรือก้อนหินขวางแนวระหว่างเขาสองคน', 'ตัวคุณเองต้องยืนขวางให้ครบ 3 รอบ เรนถึงจะลดธนูลง', 'ชายคนนั้นเดินตามคุณรอบละ 2 ช่อง'] };
   const GRAVE_WORDS = { fell: 'เบิร์กล้มลงข้างหลุมศพ', open: '… ลุกแล้ว ลุกแล้ว', late: 'ข้าลุกเองได้ … ช้าไปก้าวหนึ่งเหมือนเดิม', call: ['ข้าควรลุกตั้งแต่คืนนั้น', 'พาเรนถอยไป', 'ขาข้าไม่ฟัง …'], goal: 'ไปดึงเบิร์กลุกจากหลุมศพ', done: 'เบิร์กลุกขึ้นแล้ว', miss: 'เบิร์กลุกขึ้นมาเอง' };
-  const pineGrave = { id: 'pineGrave', name: 'หลุมศพใต้ต้นสน · ตกค่ำ', R: 6, biome: 'forest', noFlee: true, night: true, look: 'pineWood',
+  const pineGrave = { id: 'pineGrave', name: 'หลุมศพใต้ต้นสน · ตกค่ำ', R: 6, biome: 'forest', noFlee: true, night: true, look: 'pineGrave',
     obj: { type: 'rout', text: 'ไปยืนข้างเบิร์กก่อนครบ 5 รอบ แล้วล้มหมาป่าให้หมด' },
-    map: ['xxxxxxxxxxxxx', 'xxxx.....xxxx', 'xx....#....xx', 'x...........x', 'x...........x', 'x..#.....#..x', 'x...........x', 'x...~~.~~...x', 'x...~~.~~...x', 'x...........x', 'xx.........xx', 'xxx.......xxx', 'xxxxxxxxxxxxx'],
+    map: ['xxxxxxxxxxxxx', 'xxxx.....xxxx', 'xx....O....xx', 'x...........x', 'x...........x', 'x..#.....#..x', 'x...........x', 'x...~~.~~...x', 'x...~~.~~...x', 'x...........x', 'xx.........xx', 'xxx.......xxx', 'xxxxxxxxxxxxx'],
     hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { berg: { u: 0, v: -3 }, ren: { u: 2, v: 4 } },
     enemies: [{ id: 's1', kind: 'shadowWolf', u: -2, v: -4, hp: .7, atkMul: .7, ct: 6 }, { id: 's2', kind: 'shadowWolf', u: 3, v: -3, hp: .7, atkMul: .7, ct: 4 }, { id: 'w1', kind: 'wolf', u: 0, v: 0, ct: 8 }, { id: 'w2', kind: 'wolf', u: -4, v: 0, ct: 2 }],
     beside: { who: 'berg', turns: 5, words: GRAVE_WORDS },
     intro: [{ who: null, text: 'เทียนที่เบิร์กจุดไว้ดับพร้อมกันทั้งแถว ตาสีแดงสองคู่ลืมขึ้นในความมืดหลังต้นสน เบิร์กยังคุกเข่าอยู่ เขาไม่ได้หยิบธนู' }],
     hints: ['ไปยืนติดเบิร์กก่อนครบ 5 รอบ', 'ทางกลางสั้นแต่มีหมาป่าขวาง สองข้างเป็นโคลน เดินช้ากว่า'] };
+  const pineGraveRen = { ...pineGrave, id: 'pineGraveRen', at: { ren: { u: 0, v: -3 } }, obj: { type: 'rout', text: 'ไปยืนข้างเรนก่อนครบ 5 รอบ แล้วล้มหมาป่าให้หมด' },
+    beside: { who: 'ren', turns: 5, words: { fell: 'เรนล้มลงข้างหลุมศพของพ่อ', open: '… ข้าได้ยินแล้ว ข้าลุกแล้ว', late: 'ข้าลุกเองได้', call: ['ขออีกเดี๋ยวเดียว', 'พ่อเลือกลุง …', 'ข้ายังนับไม่จบ'], goal: 'ไปดึงเรนลุกจากหลุมศพ', done: 'เรนลุกขึ้นแล้ว', miss: 'เรนลุกขึ้นมาเอง' } },
+    intro: [{ who: null, text: 'ตะเกียงของคนเก็บของป่าดับวูบ ตาสีแดงสองคู่ลืมขึ้นในความมืดหลังต้นสน เรนยังคุกเข่าอยู่ เขาไม่ได้หยิบธนู' }], hints: ['ไปยืนติดเรนก่อนครบ 5 รอบ', pineGrave.hints[1]] };
   const emptyDen = { ...denLair, id: 'emptyDen', name: 'ถ้ำที่ว่างแล้ว', look: 'denLair', boss: undefined,
     obj: { type: 'rout', text: 'ล้มหมาป่ารุ่นใหม่ในถ้ำให้หมด' }, at: { berg: { u: -1, v: 5 } },
     enemies: [{ id: 'w1', kind: 'blightWolf', u: 0, v: -2, hp: .9, ct: 8 }, { id: 'w2', kind: 'blightWolf', u: -4, v: -2, hp: .9, ct: 6 }, { id: 'w3', kind: 'blightWolf', u: 5, v: -1, hp: .9, ct: 4 }, { id: 'w4', kind: 'wolf', u: 0, v: 1, atkMul: 1.2, ct: 10, name: 'หมาป่าตาขุ่น' }],
@@ -1559,14 +1562,14 @@
     beside: { who: 'ren', turns: 4, words: { fell: 'เรนล้มลงกับหิมะบาง ๆ บนสันเขา', open: 'เจ้า … ตามรอยข้ามาได้หรือ', late: 'ลูกธนูหมดแล้ว … ข้านับผิด', call: ['อย่าเข้ามา! มันเป็นของข้า!', 'เหลืออีกสามดอก …', 'ดอกสุดท้ายแล้ว'], goal: 'ไปยืนข้างเรน', done: 'ถึงตัวเรนแล้ว', miss: 'ไปไม่ทันเรน' } },
     intro: [{ who: null, text: 'เรนยืนหลังพิงก้อนหินกลางสันเขา รอบตัวเขามีลูกธนูปักดินอยู่เจ็ดดอก ไม่มีดอกไหนโดน' }], hints: ['ไปยืนติดเรนก่อนครบ 4 รอบ', 'เขาไม่ออกจากที่เดิม'] };
   const bergBait = { id: 'bergBait', name: 'ทางป่าลึก · กับดักรอบกองไฟ', R: 6, biome: 'forest', noFlee: true, night: true, look: 'pineWood',
-    obj: { type: 'escort', cells: [{ u: 0, v: 4 }, { u: -1, v: 5 }, { u: 1, v: 5 }], text: 'พาคนเดินทางสองคนฝ่ากับดักออกมาใน 6 รอบ แล้วไปยืนข้างเบิร์ก' },
+    obj: { type: 'escort', cells: [{ u: 0, v: 4 }, { u: -1, v: 5 }, { u: 1, v: 5 }], text: 'พาคนเดินทางสองคนฝ่ากับดักออกมาใน 9 รอบ แล้วไปยืนข้างเบิร์ก' },
     map: ['xxxxxxxxxxxxx', 'x...........x', 'x...........x', 'x...........x', 'x...#...#...x', 'x...........x', 'x...........x', 'x...........x', 'x..#.....#..x', 'x...........x', 'xxx.......xxx', 'xxxx.....xxxx', 'xxxxxxxxxxxxx'],
     hero: { u: 0, v: 3 }, allies: [{ u: -1, v: 3 }, { u: 1, v: 3 }, { u: 1, v: 4 }], at: { berg: { u: 0, v: 5 } }, snares: [{ u: -3, v: 0 }, { u: -2, v: 1 }, { u: 0, v: 0 }, { u: 0, v: 1 }, { u: 2, v: 1 }, { u: 3, v: 0 }, { u: 5, v: 1 }, { u: -5, v: 1 }],
-    enemies: [{ id: 'w1', kind: 'wolf', u: -5, v: -5, ct: 6 }, { id: 'w2', kind: 'wolf', u: 5, v: -5, ct: 4 }, { id: 'w3', kind: 'wolf', u: 0, v: -5, ct: 8 }, { id: 'w4', kind: 'shadowWolf', u: 1, v: -4, hp: .7, atkMul: .8, ct: 0 }],
-    rescue: { turns: 6, step: 3, by: 'berg', people: [{ name: 'คนขายเกลือ', at: { u: -3, v: -2 }, folk: { body: 'courier', head: 'twists', dress: 'rust', tone: 'brown', hair: 'm-black' } }, { name: 'หญิงเก็บสมุนไพร', at: { u: 3, v: -2 }, folk: { body: 'mother', head: 'silvercrop', dress: 'rose', seam: [0, 6] } }],
+    enemies: [{ id: 'w1', kind: 'wolf', u: -5, v: -5, ct: 6 }, { id: 'w2', kind: 'wolf', u: 5, v: -5, ct: 4 }, { id: 'w3', kind: 'shadowWolf', u: 0, v: -5, hp: .7, atkMul: .8, ct: 0 }],
+    rescue: { turns: 9, step: 3, by: 'berg', people: [{ name: 'คนขายเกลือ', at: { u: -3, v: -2 }, folk: { body: 'courier', head: 'twists', dress: 'rust', tone: 'brown', hair: 'm-black' } }, { name: 'หญิงเก็บสมุนไพร', at: { u: 3, v: -2 }, folk: { body: 'mother', head: 'silvercrop', dress: 'rose', seam: [0, 6] } }],
       words: { all: '… ทั้งสองคน', gather: 'ออกมาครบแล้ว · ไปยืนข้างเบิร์ก', shut: 'ฝูงมาถึงกองไฟแล้ว', shutAlone: 'ฝูงมาถึงกองไฟแล้ว', inside: 'พ้นกับดักแล้ว', left: (n, k) => 'ยังอยู่ข้างกองไฟ ' + n + ' คน · เหลือ ' + k + ' รอบ' } },
     intro: [{ who: null, text: 'คนเดินทางสองคนหลับอยู่ข้างกองไฟที่เบิร์กก่อให้ รอบกองไฟมีกับดักแปดอัน เขาไม่ได้บอกใครเลย' }, { who: 'berg', text: 'ฝูงจะลงมาเอง … ข้าคำนวณไว้แล้ว พวกเขาจะไม่เจ็บมาก' }],
-    hints: ['ไปยืนติดคนเดินทาง เขาจะตื่นแล้ววิ่งอ้อมกับดักออกมาเอง รอบละ 3 ช่อง', 'คนของเราเหยียบช่องกับดักไม่ได้ ต้องอ้อม ส่วนหมาป่าเหยียบแล้วจะหยุดหนึ่งตา', 'ครบ 6 รอบฝูงจะถึงกองไฟ'] };
+    hints: ['ไปยืนติดคนเดินทาง เขาจะตื่นแล้ววิ่งอ้อมกับดักออกมาเอง รอบละ 3 ช่อง', 'คนของเราเหยียบช่องกับดักไม่ได้ ต้องอ้อม ส่วนหมาป่าเหยียบแล้วจะหยุดหนึ่งตา', 'ครบ 9 รอบฝูงจะถึงกองไฟ'] };
   /* the six places where a trap may lie (js/quests-ren-berg.js lets the player lay three of them) */
   const SETS = [{ u: -3, v: -2 }, { u: 0, v: -2 }, { u: 3, v: -2 }, { u: -2, v: -4 }, { u: 2, v: -4 }, { u: 0, v: 0 }];
   const stampede = { id: 'stampede', name: 'ทางป่าหลังเหมือง · ฝูงแตกตื่น', R: 6, biome: 'forest', noFlee: true, look: 'pineWood',
@@ -1575,13 +1578,13 @@
     hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { berg: { u: 0, v: 1 } },
     enemies: [{ id: 'b1', kind: 'blightWolf', u: -3, v: -4, ct: 8 }, { id: 'b2', kind: 'blightWolf', u: 3, v: -4, ct: 6 }, { id: 'b3', kind: 'blightApe', u: 0, v: -4, ct: 4 }, { id: 'b4', kind: 'blightWolf', u: 0, v: -5, ct: 2 }],
     beside: { who: 'berg', turns: 7, hold: 3, words: { fell: 'เบิร์กล้มลงกลางทาง', open: '… เจ้าก้าวมาถึงก่อนข้าจะล้มอีก', late: 'ไปกันแล้วใช่ไหม … ดี', call: ['พาคนไป! ข้าอยู่เอง', 'คราวนี้ข้าไม่ช้า ไปสิ!', 'อย่าหันมา!'], goal: 'ยืนข้างเบิร์ก', done: 'เบิร์กไม่ได้ยืนคนเดียวแล้ว', miss: 'ไปไม่ทันเบิร์ก' } },
-    waves: { kind: 'blightWolf', first: 2, everyRounds: 2, per: 1, cap: 5, count: 2, mouths: [{ u: -2, v: -5 }, { u: 2, v: -5 }], as: { name: 'หมาป่าทมิฬ', hpMul: .7 } }, waveHint: 'พื้นสั่น ข้างหลังยังมีมาอีก', waveSay: 'สัตว์ลงมาอีกระลอก!', waveLog: 'สัตว์แตกตื่นลงมาจากสันเขา',
+    waves: { kind: 'blightWolf', first: 2, everyRounds: 1, per: 1, cap: 7, count: 3, mouths: [{ u: -2, v: -5 }, { u: 2, v: -5 }], as: { name: 'หมาป่าทมิฬ', hpMul: .7 } }, waveHint: 'พื้นสั่น ข้างหลังยังมีมาอีก', waveSay: 'สัตว์ลงมาอีกระลอก!', waveLog: 'สัตว์แตกตื่นลงมาจากสันเขา',
     intro: [{ who: null, text: 'สัตว์ทั้งป่าวิ่งลงมาจากสันเขาพร้อมกัน เชลยแถวสุดท้ายยังข้ามลำธารไม่ครบ เบิร์กเดินสวนพวกเขาขึ้นไปยืนตรงคอทาง' }, { who: 'berg', text: 'ทางนี้แคบ คนเดียวก็พอ' }],
     hints: ['ยืนติดเบิร์กตอนเริ่มรอบ นับหนึ่งรอบ ให้ครบ 3 ใน 7 รอบ ไม่ต้องติดกันก็ได้', 'ถ้าเบิร์กล้ม หรือไม่มีใครยืนข้างเขาทันเวลา เขาจะไม่ได้กลับมา'] };
   const laid = {};
   function trapsLaid(id) { if (laid[id]) return laid[id]; const m = /^stampede\.([1-6]{1,3})$/.exec(id); return m ? laid[id] = { ...stampede, id, snares: [...new Set(m[1])].map(n => SETS[n - 1]), hints: [...stampede.hints, 'กับดักที่วางไว้จะหยุดสัตว์ตัวที่เหยียบหนึ่งตา คนของเราเดินผ่านช่องนั้นไม่ได้'] } : null }
 
-  const SCENES = { renThree, renWrongMan, pineGrave, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  const SCENES = { renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1759,13 +1762,13 @@
       if (E) { st.outcome = 'win'; st.wonBy = E.id; steps.push({ type: 'say', unit: hu, text: 'พา' + S.name + 'ออกมาได้แล้ว', big: true }); return }
       if (N.said < S.lines.length && r % 2 === 1) steps.push({ type: 'say', unit: st.units.find(u => u.key === S.by && api.alive(u)) || hu, text: S.name + ': ' + S.lines[N.said++] });
     }
-    /* v98.1800 · Ren aims at the man who is led out (sc.aim) */
+    /* v98.1801 · Ren aims at the man who is led out (sc.aim) */
     const aimOf = st => st.aimed = st.aimed || { hp: sc.aim.hp, stood: 0 };
     /* the cells strictly between two places, on the straight line */
     function between(a, b) { const n = Math.max(Math.abs(a.u - b.u), Math.abs(a.v - b.v)), L = []; for (let i = 1; i < n; i++) L.push({ u: Math.round(a.u + (b.u - a.u) * i / n), v: Math.round(a.v + (b.v - a.v) * i / n) }); return L }
     function aimTurn(st, r, steps) {
-      const S = sc.aim, N = aimOf(st), a = keyed(st, S.who), E = escortOf(st); if (r < 2 || !a || !api.alive(a) || a.stun) return; const L = between(a, E), x = L.map(c => st.units.find(x => x.side === 'hero' && x !== a && api.alive(x) && x.u === c.u && x.v === c.v)).filter(Boolean), me = x.find(x => x.id === 'hero');
-      if (me) { N.stood++; steps.push({ type: 'say', unit: a, text: N.stood >= S.need ? '… ถ้าเจ้าไม่ถอย ข้าก็ยิงไม่ได้' : 'ถอยไป! ข้าไม่ได้อยากยิงเจ้า · ขวางแล้ว ' + N.stood + '/' + S.need, big: true }); return }
+      const S = sc.aim, N = aimOf(st), a = keyed(st, S.who), E = escortOf(st); if (r < 2 || !a || !api.alive(a) || a.stun || N.stood >= S.need) return; const L = between(a, E), x = L.map(c => st.units.find(x => x.side === 'hero' && x !== a && api.alive(x) && x.u === c.u && x.v === c.v)).filter(Boolean), me = x.find(x => x.id === 'hero');
+      if (me) { N.stood++; steps.push({ type: 'say', unit: a, text: N.stood >= S.need ? '… เจ้าไม่ถอยจริง ๆ ด้วย' : 'ถอยไป! ข้าไม่ได้อยากยิงเจ้า · ขวางแล้ว ' + N.stood + '/' + S.need, big: true }); return }
       if (x.length) { steps.push({ type: 'say', unit: a, text: 'หลบไป!' }); return } if (L.some(c => cell(sc, c.u, c.v).k === 'blocked')) { steps.push({ type: 'say', unit: a, text: 'ก้อนหินบังอยู่ …' }); return }
       N.hp -= S.hit; st.log.push(a.name + ' ยิง' + sc.escort.name + ' −' + S.hit); if (N.hp > 0) { steps.push({ type: 'say', unit: a, text: 'ลูกธนูเฉี่ยว' + sc.escort.name + ' −' + S.hit + ' · เหลือ ' + N.hp, big: true }); return }
       st.outcome = 'win'; st.wonBy = 'shut'; steps.push({ type: 'say', unit: a, text: 'เขาล้มลง … เรนลดธนูลงช้า ๆ', big: true });
@@ -1891,7 +1894,7 @@
       goalLine(st) {
         if (sc.beside) { const d = besideOf(st).done; return (d ? (d === 'open' ? BW.done : BW.miss) + ' · ล้มศัตรูที่เหลือ' : BW.goal + (sc.beside.hold ? ' ' + (besideOf(st).held || 0) + '/' + sc.beside.hold + ' รอบ · เหลืออีก ' : 'ในอีก ') + besideLeft(st) + ' รอบ') }
         if (sc.first) return st.firstBy ? (st.firstBy === 'kept' ? sc.first.other : sc.first.mine) + ' · ล้มศัตรูที่เหลือ' : sc.first.goal;
-        if (sc.aim) { const N = aimOf(st); return 'ขวางแนวยิงของเรน ' + Math.min(N.stood, sc.aim.need) + '/' + sc.aim.need + ' รอบ · ' + sc.escort.name + ' HP ' + N.hp + '/' + sc.aim.hp + (N.stood >= sc.aim.need ? ' · พาไปช่องสีเขียวได้แล้ว' : '') }
+        if (sc.aim) { const N = aimOf(st); return 'ขวางแนวยิงของเรน ' + Math.min(N.stood, sc.aim.need) + '/' + sc.aim.need + ' รอบ · ' + sc.escort.name + ' HP ' + N.hp + '/' + sc.aim.hp + (N.stood >= sc.aim.need ? ' · เรนลดธนูแล้ว พาเขาไปช่องสีเขียว' : '') }
         if (sc.keep) { const N = keepOf(st); return N.hp > 0 ? sc.keep.name + ' HP ' + N.hp + '/' + sc.keep.hp + (guarded(st) ? ' · มีคนยืนบัง เจ็บครึ่งเดียว' : ' · ไม่มีใครยืนบัง') : sc.keep.name + 'ล้มแล้ว · ล้มศัตรูที่เหลือ' }
         if (sc.locked) { const all = st.units.filter(x => x.straps).length; return 'เกราะหลุดแล้ว ' + (all - lockedUp(st).length) + '/' + all + ' คน · เหลืออีก ' + lockedLeft(st) + ' รอบ' }
         return '' },
