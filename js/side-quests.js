@@ -62,10 +62,10 @@
   const travels = (g, key) => (g?.village?.party || []).some(p => p.key === key);
   /* v98.1779 · Bram's unlocks, one per part (numbers approved 31 Dec 2026; the effects are js/flat-battle.js LEARN) */
   const UNLOCK = { count: ['สถานะ', 'นับให้ครบ', 'เริ่มศึก คนที่ยืนติดบรัมได้เกราะ 4'], calm: ['สกิล', 'วางลงก่อน', 'ศัตรู 1 ตัวในระยะ 2 ช่องอ่อนแรงแน่นอน'], gate: ['สกิล', 'ประตูไม่ปิด', 'รับดาเมจแทนคนที่ยืนติดเขา 1 รอบ ดาเมจลดลง 30%'], shield: ['อุปกรณ์ประจำตัว', 'โล่ของบรัม', 'HP สูงสุด +6 เกราะ +1'], gateFull: ['สกิลขั้นเต็ม', 'ประตูไม่ปิด', 'อยู่ได้ 2 รอบ และศัตรูเดินผ่านช่องข้างตัวเขาไม่ได้'] };
-  const soon = id => `จบตอนนี้บรัมปลดล็อก${UNLOCK[id][0]} "${UNLOCK[id][1]}"`;
+  const soon = (id, U = UNLOCK, who = 'บรัม') => `จบตอนนี้${who}ปลดล็อก${U[id][0]} "${U[id][1]}"`;
   /* where Edwin is, also for a save that answered the old crossroad */
   /* v98.1796 · from part 3 on a companion's quest asks for closeness +7 (the approved system, 31 Dec 2026). While it is missing the tracker says so */
-  const close7 = g => !root.Bond || root.Bond.aff('bram') >= root.Bond.CAP;
+  const close7 = (g, who = 'bram') => !root.Bond || root.Bond.aff(who) >= root.Bond.CAP;
   const mumOpen = g => !at(g, 'climax') && (num(fl(g, 'bram2')) === 2 || !fl(g, 'bram2') && !!story(g, 'bramChoice')) && !fl(g, 'bram3') && travels(g, 'bram');
   const edwinOf = g => fl(g, 'edwin') || { help: 'free', report: 'law', ignore: 'caught' }[story(g, 'bramChoice')];
   const GOLD = { guildMap: 180, pelts: 120, trackThanks: 40, names: 60, rice: 80, law: 120, letters: 30, bees: 40, seedsAll: 70, seedsHalf: 40, light: 150, nets: 60, divers: 80, diverPay: 60, slab: 90, chest: 70, chestLeft: 20, plan: 80, fort: 220, run: 70, warm: 60, warmSell: 260, ore: 90, winch: 140, watch: 15, red: 50, raft: 50, towers: 120 };
@@ -931,6 +931,9 @@
   ];
 
   /* what the caretaker says depends on two things you did: cut the living trees · felled the old tree */
+  /* v98.1798 · Kier's five parts live in js/quests-kier.js: his tables join the ones here */
+  const makeKier = root.KierQuests || (typeof module !== 'undefined' && module.exports ? require('./quests-kier.js') : null), KIER = makeKier ? makeKier({ fl, set, at, num, say, tell, sibling, travels, story, MS, hexDist: (a, b) => hexDist(a, b), soon, close7 }) : null;
+  if (KIER) { STEPS.push(...KIER.STEPS); Object.assign(SPEAKERS, KIER.SPEAKERS); Object.assign(PLACES, KIER.PLACES); Object.assign(ASK, KIER.ASK) }
   const greetOf = g => { const n = (fl(g, 'wood') === 'living' ? 1 : 0) + (fl(g, 'boss') === 'fell' ? 1 : 0); return ['open', 'asked', 'closed'][n] };
   async function school(g, ctx) {
     const k = greetOf(g); ctx.passTime(3);
@@ -1331,8 +1334,8 @@
   function calmNear(g, world, G, foe, hex) { if (foe !== 'forestBear' || fl(g, 'hive') !== 'share') return false; const h = locate(world, G, 'hive'); return !!h && G.dist(h, hex) <= 6 }
 
   /* ---------- reading ---------- */
-  const steps = g => { if (!MS() || !g?.village || g.village.story?.mode === 'active') return []; try { return STEPS.filter(s => s.on(g) && !(TEAM[s.quest] === 'บรัม' && g.village.bonds?.bram?.gone)) } catch (e) { return [] } };
-  const inTown = (g, town) => steps(g).filter(s => s.person && !s.villager && !s.desk && townOf(s) === town && !(s.id !== 'bramOpen' && root.BondDark?.silent(g, town)));   /* v98.1796 · Chorasa does not talk about work for three days after Bram shut its gate */
+  const steps = g => { if (!MS() || !g?.village || g.village.story?.mode === 'active') return []; try { return STEPS.filter(s => s.on(g) && !(TEAM[s.quest] === 'บรัม' && g.village.bonds?.bram?.gone) && !(TEAM[s.quest] === 'เคียร์' && g.village.bonds?.kier?.gone)) } catch (e) { return [] } };
+  const inTown = (g, town) => steps(g).filter(s => s.person && !s.villager && !s.desk && townOf(s) === town && !(!['bramOpen', 'kierArmour'].includes(s.id) && root.BondDark?.silent(g, town)));   /* v98.1796 · Chorasa does not talk about work for three days after Bram shut its gate */
   /* asked for at a counter of the guild (js/guild-desk.js); played on the world map like a villager's step */
   const desk = g => steps(g).filter(s => s.desk);
   /* Fernvale villagers with something to say: the village draws ◆ over them; talking plays the step on the world map (V().sqRun) */
@@ -1346,6 +1349,7 @@
   const TIE = { 'ชื่อที่ไม่ได้ลงกลับ': 'changes', 'ไม้ค้ำสี่ต้น': 'changes', 'อุโมงค์เหมืองเก่า': 'changes', 'รอยที่ใหญ่เกินไป': 'expands', 'เกวียนที่หนักขาไป': 'changes', 'เวรสุดท้าย': 'expands', 'ค่าหัวผู้หนีทัพ': 'changes', 'เวรยามคืนหนึ่ง': 'expands', 'แม่ที่ป่วย': 'expands', 'คนออกคำสั่ง': 'changes', 'ประตูที่เปิดไว้': 'changes', 'โล่สองบาน': 'expands' };
   /* the team's paths: whose story it is */
   const TEAM = { 'เวรสุดท้าย': 'บรัม', 'ค่าหัวผู้หนีทัพ': 'บรัม', 'ตราสาย Guardian': 'อาชีพ', 'เวรยามคืนหนึ่ง': 'อาชีพ', 'แม่ที่ป่วย': 'บรัม', 'คนออกคำสั่ง': 'บรัม', 'ประตูที่เปิดไว้': 'บรัม', 'ประตูเหนือปิด': 'บรัม', 'โล่สองบาน': 'อาชีพ' };
+  if (KIER) { Object.assign(TEAM, KIER.TEAM); Object.assign(TIE, KIER.TIE) }
   const groupOf = q => TEAM[q] ? 'team' : SAGA[q] ? 'saga' : 'tale', tieOf = q => TIE[q] || 'none';
   /* the tracker lists quests that were taken; an offer shows only as a ◇ at the person in town */
   const trackers = g => steps(g).filter(s => !s.quiet && !s.offer).map(s => ({ id: s.id, title: s.quest, group: groupOf(s.quest), groupName: GROUPS[groupOf(s.quest)], saga: SAGA[s.quest] || TEAM[s.quest] || null, goal: s.goal, hint: s.hint, town: s.person ? townOf(s) : null, townName: s.person ? TOWNS[townOf(s)] : null, person: s.person || null, villager: s.villager || null, place: s.place || null }));
@@ -1354,7 +1358,7 @@
   /* v98.1779 · every part of a companion's quest unlocks something of his (js/progression.js allyLearned): said when the part ends, whichever way it ended */
   async function play(g, step, ctx) {
     const had = root.Progression?.allyLearned?.(g) || {}, r = await step.play(g, asking(ctx)), now = root.Progression?.allyLearned?.(g) || {};
-    for (const k of Object.keys(now)) for (const id of now[k]) if (!(had[k] || []).includes(id) && UNLOCK[id]) ctx.toast('บรัมปลดล็อก' + UNLOCK[id][0] + ' "' + UNLOCK[id][1] + '" · ' + UNLOCK[id][2]);
+    for (const k of Object.keys(now)) { const [who, U] = k === 'kier' ? ['เคียร์', KIER?.UNLOCK || {}] : ['บรัม', UNLOCK]; for (const id of now[k]) if (!(had[k] || []).includes(id) && U[id]) ctx.toast(who + 'ปลดล็อก' + U[id][0] + ' "' + U[id][1] + '" · ' + U[id][2]) }
     return r }
 
   /* what Renald and Ivy say afterwards (they replace nothing, they join the lines of js/settlements.js) */
@@ -1404,9 +1408,10 @@
     if (fl(g, 'cartEnd')) L.push({ who: null, text: fl(g, 'cartEnd') === 'darren' ? 'รายงานฉบับยาวของดาร์เรนถูกอ่านออกเสียงที่ดีปแคร์น มีสี่ชื่ออยู่ในนั้น หญิงคนหนึ่งลุกขึ้นยืนตอนได้ยินชื่อตัวเอง' : 'ที่กองไฟของผู้แสวงบุญทางเหนือ มีคนสี่คนเล่าเรื่องถนนที่ไม่เคยมีจริงให้เด็กๆ ฟัง และไม่บอกว่าเป็นเรื่องของตัวเอง' });
     if (fl(g, 'chain')) L.push({ who: null, text: fl(g, 'chain') === 'low' ? 'ที่ป้อมทาลมีร์ โซ่ข้ามแม่น้ำขึ้นสนิมอยู่ใต้น้ำ เด็กสองฝั่งจำไม่ได้แล้วว่ามันเคยมีไว้กั้นใคร' : 'ที่ป้อมทาลมีร์ กุญแจสองดอกยังคล้องคออยู่คนละฝั่ง ทุกเช้าโซ่ขยับพร้อมกันโดยไม่ต้องมีใครตะโกนนับ' });
     if (num(fl(g, 'bram5')) === 2) L.push({ who: null, text: fl(g, 'doorLost') ? 'บรัมจำชื่อคนที่เหลือได้ทุกชื่อ เขาบอกว่าคราวนี้อย่างน้อยก็มีชื่อ' : fl(g, 'vessel') === 'told' ? 'ประตูเหนือของชอราซามีม้านั่งฝั่งนอกหนึ่งตัวกับระฆังหนึ่งใบ ใครมาถึงหลังปิดก็สั่นได้ บรัมเป็นคนตอกตะปูตัวสุดท้าย' : 'ทุกฤดูหนาวมีคนเอาฟืนไปวางนอกประตูเหนือ บางปีเป็นบรัม บางปีเป็นชายแก่ที่เดินกะเผลก' });
+    if (KIER) L.push(...KIER.epilogue(g));
     if (!b) return L;
     return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { POST, STAND, OUTSIDE, vesselSum, WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
+  const api = { KIER, POST, STAND, OUTSIDE, vesselSum, WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

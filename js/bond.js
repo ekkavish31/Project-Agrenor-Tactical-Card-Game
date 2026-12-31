@@ -81,9 +81,9 @@
   const has = k => Object.prototype.hasOwnProperty.call(P, k);
   /* v98.1796 · ฝั่งมืด (ตารางของบรัมอนุมัติ 31 ธ.ค. 2026 · https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC): สหายที่มีท่าฝั่งมืดแล้วเท่านั้นที่ไปต่อถึง −8 −9 −10 ได้
      ค่า −8 ลงไปถูกแช่แข็ง: คุย ของขวัญ และคำตอบไม่ขยับ ขยับด้วยการใช้ท่าและเหตุการณ์ของเขาเท่านั้น */
-  const DARK = { bram: { move: 'ปิดประตู', uses: 3, last: 'ใช้ครั้งนี้ บรัมจะจากไปตลอด' } }, FROZEN = -8;
+  const DARK = { bram: { move: 'ปิดประตู', uses: 3, last: 'ใช้ครั้งนี้ บรัมจะจากไปตลอด', call: 'guardWhistle' }, kier: { move: 'ไม่หันกลับ', uses: 3, last: 'ใช้ครั้งนี้ เคียร์จะจากไปตลอด', call: 'oldWoodSword' } }, FROZEN = -8;
   /* ฝั่งดี: จบเควสตอน 3 = ขั้น +8 (คลาสที่ปิดใบแรกเปิด) · ตอน 4 = +9 · ตอน 5 = +10 (คลาสที่ปิดใบที่สองเปิด) · ขั้นไม่ลดอีก และค่าไม่ตกไปฝั่งมืด */
-  const RISE = { bram: g => { const F = g?.village?.main?.flags || {}, n = k => +(F[k] || 0) >= 2; return n('sq_bram5') ? 10 : n('sq_bram4') ? 9 : n('sq_bram3') ? 8 : 0 } };
+  const risen = who => g => { const F = g?.village?.main?.flags || {}, n = i => +(F['sq_' + who + i] || 0) >= 2; return n(5) ? 10 : n(4) ? 9 : n(3) ? 8 : 0 }, RISE = { bram: risen('bram'), kier: risen('kier') };
   const game = () => { try { return root.WorldState?.game?.() || (typeof s !== 'undefined' ? s : null) } catch (e) { return null } };
   const rise = (key, g = game()) => { try { return RISE[key]?.(g) || 0 } catch (e) { return 0 } };
   const clamp = (key, v) => Math.max(key === 'sib' || rise(key) ? 0 : -CAP, Math.min(CAP, v));
@@ -118,7 +118,7 @@
   function active(party) { const o = {}; for (const m of party || []) if (has(m.key) && !(m.hp <= 0)) { const l = level(aff(m.key)); if (l) o[m.key] = l } return o }
   function param(g) { const o = active(g?.village?.party); const s = Object.entries(o).filter(([k]) => k !== 'mil' && k !== 'orla').map(([k, l]) => k + ':' + status(k, l).n).join(','); 
     const D = (g?.village?.party || []).filter(m => DARK[m.key] && !(m.hp <= 0)).map(m => { const d = dark(g, m.key); return d && [m.key, d.stage, d.left, d.last && d.left < 2 ? 1 : 0, aff(m.key) <= -6 ? 1 : 0].join('.') }).filter(Boolean).join(',');
-    const c = g?.village?.bag?.guardWhistle > 0 && g.village.bonds?.bram, C = c ? '&call=bram:' + (c.lv || 1) + ':' + (c.max || 0) : '';   /* the guard whistle (js/bond-dark.js) */
+    const c = Object.keys(DARK).filter(k => g?.village?.bag?.[DARK[k].call] > 0 && g.village.bonds?.[k]).map(k => k + ':' + (g.village.bonds[k].lv || 1) + ':' + (g.village.bonds[k].max || 0)), C = c.length ? '&call=' + c.join(',') : '';   /* what they left behind (js/bond-dark.js): the guard whistle, the old wooden sword */
     return (s ? '&bond=' + s : '') + (D ? '&dark=' + D : '') + C }
   const num = (m, key) => m?.[key] ? status(key, m[key]).n : 0;
 

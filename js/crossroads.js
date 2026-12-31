@@ -198,7 +198,7 @@
         { label: 'แจ้งเรื่องให้ทหารอย่างมีเงื่อนไข', run: c => { rep('crown', 1, 'แจ้งผู้หนีทัพโดยมีเงื่อนไข'); rep('village', 1, 'ขอให้ลดโทษ'); setf(c.g, 'bramChoice', 'report'); return ['คุณขอให้โทษเบาลงเพราะเหตุผลของครอบครัว ทหารพยักหน้า "จะลองดู" — ไม่รับปาก'] } }
       ] },
     { id: 'kier', icon: '⚔', title: 'เคียร์กับคำชวนเป็นอัศวิน', towns: ['lakenhold', 'northgate'], from: 'signs', until: 'mine', who: 'kier', cast: 'เคียร์', companion: 'kier',
-      when: (g, S) => inParty(S, 'kier') && war(g) >= 2,
+      when: (g, S) => !root.SideQuests && inParty(S, 'kier') && war(g) >= 2,   /* v98.1798 · played as a quest now: js/quests-kier.js */
       text: 'ทหารยศสูงคนหนึ่งเรียกเคียร์ไปคุยตามลำพังแล้วเขากลับมาด้วยสีหน้ามึน ๆ "เขาชวนข้าเข้ากองอัศวินเฝ้าเหมือง… เงินเดือนสูง ได้ยศ" เคียร์มองมือตัวเอง "ข้าฝันอยากเป็นอัศวินมาตั้งแต่เด็ก"',
       choices: [
         { label: '"ถ้าเจ้าอยากไป ข้าสนับสนุน"', run: c => { rep('crown', 1, 'สนับสนุนเคียร์เป็นอัศวิน'); setf(c.g, 'kierChoice', 'support'); bump(c.g, 'bond_kier'); return ['เคียร์ยิ้มจนตาหยี "ข้ายังไม่ตอบ… แต่ขอบคุณที่ไม่ห้าม" (เขายังอยู่ในทีม ตัดสินใจทีหลังได้)'] } },
@@ -718,7 +718,7 @@
      before this a mage heard Irene say "I saw you stand at the door and leave" about the cleric's day, and Mip was "quieter than usual" after it had run away. */
   const held = g => !!flag(g, 'mipJoined') && !flag(g, 'finaleRelease');
   const NEEDS = {
-    bram: () => !root.SideQuests, jobWatch: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
+    bram: () => !root.SideQuests, kier: () => !root.SideQuests, jobWatch: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
     n9Ask: g => num(flag(g, 'vaelari')) >= 3, n9Mine: g => !!flag(g, 'n9Asked'), n9Shrine: g => !!flag(g, 'n9Asked'), n9Swamp: g => !!flag(g, 'n9Asked'),
     supplyLedger: g => !!flag(g, 'r1Ledger'), lightNews: g => num(flag(g, 'cr_lightPass')) >= 1, sickRefugee: g => num(flag(g, 'campHelped')) >= 1,
     languageLeaf: g => num(flag(g, 'ruinStudy')) >= 1, corvinInvite: held, moonRite: held
