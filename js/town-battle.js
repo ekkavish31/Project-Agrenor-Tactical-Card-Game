@@ -1206,7 +1206,7 @@
     document.body.append(d); sfx('cast', .3);
     const m = FB.monsters(st).find(u => u.hp > 0); if (m) await cinematic(m, m, () => wait(1900), { z: 1.45, lead: 260, tail: 160 }); else await wait(2000);
     /* v97.22 · show where the exits / the banner are before the first turn */
-    const gc = st.obj?.cells; if (gc?.length) { const at = { vu: gc.reduce((a, c) => a + c.u, 0) / gc.length + .5, vv: gc.reduce((a, c) => a + c.v, 0) / gc.length + .5 }; d.querySelector('b').textContent = SCENE?.marks ? (SCENE.marks.held ? 'ลูน่า' : SCENE.marks.keep ? 'เชือกของนาเดีย' : 'จุดของวงจร') : ['escape', 'escort'].includes(st.obj.type) ? 'ทางออก' : 'จุดที่ต้องป้องกัน'; await cinematic(at, at, () => wait(1500), { z: 1.3, lead: 260, tail: 160 }) }
+    const gc = st.obj?.cells; if (gc?.length) { const at = { vu: gc.reduce((a, c) => a + c.u, 0) / gc.length + .5, vv: gc.reduce((a, c) => a + c.v, 0) / gc.length + .5 }; d.querySelector('b').textContent = SCENE?.beat ? 'จุดบอกจังหวะ' : SCENE?.marks ? (SCENE.marks.held ? 'ลูน่า' : SCENE.marks.words.spot ? SCENE.marks.words.spot : SCENE.marks.keep ? 'เชือกของนาเดีย' : 'จุดของวงจร') : ['escape', 'escort'].includes(st.obj.type) ? 'ทางออก' : 'จุดที่ต้องป้องกัน'; await cinematic(at, at, () => wait(1500), { z: 1.3, lead: 260, tail: 160 }) }
     d.classList.add('out'); setTimeout(() => d.remove(), 600);
   }
   /* ---------- v98.1635 · placing the team before a hard random fight (approved by the user 24 Dec 2026) ----------

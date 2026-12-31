@@ -265,7 +265,7 @@
   const monsters = st => st.units.filter(u => u.side === 'monster'), allies = st => st.units.filter((u, i) => i && u.side === 'hero');
   const monster = st => monsters(st).find(alive) || monsters(st)[0];
   const actor = st => st.turn === 'hero' ? hero(st) : (st.cur && alive(st.cur) ? st.cur : monster(st));
-  const opponents = (st, u) => st.units.filter(x => x.side !== u.side && alive(x) && !(x.veil && u.side === 'monster') && !(x.prop && u.id !== 'hero' && st.turn !== 'ally'));   /* v98.1587 · a standing roof timber (prop): only the player's own hands strike it */
+  const opponents = (st, u) => st.units.filter(x => x.side !== u.side && alive(x) && !((x.veil || x.aside) && u.side === 'monster') && !(x.prop && u.id !== 'hero' && st.turn !== 'ally'));   /* v98.1587 · a standing roof timber (prop): only the player's own hands strike it */
   /* nearest living opponent (falls back to any opponent so old callers still get a unit) */
   const foe = (st, u) => opponents(st, u).sort((a, b) => dist(u, a) - dist(u, b))[0] || st.units.find(x => x.side !== u.side);
   /* v97.22 · win conditions beyond a rout (st.obj): survive N turns · escape (the hero reaches an exit cell) · defend a cell for N turns
@@ -289,7 +289,7 @@
   /* v98.1322 · E5 field tiles (st.tiles 'u,v' → { k: 'fire' | 'ice' | 'stone', t: rounds left }): stone = a pillar (blocked) · ice = slippery (slow ground) · fire = burns whoever starts a turn on it.
      They count down at the start of every round (beginHeroTurn) and are gone at 0. */
   const tileAt = (st, u, v) => st.tiles?.[u + ',' + v] || null;
-  function kind(st, u, v) { if (!insideCell(st, u, v)) return 'blocked'; const T = st.tiles && st.tiles[u + ',' + v]; if (T) { if (T.k === 'stone') return 'blocked'; if (T.k === 'ice') return 'slow'; if (T.k === 'rubble') return 'cover' } if (st.rules?.taken?.(st, u, v)) return 'blocked'; /* v98.1779 · the person who is led out of a fixed scene */ const k = st.kindAt(u, v); if (k !== 'blocked' && st.rules?.wet?.(st, u, v)) return 'slow' /* v98.1631 · the tide of a fixed scene */; return KINDS[k] ? k : 'normal' }
+  function kind(st, u, v) { if (!insideCell(st, u, v)) return 'blocked'; const T = st.tiles && st.tiles[u + ',' + v]; if (T) { if (T.k === 'stone' || T.wall) return 'blocked'; if (T.k === 'ice') return 'slow'; if (T.k === 'rubble') return 'cover' } if (st.rules?.taken?.(st, u, v)) return 'blocked'; /* v98.1779 · the person who is led out of a fixed scene */ const k = st.kindAt(u, v); if (k !== 'blocked' && st.rules?.wet?.(st, u, v)) return 'slow' /* v98.1631 · the tide of a fixed scene */; return KINDS[k] ? k : 'normal' }
   function setTile(st, u, v, k, t) { if (!insideCell(st, u, v) || st.kindAt(u, v) === 'blocked') return false; (st.tiles ||= {})[u + ',' + v] = { k, t }; return true }
   /* a block costs as much as its worst cell (any blocked cell blocks it) */
   const cost = (st, u, v, f = st.fp || 1) => { if (f < 2) return KINDS[kind(st, u, v)].cost; let c = 0; for (let i = 0; i < f; i++) for (let j = 0; j < f; j++) c = Math.max(c, KINDS[kind(st, u + i, v + j)].cost); return c };
