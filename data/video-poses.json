@@ -1,0 +1,168 @@
+{
+ "note": "DONE = approved poses. from = video | sheet | expansion. Only video entries are source masters for expansion. Each expansion links to its master and identifies its own character, action and view. Do not regenerate, recolour or overwrite without Arze's request. See tools/test-video-poses.cjs.",
+ "done": [
+  {
+   "id": "male/walk/sw",
+   "character": "hero-male",
+   "label": "เดิน SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-walk-sw.mp4",
+   "version": "v98.1788",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/imported/walk-sw-mwr6501b-z1ea/frame-{nn}.webp",
+     "count": 12
+    },
+    {
+     "pattern": "assets/tactics/walk-between/lead-male-sw/{nn}b.webp",
+     "count": 12
+    }
+   ],
+   "note": "24 pictures per step cycle: frame-NN, then NNb. Both come from the video; do not remake the b pictures with walk-between.py.",
+   "sha1": "0530a925a9e5ecc8895a2eadda7ab5a369451399"
+  },
+  {
+   "id": "male/walk/ne",
+   "character": "hero-male",
+   "label": "เดิน NE (NW กลับด้าน)",
+   "view": "NE",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-walk-ne.mp4",
+   "version": "v98.1788",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/imported/walk-ne-mwr5bcw1-oks7/frame-{nn}.webp",
+     "count": 12
+    },
+    {
+     "pattern": "assets/tactics/walk-between/lead-male-ne/{nn}b.webp",
+     "count": 12
+    }
+   ],
+   "note": "Same as walk SW.",
+   "sha1": "6070860756516cc1804ceb27ba71756456f2279d"
+  },
+  {
+   "id": "male/thrust/sw",
+   "character": "hero-male",
+   "label": "แทงมือเดียว SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-thrust-sw.mp4",
+   "version": "v98.1785",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/thrust-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "86b38a03f9f0b58f9e149cbacd76dc0660959187"
+  },
+  {
+   "id": "male/slash/ne",
+   "character": "hero-male",
+   "label": "ฟันมือเดียว NE (NW กลับด้าน)",
+   "view": "NE",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-slash-ne.mp4",
+   "version": "v98.1785",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/slash-ne-r{n}.webp",
+     "count": 9
+    }
+   ],
+   "sha1": "e117f8639f878223120d6ba357fc4167f30c6d1e"
+  },
+  {
+   "id": "male/slash2/sw",
+   "character": "hero-male",
+   "label": "ฟันสองมือ SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-slash2-sw.mp4",
+   "version": "v98.1785",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/slash2-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "8a1d8509248a4509ba6237daed3cc2fc742bf3f3"
+  },
+  {
+   "id": "male/slash/sw",
+   "character": "hero-male",
+   "label": "ฟันมือเดียว SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "sheet",
+   "source": "Arze's 8-picture sheet, 31 Dec 2026",
+   "version": "v98.1785",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/slash-r{n}.webp",
+     "count": 8
+    }
+   ],
+   "note": "From a picture sheet, not a video, but finished and as smooth as the others.",
+   "sha1": "d487c8d417ad578058b18424cd88f94dee64447a"
+  },
+  {
+   "id": "kier/thrust/sw",
+   "character": "kier",
+   "label": "เคียร์ · แทงมือเดียว SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "expansion",
+   "master": "male/thrust/sw",
+   "status": "done",
+   "version": "v98.1790",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/companion-attacks/kier/thrust-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "7fb138390023a587c9030b84fae25109f46bacd7"
+  },
+  {
+   "id": "kier/slash2/sw",
+   "character": "kier",
+   "label": "เคียร์ · ฟันสองมือ SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "expansion",
+   "master": "male/slash2/sw",
+   "status": "done",
+   "version": "v98.1790",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/companion-attacks/kier/slash2-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "53658aad5cb88ce3232a60abd86d5f0a9307a0e1"
+  }
+ ],
+ "notYet": [
+  {
+   "id": "male/thrust/ne",
+   "label": "แทงมือเดียว NE",
+   "now": "thrust-ne-1..4"
+  },
+  {
+   "id": "male/slash2/ne",
+   "label": "ฟันสองมือ NE",
+   "now": "slash2-ne-1..4"
+  },
+  {
+   "id": "male/thrust2/sw",
+   "label": "แทงสองมือ SW",
+   "now": "thrust2-1..4"
+  },
+  {
+   "id": "male/thrust2/ne",
+   "label": "แทงสองมือ NE",
+   "now": "thrust2-ne-1..4"
+  }
+ ]
+}
