@@ -238,6 +238,7 @@
 **เทสต์อัตโนมัติ**
 - `tools/test-*.cjs` มี 137 ไฟล์ (13 ธ.ค. 2026) · รันทั้งหมดด้วย `bash tools/run-tests.sh` (เปิดเซิร์ฟเวอร์พอร์ต 8765 8767 8768 8810 ให้เอง · เทสต์ภาพต้องมี `@napi-rs/canvas` ดูหัวไฟล์) · บน GitHub สั่งรันชุดเดียวกันได้ที่ Actions → Run game tests → Run workflow (`.github/workflows/tests.yml`)
 - [ ] **เทสต์ที่แดงบน main** (ชุดเต็มบน GitHub 26 ธ.ค. 2026 ที่ v98.1662: ผ่าน 162 แดง 4 · แก้ครบทั้ง 4 ใน v98.1663): เหลือ `e2e-narrow-battle` 3 ข้อที่ 1280x800 (ยังตรวจ HUD เก่า · ไม่อยู่ในชุดเต็ม ยังไม่ได้รันซ้ำ) · แก้ตัวไหนเขียวแล้วให้ลบออกจากรายการ
+  - [ ] v98.1799 · `tools/test-battle-text.cjs` พบข้อความ `STAND FIRM` จาก `r.brace` ใน `js/town-battle.js` ยังไม่มีคำแปลใน `js/battle-text.js` ค่ะ
 - ชุดกันถอยของ Master Audit: `node tools/test-audit-baselines.cjs` (+ `--browser` สำหรับตัวตรวจเบราว์เซอร์ที่ช้า) · ตัวจำลองสมดุลสนามรบ: `node tools/simulate-flat.cjs [รอบ]` (อัตราชนะ/เทิร์น/HP ที่เหลือ ตามเลเวล × ความอันตราย)
 - ไฟล์หลัก: `test-flat-battle`, `test-flat-heights` (14), `test-village-mind` (645), `test-world-gen`, `test-height-cards`, `test-rules-v32`, `test-terrain-height`
 
