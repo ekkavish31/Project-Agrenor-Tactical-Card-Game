@@ -66,6 +66,7 @@
     ...Object.fromEntries(['closedGate', 'edwinRun', 'edwinRunLate', 'mumRun', 'mumRunLate'].map(k => [k, { land: 'town', light: 'night', beyond: '#191b2a', paved: () => true, far: 'houses', lights: [] }])),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(n => ['doorLine' + n, { land: 'hills', light: 'night', beyond: '#141d1f', path: (u, v) => Math.abs(u) < 1.6 && v > -4 || v === 1, far: 'pines', tent: 'sand', fires: [] }])),
     stoneDoor: { land: 'mine', light: 'mine', pillar: 'mine', path: (u, v) => Math.abs(u) < 1.6, far: 'cave', decor: [], lights: [[0, 3, 2, 'warm'], [4, 1, 1.4, 'warm'], [-4, -1, 1.4, 'warm'], [4, -4, 1.4, 'warm']] },
+    pineWood: { land: 'forest', light: 'day', path: (u, v) => Math.abs(u) < 1.6 && v > -5, far: 'pines' },   /* v98.1800 · Ren's and Berg's fights in the wood */
     sigridPass: { land: 'snow', light: 'day', path: (u, v) => Math.abs(u) < 1.6 && v > -4, far: 'pines' },   /* v98.1799 · Sigrid's fights in the snow */
     northGate: { land: 'snow', light: 'night', beyond: '#191b2a', paved: (u, v) => v > 0 && Math.abs(u) < 2, far: 'pines', lights: [[-2, 3, 1.8, 'warm'], [2, 3, 1.8, 'warm']] },
     guardYard: { calm: 1, land: 'town', light: 'day', path: () => true, far: 'houses' },

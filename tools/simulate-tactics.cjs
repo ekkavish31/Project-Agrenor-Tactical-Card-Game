@@ -206,7 +206,7 @@ function start(lv, at) {
     monsters: SC.enemies.filter(e => !e.mystery).map(e => ({ u: e.u, v: e.v, ...mon(e.kind, e), ct: e.ct, sceneId: e.id, prop: !!e.prop, hold: e.hold || 0, stay: !!e.stay, post: e.post || null, role: e.role || null, ...(e.straps ? { straps: true, hp: e.straps, maxHp: e.straps } : {}) })) });
   for (const e of SC.enemies) if (e.fp > 1) { const u = st.units.find(x => x.sceneId === e.id); if (u) u.fp = e.fp }   /* a boss drawn ≥ 1.5× fills a block in the game too (js/town-battle.js BIG_SCALE) */
   for (const u of st.units) if (u.side === 'monster') { u.speed = Math.max(5, Math.min(10, 5 + (u.move || 3))); u.ct = u.ct ?? u.speed * 3 } else if (u.id !== 'hero') { u.speed = 8; u.ct = 40 }
-  let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), hurt: B.hurt, mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) });
+  let w = 0; st.rules = SP.rules(SC, { alive: u => u.hp > 0, free: (s, u, v) => !s.units.some(x => x.hp > 0 && x.u === u && x.v === v), hurt: B.hurt, mk: (kind, pos, ex) => ({ id: 'wave' + ++w, side: 'monster', ai: true, ...pos, ...ex, ...mon(kind, {}), def: 1, speed: 8, ct: 16 }) }); st.rules.setup?.(st);
   return st }
 function fight(lv, plan) {
   const P0 = Array.isArray(plan) ? { go: plan } : plan, st = start(lv, P0.at), h = B.hero(st), goals = [...P0.go]; let stuck = 0, jam = 0;
