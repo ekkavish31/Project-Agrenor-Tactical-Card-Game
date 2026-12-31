@@ -41,7 +41,9 @@ assert.equal(attacks.pick('female', 'sword', 'strike', 60, profile, 'NE', custom
 assert.equal(attacks.pick('female', 'sword', 'strike', 0, profile, 'NE', custom).flip, false);
 assert.equal(attacks.pick('female', 'sword', 'guard', 0, profile, 'SW'), null);
 assert.equal(attacks.setFor('bram', 'bow'), null);
-assert.equal(attacks.frameInfo('mil', 'slash2:1', 'SW'), null);
+assert.match(attacks.frameInfo('mil', 'slash2:1', 'SW').src, /mil\/slash2-r1\.webp$/);
+assert.equal(attacks.frameInfo('mil', 'slash2:1', 'NE'), null);
+assert.equal(attacks.frameInfo('mil', 'thrust:5', 'NW'), null);
 // v98.1720 · seen from behind these play their own rear pictures, and Orla's healing has both of hers in both views
 for (const [char, weapon] of [['bram', 'hammer'], ['kier', 'sword'], ['luna', 'staff'], ['mil', 'knife'], ['sigrid', 'axe'], ['nadia', 'knife'], ['olwen', 'staff'], ['orla', 'staff']])
   assert.match(attacks.pick(char, weapon, 'strike', 5000, profiles.get(profiles.kindOf(weapon)), 'NW').src, /-ne-4\.webp$/);
@@ -69,19 +71,33 @@ const kierFrames = manifest.assets.filter(a => a.file?.startsWith('assets/tactic
 const reels = kierFrames.filter(a => a.poseTag);
 assert.equal(kierFrames.length - reels.length, 16);
 assert.equal(reels.length, 20);
-for (const [weapon, action] of [['rapier', 'thrust'], ['hammer', 'slash2']]) {
+for (const who of ['kier', 'mil']) for (const [weapon, action] of [['rapier', 'thrust'], ['hammer', 'slash2']]) {
   const profile = profiles.get(profiles.kindOf(weapon));
   const seen = new Set();
-  for (const dir of ['NE','NW']) assert.equal(attacks.pick('kier', weapon, 'strike', 0, profile, dir), null);
+  for (const dir of ['NE', 'NW']) {
+    if (who === 'mil' && action === 'thrust') {
+      const seenRear = new Set();
+      for (const pose of ['windup','strike']) for (let e = 0; e < 900; e += 3) {
+        const p = attacks.pick(who, weapon, pose, e, profile, dir);
+        assert.ok(p.back && !p.reel && p.flip === (dir === 'NW'));
+        assert.equal(p.src, 'assets/tactics/companion-attacks/mil/thrust-ne-' + p.n + '.webp');
+        assert.ok(anchors.get(who, p.anchorKey, dir));
+        seenRear.add(p.n);
+      }
+      assert.deepEqual([...seenRear], [1, 2, 3, 4]);
+    } else assert.equal(attacks.pick(who, weapon, 'strike', 0, profile, dir), null);
+  }
   for (const pose of ['windup','strike']) for (let e = 0; e < (pose === 'windup' ? profile.windMs : 1000); e += 3) {
-    const [master, front, mirror] = [['male','SW'], ['kier','SW'], ['kier','SE']].map(([actor,dir]) => attacks.pick(actor, weapon, pose, e, profile, dir));
+    const [master, front, mirror] = [['male','SW'], [who,'SW'], [who,'SE']].map(([actor,dir]) => attacks.pick(actor, weapon, pose, e, profile, dir));
     assert.deepEqual(front.reel, master.reel);
     assert.ok(!front.flip && mirror.flip && mirror.src === front.src);
     assert.equal(front.anchorKey, action + '-r:' + master.n);
     if (seen.has(front.src)) continue;
     seen.add(front.src);
-    assert.equal(reels.find(r => r.file === front.src)?.poseTag, 'kier/' + action + '/sw');
-    const a = anchors.get('kier', front.anchorKey, 'SW'), b = anchors.get('kier', mirror.anchorKey, 'SE');
+    assert.ok(fs.existsSync(path.join(root, front.src)));
+    assert.equal(attacks.frameInfo(who, action + ':' + front.n, 'SW').anchorKey, front.anchorKey);
+    assert.equal(manifest.assets.find(r => r.file === front.src)?.poseTag, who + '/' + action + '/sw');
+    const a = anchors.get(who, front.anchorKey, 'SW'), b = anchors.get(who, mirror.anchorKey, 'SE');
     assert.equal(b.x, 1 - a.x); assert.equal(a.y, b.y); assert.equal(b.a, -a.a);
     if (action === 'slash2') assert.equal(b.f[0][0], 1 - a.f[0][0]);
   }
