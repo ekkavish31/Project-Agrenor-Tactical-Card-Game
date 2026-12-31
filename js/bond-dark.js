@@ -313,7 +313,46 @@
       if (took) ctx.S.gold = have - took;
       leave(g, ctx.S, 'lost', ND); ctx.toast(`นาเดียหายไปพร้อมเงินครึ่งหนึ่งของทีม${took ? ' (−' + took + ')' : ''} และจะไม่กลับมาอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้`); ctx.log?.('นาเดียหายไปพร้อมเงินครึ่งหนึ่งของทีม'); return 'done' } }
   };
-  const PEOPLE = { nadia: { events: NADIA, town: 'lakenhold' }, luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
+  /* ---------- v98.1804 · OLWEN (approved table 31 Dec 2026): −7 a fire he cannot hold, in the middle of a village; put out four, then stand beside him · −9 the recruiter's store burns, Texia shuts its road · −10 he burns until he does not wake ---------- */
+  const OL = 'olwen', OT = 'ไฟที่ใหญ่เกินตัว';
+  async function olwenStay(g, ctx, forced) {
+    await ctx.scene(OT, forced ? [tell('ไฟดับหมดแล้ว แต่ไม่ใช่เพราะใครดับมัน คุณบอกให้เขาปล่อยไฟออกมาอีก แล้วเขาก็ปล่อย'), say(OL, 'เห็นไหม … ข้ายังมีประโยชน์อยู่ ฮึก')] : [say(OL, 'ข้าอยู่ก็ได้ … แต่อย่าขอให้ข้าทำไฟเล็ก ๆ อีกนะ ข้าจำไม่ได้แล้วว่ามันทำยังไง')]);
+    B().put(OL, -8); rec(g, OL).uses = 0; ctx.toast('โอลเวนยังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่าไฟเกินกำลังแรงเต็มที่ แต่เขาอาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function olwenPart(g, ctx) {
+    await ctx.scene(OT, [tell('โอลเวนนั่งอยู่ข้างบ่อน้ำ แช่มือสองข้างลงในถัง ไอน้ำลอยขึ้นมาไม่หยุด'), say(OL, 'มีวิหารอยู่ทางใต้ เขารับคนแก่ที่มือร้อน ข้าเคยหัวเราะเยาะที่นั่น')]);
+    let v = null; while (!v) v = await ctx.choose(OT, 'เขาไม่ได้มองคุณ เขามองรอยไหม้บนกำแพงบ้านหลังที่ใกล้ที่สุด', [
+      { label: 'ไปเถอะ พักเสียที', value: 'go', desc: 'เขาจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ต่อก่อน ข้ายังต้องใช้ไฟนั้น', value: 'stay', desc: 'เขาจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: OL, must: true });
+    if (v === 'stay') return olwenStay(g, ctx, false);
+    await ctx.scene(OT, [tell('เขาแขวนตะเกียงดวงเล็กไว้กับเป้ของคุณ ไม่มีน้ำมัน ไม่มีไส้ แต่มันติดอยู่'), say(OL, 'ดวงนี้ข้าทำตอนอายุยี่สิบ มันไม่เคยไหม้อะไรเลยสักอย่าง … เปิดฝาแล้วข้าจะมา ได้ครั้งเดียวนะ'), tell('เขาเดินลงใต้ไปโดยทิ้งขวดไว้บนขอบบ่อ ยังเหลืออยู่เกินครึ่ง')]);
+    leave(g, ctx.S, 'left', OL); B().put(OL, 0); ctx.goods('everLamp', 1); ctx.toast('โอลเวนออกจากทีมไปด้วยดี · ได้ตะเกียงที่ไม่ดับ ใช้ในศึกเพื่อเรียกเขามาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('โอลเวนออกจากทีมไปด้วยดี ทิ้งตะเกียงที่ไม่ดับไว้ให้'); return 'done';
+  }
+  const OLWEN = {
+    break: { id: 'olwenBreak', quest: OT, goal: OT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, OL); if (b.made) return olwenPart(g, ctx);
+      await ctx.scene(OT, [tell('คืนนี้ชาวบ้านเชิงเขาให้พวกคุณนอนในยุ้ง ลมหนาวลอดเข้ามาทุกร่อง มีเด็กสามคนนอนสั่นอยู่มุมหนึ่ง'), say(OL, 'เดี๋ยวข้าจุดไฟให้ แค่กองเล็ก ๆ'), say('sib', 'เขาดื่มมาตั้งแต่บ่าย … ตามไปดูกันเถอะ'), tell('ตอนที่คุณออกไปถึงลาน มันไม่ใช่กองเล็ก และไม่ได้มีกองเดียว')]);
+      for (;;) {
+        const r = await ctx.battle('wisp', .5, { n: 3, obj: '', scene: 'olwenWild', night: 1, practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(OL)) return olwenStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(OT, [tell('ไฟกองสุดท้ายดับแล้ว แต่แขนของเขายังยกค้าง คุณยืนอยู่ข้าง ๆ จนมันค่อย ๆ ลดลงมาเอง'), say(OL, 'ข้าได้ยินคนวิ่งหนี … เหมือนคืนนั้นเลย'), say('hero', 'ไม่มีใครวิ่งหนี พวกเขาวิ่งไปตักน้ำ'), tell('เด็กคนหนึ่งเดินมาหยุดหน้าเขา ยื่นมือออกไปอังที่ฝ่ามือเขา แล้วบอกว่าอุ่นดี'), say(OL, '… ฮึก')]);
+            b.made = 1; b.uses = 0; B().put(OL, -3); ctx.toast('ปรับความเข้าใจกับโอลเวนแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(OT, [tell('ไฟไหม้ชายคาบ้านไปหนึ่งหลังก่อนที่น้ำถังสุดท้ายจะถึง คนออกมาครบทุกคน แต่ไม่มีใครมองหน้าเขา')]); return olwenPart(g, ctx);
+        }
+        await ctx.scene(OT, [tell('ความร้อนผลักทุกคนถอยออกมานอกลาน โอลเวนยังยืนอยู่กลางวงไฟ แขนสองข้างยกค้าง')]);
+        let v = null; while (!v) v = await ctx.choose(OT, 'ไฟยังไม่ถึงบ้านหลังแรก ชาวบ้านส่งถังน้ำต่อกันมาเป็นแถว', [{ label: 'กลับเข้าไปในลาน', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: 'sib', must: true });
+      } } },
+    shut: { id: 'olwenStore', quest: 'คลังที่ไหม้ก่อนเช้า', goal: 'โอลเวนเผาคลังของผู้เกณฑ์', location: 'camp', async play(g, ctx) {
+      const b = rec(g, OL); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('คลังที่ไหม้ก่อนเช้า', [tell('โอลเวนกลับมาถึงค่ายก่อนฟ้าสาง เสื้อเป็นรูไหม้สิบกว่ารู ข้างหลังเขามีควันขึ้นจากทางธอร์นวอตช์'), say(OL, 'คลังของผู้เกณฑ์ … เขาจะขึ้นเขาไม่ได้ถ้าไม่มีเสบียง ข้าคิดดีแล้ว'), say('sib', 'มีคนอยู่ในนั้นหรือเปล่า'), say(OL, '… ข้าไม่ได้ถาม'), tell('คนเฝ้าคลังหนีออกมาทัน แต่เท็กเซียปิดทางเขาตั้งแต่เช้านั้น พวกเขาไม่อยากได้ความช่วยเหลือแบบนี้ ถ้าคุณสั่งให้เขาใช้ไฟเกินกำลังอีกสามศึก เขาจะไม่ตื่นอีก')]);
+      ctx.toast('เท็กเซียปิดทางเขา · คนธอร์นวอตช์จะไม่คุยเรื่องงานกับเรา 3 วัน'); return 'done' } },
+    lost: { id: 'olwenLost', quest: 'โอลเวนไม่ตื่น', goal: 'โอลเวนไม่ตื่น', location: 'camp', async play(g, ctx) {
+      await ctx.scene('มือที่ยังอุ่น', [tell('เช้านี้โอลเวนไม่ลุกขึ้นมาบ่นเรื่องกาแฟ เขาหายใจช้ามาก หน้าผากเย็น แต่ฝ่ามือสองข้างยังอุ่นอยู่'), say('sib', 'โอลเวน … โอลเวน เช้าแล้วนะ'), tell('นักบวชที่วิหารบอกว่าเคยเห็นแบบนี้สองครั้ง คนที่ให้ไฟไปหมดแล้วไม่เหลือไว้ตื่น เขาอาจหลับไปอีกหลายปี'), tell('คุณวางค้อนเล็กของพ่อไว้ในมือเขา นิ้วของเขางอเข้าหามันเอง')]);
+      leave(g, ctx.S, 'lost', OL); ctx.toast('โอลเวนหลับอยู่ที่วิหาร และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('โอลเวนหลับลึกอยู่ที่วิหาร'); return 'done' } }
+  };
+  const PEOPLE = { olwen: { events: OLWEN, town: 'thornwatch' }, nadia: { events: NADIA, town: 'lakenhold' }, luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
     if (!B() || !g?.village || g.village.story?.mode === 'active') return null;
