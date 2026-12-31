@@ -62,7 +62,7 @@
     const full = canvas(S, S + HEAD), x = full.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, HEAD, S, S);
     try { if (e.c) dyeCape(x, e, capeOf(e), CAPE[L.lines[0]]) } catch (er) { wornPics.set(k, img); return img }
     const hat = L.lines.includes('mage') && e.e; if (hat && e.q) press(full, x, e.q); if (hat) cutHair(x, e.e);
-    const lay = under => { for (const id of linesOf(L)) { const at = file(DIR + (e.l ? 'female-' : 'male-') + id + '.webp'), W = e.w?.[id]; if (!W) continue; for (const r of id === 'mage' ? [1, 0] : [0, 1]) if (rowsOf(L).includes(r)) for (const [un, sx, sy, w, h, dx, dy] of W[r]) if (!!un === under) x.drawImage(at, sx, sy, w, h, dx, dy + HEAD, w, h) } };
+    const lay = under => { for (const id of linesOf(L)) { const at = file(DIR + (e.l ? 'female-' : 'male-') + id + '.webp'), W = e.w?.[id]; if (!W) continue; for (const r of id === 'mage' ? [1, 0] : [0, 1]) if (rowsOf(L).includes(r)) for (const [un, sx, sy, w, h, dx, dy, k = 1] of W[r]) if (!!un === under) x.drawImage(at, sx, sy, w, h, dx, dy + HEAD, w * k, h * k) } };
     lay(false); x.globalCompositeOperation = 'destination-over'; lay(true);
     c = canvas(S, S); c.getContext('2d').drawImage(full, 0, -HEAD); const T = { sym: expert(L) && e.s ? { id: L.lines[0], x: e.s[0], y: e.s[1] - (hat ? e.l ? 8 : 17 : 0) } : null };
     if (hat) { T.head = canvas(S, HEAD); T.head.getContext('2d').drawImage(full, 0, 0) } TOP.set(c, T); wornPics.set(k, c); return c;
