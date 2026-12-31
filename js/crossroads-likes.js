@@ -5,7 +5,7 @@
    ++ / -- only where the matter touches that person's own past, and each has a reason in WHY ("event.choice.name").
    Taste of each person: kier dares, honours · bram stands by people, opens doors · luna wants the whole truth · sigrid keeps her word, speaks plainly · ren acts now, wants trust ·
    berg is careful, keeps people alive and together · olwen listens to the end, never decides for others · nadia uses guile, bows to no office · mil wants what should be told, no hush money · orla heals every side.
-   Only those present react (the four on the road). In a BIG event the ones waiting at home hear of it too. Closeness = Mind.npc(id).aff (js/village-mind.js), −5 … 10. */
+   Only those present react (the four on the road). In a BIG event the ones waiting at home hear of it too. Closeness = Mind.npc(id).aff (js/village-mind.js), −7 … 7 for the companions (js/bond.js). */
 (function (root) {
   'use strict';
   const WHO = ['kier', 'bram', 'luna', 'sigrid', 'ren', 'berg', 'olwen', 'nadia', 'mil', 'orla'];

@@ -1237,6 +1237,7 @@
     await new Promise(res => { const tick = () => { const e = Math.min(1, (performance.now() - t0) / dur); token.x = from.x + (dst.x - from.x) * e; token.y = from.y + (dst.y - from.y) * e; cam.tx = token.x; cam.ty = token.y; if (e < 1) requestAnimationFrame(tick); else res() }; tick() });
     token.walking = false;
     S.prev = { ...S.pos }; S.pos = { c: to.c, r: to.r }; S.steps++; const k = K(to.c, to.r); if (S.trail.at(-1) !== k) S.trail.push(k); if (S.trail.length > 200) S.trail.shift();
+    if (window.Bond && S.hour >= 5 && S.hour < 7 && /grass|forest/.test(t.biome) && WS.game()?.village && Bond.daily(WS.game(), 'giftFlower', S.day)) bondGot('giftFlower', 'ฟ้าสาง มีดอกไม้สีฟ้าบานข้างทาง');   /* v98.1784 */
     const wasNight = nightness() > .6;
     passTime((cost + (wasNight ? 1 / SCx : 0)) * sideTime(to));   /* v98.1301 · per-hex amounts are per 12 km: a half-size hex counts half */                                              // walking in the dark is slower
        /* v97.35 · R3 projects */
@@ -1347,9 +1348,13 @@
       let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; revealArea(t.c, t.r, 5); const lead = newLead('กองคาราวานที่ ' + e.name); log('ฟังข่าวที่ ' + e.name); news = `<p>🗨 <b>ข่าวจากกองคาราวาน</b> — ${lead ? 'พ่อค้าเล่าถึง <b>' + esc(lead.name) + '</b> “' + esc(lead.rumor) + '”' : 'พ่อค้าชี้ทางรอบ ๆ ให้ ทางแถบนี้ไม่มีอะไรน่ากลัวเป็นพิเศษ'}</p>` }
       for (;;) {
         const v = await roadsideModal('hamlet',`<h2>🐎 ${esc(e.name)}</h2><p>กองคาราวานจอดเกวียนพักริมทาง กางเต็นท์ล้อมกองไฟ มีที่ให้นอนและเสบียงแบ่งขาย</p>${news}<p>มี ${S.gold} 💰 · เสบียง ${S.food} · HP ${S.hp}/${S.maxHp}</p>`,
-          [{ label: 'พักค้างคืน · 8 💰', value: 'rest', disabled: S.gold < 8 }, { label: 'ซื้อเสบียง 2 ห่อ · 14 💰', value: 'food', disabled: S.gold < 14 }, { label: 'ไปต่อ', value: null, ghost: true }]);
+          [{ label: 'พักค้างคืน · 8 💰', value: 'rest', disabled: S.gold < 8 }, { label: 'ซื้อเสบียง 2 ห่อ · 14 💰', value: 'food', disabled: S.gold < 14 }, ...(window.Bond && (S.northDay ?? -99) !== S.day ? [{ label: '⚔ คุ้มกันเกวียนที่จะขึ้นเหนือ', value: 'north' }] : []), { label: 'ไปต่อ', value: null, ghost: true }]);
         if (v === 'rest') { S.gold -= 8; passTime(S.hour < 8 ? 8 - S.hour : 32 - S.hour); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('พักที่ ' + e.name); toast('🛏 พักที่ ' + e.name + ' · ฟื้นเต็ม'); ev('rest:inn', { place: e.name }) }
         else if (v === 'food') { S.gold -= 14; S.food += 2; log('ซื้อเสบียงที่ ' + e.name) }
+        else if (v === 'north') {   /* v98.1784 · the caravan going north is set upon at the bend; keep it safe and they share their beer */
+          S.northDay = S.day; await pageSeq('🐎 ' + e.name, [{ who: null, text: 'เกวียนออกจากค่ายได้ไม่ถึงชั่วโมง โจรก็ลงมาจากเนินข้างทาง' }]); passTime(1);
+          const r = await battle('bandit', dang, { ambush: false }); if (r !== 'win') break;
+          const got = bondGot('giftBeer', 'คุ้มกันกองคาราวาน'); await pageSeq('🐎 ' + e.name, [{ who: null, text: 'หัวหน้าเกวียนยกถังเล็กลงมาให้ “เบียร์ดำของบ้านข้าเอง ทางใต้ไม่มีขายหรอก ขอบใจที่พาพวกเรามาถึงตรงนี้”' }]); }
         else break; hudSync(); save();
       }
     } else if (e.type === 'outpost') {
@@ -1359,7 +1364,10 @@
       if (v === 'rest') { passTime(4); S.fatigue = Math.round(S.fatigue / 2); S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .15)); log('พักที่ ' + e.name) }
     } else if (e.type === 'tower') {
       if (S.lmk[k]) { say('🗼 ' + e.name, 'เคยขึ้นมามองแล้ว — เห็นทางรอบ ๆ อยู่แล้ว'); return false }
-      S.lmk[k] = 1; passTime(1); revealArea(t.c, t.r, 7); log('มองจาก ' + e.name); say('🗼 ' + e.name, 'ปีนบันไดหินวนขึ้นไปถึงยอด (1 ชม.) — มองเห็นไกลรอบทิศ');
+      S.lmk[k] = 1; passTime(1); revealArea(t.c, t.r, 7); log('มองจาก ' + e.name);
+      /* v98.1784 · towers take turns: an eagle's nest on the cliff beside the top, or a cellar nobody has opened */
+      const nest = (S.towers = (S.towers || 0) + 1) % 2 === 1, got = bondGot(nest ? 'giftArrow' : 'giftWine', nest ? 'ปีนไปที่รังอินทรี' : 'ลงไปในห้องใต้ดิน');
+      say('🗼 ' + e.name, 'ปีนบันไดหินวนขึ้นไปถึงยอด (1 ชม.) มองเห็นไกลรอบทิศ' + (got ? nest ? ' · บนหน้าผาข้างยอดหอมีรังอินทรีร้าง ปีนออกไปเก็บขนมาทำ<b>' + esc(got) + '</b>' : ' · ขาลงเจอประตูห้องใต้ดิน ข้างในมี<b>' + esc(got) + '</b>เหลืออยู่ขวดเดียว' : ''), 5200);
     } else if (e.type === 'shrine') {
       if (S.lmk[k] === S.day) { say('✦ ' + e.name, 'เทียนที่จุดไว้ยังไม่ทันหมด — วันนี้ได้พรไปแล้ว พรุ่งนี้แวะมาใหม่'); return false }
       S.lmk[k] = S.day; S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); S.fatigue = Math.max(0, S.fatigue - 20); revealArea(t.c, t.r, 3); log('อธิษฐานที่ศาลริมทาง'); say('✦ ' + e.name, 'จุดเทียนอธิษฐานที่แท่นหินริมทาง — HP +30% หายเหนื่อยบ้าง');
@@ -1368,7 +1376,7 @@
       const v = meant ? 'go' : await roadsideModal('ruins',`<h2>🏛 ${esc(e.name)}</h2><p>ซากหินที่ถูกเถาวัลย์กลืน ดูเหมือนข้างในยังมีทางเดินลึกเข้าไป อาจมีของมีค่า… หรือมีอะไรอาศัยอยู่</p>`, [{ label: 'เข้าไปสำรวจ', value: 'go' }, { label: 'ไปต่อ', value: null, ghost: true }]);
       if (v === 'go') {
         const r = await areaExplore({ title: e.name, sub: 'สำรวจซากปรักหักพัง · หาห้องสมบัติให้เจอ', biome: t.biome, seed: world.seed ^ (t.c * 977 + t.r * 131), dang, foes: G.FOES[t.biome] || G.FOES.grass, prize: { gold: Math.round(40 + dang * 120), potion: 1 } });
-        if (r === 'done') { S.cleared[k] = true; V3?.used(t); ev('ruins:explored', { place: e.name, biome: t.biome }) }
+        if (r === 'done') { S.cleared[k] = true; bondGot('giftRubbing', 'ลอกลายบนผนังห้องสมบัติ'); V3?.used(t); ev('ruins:explored', { place: e.name, biome: t.biome }) }
       }
     }
     hudSync(); save(); return true;
@@ -1447,7 +1455,7 @@
         const k = KK(s.c, s.r);
         if (s.kind === 'event') { walking = true; const v = await s.run().catch(e => { console.warn('[world] area event', e); return 'back' }) || 'back'; walking = false; if (v.startsWith('finish:')) { finish(v.slice(7)); return } if (v === 'gone') delete spots[k]; else if (v !== 'stay' && prev) pos = { ...prev } }
         else if (s.kind === 'foe') { const r = await battle(s.foe, o.dang, o.roster ? { roster: o.roster } : {}); if (r === 'win') delete spots[k]; else if (prev) pos = { ...prev } }
-        else if (s.kind === 'chest') { const gold = Math.round(12 + Math.random() * 20 + o.dang * 40); S.gold += gold; delete spots[k]; const loot = dropLoot('', o.biome, o.dang * .5, false, []); log('พบหีบใน ' + o.title + ' +' + gold + (loot ? ' · ' + loot : '')); try { window.Sfx?.play('item-get') } catch (e) { } say(`🎁 หีบเก่า · <b>+${gold} 💰</b>${loot ? ' · ' + esc(loot) : ''}`) }   /* + one thing of this land (materials / trade goods, the same table as the fights' drops) */
+        else if (s.kind === 'chest') { const gold = Math.round(12 + Math.random() * 20 + o.dang * 40); S.gold += gold; delete spots[k]; const loot = dropLoot('', o.biome, o.dang * .5, false, []); log('พบหีบใน ' + o.title + ' +' + gold + (loot ? ' · ' + loot : '')); if (!WS.game()?.village?.giftFound?.giftBox || Math.random() < .25) bondGot('giftBox', 'ก้นหีบมีของอีกชิ้น'); try { window.Sfx?.play('item-get') } catch (e) { } say(`🎁 หีบเก่า · <b>+${gold} 💰</b>${loot ? ' · ' + esc(loot) : ''}`) }   /* + one thing of this land (materials / trade goods, the same table as the fights' drops) */
         else if (s.kind === 'spring') { S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .3)); healParty(.3); delete spots[k]; say('💧 ตาน้ำใส · น้ำเย็นชื่นใจ ทีมฟื้น <b>HP 30%</b>') }
         else if (s.kind === 'lore') { delete spots[k]; say('🪨 <b>ศิลาจารึก</b> · ' + esc(o.loreText || 'ตัวอักษรเก่าเลือนจนอ่านไม่ออก มีเพียงรูปแสงที่แตกออกเป็นหลายสายสลักอยู่ตรงกลาง… เหมือนนิทานที่ผู้เฒ่าเคยเล่า'), 9000); log('อ่านศิลาจารึกใน ' + o.title) }
         else if (s.kind === 'prize') { const P = o.prize || {}; S.gold += P.gold || 0; S.potions += P.potion || 0; delete spots[k]; log('พบห้องสมบัติใน ' + o.title + ' +' + (P.gold || 0)); try { window.Sfx?.play('item-get') } catch (e) { } say(`💎 ห้องสมบัติ · <b>${P.gold || 0} เหรียญ</b>${P.potion ? ' และยาฟื้นฟู ' + P.potion + ' ขวด' : ''} — เดินออกจากที่นี่`, 2600); walking = true; await wait(2400); finish('done'); return }
@@ -1481,6 +1489,30 @@
   }
   /* camp anywhere on the road: clears fatigue and heals (full with food, a little without); at night you sleep until morning.
      Out in the wild the camp can be attacked — more likely at night and deeper in the fog. A marked safe camp is never attacked. */
+  /* v98.1784 · by the fire, before sleep: sit with one of the team (a question of theirs, a hint, a gift) or smoke the meat of today's hunt (js/bond.js). Told in the talk scene with portraits; skipped when there is nothing new */
+  const bondWho = k => { if (k !== 'sib') return k; let fem = false; try { fem = window.HeroVariant?.get?.() === 'female' } catch (e) { } return fem ? 'B' : 'S' };
+  const bondGot = (id, how) => { const g = WS.game(), n = g && window.Bond?.found(g, id); if (!n) return ''; WS.commit(); log('🎁 ' + how + ' ได้' + n); toast('🎁 ' + n); try { window.Sfx?.play('item-get') } catch (e) { } return n };
+  async function campfire() {
+    const BD = window.Bond, g = WS.game(); if (!BD || !g?.village || !window.Mind) return;
+    for (let n = 0; n < 4; n++) {
+      const team = (S.party || []).filter(p => BD.has(p.key) && p.hp > 0), goods = BD.goodsOf(g), day = S.day, name = p => p.name || BD.P[p.key].name;
+      const news = p => { const b = BD.of(g, p.key); return { ask: !!BD.question(g, p.key, day), hint: b.clueDay !== day && ['love', 'like', 'hate'].some(k => !b.clues.includes(k) && !b.seen[BD.P[p.key][k]]), gift: goods.length > 0 && b.giftDay !== day } };
+      const list = team.map(p => ({ p, n: news(p) })).filter(x => x.n.ask || x.n.hint || x.n.gift), smoke = S.huntDay != null && day - S.huntDay <= 1 && S.food > 0;
+      if (!list.length && !smoke) return;
+      const v = await askScene('ข้างกองไฟ', { text: 'ไฟติดดีแล้ว ยังไม่ถึงเวลานอน', card: null, options: [...list.map(x => ({ label: 'นั่งข้าง' + name(x.p), hint: x.n.ask ? 'ดูเหมือนมีเรื่องอยากถาม' : x.n.hint ? 'นั่งฟังเขาพูด' : '', value: x.p.key })),
+        ...(smoke ? [{ label: 'รมควันเนื้อที่ล่ามาวันนี้', hint: 'ใช้เสบียง 1', value: '#smoke' }] : []), { label: 'นอนพัก', value: null, quiet: true }] });
+      if (!v) return;
+      if (v === '#smoke') { S.food--; delete S.huntDay; bondGot('giftMeat', 'รมควันเนื้อด้วยไม้สน'); save(); hudSync(); continue }
+      const x = list.find(q => q.p.key === v), who = bondWho(v); if (!x) return; let talked = false;
+      if (x.n.ask) { const Q = BD.question(g, v, day), i = await askScene(name(x.p), { who, text: Q.q, card: null, options: [...Q.a.map((a, k) => ({ label: a[0], value: 'a' + k })), { label: 'ขอคิดก่อน', value: null, quiet: true }] });
+        if (i) { const r = BD.answer(g, v, +i.slice(1), day); talked = true; await pageSeq(name(x.p), [{ who, text: r.line }]); toast(name(x.p) + ' · ' + BD.told(r.d)); log(name(x.p) + ' · ' + BD.told(r.d)) } }
+      else if (x.n.hint) { const c = BD.clue(g, v, day); if (c) { talked = true; await pageSeq(name(x.p), [{ who, text: c }]); toast('📖 จดลงสมุดสหายแล้ว') } }
+      if (x.n.gift) { const seen = BD.of(g, v).seen, note = { love: 'รักสิ่งนี้', like: 'ชอบ', hate: 'เกลียด', none: 'เฉย ๆ' };
+        const id = await askScene(name(x.p), { who, text: talked ? 'ยังไม่นอนหรือ' : 'มานั่งด้วยกันสิ', card: null, options: [...goods.map(q => ({ label: 'ให้' + q.name, hint: 'มี ' + q.n + (note[seen[q.id]] ? ' · ' + note[seen[q.id]] : ''), value: q.id })), { label: 'นั่งเฉย ๆ', value: null, quiet: true }] });
+        if (id) { const r = BD.gift(g, v, id, day); await pageSeq(name(x.p), [{ who, text: r.line }]); if (r.ok) { toast(name(x.p) + ' · ' + BD.told(r.d)); log(name(x.p) + ' · ' + BD.told(r.d)) } } }
+      WS.commit(); save();
+    }
+  }
   async function camp(safe) {
     if (busy && !safe) return;
     { const h = tile(S.pos.c, S.pos.r); if (!safe && h?.enc?.type === 'camp') safe = true }   /* v98.1390 · §48.16b: standing on a safe camp spot */
@@ -1489,7 +1521,7 @@
     if (!safe) { const v = await modal(`<h2>⛺ พักแรมที่นี่?</h2><p>${night ? 'นอนจนถึงเช้า' : 'พัก 6 ชั่วโมง'} · ${fed ? 'ใช้เสบียง 1 · HP เต็ม' : 'ไม่มีเสบียง · ฟื้น HP แค่ 30%'} · ความเหนื่อยหาย</p><p>โอกาสถูกบุกค่าย <b style="color:#a0281a">${Math.round(risk * 100)}%</b>${night ? ' (กลางคืนเสี่ยงกว่า)' : ''}</p>`, [{ label: '⛺ ตั้งแคมป์', value: true }, { label: 'ยังก่อน', value: null, ghost: true }]); if (!v) return }
     busy = true; hudSync(); if (fed) S.food--;
     try {   /* v98.1426 · Master Audit ข้อ 16 R2 */
-    toast('⛺ พักแรม…'); chatter('camp'); await wait(900);
+    toast('⛺ พักแรม…'); chatter('camp'); await wait(900); await atDialogue({ location: 'camp' }, campfire);
     const hours = night ? ((30 - S.hour) % 24 || 6) : 6;
     if (Math.random() < risk) {
       passTime(Math.round(hours / 2)); S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .25)); S.fatigue = Math.round(S.fatigue / 2); busy = false;
@@ -1622,6 +1654,9 @@
       if (mini) { log('👑 ล้ม' + (MON_NAME_MINI[mini] || mini) + '!'); try { let w = window; for (let i = 0; i < 4 && w && !w.CardSources; i++) { if (w.parent === w) break; w = w.parent } if (w?.CardSources) await w.CardSources.bossDrop(MON_NAME_MINI[mini]) } catch (e) { } }   /* v98.1325 · a miniboss leaves a card too (its own first: card-sources BOSS_CARD) */
       const loot = dropLoot(foe, here.biome, dang, o.boss, res.evolved); if (loot && (loot.length || Object.keys(loot).length)) window.Sfx?.play('item-get');
       { const hp = window.Offices?.perk(S, 'hunter') || 0; if (hp) { S.food += hp; log('➶ พรานหลวงได้เสบียง +' + hp) } }   /* v97.57 · office perk */
+      /* v98.1784 · companions close to the lead, still standing after the fight (js/bond.js): Mil's notes (class points) · Orla's rest (HP) · a beast brought down = meat to smoke by the next fire */
+      const BA = window.Bond ? Bond.active(S.party.filter(p => p.hp > 0 && fighters.some(f => f.key === p.key))) : {};
+      { const n = window.Bond ? Bond.num(BA, 'orla') : 0; if (n && S.hp > 0 && S.hp < S.maxHp) { const b = S.hp; S.hp = Math.min(S.maxHp, S.hp + n); log('ออร์ลา: “พักก่อนนะ” · HP +' + (S.hp - b)) } if (/wolf|charger|Bear|Hog|Ape|yeti/i.test(foe)) S.huntDay = S.day }
       /* v94.06 F2: experience — the hero and the companions who fought */
       let jobRes = null; const P = window.Progression, ch0 = WS.game().village?.character || {}, members = [{ key: 'hero', name: WS.heroName?.() || 'ตัวเอก', lv0: ch0.level || 1, xp0: ch0.xp || 0 }, ...fighters.map(p => { const m = S.party.find(x => x.key === p.key); return m && { key: m.key, name: m.name, lv0: m.level || 1, xp0: m.xp || 0, ref: m } }).filter(Boolean)];
       if (window.Progression) {
@@ -1630,7 +1665,7 @@
         log('✦ EXP +' + xp + (ups.length ? ' · เลเวลอัป! Lv.' + ups[ups.length - 1] + ' (HP สูงสุด ' + S.maxHp + ')' : ''));
         if (ups.length) { toast('LEVEL UP! Lv.' + ups[ups.length - 1]); window.Sfx?.play('level-up') }
         for (const p of fighters) { const m = S.party.find(x => x.key === p.key); if (!m) continue; const u = Progression.gainAlly(m, Math.round(xp * .8)); if (u.length) log(m.name + ' เลเวลอัป Lv.' + u[u.length - 1] + ' (HP ' + m.max + ')'); const mm = members.find(x => x.ref === m); if (mm) Object.assign(mm, { gain: Math.round(xp * .8), lv1: m.level, xp1: m.xp }) }
-        jobRes = Progression.gainJob ? Progression.gainJob(WS.game(), Math.round(xp * .7)) : null;   /* v97.18: job points */
+        jobRes = Progression.gainJob ? Progression.gainJob(WS.game(), Math.round(xp * .7 * (1 + (window.Bond ? Bond.num(BA, 'mil') : 0) / 100))) : null;   /* v97.18: job points */
         /* v98.1780 · the companions' classes grow too (80 % of the lead's points, like their experience) */
         if (Progression.personOf) { const told = new Set(), tell = (name, r) => { if (!r?.ups?.length || r.id === 'adventurer') return; const J = Progression.JOBS[r.id], lv = r.ups[r.ups.length - 1]; if (name) log(name + ' · ' + J.name + ' Lv.' + lv); if (r.ready && !told.has(r.id)) { told.add(r.id); toast('⬆ ' + J.name + ' พร้อมเลื่อนเป็น ' + r.ready.name + ' · ' + r.ready.text); log('พร้อมเลื่อนเป็น ' + r.ready.name + ': เควส "' + r.ready.quest + '" · ' + r.ready.text) } };
           tell('', jobRes); for (const p of fighters) { const who = Progression.personOf(WS.game(), p.key); if (who) tell(p.name, Progression.gainJob(who, Math.round(xp * .56))) } }
@@ -1730,5 +1765,5 @@
     if (rec) setTimeout(() => battle(rec.foe, rec.dang, { ...rec.o, resume: { ...rec, snapOk: !!sn } }), 1500) } } catch (e) { }
   setInterval(() => { try { adoptLeads() } catch (e) { } }, 2500);
   setTimeout(() => { crHomeRun().catch(() => { }) }, 900);   /* v98.1348 · §48.13 Fernvale crossroad asked for from the village */
-  window.WorldMap = { goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = tid === 'fernvale' ? world.home : (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center, view3d: () => V3, cam };
+  window.WorldMap = { _campfire: () => atDialogue({ location: 'camp' }, campfire), goSide: id => { const q = sqSpots().find(x => x.id === id); if (!q) return false; clickHex({ c: q.c, r: q.r }); return true }, sideSpots: () => sqSpots(), goTown: tid => { const tw = tid === 'fernvale' ? world.home : (world.towns || []).find(t => t.id === tid); if (!tw) return false; clickHex({ c: tw.c, r: tw.r }); return true }, travellers: () => travellers().map(t => ({ id: t.p.id, name: t.p.name, c: t.c, r: t.r, dir: t.dir })), results, chatter, townVisit, landPanel, hudSync: () => hudSync(), area: o => areaExplore(o), revealAll: () => { for (const k in world.tiles) S.known[k] = 1; fogDirty = true }, state: () => S, world: () => world, arriveHome: () => arriveHome(), step: h => clickHex(h), goal: () => { const d = guideOf() || destOf(); return d && !S.done[d.id] ? { id: d.id, name: d.name, c: d.c, r: d.r } : null }, modal: () => !!modalOpen, questBoard, chooseDest, busy: () => busy, center, view3d: () => V3, cam };
 })();

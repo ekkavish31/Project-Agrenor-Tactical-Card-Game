@@ -32,6 +32,7 @@
       if (KIND === 'temple') { const prayed = (E.S.prayDay || 0) === CLK.read().day; return B('pray', '🙏 ภาวนา', 0, prayed ? 'ภาวนาแล้ววันนี้ · พรุ่งนี้มาใหม่' : '') + B('offer', '🕯 ถวาย · น้ำมนต์', 25, away) }
       return '';
     }
+    const bondGame = () => { try { return window.WorldState.game() } catch (e) { return null } }, bondSave = () => { try { window.WorldState.commit?.() } catch (e) { } };
     const HOUSE_SVC = { may: [['bread', '🍞 ขนมปัง ×3', 9]], hilda: [['veg', '🥕 ผักสด ×3', 9], ['contest', '🏆 ประกวดผลผลิต', 0]], bryn: [['flour', '🌾 แป้งและเสบียง ×3', 9]], joe: [['fish', '🐟 ปลาย่าง ×3', 9]],
       saf: [['potion', '🧪 ยาสมุนไพร', 14]], oren: [['projects', '🏗 พัฒนาหมู่บ้าน', 0], ['office', '🏛 รับราชการ', 0], ['petition', '📜 คำร้อง · 🪑 สภาหมู่บ้าน', 0]], mira: [['lessons', '📘 ทบทวนบทเรียน', 0]], dork: [['safety', '🛡 ถามเรื่องความปลอดภัย', 0], ['payfine', '⚖ จ่ายค่าปรับ / ล้างคดี', 0]] };
     /* guild contracts: 3 a day (seeded by the day), one taken at a time, counted by the foes the hero brings down on the world map (S.kills) */
@@ -128,7 +129,26 @@
       wood: { name: 'ไม้', icon: '▤', like: /ไม้/, has: () => (mats().wood || 0) > 0, take: () => { mats().wood-- } }
     };
     function mats() { try { return window.WorldState.game().village.materials || {} } catch (e) { return {} } }
+    /* v98.1784 · companions: what they love, like or hate is found out by giving (js/bond.js) · one thing a day */
+    function bondPanel(a) {
+      const BD = window.Bond, g = bondGame(), id = a.p.id; if (!g) return;
+      if (BD.of(g, id).giftDay === CLK.read().day) { talk(a, 'วันนี้ให้ข้ามาแล้วนี่ ไว้วันหลังเถอะ ขอบใจนะ'); return }
+      const list = BD.goodsOf(g), seen = BD.of(g, id).seen, mark = { love: ' 💛', like: ' ♥', hate: ' ✕', none: ' ·' };
+      choices(a, list.length ? 'มีอะไรให้ข้าหรือ' : 'มือเปล่านี่ ไว้เจออะไรระหว่างทางค่อยเอามาฝากก็ได้', list.map(x => ['gift:' + x.id, x.name + ' ×' + x.n + (mark[seen[x.id]] || '')]));
+    }
+    function bondGive(a, k) {
+      const BD = window.Bond, g = bondGame(); if (!g) return; const r = BD.gift(g, a.p.id, k, CLK.read().day, MIND); bondSave(); hud._html = ''; hudSync();
+      talk(a, r.line); if (r.ok) toast(a.p.name + ' · ' + BD.told(r.d));
+    }
+    /* a question of theirs that is waiting, else a hint about what they like (written down in the notebook) */
+    function bondTalk(a, i) {
+      const BD = window.Bond, g = bondGame(), id = a.p.id, day = CLK.read().day; if (!g) return;
+      if (i != null) { const r = BD.answer(g, id, i, day, MIND); bondSave(); if (r) { talk(a, r.line); toast(a.p.name + ' · ' + BD.told(r.d)) } return }
+      const Q = BD.question(g, id, day); if (Q) { choices(a, Q.q, Q.a.map((x, n) => ['bond:' + n, x[0]])); return }
+      const c = BD.clue(g, id, day); if (c) { bondSave(); talk(a, c); toast('📖 จดลงสมุดสหายแล้ว') } else talk(a, 'วันนี้ข้าเล่าไปหมดแล้ว ไว้คุยกันใหม่นะ');
+    }
     function giftPanel(a) {
+      if (window.Bond?.has(a.p.id)) return bondPanel(a);
       const p = a.p, n = MIND.npc(p.id), day = CLK.read().day;
       if (n.giftDay === day) { talk(a, 'วันนี้ให้ข้ามาแล้วนี่ ไว้วันหลังเถอะ ขอบใจนะ'); return }
       talk(a, 'ให้ของข้าหรือ? …'); const acts = E.dlg.querySelector('.acts');
@@ -136,6 +156,7 @@
       acts.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(a, b.dataset.a));
     }
     function giveGift(a, k) {
+      if (window.Bond?.has(a.p.id)) return bondGive(a, k);
       const p = a.p, G = GIFTS[k], n = MIND.npc(p.id), day = CLK.read().day; E.S = L.save(); if (!G || !G.has() || n.giftDay === day) return;
       const liked = G.like.test(p.likes || ''), before = tierOf(n.aff || 0); G.take(); L.writeSave(E.S); try { window.WorldState.commit?.() } catch (e) { }
       n.giftDay = day; MIND.affect(p.id, liked ? 2 : .5); MIND.save(); const after = tierOf(n.aff || 0); hud._html = ''; hudSync();
@@ -153,12 +174,12 @@
       }
       E.modalOpen = true; E.talkingTo = a; E.S = L.save();
       const p = a.p, per = CLK.period(CLK.read().hour), lines = p.lines?.[per] || p.lines?.day || p.lines?.evening || ['…'];
-      let said = null; if (!line && MIND && L.P[p.id]) { said = MIND.talk(p.id, { period: per, place: KIND, save: E.S }); L.writeSave(E.S); if (said.reward) setTimeout(() => toast('รางวัล: ' + [said.reward.gold ? '+' + said.reward.gold + ' 💰' : '', said.reward.potions ? 'ยา +' + said.reward.potions : ''].filter(Boolean).join(' · ')), 200) }
+      let said = null; if (!line && MIND && L.P[p.id]) { said = MIND.talk(p.id, { period: per, place: KIND, save: E.S }); L.writeSave(E.S); if (said.reward) setTimeout(() => toast('รางวัล: ' + [said.reward.gold ? '+' + said.reward.gold + ' 💰' : '', said.reward.potions ? 'ยา +' + said.reward.potions : '', said.reward.gift || ''].filter(Boolean).join(' · ')), 200) }
       const txt = line || (said ? fill(said.text) : fill(lines[Math.floor(Math.random() * lines.length)]));
       const ws = MIND?.wantState(p.id), jobs = MIND && L.P[p.id] && !(p.recruit && !L.inParty(E.S, p.id)) ? MIND.canWork(p.id, p.benched) : [], aff = MIND?.npc(p.id).aff || 0, noWork = MIND?.workWhy?.(p.id) || '';   /* v98.1371 · B3: why the work button is missing */
       const rec = p.recruit && !L.inParty(E.S, p.id) ? L.RECRUIT[p.id] : null;
       const bg = document.createElement('div'); bg.className = 'in-dlg-bg';
-      bg.innerHTML = `<div class="in-dlg"><canvas width="220" height="260"></canvas><div><h2>${esc(p.name)} <small class="tier" title="ความสัมพันธ์ ${Math.round(aff * 10) / 10}/10">${tierOf(aff)[2]} ${tierOf(aff)[1]}</small></h2><div class="role">${esc(fill(p.role))}${p.age ? ' · อายุ ' + p.age : ''}${p.benched ? ' · พักอยู่กับทีม' : ''}</div>
+      bg.innerHTML = `<div class="in-dlg"><canvas width="220" height="260"></canvas><div><h2>${esc(p.name)} <small class="tier" title="ความสัมพันธ์ ${Math.round(aff * 10) / 10}/${window.Bond?.has(p.id) ? 7 : 10}">${window.Bond?.has(p.id) ? esc(window.Bond.mood(aff)) : tierOf(aff)[2] + ' ' + tierOf(aff)[1]}</small></h2><div class="role">${esc(fill(p.role))}${p.age ? ' · อายุ ' + p.age : ''}${p.benched ? ' · พักอยู่กับทีม' : ''}</div>
         <p>${esc(txt)}</p>${noWork ? `<div class="cond">💼 ${esc(noWork)}</div>` : ''}${ws?.asked && !ws.done ? `<div class="cond">🤝 คำขอ: ${esc(ws.def.hint)}</div>` : ''}${rec ? `<div class="cond">★ เงื่อนไขชวนเข้าทีม: <b>${esc(rec.label)}</b><br>${esc(rec.text)}${progressText(p.id, rec)}</div>` : ''}
         <div class="acts">${talkActs(p, jobs, rec)}</div></div></div>`;
       document.body.append(bg); E.dlg = bg;
@@ -206,10 +227,12 @@
       if (what === 'bye') { E.close(); if (VISIT) leave(); return }
       if (what === 'teach') { E.close(); try { parent.CardSources?.teach?.(p.id) } catch (e) { } return }
       if (what === 'talk') { talk(a); return }
-      if (what === 'chat') { choices(a, 'อยากคุยเรื่องอะไรดี?', [['talk', '💬 คุยเล่น'], ['about', '❔ เรื่องของเขา'], ...(MIND && L.P[p.id] ? [['ask', '❓ ถามข่าว…']] : []), ...(p.id === 'marta' ? [['rumor', '📜 ข่าวลือ']] : [])]); return }
+      if (what === 'chat') { choices(a, 'อยากคุยเรื่องอะไรดี?', [...(window.Bond?.has(p.id) && MIND ? [['bond', '🔥 นั่งคุยกัน']] : []), ['talk', '💬 คุยเล่น'], ['about', '❔ เรื่องของเขา'], ...(MIND && L.P[p.id] ? [['ask', '❓ ถามข่าว…']] : []), ...(p.id === 'marta' ? [['rumor', '📜 ข่าวลือ']] : [])]); return }
       if (what === 'service') { choices(a, 'ให้ช่วยเรื่องอะไรดี?', roleActs(p, MIND && L.P[p.id] && !(p.recruit && !L.inParty(E.S, p.id)) ? MIND.canWork(p.id, p.benched) : [], p.recruit && !L.inParty(E.S, p.id) ? L.RECRUIT[p.id] : null)); return }
       if (what === 'ask') { talk(a, 'อยากรู้เรื่องอะไรล่ะ?'); const acts = E.dlg.querySelector('.acts'); acts.innerHTML = [['news', '📰 ข่าวล่าสุด'], ['people', '👥 คนในหมู่บ้าน'], ['road', '🧭 ทางข้างหน้า']].map(([k, n]) => `<button data-a="ask:${k}">${n}</button>`).join('') + '<button class="ghost" data-a="talk">ย้อนกลับ</button>'; acts.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(a, b.dataset.a)); return }
       if (what.startsWith('ask:')) { talk(a, fill(MIND.ask(p.id, what.slice(4)))); MIND.save(); return }
+      if (what === 'bond') { bondTalk(a); return }
+      if (what.startsWith('bond:')) { bondTalk(a, +what.slice(5)); return }
       if (what === 'gift') { giftPanel(a); return }
       if (what.startsWith('gift:')) { giveGift(a, what.slice(5)); return }
       if (what === 'about') { const ab = p.about?.length ? fill(p.about[Math.floor(Math.random() * p.about.length)]) : ''; talk(a, (p.trait ? '(' + fill(p.trait) + ') ' : '') + (ab || fill(p.story || '…')) + (L.originText?.(p) ? ' — ' + fill(L.originText(p)) : '')); return }

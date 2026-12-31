@@ -379,7 +379,7 @@
   }
   /* v98.1779 · what the companions' own quests have unlocked (js/side-quests.js writes the flags, js/flat-battle.js LEARN is what each does). A save that ended a part before has it at once; whoever answered the old crossroad about the deserter has part 2 */
   const allyLearned = g => { const F = g?.village?.main?.flags || {}, n = k => +(F[k] || 0), b = []; if (n('sq_bram1') >= 3) b.push('count'); if (n('sq_bram2') >= 2 || F.bramChoice) b.push('calm'); if (n('sq_bram3') >= 2) b.push('gate'); return b.length ? { bram: b } : {} };
-  const battleParam = (g, recipes) => { const L = Object.entries(allyLearned(g)).map(([k, v]) => k + ':' + v.join('.')).join(','); return 'hero=' + encodeURIComponent(JSON.stringify(battleHero(g, recipes))) + (L ? '&learn=' + encodeURIComponent(L) : '') };
+  const battleParam = (g, recipes) => { const L = Object.entries(allyLearned(g)).map(([k, v]) => k + ':' + v.join('.')).join(','); return 'hero=' + encodeURIComponent(JSON.stringify(battleHero(g, recipes))) + (L ? '&learn=' + encodeURIComponent(L) : '') + (root.Bond?.param(g) || '') };
   /* missing materials for a recipe (materials in v.materials, goods in v.bag) — '' when enough */
   function recipeMissing(v, r) {
     const out = [], GN = root.ADVENTURE_DATA?.GOODS || {}, MN = api.materials || {};

@@ -26,6 +26,7 @@
       { key: 'bounty', label: '📜 สำนักใหญ่สมาคม · ประกาศจับ', cost: 0 },   /* v97.73 · T3 */
       { key: 'tower', label: '🗼 หอคอยเวท · เรียนพิเศษ', cost: 40, daily: true },
       { key: 'museum', label: '🏺 พิพิธภัณฑ์ · ขายผลึก', cost: 0, why: S => (S.cargo?.crystal ? '' : 'ไม่มีผลึกในเกวียน') },
+      { key: 'nightwatch', label: '🏮 ช่วยยามเวรดึก', cost: 0, daily: true, why: S => (S.hour >= 18 || S.hour < 3 ? '' : 'เวรดึกเริ่มหกโมงเย็น') },   /* v98.1784 · the guards' tea (js/bond.js) */
       { key: 'blessing', label: '⛩ มหาวิหาร · รับพร', cost: 15, daily: true },
       { key: 'ferry', label: '⛵ เรือข้ามฟากไปวิลโลว์ชอร์', cost: 10 }
     ],
@@ -50,6 +51,7 @@
     const w = list(S, id).find(x => x.key === key); if (w.disabled) return { lines: [w.title] };
     if (o.cost) S.gold -= o.cost; if (o.daily) use(S, id, key);
     const r = ctx.rng || Math.random, out = [];
+    if (key === 'nightwatch') { const g = gm(ctx); ctx.passTime?.(((30 - S.hour) % 24) || 6); S.fatigue = Math.min(100, (S.fatigue || 0) + 25); const n = root.Bond?.found(g, 'giftTea'); return { lines: ['🏮 เดินตรวจกำแพงชอราซากับยามเวรดึกจนฟ้าสาง ไม่มีอะไรเกิดขึ้น นอกจากแมวหนึ่งตัว', 'ยามเฒ่ารินชาจากกาดำ ๆ ให้แล้วห่อใบชาส่งมา “รสแย่ใช่ไหม แต่ถ้าไม่มีมันพวกข้าก็หลับกันหมดแล้ว”', ...(n ? ['✦ ได้' + n] : [])] } }
     if (key === 'bounty') return { lines: [], panel: 'bounty' };
     if (key === 'barge') { ctx.passTime?.(18); return { lines: ['⛵ เรือของเนียร์ทาลล่องผ่านโซ่สองชั้นที่ปากน้ำ คราวนี้คุณอยู่ฝั่งที่ไม่ต้องจ่ายค่าผ่าน — สิบแปดชั่วโมงถึงทะเล'], goto: 'haven' } }
     if (key === 'caravan') { ctx.passTime?.(44); return { lines: ['🐎 คาราวานโนลูทพาอ้อมทุกด่านของทาลชอร์ — เดินทางเกือบสองวันแต่ไม่มีใครเรียกเก็บอะไร'], goto: 'haven' } }

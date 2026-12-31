@@ -7,7 +7,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const G = () => { try { return typeof s !== 'undefined' ? s : root.WorldState?.game?.() } catch (e) { return root.WorldState?.game?.() } };
   const P = () => root.Progression;
-  const TABS = [['ov', 'ภาพรวม'], ['st', 'สเตตัส'], ['eq', 'อุปกรณ์'], ['sg', 'การ์ดเด่น'], ['cr', 'คราฟต์'], ['id', 'ตัวตน']];
+  const TABS = [['ov', 'ภาพรวม'], ['st', 'สเตตัส'], ['eq', 'อุปกรณ์'], ['sg', 'การ์ดเด่น'], ['cr', 'คราฟต์'], ['id', 'ตัวตน'], ['bk', 'สมุดสหาย']];
   const WEAPON_KINDS = ['knife', 'sword', 'axe', 'hammer', 'staff', 'bow', 'spear', 'rapier', 'tome'];
   const KIND_TH = { knife: 'มีด', sword: 'ดาบ', axe: 'ขวาน', hammer: 'ค้อน', staff: 'ไม้เท้า', bow: 'ธนู', spear: 'หอก', rapier: 'เรเพียร์', tome: 'ตำรา' };
   let st = { who: 'hero', tab: 'ov', pick: null, pickA: null };
@@ -16,6 +16,10 @@
     if (document.getElementById('charUiCss')) return; const e = document.createElement('style'); e.id = 'charUiCss';
     e.textContent = `#charUI{position:fixed;inset:0;z-index:2050;display:grid;place-items:center;background:#05080dcc;backdrop-filter:blur(3px);font:15px/1.5 AgThai,VillageThai,"Noto Sans Thai",system-ui,sans-serif;color:#493019}
 #charUI *{box-sizing:border-box}
+#charUI .cu-bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}#charUI .cu-bkp h4 small{font-weight:400;color:#765a36}
+#charUI .cu-ax{position:relative;height:10px;margin:8px 7px 10px;border-radius:99px;background:linear-gradient(90deg,#8e3b2e,#d9b98a 50%,#5d8a4a);border:1px solid #8b6a3a}#charUI .cu-ax u{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:#6b4c25}#charUI .cu-ax i{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ffe29a;border:2px solid #4a2f12}
+#charUI .cu-warn{margin:4px 0;color:#8e2f20;font-weight:700}#charUI .cu-bs{display:grid;gap:3px;margin-bottom:6px}#charUI .cu-bs span{padding:2px 8px;border-radius:6px;font-size:13.5px;color:#765a36;background:#0000000d}#charUI .cu-bs span.on{color:#24400f;background:#cfe0a4;font-weight:700}
+#charUI .cu-tt{display:grid;grid-template-columns:74px 1fr;gap:8px;padding:5px 0;border-top:1px dashed #c4a26c}#charUI .cu-tt em{font-style:normal;color:#765a36}#charUI .cu-tt small{color:#765a36}#charUI .cu-tt q{display:block;font-size:13.5px;color:#5c4424}
 #charUI .cu-pn{position:relative;width:min(1060px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;padding:12px 14px 10px;border:34px solid transparent;border-image:url(assets/ui/va-frame.webp) 128 fill/34px/0 stretch;filter:drop-shadow(0 14px 26px #000a)}
 #charUI .cu-rib{display:flex;justify-content:center;margin:-6px 0 8px}#charUI .cu-rib b{min-width:240px;text-align:center;padding:9px 46px 12px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:21px;text-shadow:0 2px 2px #4a1208}
 #charUI .cu-x:hover{transform:scale(1.12)}
@@ -170,11 +174,25 @@
     if (me.m) return '<div class="cu-card cu-muted">เพื่อนร่วมทีมยังไม่มีฉายา/รูปลักษณ์</div>';
     return `<div class="cu-card"><h4>ตัวตน</h4><div class="cu-muted" style="margin-bottom:8px">จัดการสิ่งที่บอกเรื่องราวของตัวเอก</div><div class="cu-row" style="flex-wrap:wrap"><button class="cu-btn" data-act="titles">🏅 ฉายา</button><button class="cu-btn" data-act="evo">📖 สมุดวิวัฒน์</button><button class="cu-btn" data-act="look">🧑 รูปลักษณ์</button></div></div>` }
 
+  /* v98.1784 · สมุดสหาย: fills itself with what was found out (js/bond.js page) · the lead's page = everyone on the team, a companion's = that one */
+  function tabBk(g, me) {
+    const BD = root.Bond; if (!BD) return ''; const v = g.village, all = [...(v.party || []), ...(v.bench || [])].filter(m => BD.has(m.key)), one = me.m ? all.filter(m => m.key === me.m.key) : all;
+    if (!one.length) return '<div class="cu-card cu-muted">ยังไม่มีสหายร่วมทาง สมุดเล่มนี้จะจดให้เองเมื่อเริ่มรู้จักกัน</div>';
+    const T = { love: ['💛', 'รัก'], like: ['♥', 'ชอบ'], hate: ['✕', 'เกลียด'] };
+    return `<div class="cu-bk">${one.map(m => { const p = BD.page(g, m.key), n = m.key === 'sib' ? v.siblingName || m.name || 'พี่น้อง' : m.name || BD.P[m.key].name;
+      return `<div class="cu-card cu-bkp" data-bk="${esc(m.key)}"><h4>${esc(n)} <b>${p.aff > 0 ? '+' : p.aff < 0 ? '−' : ''}${Math.abs(Math.round(p.aff * 10) / 10)}</b> <small>${esc(p.mood)}</small></h4>
+        <div class="cu-ax" title="ความสัมพันธ์ ตั้งแต่ −7 ถึง +7"><i style="left:${(p.aff + 7) / 14 * 100}%"></i><u style="left:50%"></u><u style="left:${11 / 14 * 100}%"></u></div>
+        ${p.aff <= -5 ? '<div class="cu-warn">เขาเริ่มไม่มองหน้าเรา ควรทำอะไรสักอย่างก่อนจะสายไป</div>' : ''}
+        <div class="cu-bs"><b>“${esc(p.status[0].name)}”</b>${p.status.map(s => `<span class="${s.on ? 'on' : ''}">+${s.at} · ${esc(s.text)}</span>`).join('')}</div>
+        ${p.tastes.map(t => `<div class="cu-tt ${t.known ? 'on' : ''}"><em>${T[t.kind][0]} ${T[t.kind][1]}</em><div><b>${esc(t.name)}</b>${t.from ? ` <small>${esc(t.from)}</small>` : ''}${t.quote ? `<q>${esc(t.quote)}</q>` : ''}</div></div>`).join('')}
+        ${p.plain.length ? `<div class="cu-muted">เฉย ๆ กับ ${esc(p.plain.join(', '))}</div>` : ''}</div>` }).join('')}</div>`;
+  }
+
   /* ---------- shell ---------- */
   function render() {
     const g = G(), d = document.getElementById('charUI'); if (!g || !d || !P()) return;
     const tm = team(g); if (!tm.some(m => m.id === st.who)) st.who = 'hero'; const me = tm.find(m => m.id === st.who);
-    const body = { ov: tabOv, st: tabSt, eq: tabEq, sg: tabSg, cr: tabCr, id: tabId }[st.tab](g, me);
+    const body = { ov: tabOv, st: tabSt, eq: tabEq, sg: tabSg, cr: tabCr, id: tabId, bk: tabBk }[st.tab](g, me);
     const pts = !me.m ? g.village.character.points : 0;
     d.innerHTML = `<div class="cu-pn" role="dialog" aria-label="ตัวละคร"><button class="cu-x" data-act="close" title="ปิด (Esc)">✕</button><div class="cu-rib"><b>ตัวละคร</b></div>
       <div class="cu-who">${tm.map(m => `<button class="cu-mem ${m.id === st.who ? 'on' : ''}" data-who="${esc(m.id)}"><img src="${m.pic}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(m.name)}<small>${esc(m.sub)}</small></span></button>`).join('')}</div>
@@ -195,7 +213,7 @@
       if (D.act === 'titles') { close(); return hostCall('renderTitles') }
       if (D.act === 'evo') { close(); return hostCall('renderEvoBook') }
       if (D.act === 'look') { close(); return hostCall('renderHeroLook') }
-      if (D.who) st.who = D.who, st.tab = 'ov', st.pick = null, st.pickA = null, st.pickT = null, st.pickO = null;
+      if (D.who) st.who = D.who, st.tab = st.tab === 'bk' ? 'bk' : 'ov', st.pick = null, st.pickA = null, st.pickT = null, st.pickO = null;
       if (D.tab) st.tab = D.tab;
       if (D.pick) st.pick = +D.pick;   /* v98.1428 · inventory ids are numbers (the dataset gives a string — the weapon could never be put on) */
       if (D.picka) st.pickA = +D.picka;
