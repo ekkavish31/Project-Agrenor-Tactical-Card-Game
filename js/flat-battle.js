@@ -653,7 +653,7 @@
     if (u.shelter || u.door) { steps.push({ unit: u, type: 'hold' }); const t = targets(st, u)[0]; if (t) { const at = strike(st, u, t); steps.push({ unit: u, type: 'attack', target: t, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) } return steps }   /* v98.1779 · he holds the door: he stays */
     { const go = st.rules?.seek?.(st, u); if (go) { const r = reach(st, u, u.move), F = go.map(c => distField(st, c)), far = e => Math.min(...F.map(f => f.get(key(e.u, e.v)) ?? 1e6)); let b = null, bs = 1e9; for (const e of r.values()) { const x = far(e) + e.cost * .01; if (x < bs) { bs = x; b = e } }
       if (b && (b.u !== u.u || b.v !== u.v)) { const path = pathTo(r, b), pv = path[path.length - 2] || u; u.face = faceOf(pv, b); u.u = b.u; u.v = b.v; steps.push({ unit: u, type: 'move', path }) }
-      const t = targets(st, u)[0]; if (t) { const at = strike(st, u, t); steps.push({ unit: u, type: 'attack', target: t, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) }
+      const t = !go.still && targets(st, u)[0]; if (t) { const at = strike(st, u, t); steps.push({ unit: u, type: 'attack', target: t, damage: at.damage, notes: at.notes, crit: at.crit, evaded: !!at.evaded, counter: at.counter || 0, fall: at.fall, knock: at.knock }) }
       return steps } }
     if (u.side === 'hero' && st.rules?.busy?.(st, u)) { steps.push({ unit: u, type: 'hold' }); return steps }   /* v98.1639 · turning a winch (js/set-pieces.js sc.chain) */
     if (u.side === 'monster' && (u.hold || u.stay) && guardPost(st, u, steps)) return steps;   /* v98.1554 */

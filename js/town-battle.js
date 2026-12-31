@@ -1207,7 +1207,7 @@
     document.body.append(d); sfx('cast', .3);
     const m = FB.monsters(st).find(u => u.hp > 0); if (m) await cinematic(m, m, () => wait(1900), { z: 1.45, lead: 260, tail: 160 }); else await wait(2000);
     /* v97.22 · show where the exits / the banner are before the first turn */
-    const gc = st.obj?.cells; if (gc?.length) { const at = { vu: gc.reduce((a, c) => a + c.u, 0) / gc.length + .5, vv: gc.reduce((a, c) => a + c.v, 0) / gc.length + .5 }; d.querySelector('b').textContent = SCENE?.beat ? 'จุดบอกจังหวะ' : SCENE?.marks ? (SCENE.marks.held ? 'ลูน่า' : SCENE.marks.words.spot ? SCENE.marks.words.spot : SCENE.marks.keep ? 'เชือกของนาเดีย' : 'จุดของวงจร') : ['escape', 'escort'].includes(st.obj.type) ? 'ทางออก' : 'จุดที่ต้องป้องกัน'; await cinematic(at, at, () => wait(1500), { z: 1.3, lead: 260, tail: 160 }) }
+    const gc = st.obj?.cells; if (gc?.length) { const at = { vu: gc.reduce((a, c) => a + c.u, 0) / gc.length + .5, vv: gc.reduce((a, c) => a + c.v, 0) / gc.length + .5 }; d.querySelector('b').textContent = SCENE?.beat ? 'จุดบอกจังหวะ' : SCENE?.ward ? 'ข้างเปลคนไข้' : SCENE?.marks ? (SCENE.marks.held ? 'ลูน่า' : SCENE.marks.words.spot ? SCENE.marks.words.spot : SCENE.marks.keep ? 'เชือกของนาเดีย' : 'จุดของวงจร') : ['escape', 'escort'].includes(st.obj.type) ? 'ทางออก' : 'จุดที่ต้องป้องกัน'; await cinematic(at, at, () => wait(1500), { z: 1.3, lead: 260, tail: 160 }) }
     d.classList.add('out'); setTimeout(() => d.remove(), 600);
   }
   /* ---------- v98.1635 · placing the team before a hard random fight (approved by the user 24 Dec 2026) ----------
@@ -1752,7 +1752,7 @@
           if (s.heal) { await wait(180); a.shown = hpAfter(a, s.after); floatText(a, '+' + s.heal, '#c9a0ff', false, true); hudSync() }   /* it feeds on what it has bitten */
           await wait(380); a.pose = 'idle' }, { z: 1.5 }) }
       else if (s.type === 'talk') await runTalk(s.lines, s.unit)
-      else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } show(s); if (s.heal && s.unit) floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync(); await wait(s.big ? 1100 : 650) }
+      else if (s.type === 'say') { if (s.text) { try { hint(s.text) } catch (e) { } if (s.big) banner(s.text.length > 26 ? s.text.slice(0, 26) + '…' : s.text, 'crit') } show(s); if (s.heal && s.unit) floatText(s.unit, '+' + s.heal, '#c9a0ff', false, true); hudSync(); await wait(s.big ? 1100 : 650); if (s.home) { s.home.shown = 0; s.home.deadAt = now(); refresh() } }
       else if (s.type === 'blown') { hint(s.text); windFx = { dir: s.dir, t0: now() }; await Promise.all(s.moves.map(m => walkAnim(m.unit, m.path, 6.5, true))) }
       else if (s.type === 'spawn') { const nu = s.unit; later.delete(nu); reveal(nu, s.after); nu.shown = hpAfter(nu, s.after); nu.vu = nu.u + OF(nu); nu.vv = nu.v + OF(nu); glows.push({ u: nu.vu, v: nu.vv, col: '170,90,255', r: UNIT * 1.6, t0: now(), dur: 900 }); floatText(nu, s.text || 'ใหม่!', '#d9a0ff', false, true); await wait(480) }
       else if (s.type === 'sleep') { floatText(s.unit, '💤 SLEEP — SKIP', '#c8c0ff', true); await wait(420) }
