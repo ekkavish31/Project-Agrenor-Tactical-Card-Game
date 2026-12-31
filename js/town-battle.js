@@ -129,7 +129,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms / SPD()));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* raise BODY_REV when a picture of the leads or companions is redrawn under its old name: a browser or the service worker keeps the old one otherwise */
-  const BODY_REV = 'v98.1785', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
+  const BODY_REV = 'v98.1787', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
 
   /* ---------- loading (only on ?battle=1, so the plain village stays light) ---------- */
   /* all battle scripts are requested at once; async=false keeps their execution order */
