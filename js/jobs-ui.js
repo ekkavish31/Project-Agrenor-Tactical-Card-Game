@@ -1,291 +1,209 @@
-/* v98.1416 · หน้าอาชีพแบบ VA (TODO §60 U2) — ภาพตัวอย่าง docs/mockups/ui-character-job-codex.html
-   JobsUI.open() · การ์ดอาชีพปัจจุบัน + รายการอาชีพ + รายละเอียด · "เลือกก่อนแล้วกดปุ่ม" เปลี่ยนอาชีพ · กฎ: js/progression.js (JOBS · setJob · addMix · jobTier)
-   v98.1675 · สายหลัก + ผสมได้อีก 2 สาย · บอกว่าอยู่ทางไหน (Expert สายเดียว · ผสม 2 · ผสม 3) และขั้น Basic / Advance / Expert ของแต่ละสาย
-   v98.1681 · แผนผังเส้นทาง: เลือกสายจากแท่น แล้วเห็นทางไปต่อทั้งสามแบบ (เก่งสายเดียว · ผสม 2 · ผสม 3) · ทางที่ยังไม่เคยเดินขึ้น ??? พร้อมเงื่อนไข · ปุ่มเดียวใส่ทั้งเส้นทาง (Progression.wearPath)
-   v98.1780 · ทุกคนในทีมมีอาชีพ: แถบคนด้านบนเลือกว่ากำลังดูของใคร (Progression.personOf) · สายที่เขายังไม่ยอมเป็นขึ้นคำพูดของเขา · สายที่ถึงเลเวลแล้วแต่ยังไม่ได้เลื่อนขั้นบอกเควสและที่ไป · คลาส CSS ขึ้นต้น ju- กันชนกับ CSS ของเกม · DOM/CSS ล้วน
-   v98.1781 · จัดหน้าใหม่ (เจ้าของสั่ง 31 ธ.ค. 2026): แผนผังต้นไม้กลายเป็น 3 ช่องอ่านจากบนลงล่าง — ทางของสาย Lv.1–9 · ผสมสาย (กดใส่ กดออก) · ผลที่ได้กับปุ่มเปลี่ยน · ใต้แท่นบอกสิ่งเดียวที่ควรทำต่อ
-   v98.1783 · แท่นแสดงเส้นทางที่กำลังลอง (แสงวิ่งจากทุกสายที่เลือกก่อนกดเปลี่ยนจริง) · ลูกเล่นตอนกดและตอนชี้อยู่ใน js/jobs-fx.js */
+/* v98.1795 · หน้าอาชีพ = สมุดการ์ดคลาส (เจ้าของอนุมัติแบบตัวอย่างและตารางระบบ 31 ธ.ค. 2026)
+   JobsUI.open(class?, person?) · หน้าซ้าย: คนในทีม · ช่องการ์ดสามช่อง · กองการ์ดคลาส 6 ใบ · หน้าขวา: การ์ดอาชีพที่ได้ · สมุดสะสม 258 ใบ
+   ชี้การ์ดในกอง = ดูล่วงหน้าว่าจะเป็นอาชีพอะไร · กด = วาง · กดใบท้ายในช่อง = หยิบคืน · กฎทั้งหมดอยู่ใน js/progression.js (placeCard · takeCard · placeWhy · jobNow)
+   ภาพ: assets/ui/jobs/cards — novice / class 6×1 · veteran / master-<ใบแรก> 6×6 (แถว = ใบก่อนหน้า, คอลัมน์ = ใบท้าย ลำดับ W R M C O G) */
 (function () {
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const MODN = { power: 'การ์ดอาวุธ', spell: 'การ์ดธาตุ', armor: 'เกราะ', hp: 'HP', crit: 'คริติคอล' };
-  const ORDER = ['warrior', 'ranger', 'mage', 'cleric', 'rogue', 'guardian', 'adventurer'];
-  let who = 'hero';   /* whose lines the page shows */
-  let sel = null, picks = [], tier = 0, fresh = '';   /* sel = the line shown (the main one of the path) · picks = the lines mixed into it · tier = which form of a single line the panel explains · fresh = a mix just found */
-  const G0 = () => { try { return typeof s !== 'undefined' ? s : window.WorldState?.game?.() } catch (e) { return window.WorldState?.game?.() } };
-  const G = () => { const g = G0(), P = window.Progression; if (!g || who === 'hero' || !P?.personOf) return g; if (!P.teamKeys(g).includes(who)) { who = 'hero'; return g } return P.personOf(g, who) || g };
+  const DIR = 'assets/ui/jobs/cards/', L = 'WRMCOG', CO = { W: '#e0452c', R: '#4fae4a', M: '#8a56e0', C: '#eab13a', O: '#8790ad', G: '#35a6b8' }, SLOT = ['สายหลัก', 'สายรอง', 'สายเสริม'];
+  /* what each job does, one phrase per card: the first card alone · the 36 pairs [first card, second card] · what a third card adds (ADD: a new class · MORE: one already there) */
+  const TX = { W: 'ประชิดตัว ทนทาน', R: 'ระยะไกล แม่นยำ', M: 'พลังธาตุ ตัวบาง', C: 'ฟื้นฟูและปกป้อง', O: 'ลอบตี ฉวยจังหวะ', G: 'กำแพงของทีม' };
+  const PAIR = {WW:['แม่ทัพแนวหน้า','ฟันหนักขึ้น'],WR:['นักรบบุกไว','ยิงได้จากไกล'],WM:['นักดาบแนวหน้า','ฟันพร้อมธาตุ'],WC:['นักดาบแนวหน้า','ฟื้นตัวได้'],WO:['นักดาบเงา','อ้อมตีจากหลัง'],WG:['หัวหอกของทีม','ฟันและตั้งรับ'],
+RW:['นักธนูบุก','สู้ประชิดได้'],RR:['ผู้นำทางตาไว','ยิงแรงขึ้น'],RM:['นักธนูเวท','ศรเสริมธาตุ'],RC:['ผู้พิทักษ์ป่า','ยิงและเยียวยา'],RO:['นักล่าเงียบ','ซุ่มยิงก่อน'],RG:['ยามเฝ้าแนว','ยิงแล้วตั้งรับ'],
+MW:['จอมเวทธาตุ','บุกระยะประชิด'],MR:['จอมเวทสายลม','ร่ายได้ไกล'],MM:['มหาเวท','ธาตุรุนแรงขึ้น'],MC:['ปราชญ์เวท','ทำลายและเยียวยา'],MO:['จอมเวทลวงตา','หลบแล้วโจมตี'],MG:['จอมเวทศิลา','ร่ายแล้วมีเกราะ'],
+CW:['นักบวชออกศึก','สู้ประชิดได้'],CR:['นักบวชแห่งป่า','ช่วยทีมจากไกล'],CM:['ผู้หยั่งรู้','ฟื้นฟูเสริมธาตุ'],CC:['ผู้ถือแสง','ฟื้นได้มากขึ้น'],CO:['หมอยา','ฟื้นเมื่อได้จังหวะ'],CG:['นักบวชถือโล่','ฟื้นและปกป้อง'],
+OW:['นักดวล','แทงไวระยะประชิด'],OR:['นักย่องล่า','ตามล่าจากไกล'],OM:['หัวขโมยเวท','ลอบตีด้วยธาตุ'],OC:['นักปรุงยา','ลอบตีและฟื้นตัว'],OO:['เงามืด','ลอบตีแรงขึ้น'],OG:['องครักษ์เงา','ตั้งรับแล้วสวน'],
+GW:['ป้อมเดินได้','กระแทกแนวหน้า'],GR:['ผู้เฝ้าประตู','คุมทางจากไกล'],GM:['ผู้เรียกศิลา','ตั้งรับด้วยเวท'],GC:['ผู้คุ้มครอง','ป้องกันและฟื้นฟู'],GO:['อัศวินดำ','ตั้งรับรอสวน'],GG:['กำแพงเหล็ก','กันได้มากขึ้น']};
+  const ADD={W:'ฟันซ้ำประชิด',R:'ยิงซ้ำระยะไกล',M:'ทำให้อ่อนแรง',C:'ช่วยฟื้นฟู',O:'ฉวยจังหวะตี',G:'กันให้เพื่อน'},MORE={W:'ประชิดแรงขึ้น',R:'ยิงแรงขึ้น',M:'ธาตุแรงขึ้น',C:'ฟื้นได้มากขึ้น',O:'ลอบตีแรงขึ้น',G:'กันได้มากขึ้น'};
+  const LOCK = '<svg viewBox="0 0 62 76" style="transform:rotate(ROTdeg)"><defs><linearGradient id="lg" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset=".5" stop-color="#dba23a"/><stop offset="1" stop-color="#8f5a1c"/></linearGradient><linearGradient id="ls"><stop stop-color="#8e97a8"/><stop offset=".45" stop-color="#f3f6fa"/><stop offset="1" stop-color="#79839a"/></linearGradient></defs><path d="M16 36V22a15 15 0 0 1 30 0V36" fill="none" stroke="#1d1220" stroke-width="12"/><path d="M16 36V22a15 15 0 0 1 30 0V36" fill="none" stroke="url(#ls)" stroke-width="7"/><path d="M8 32H54Q58 32 58 36V56Q58 66 31 74Q4 66 4 56V36Q4 32 8 32Z" fill="url(#lg)" stroke="#1d1220" stroke-width="2.5"/><path d="M11 38H51V55Q50 61 31 67Q12 61 11 55Z" fill="none" stroke="#7a4a16" stroke-width="1.6"/><circle cx="31" cy="48" r="5" fill="#2a1626"/><path d="M29 50h4l2 10h-8z" fill="#2a1626"/></svg>';
+  const FACE_Y = { bram: 35, kier: 14, orla: 25, sigrid: 21, luna: 19, ren: 30, berg: 3, olwen: 36, nadia: 13, mil: 19 };
+  const CSS = `#jobsUI{position:fixed;inset:0;z-index:2050;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#5a3a2cf5 0,#2c1b28f7 48%,#120c19fa 100%);font:400 17px/1.45 AgThai,VillageThai,"Noto Sans Thai",system-ui,sans-serif;color:#3b2413}
+#jobsUI *{box-sizing:border-box;margin:0}#jobsUI b,#jobsUI h2{font-weight:700}
+#jobsUI button{all:unset;box-sizing:border-box;cursor:pointer}#jobsUI button:focus-visible{outline:3px solid #ffcf3f;outline-offset:4px;border-radius:10px}
+#jobsUI .j-st{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+#jobsUI .ju-pn{position:absolute;left:64px;top:24px;width:1472px;height:830px;background:url(assets/ui/cardbook3-open.webp) 0 0/100% 100%;filter:drop-shadow(0 24px 30px #0009)}
+#jobsUI .j-pg{position:absolute;inset:0;transform:translateY(34px)}
+#jobsUI .j-x{position:absolute;right:178px;top:57px;width:42px;height:42px;background:url(assets/ui/close-x.webp) center/contain no-repeat}
+#jobsUI .j-album{position:absolute;right:232px;top:58px;padding:7px 18px 7px 14px;border-radius:22px;background:#4a2415;color:#ffe9b6;font-weight:700;font-size:16px;box-shadow:inset 0 0 0 2px #c8963e;transition:.15s}
+#jobsUI .j-album:hover{background:#6d3219;transform:translateY(-2px)}
+#jobsUI .j-album i{display:inline-block;width:17px;height:25px;background:url(assets/ui/jobs/cards/back.webp) center/cover;margin-right:10px;vertical-align:-7px;transform:rotate(-10deg);border-radius:2px}
+#jobsUI .j-team{position:absolute;left:216px;top:42px;width:514px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:10px 8px;scroll-snap-type:x mandatory;scroll-padding:8px;scroll-behavior:smooth;-webkit-mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 14px),#0000)}
+#jobsUI .j-team button{flex:none;scroll-snap-align:start;width:74px;height:74px;border-radius:50%;background:#6d4a34 center 12%/150% no-repeat;box-shadow:0 0 0 3px #9b6f3f,0 4px 6px #3b24135c;transition:.18s;position:relative}
+#jobsUI .j-team button:hover{transform:translateY(-3px)}
+#jobsUI .j-team .on{box-shadow:0 0 0 3px #ffcf3f,0 0 0 6px #a1301c}
+#jobsUI .j-team .up::after,#jobsUI .j-arr.up::after{content:"";position:absolute;right:-2px;top:-2px;width:20px;height:20px;border-radius:50%;background:#c4301c;box-shadow:0 0 0 3px #ffe9b6}
+#jobsUI .j-arr{position:absolute;top:74px;width:34px;height:34px;border-radius:50%;background:#a1301c;box-shadow:0 0 0 2px #d9a74a,0 3px 6px #3b241370;transition:.15s}
+#jobsUI .j-arr:hover{background:#c4401f;transform:scale(1.1)}
+#jobsUI .j-arr:disabled{opacity:.3;cursor:default;transform:none}
+#jobsUI .j-arr::before{content:"";position:absolute;left:12px;top:11px;width:10px;height:10px;border:solid #ffe9b6;border-width:3px 3px 0 0;transform:rotate(45deg)}
+#jobsUI .j-al{left:178px}
+#jobsUI .j-al::before{left:14px;transform:rotate(-135deg)}
+#jobsUI .j-ar{left:734px}
+#jobsUI .j-arr.up::after{width:14px;height:14px}
+#jobsUI .j-who{position:absolute;left:842px;width:346px;top:53px;text-align:center;font-size:16px;line-height:1.25;white-space:nowrap}
+#jobsUI .j-who b{font-size:23px;display:block}
+#jobsUI .j-slot{position:absolute;top:186px;width:180px;height:264px}
+#jobsUI .j-slot>em{position:absolute;left:0;right:0;top:-50px;text-align:center;font-style:normal;font-weight:700;font-size:20px;line-height:1.15}
+#jobsUI .j-slot>em small{display:block;font-size:14.5px;font-weight:400;color:#6b4a2c}
+#jobsUI .j-pit{position:absolute;inset:0;border-radius:13px;background:#c9a872;box-shadow:inset 0 5px 16px #4a28108c,inset 0 0 0 2px #8a5c2c;display:grid;place-items:center;text-align:center;color:#6b431f;font-size:15.5px;padding:18px;line-height:1.5}
+#jobsUI .j-pit b{font-size:19px;display:block;margin-bottom:4px}
+#jobsUI button.j-pit{width:100%;font:inherit}
+#jobsUI .j-pit.go:hover{background:#ffeab0}
+#jobsUI .j-pit.go{background:#f6dc93;box-shadow:inset 0 0 0 3px #c8841a,0 0 26px #ffb52c;animation:ju-beat 1.6s infinite;color:#7a3a10}
+#jobsUI .j-card{background-repeat:no-repeat;border-radius:4.6%/3.2%;filter:drop-shadow(0 6px 8px #2a150a80)}
+#jobsUI .j-slot .j-card{position:absolute;inset:0;transition:.18s}
+#jobsUI .j-slot button.j-card:hover{transform:translateY(-8px) rotate(-1deg)}
+#jobsUI .j-slot .j-ghost{opacity:.62}
+#jobsUI .j-slot .j-back{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#2a1530e6;color:#ffe9b6;font-size:14px;padding:3px 12px;border-radius:14px;opacity:0;white-space:nowrap;pointer-events:none;transition:.15s}
+#jobsUI .j-slot:hover .j-back{opacity:1}
+#jobsUI .j-rank{position:absolute;left:178px;width:590px;top:460px;font-size:16px}
+#jobsUI .j-rank p{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-weight:700}
+#jobsUI .j-rank b{padding:1px 16px;border-radius:14px;color:#fff;background:#9a5526;font-size:16px}
+#jobsUI .j-rank .r2{background:#66788f}
+#jobsUI .j-rank .r3{background:#c47a10}
+#jobsUI .j-join.eq{left:789px;top:302px}
+#jobsUI .j-join.eq::before{top:10px}
+#jobsUI .j-join.eq::after{top:18px;transform:none}
+#jobsUI .j-bar{height:11px;border-radius:6px;background:#a98150;box-shadow:inset 0 2px 3px #4a281080;overflow:hidden}
+#jobsUI .j-bar i{display:block;height:100%;background:linear-gradient(#ffd75e,#d98a16);border-radius:6px;transition:width .5s}
+#jobsUI .j-join{position:absolute;top:302px;width:32px;height:32px;border-radius:50%;background:#a1301c;box-shadow:0 0 0 3px #d9a74a;z-index:3}
+#jobsUI .j-join::before,#jobsUI .j-join::after{content:"";position:absolute;background:#ffe9b6;left:8px;right:8px;top:14px;height:4px;border-radius:2px}
+#jobsUI .j-join::after{transform:rotate(90deg)}
+#jobsUI .j-join.off{background:#a98150;box-shadow:0 0 0 3px #c9a872}
+#jobsUI .j-say{position:absolute;left:842px;top:634px;width:582px;text-align:center;font-size:19px;font-weight:700;color:#7a2413;min-height:28px}
+#jobsUI .j-say small{display:block;font-size:15.5px;font-weight:400;color:#5b3a20}
+#jobsUI .j-big{position:absolute;left:842px;top:112px;width:346px;height:508px;perspective:1300px}
+#jobsUI .j-big .j-card{position:absolute;inset:0;filter:drop-shadow(0 14px 18px #2a150a99)}
+#jobsUI .j-big.flip .j-card{animation:ju-flip .62s cubic-bezier(.2,.8,.3,1)}
+#jobsUI .j-big.try .j-card{box-shadow:0 0 0 4px #ffcf3f,0 0 42px #ffb52c}
+#jobsUI .j-info{position:absolute;left:1206px;top:116px;width:218px}
+#jobsUI .j-face{height:238px;border-radius:14px;background:#6d4a34 center 8%/118% no-repeat;box-shadow:inset 0 0 0 3px #c8963e,inset 0 -50px 50px #1d0f1acc,0 6px 12px #3b241370;position:relative;transition:background-image .2s}
+#jobsUI .j-face b{position:absolute;left:12px;right:12px;bottom:9px;color:#fff;text-align:center;font-size:19px;line-height:1.2}
+#jobsUI .j-info ul{list-style:none;padding:0;margin-top:12px;display:grid;gap:7px}
+#jobsUI .j-info li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;line-height:1.28;font-size:15px;min-height:46px}
+#jobsUI .j-info li b{display:block;font-size:17px}
+#jobsUI .j-info li i{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 2px #c8963e,0 3px 5px #3b241370;background-repeat:no-repeat}
+#jobsUI .j-info li.no{opacity:.55}
+#jobsUI .j-info li.new b{color:#a1301c}
+#jobsUI .j-ult{margin-top:11px;padding:9px 12px;border-radius:10px;background:#4a2415;color:#f3dcb0;font-size:14.5px;line-height:1.35;box-shadow:inset 0 0 0 2px #c8963e}
+#jobsUI .j-ult b{display:block;color:#ffcf3f;font-size:17px}
+#jobsUI .j-hand{position:absolute;left:0;right:0;top:0;height:0;z-index:5}
+#jobsUI .j-hand button{position:absolute;top:560px;width:118px;height:173px;transform-origin:50% 100%;transition:transform .16s}
+#jobsUI .j-hand .j-card{width:100%;height:100%}
+#jobsUI .j-hand button:hover,#jobsUI .j-hand button:focus-visible{z-index:9;transform:translateY(-6px) scale(1.34)!important}
+#jobsUI .j-hand .no .j-card{filter:grayscale(.85) brightness(.55)}
+#jobsUI .j-hand svg{position:absolute;left:31%;top:46%;width:42px;height:51px;margin:-26px 0 0 -21px;transition:left .16s;filter:drop-shadow(0 4px 6px #000)}
+#jobsUI .j-hand button:hover svg,#jobsUI .j-hand button:last-child svg{left:50%}
+#jobsUI .j-fx i{position:absolute}
+#jobsUI .j-fx{overflow:hidden;position:absolute;inset:0;pointer-events:none;z-index:30}
+#jobsUI .j-fly{position:absolute;z-index:20;pointer-events:none}
+#jobsUI .j-alb{position:absolute;inset:0;background:#1b1026;z-index:40;color:#f3dcb0;padding:26px 60px;display:none}
+#jobsUI .j-alb.on{display:block}
+#jobsUI .j-alb h2{font-size:26px;color:#ffe9b6}
+#jobsUI .j-tabs{display:flex;gap:10px;margin:12px 0 16px}
+#jobsUI .j-tabs button{padding:8px 20px;border-radius:20px;background:#3a2536;font-weight:700}
+#jobsUI .j-tabs .on{background:#a1301c;color:#fff;box-shadow:0 0 0 2px #d9a74a}
+#jobsUI .j-grid{display:grid;grid-template-columns:repeat(9,150px);gap:14px 11px;height:712px;overflow-y:auto;padding:6px 6px 20px}
+#jobsUI .j-grid .j-card{width:150px;height:220px;transition:.15s;filter:none}
+#jobsUI .j-grid .j-card:hover{transform:scale(1.05)}
+#jobsUI .j-shut{position:absolute;right:60px;top:28px;padding:9px 24px;border-radius:20px;background:#a1301c;color:#fff;font-weight:700}
+#jobsUI .j-shake{animation:ju-shake .12s 3}
+@keyframes ju-beat{50%{filter:brightness(1.08)}}
+@keyframes ju-flip{0%{transform:rotateY(-95deg) scale(.86)}60%{transform:rotateY(10deg) scale(1.05)}100%{transform:none}}
+@keyframes ju-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#jobsUI .j-arr.dim{opacity:.3;pointer-events:none}
+#jobsUI .j-grid .dark{filter:grayscale(1) brightness(.42)}
+#jobsUI .j-x{z-index:6}#jobsUI .j-ult,#jobsUI .j-info li:not(.no),#jobsUI .j-big{cursor:help}
+@media(prefers-reduced-motion:reduce){#jobsUI *{animation:none!important;transition:none!important}}`;
+  const P = () => window.Progression, $ = s => box.querySelector('.j-' + s);
+  const G = () => { try { return typeof s !== 'undefined' ? s : window.WorldState?.game?.() } catch (e) { return window.WorldState?.game?.() } };
+  const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let box = null, who = 'hero', hov = null, busy = 0, tab = 'W', tip = '', key = null;
   const woman = () => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } };
-  const nameOf = (g, key) => { const v = g.village; return key === 'hero' ? v.heroName || (woman() ? 'น้องสาว' : 'พี่ชาย') : key === 'sib' ? v.siblingName || (woman() ? 'พี่ชาย' : 'น้องสาว') : [...(v.party || []), ...(v.bench || [])].find(m => m.key === key)?.name || key };
-  const faceOf = key => 'assets/portraits/' + (key === 'hero' || key === 'sib' ? 'hero-' + ((key === 'hero') === woman() ? 'female' : 'male') : key) + '-neutral.webp';
-  /* everyone of the team, with the class worn now and a mark when a line waits for its promotion */
-  function teamHtml(P, g0) {
-    const K = P.teamKeys(g0); if (K.length < 2) return '';
-    return `<div class="ju-team" role="tablist" aria-label="เลือกคนในทีม">${K.map(k => { const p = P.personOf(g0, k), up = ORDER.some(id => P.JOBS[id].titles && P.promotion(p, id)); return `<button class="ju-who ${k === who ? 'on' : ''}" role="tab" aria-selected="${k === who}" data-who="${esc(k)}"><img src="${faceOf(k)}" alt=""><span><b>${esc(nameOf(g0, k))}</b><small>${esc(P.className(p))}</small></span>${up ? '<i title="พร้อมเลื่อนขั้น">⬆</i>' : ''}</button>` }).join('')}</div>`;
-  }
-  function modChips(m) {
-    const e = Object.entries(m || {}); if (!e.length) return '<span class="ju-muted">ไม่มี</span>';
-    return e.map(([k, v]) => `<span class="ju-chip ${v > 0 ? 'up' : 'dn'}">${MODN[k] || k} <b>${v > 0 ? '+' : '−'}${k === 'crit' ? Math.round(Math.abs(v) * 100) + '%' : Math.abs(v)}</b></span>`).join('') }
-  function css() {
-    if (document.getElementById('jobsCss')) return; const e = document.createElement('style'); e.id = 'jobsCss';
-    e.textContent = `#jobsUI{position:fixed;inset:0;z-index:2050;display:grid;place-items:center;background:#05080dcc;font:15px/1.5 AgThai,VillageThai,"Noto Sans Thai",system-ui,sans-serif;color:#493019}
-#jobsUI *{box-sizing:border-box}
-#jobsUI .ju-pn{position:relative;width:min(1000px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;padding:12px 14px 10px;border:34px solid transparent;border-image:url(assets/ui/va-frame.webp) 128 fill/34px/0 stretch;filter:drop-shadow(0 14px 26px #000a)}
-#jobsUI .ju-rib{display:flex;justify-content:center;margin:-6px 0 8px}#jobsUI .ju-rib b{min-width:240px;text-align:center;padding:9px 46px 12px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:21px;text-shadow:0 2px 2px #4a1208}
-#jobsUI .ju-x:hover{transform:scale(1.12)}
-#jobsUI .ju-x{position:absolute;right:0;top:-6px;width:40px;height:40px;min-height:0;padding:0;margin:0;border:0;border-radius:0;font-size:0;color:transparent;background:url(assets/ui/close-x.webp) center/contain no-repeat;box-shadow:none;cursor:pointer;filter:drop-shadow(0 1px 2px #0008);transition:transform .12s}
-#jobsUI .ju-pn{width:min(1260px,calc(100vw - 16px))}
-#jobsUI .ju-team{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#jobsUI .ju-who{position:relative;display:flex;align-items:center;gap:8px;min-height:0;margin:0;padding:3px 14px 3px 3px;border:0;border-radius:99px;background:#fff5d5aa;box-shadow:inset 0 0 0 1.5px #b79a68;color:#3a2412;font:inherit;text-align:left;cursor:pointer}#jobsUI .ju-who:hover{background:#fff3cf}#jobsUI .ju-who.on{background:#ffe9a8;box-shadow:inset 0 0 0 2.5px #a8331f}#jobsUI .ju-who:focus-visible{outline:2px solid #7a3b1d;outline-offset:2px}#jobsUI .ju-who img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#5a4630}#jobsUI .ju-who b,#jobsUI .ju-who small{display:block;line-height:1.25;white-space:nowrap}#jobsUI .ju-who b{font-size:14.5px}#jobsUI .ju-who small{font-size:12.5px;color:#765a36}#jobsUI .ju-who i{font-style:normal;color:#a8331f;font-size:16px}
-#jobsUI .ju-body{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1fr);gap:14px;min-height:min(650px,calc(100dvh - 250px))}
-#jobsUI .ju-right{display:grid;grid-template-rows:auto auto 1fr;gap:10px;min-width:0}#jobsUI .ju-now{flex:1}#jobsUI .ju-det{align-content:start}
-#jobsUI .ju-box{border-radius:12px;background:#fff8e2aa;box-shadow:inset 0 0 0 1px #a5804b88,0 2px 5px #5a3a1418;padding:10px 14px}#jobsUI .ju-box>.ju-hd{display:flex;align-items:center;gap:10px}#jobsUI .ju-box h3{margin:0;font-size:18px;line-height:1.3;color:#4a2c10}
-#jobsUI .ju-road .ju-hd .ju-medal{width:46px;height:46px}#jobsUI .ju-road h3{font-size:21px}#jobsUI .ju-lv{text-align:right;font-size:13px;color:#765a36;line-height:1.3}#jobsUI .ju-lv b{display:block;font-size:21px;color:var(--c)}
-#jobsUI .ju-track{position:relative;height:106px;margin-top:4px}
-#jobsUI .ju-rail{position:absolute;left:9%;width:82%;top:31px;height:10px;border-radius:9px;background:#5a3c1a2b;box-shadow:inset 0 1px 2px #5a3c1a66}#jobsUI .ju-rail i{display:block;height:100%;border-radius:9px;background:linear-gradient(#fff6 0,#fff0 55%),var(--c)}
-#jobsUI .ju-dot{position:absolute;top:36px;transform:translate(-50%,-50%);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 11.5px/1 inherit;font-style:normal;background:#eadbb8;box-shadow:0 0 0 1.5px #b79a68;color:#765a36}#jobsUI .ju-dot.ok{background:var(--c);box-shadow:0 0 0 1.5px #fff3cf,0 0 0 3px #7a4a12;color:#fff}
-#jobsUI .ju-dot.card{width:22px;height:29px;border-radius:5px}
-#jobsUI .ju-form{--n:62px;position:absolute;top:5px;transform:translateX(-50%);display:grid;justify-items:center;width:132px;min-height:0;margin:0;padding:0 0 3px;border:0;border-radius:12px;background:none;box-shadow:none;color:#3a2412;font:inherit;line-height:1.25;text-align:center;cursor:pointer}#jobsUI .ju-form b{margin-top:4px;font-size:15px;white-space:nowrap}#jobsUI .ju-form small{font-size:12.5px;color:#765a36;white-space:nowrap}
-#jobsUI .ju-form:hover .ju-orb,#jobsUI .ju-mixin:hover .ju-medal{filter:brightness(1.1) drop-shadow(0 0 5px #ffc947)}#jobsUI .ju-form.sel b{padding:0 10px;border-radius:99px;background:#7a3b1d;color:#fff3d6}#jobsUI .ju-form.on small{color:#8f2417;font-weight:700}#jobsUI .ju-form.on .ju-orb{box-shadow:0 0 0 3px #ffc947,0 0 0 5px #7a4a12}#jobsUI .ju-form.ready small{color:#94500a;font-weight:700}#jobsUI .ju-form.ready .ju-orb.q{animation:juReady 1.3s ease-in-out infinite alternate}
-#jobsUI :is(.ju-form,.ju-mixin):focus-visible{outline:2px solid #7a3b1d;outline-offset:2px}
-#jobsUI .ju-mixer .ju-hd{justify-content:space-between}#jobsUI .ju-slots{display:flex;align-items:center;gap:6px;font-size:13px;color:#765a36}#jobsUI .ju-slots i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px dashed #b79a68;font:700 15px/1 inherit;font-style:normal;opacity:.75}#jobsUI .ju-slots i.free{border-color:#5f8f3a;color:#3f6f22;opacity:1}#jobsUI .ju-slots i.full{border:0;opacity:1}#jobsUI .ju-slots img{width:32px;height:32px}#jobsUI .ju-slots small{font-size:13px;margin-right:8px}
-#jobsUI .ju-mixes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
-#jobsUI .ju-mixin{position:relative;display:grid;justify-items:center;min-width:0;min-height:0;margin:0;align-content:start;padding:7px 4px 6px;border:0;border-radius:10px;background:#fff3cf99;box-shadow:inset 0 0 0 1.5px #c9ad78;color:#3a2412;font:inherit;line-height:1.3;text-align:center;cursor:pointer}#jobsUI .ju-mixin .ju-medal{width:46px;height:46px}#jobsUI .ju-mixin b{font-size:14.5px}#jobsUI .ju-mixin small{font-size:12.5px;color:#765a36}#jobsUI .ju-mixin em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12.5px;color:#94500a}
-#jobsUI .ju-mixin:hover{background:#fff3cf}#jobsUI .ju-mixin.ok small{color:#3f6f22;font-weight:700}#jobsUI .ju-mixin.low .ju-medal{filter:grayscale(.6)}#jobsUI .ju-mixin.shut{background:#dccfb066}#jobsUI .ju-mixin.shut .ju-medal{filter:grayscale(1) brightness(.8)}#jobsUI .ju-mixin.shut b{color:#6f5f49}#jobsUI .ju-mixin.ready{box-shadow:inset 0 0 0 2px #d9962a,0 0 0 3px #ffc94755}#jobsUI .ju-mixin.in{background:#ffe9a8;box-shadow:inset 0 0 0 2.5px #a8331f}#jobsUI .ju-mixin.in em{color:#8f2417;font-weight:700}
-#jobsUI .ju-say{padding:6px 12px;border-radius:8px;background:#e8d9b5;font-size:14.5px}
-#jobsUI .ju-diff{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13.5px;color:#6b4c2b}
-#jobsUI .ju-up,#jobsUI .ju-goal{display:grid;margin-top:8px;padding:8px 12px;border-radius:8px;font-size:14px;line-height:1.45}#jobsUI .ju-up{background:#ffe9a8;box-shadow:inset 0 0 0 1.5px #b9761c}#jobsUI .ju-goal{background:#f3e3bb}#jobsUI .ju-up b,#jobsUI .ju-goal b{font-size:15.5px}
-#jobsUI .ju-sub{display:grid;justify-items:center;line-height:1.1}#jobsUI .ju-ln .ju-sub .ju-medal{width:32px;height:32px}
-#jobsUI .ju-left{display:flex;flex-direction:column;gap:8px;min-width:0}
-#jobsUI .ju-stage{position:relative;aspect-ratio:1240/1060;border-radius:12px;overflow:hidden;border:3px solid #7a5526;box-shadow:inset 0 0 0 2px #e3bd6a,inset 0 0 60px #120a18cc,0 3px 10px #0005;background:radial-gradient(75% 60% at 50% 46%,#7f8fb0 0,#4c5a80 45%,#241f3c 100%)}
-#jobsUI .ju-scene{position:absolute;inset:0;transform:scale(.94);transform-origin:50% 100%}#jobsUI .ju-scene>img.bg{position:absolute;inset:0;width:100%;height:100%}
-#jobsUI .ju-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#jobsUI .ju-stage svg{--k:.5}#jobsUI .ju-stage svg.p2{--k:.75}#jobsUI .ju-stage svg.p3{--k:1}
-#jobsUI .ju-stage svg :is(.spill,.fall,.wide,.mid,.plate,.pool,.ring,.col,.veil,.mote){mix-blend-mode:screen}#jobsUI .ju-stage svg .spill{filter:blur(10px);opacity:calc(var(--k)*.62)}
-#jobsUI .ju-stage svg .fall{filter:blur(13px);opacity:calc(var(--k)*.5)}#jobsUI .ju-stage svg .wide{filter:blur(9px);opacity:calc(.35 + var(--k)*.55)}#jobsUI .ju-stage svg .mid{filter:blur(2.5px);opacity:.9}#jobsUI .ju-stage svg .core{fill:#fffdf2;filter:blur(.7px)}
-#jobsUI .ju-stage svg .run{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-dasharray:1 58;filter:blur(1.5px);animation:juRun 1.5s linear infinite}#jobsUI .ju-stage svg .tip{fill:#fffdf2;filter:blur(3px)}
-#jobsUI .ju-stage svg .plate{opacity:calc(.2 + var(--k)*.8)}#jobsUI .ju-stage svg .ring{fill:none;stroke-width:14;filter:blur(6px);opacity:calc(.3 + var(--k)*.7)}#jobsUI .ju-stage svg .rim{fill:none;stroke:#fffbe6;stroke-width:calc(1.5px + var(--k)*3px)}
-#jobsUI .ju-stage svg .col{opacity:var(--k);filter:blur(5px);animation:juBreath 2.6s ease-in-out infinite alternate}#jobsUI .ju-stage svg .pool{opacity:calc(.45 + var(--k)*.5)}#jobsUI .ju-stage svg .veil{opacity:calc(.2 + var(--k)*.35);animation:juBreath 3.2s ease-in-out infinite alternate}#jobsUI .ju-stage svg.front .veil{opacity:calc(.1 + var(--k)*.2)}
-#jobsUI .ju-stage svg .mote{animation:juMote 3.4s linear infinite}@keyframes juRun{to{stroke-dashoffset:-59}}@keyframes juBreath{from{filter:blur(5px) brightness(.8)}to{filter:blur(5px) brightness(1.15)}}@keyframes juMote{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translateY(-150px);opacity:0}}
-@keyframes juBob{from{transform:none}to{transform:translateY(-2.5%)}}
-#jobsUI .ju-line{position:absolute;padding:0;margin:0;min-height:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;cursor:pointer;transform:none}#jobsUI .ju-line img{display:block;width:100%;transition:filter .15s}
-#jobsUI .ju-line:hover img{filter:brightness(1.18) drop-shadow(0 0 6px #ffe9a0)}#jobsUI .ju-line.off img{filter:brightness(.72) saturate(.75)}#jobsUI .ju-line.lock img{filter:grayscale(1) brightness(.5)}
-#jobsUI .ju-line.worn img{filter:drop-shadow(0 0 7px #ffdf7a) drop-shadow(0 0 16px #ffb93a99);animation:juBob 1.6s ease-in-out infinite alternate}#jobsUI .ju-line.sel img{filter:brightness(1.1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fff)}
-#jobsUI .ju-line:focus-visible{outline:2px solid #ffe9a0;outline-offset:2px}
-#jobsUI .ju-tag{position:absolute;transform:translate(-50%,0);padding:1px 9px 2px;border-radius:999px;background:#2a1c10e6;border:1px solid #d9a441;color:#fff3d6;font-size:13.3px;line-height:1.35;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px #000}#jobsUI .ju-tag.worn{background:linear-gradient(#a8331f,#7a1f12);border-color:#ffe29a}#jobsUI .ju-tag.lock{opacity:.7}#jobsUI .ju-tag b{color:#ffe29a}
-#jobsUI .ju-hero{position:absolute;height:55%;transform:translate(-50%,-81.7%);pointer-events:none;filter:drop-shadow(0 5px 3px #0007)}
-#jobsUI .ju-name{position:absolute;left:50%;top:.8%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2;pointer-events:none}#jobsUI .ju-name b{display:block;min-width:270px;padding:8px 52px 13px;background:url(assets/ui/va-ribbon.webp) center/100% 100% no-repeat;color:#fff3d6;font-size:24px;line-height:1.35;text-shadow:0 2px 2px #4a1208}
-#jobsUI .ju-row{display:flex;gap:10px;align-items:center}#jobsUI .ju-grow{flex:1;min-width:0}
-#jobsUI .ju-medal{flex:none;width:66px;height:66px;filter:drop-shadow(0 2px 3px #0006)}
-#jobsUI .ju-bar{height:9px;border-radius:5px;background:#5a3c1a33;border:1px solid #8b6a3a77;overflow:hidden}#jobsUI .ju-bar i{display:block;height:100%;background:var(--c,#d49a30)}
-#jobsUI .ju-muted{color:#765a36;font-size:13px;line-height:1.4}
-#jobsUI .ju-chip{display:inline-flex;gap:6px;align-items:baseline;margin:2px 4px 2px 0;padding:2px 9px;border-radius:999px;border:1px solid #ad874d;background:linear-gradient(#fff3d6,#ead5aa);font-size:13px}#jobsUI .ju-chip b{color:#3e2913;font-size:14.5px}#jobsUI .ju-chip.up b{color:#2f6a22}#jobsUI .ju-chip.dn b{color:#9b3a1c}
-#jobsUI .ju-cc{display:flex;gap:10px;padding:6px;border:1px solid #ad874d;border-radius:8px;background:#fff5d5aa}#jobsUI .ju-cc.off{opacity:.55}#jobsUI .ju-cc.off img{filter:grayscale(1)}
-#jobsUI .ju-cc img{flex:none;width:50px;height:50px;object-fit:cover;border-radius:6px;border:2px solid #6b4a1e}#jobsUI .ju-cc h5{margin:0;font-size:14.5px}#jobsUI .ju-cc p{margin:1px 0 0;font-size:12.5px;line-height:1.35;color:#765a36}
-#jobsUI .ju-count{position:absolute;right:62px;top:4px;display:flex;align-items:center;gap:10px;font-size:14px}#jobsUI .ju-count b{font-size:18px}#jobsUI .ju-count .ju-bar{width:130px}
-#jobsUI .ju-hint{margin:0;font-size:13.5px;line-height:1.45;color:#6b4c2b}
-#jobsUI .ju-orb{position:relative;flex:none;display:grid;place-items:center;width:var(--n);height:var(--n);border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff6d8,#e2bf75);box-shadow:inset 0 0 0 2px #7a4a12,inset 0 0 0 4px #ffe9a8}
-#jobsUI .ju-orb img{position:absolute;width:58%;left:21%;top:21%;filter:drop-shadow(0 1px 1px #0007)}#jobsUI .ju-orb.k1 img{width:112%;left:-6%;top:-6%}#jobsUI .ju-orb.k2 img:nth-child(1){left:3%;top:10%}#jobsUI .ju-orb.k2 img:nth-child(2){left:39%;top:32%}#jobsUI .ju-orb.k3 img{width:52%}#jobsUI .ju-orb.k3 img:nth-child(1){left:24%;top:2%}#jobsUI .ju-orb.k3 img:nth-child(2){left:1%;top:42%}#jobsUI .ju-orb.k3 img:nth-child(3){left:47%;top:42%}
-#jobsUI .ju-orb.q{background:radial-gradient(circle at 40% 32%,#6d6a86,#2b2740);box-shadow:inset 0 0 0 2px #1d1930,inset 0 0 0 4px #8d86a8;color:#e9e2ff;font-size:24px;font-weight:700}@keyframes juReady{to{box-shadow:inset 0 0 0 2px #7a4a12,inset 0 0 0 4px #ffe9a8,0 0 0 7px #ffc94755}}
-#jobsUI .ju-det{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:12px 14px}#jobsUI .ju-det .tt{display:flex;align-items:center;gap:12px}#jobsUI .ju-det .ju-orb{--n:58px}#jobsUI .ju-det .tt b{font-size:21px;line-height:1.3}#jobsUI .ju-det .go{display:grid;gap:6px;justify-items:stretch}#jobsUI .ju-det .full{grid-column:1/-1}
-#jobsUI .ju-gain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#jobsUI .ju-gain:not(.two) .ju-cc{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}#jobsUI .ju-gain:not(.two) h5{line-height:1.3}#jobsUI .ju-gain.two{grid-template-columns:1fr 1fr}#jobsUI .ju-qq{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:6px;background:#3a3550;box-shadow:inset 0 0 0 2px #8d86a8;color:#e9e2ff;font-size:22px;font-weight:700}#jobsUI .ju-gain .ju-cc{align-items:center;gap:8px}
-#jobsUI .ju-trait{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;box-shadow:inset 0 0 0 2px #6b4a1e;background:radial-gradient(#fff3c0,#d49a30);font-size:24px;color:#5a2c0c}
-#jobsUI .ju-ln{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}#jobsUI .ju-ln .ju-medal{width:44px;height:44px}#jobsUI .ju-ln .ju-bar{margin:3px 0}#jobsUI .ju-ln em{font-style:normal;padding:0 8px;border-radius:99px;background:#8f2417;color:#fff3d6;font-size:12px}
-#jobsUI .ju-need{display:flex;flex-wrap:wrap;gap:6px}#jobsUI .ju-need span{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 4px;border-radius:99px;background:#f0dcb0;box-shadow:inset 0 0 0 1.5px #b79a68;font-size:13.5px}#jobsUI .ju-need span.ok{background:#dcebc0;box-shadow:inset 0 0 0 1.5px #5f8f3a}#jobsUI .ju-need img{width:28px;height:28px}
-#jobsUI .ju-orb.new{animation:juNew .9s cubic-bezier(.2,.9,.3,1.3) both}@keyframes juNew{0%{transform:rotateY(180deg) scale(.6);filter:brightness(3)}60%{transform:rotateY(0) scale(1.25);filter:brightness(1.8)}100%{transform:none;filter:none}}
-#jobsUI .ju-btn{border:8px solid transparent;border-image:url(assets/ui/battle-btn.webp) 14 fill/8px stretch;background:none;color:#fff3d6;font:700 15px/1.3 inherit;padding:6px 16px;cursor:pointer;text-shadow:0 1px 2px #000a}
-#jobsUI .ju-btn.hot{border-image-source:url(assets/ui/battle-btn-hot.webp);color:#3a2408;text-shadow:0 1px #fff7}#jobsUI .ju-btn:disabled{opacity:.5;cursor:default}
-/* v98.1783 · alive: colour of the line, light, lean, shine */
-#jobsUI .ju-scene{transform:translate(var(--px,0),var(--py,0)) scale(.97);transition:transform .25s ease-out}#jobsUI .ju-hero{margin-left:var(--hx,0);transition:margin .25s ease-out}
-#jobsUI .ju-stage.try .ju-name b{filter:saturate(.35) brightness(1.05)}#jobsUI .ju-try{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:2px 16px;border-radius:99px;background:#1a1330d9;color:#ffe9a8;font-size:14px;white-space:nowrap;pointer-events:none}#jobsUI .ju-stage.try svg .core{opacity:.55}#jobsUI .ju-stage.try svg .run{stroke-dasharray:14 45}
-#jobsUI .ju-line{transition:transform .18s cubic-bezier(.2,.9,.3,1.4)}#jobsUI .ju-line:hover{transform:translateY(-7%) scale(1.09)}#jobsUI .ju-line:active{transform:scale(.95)}#jobsUI .ju-line::before{content:"";position:absolute;left:-15%;right:-15%;bottom:-16%;height:42%;border-radius:50%;background:radial-gradient(closest-side,var(--c),#0000);opacity:0;transition:opacity .18s;mix-blend-mode:screen}#jobsUI .ju-line:hover::before{opacity:.95}#jobsUI .ju-line.lock::before{display:none}#jobsUI .ju-line img{position:relative}#jobsUI .ju-line:hover img{filter:brightness(1.2) drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px var(--c))}#jobsUI .ju-line.lock:hover img{filter:grayscale(1) brightness(.7)}
-#jobsUI .ju-road{position:relative;overflow:hidden;background:linear-gradient(100deg,#fff8e2cc 30%,color-mix(in srgb,var(--c) 26%,#fff3d6))}#jobsUI .ju-road>*{position:relative}#jobsUI .ju-road>.ju-wm{position:absolute;right:-34px;top:-46px;width:200px;height:200px;opacity:.16}@keyframes juSpin{to{transform:rotate(1turn)}}
-#jobsUI .ju-rail i{position:relative;overflow:hidden}#jobsUI .ju-rail i::after{content:"";position:absolute;inset:0;width:60px;background:linear-gradient(90deg,#fff0,#fffc,#fff0);animation:juFlow 2.4s linear infinite}@keyframes juFlow{from{transform:translateX(-60px)}to{transform:translateX(560px)}}
-#jobsUI .ju-road.play .ju-rail i{animation:juFill .8s cubic-bezier(.3,.8,.3,1) both}@keyframes juFill{from{width:0}}#jobsUI .ju-road.play .ju-dot{animation:juDot .34s cubic-bezier(.2,.9,.3,1.5) calc(var(--i)*75ms) both}@keyframes juDot{from{transform:translate(-50%,-50%) scale(0)}}
-#jobsUI .ju-dot.now::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:2px solid var(--c);animation:juPing 1.6s ease-out infinite}@keyframes juPing{to{transform:scale(1.7);opacity:0}}
-#jobsUI :is(.ju-form .ju-orb,.ju-mixin){transform:perspective(420px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--s,1));transition:transform .14s ease-out,background .15s,box-shadow .15s}#jobsUI .ju-form:hover .ju-orb{--s:1.12}#jobsUI .ju-mixin:hover{--s:1.05;z-index:1;box-shadow:inset 0 0 0 2px var(--c),0 8px 18px #3a1c0855,0 0 16px color-mix(in srgb,var(--c) 55%,#0000)}#jobsUI .ju-mixin:active{--s:.95}
-#jobsUI .ju-mixin{overflow:hidden}#jobsUI .ju-mixin::after,#jobsUI .ju-btn.hot:not(:disabled)::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:38%;background:linear-gradient(100deg,#fff0,#fff9,#fff0);transform:skewX(-18deg);pointer-events:none}#jobsUI .ju-mixin:hover::after{left:130%;transition:left .55s ease-out}#jobsUI .ju-mixin.shut::after{display:none}
-#jobsUI .ju-mixin .ju-medal{transition:transform .3s cubic-bezier(.2,.9,.3,1.4),filter .2s}#jobsUI .ju-mixin:hover .ju-medal{transform:scale(1.18) rotate(-12deg);filter:drop-shadow(0 0 7px var(--c))}#jobsUI .ju-mixin.shut:hover .ju-medal{transform:none;filter:grayscale(1) brightness(.9)}
-#jobsUI .ju-mixin.in{background:linear-gradient(#fff3cf,color-mix(in srgb,var(--c) 38%,#ffe9a8));box-shadow:inset 0 0 0 2.5px var(--c),0 0 14px color-mix(in srgb,var(--c) 60%,#0000)}#jobsUI .ju-mixin.ready::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #ffc947,inset 0 0 14px #ffb93acc;opacity:.25;pointer-events:none;will-change:opacity;animation:juCall 1.5s ease-in-out infinite alternate}@keyframes juCall{to{opacity:1}}
-#jobsUI .ju-who{transition:transform .16s,background .16s}#jobsUI .ju-who:hover{transform:translateY(-3px)}#jobsUI .ju-who img{transition:transform .2s}#jobsUI .ju-who:hover img{transform:scale(1.14)}#jobsUI .ju-who i{animation:juBob2 .7s ease-in-out infinite alternate}@keyframes juBob2{to{transform:translateY(-4px)}}
-#jobsUI .ju-det{position:relative;overflow:hidden}#jobsUI .ju-det .ju-orb{--n:78px;margin:8px;isolation:isolate}#jobsUI .ju-det .ju-orb::before{content:"";position:absolute;inset:-11px;z-index:-1;border-radius:50%;background:conic-gradient(var(--c1),#fff0 22%,var(--c2) 40%,#fff0 62%,var(--c3) 78%,#fff0,var(--c1));filter:blur(4px);will-change:transform;animation:juSpin 4s linear infinite}#jobsUI .ju-det .ju-orb.q{background:radial-gradient(circle at 40% 32%,#6d6a86,#2b2740)}#jobsUI .ju-det .ju-orb.q::after{content:"";position:absolute;inset:5px;border-radius:50%;background:conic-gradient(#fff0,#b9aef5aa,#fff0 40%,#7f74c8aa 70%,#fff0);filter:blur(5px);animation:juSpin 2.6s linear infinite reverse}
-#jobsUI .ju-gain.two .ju-cc{padding:14px;gap:14px}#jobsUI .ju-gain.two :is(.ju-cc img,.ju-qq,.ju-trait){width:74px;height:74px}#jobsUI .ju-gain.two h5{font-size:16.5px}#jobsUI .ju-gain.two p{font-size:14px}#jobsUI .ju-det .ju-gain{margin-top:6px}#jobsUI .ju-now{display:flex;flex-direction:column;justify-content:space-evenly}
-#jobsUI .ju-cc{transition:transform .16s,box-shadow .16s}#jobsUI .ju-cc:hover{transform:translateY(-4px);box-shadow:0 7px 14px #3a1c0844}
-#jobsUI .ju-btn{position:relative;overflow:hidden;transition:transform .13s,filter .13s}#jobsUI .ju-btn.hot:not(:disabled){font-size:17px;padding:8px 20px;filter:drop-shadow(0 0 7px #ffc947)}#jobsUI .ju-btn.hot:not(:disabled)::after{animation:juShine 2.2s ease-in-out infinite}@keyframes juShine{45%,100%{transform:translateX(520%) skewX(-18deg)}}#jobsUI .ju-btn.hot:not(:disabled):hover{transform:scale(1.07);filter:brightness(1.12) drop-shadow(0 0 13px #ffb93a)}#jobsUI .ju-btn.hot:not(:disabled):active{transform:scale(.95)}
-#jobsUI .ju-found{position:absolute;inset:auto 0 0;padding:10px 0 4px;background:linear-gradient(#0000,#140e2ae6 45%);display:grid;justify-items:center;z-index:3;pointer-events:none;color:#fff3d6;text-shadow:0 2px 8px #000,0 0 18px #ffb93a;animation:juFound 3s ease both}#jobsUI .ju-found b{font-size:34px;line-height:1.25}#jobsUI .ju-found small{font-size:17px}@keyframes juFound{0%,18%{opacity:0;transform:translateY(24px) scale(.7)}28%{opacity:1;transform:scale(1.08)}36%,85%{opacity:1;transform:none}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){#jobsUI *,#jobsUI *::before,#jobsUI *::after{animation:none!important;transition:none!important}}
-@media(max-width:1000px){#jobsUI .ju-body{grid-template-columns:1fr}#jobsUI .ju-pn{border-width:24px;border-image-width:24px}}`;
-    document.head.append(e);
-  }
-  /* the card's picture, or the code-drawn stand-in while it has none (js/code-card-art.js) */
-  const art = k => { const A = window.ASSET_MANIFEST?.assets?.find(a => a.id === 'tactic-card-' + k); return `<img src="${esc(A?.file || 'assets/cards/tactic-' + k + '.webp')}" alt="" onerror="this.style.visibility='hidden'">` };
-  /* v98.1676 · the stage: an R20 clay diorama (tools/jobs/stage.html → assets/ui/jobs). One prop per line: [left, top, width, plinth x, plinth y] in % of the stage picture; the back ones are drawn first, the hero stands between */
-  const PROP = { warrior: [27.58, 17.64, 15.56, 35.63, 39.01], ranger: [58.79, 16.23, 16.61, 64.37, 39.01], guardian: [9.84, 29.72, 15, 18.41, 53.62], rogue: [74.92, 30.57, 13.95, 81.59, 53.62], mage: [23.73, 54.24, 15.74, 31.94, 76.51], cleric: [61.94, 55.34, 13.01, 68.06, 76.51] };
-  /* v98.1698 · the plinths and the hero's dais as ellipses [x, y, rx, ry] in the pixels of stage-plain.webp (1240 × 1060), projected with the camera of tools/jobs/stage.html: foot = where it meets the floor, top = its upper rim, disc = the coloured plate */
-  const SPOT = { warrior: { foot: [442, 417, 93, 44], top: [441, 379, 81, 37], disc: [440, 373, 71, 32] }, ranger: { foot: [798, 417, 93, 44], top: [799, 379, 81, 37], disc: [800, 373, 71, 32] },
-    guardian: { foot: [228, 572, 103, 53], top: [225, 531, 90, 45], disc: [225, 525, 78, 39] }, rogue: { foot: [1012, 572, 103, 53], top: [1015, 531, 90, 45], disc: [1015, 525, 78, 39] },
-    mage: { foot: [397, 811, 117, 68], top: [395, 766, 102, 58], disc: [395, 759, 89, 50] }, cleric: { foot: [843, 811, 117, 68], top: [845, 766, 102, 58], disc: [845, 759, 89, 50] }, dais: { foot: [620, 574, 148, 76], top: [620, 562, 143, 73] } };
-  const GLOW = { warrior: '#ff4a36', ranger: '#4fe05c', guardian: '#3fa2ff', rogue: '#a9b8f2', mage: '#a35cff', cleric: '#ffc23c' };
-  /* where each name stands, close to its plinth and clear of the beams [x, y of its top]: over the weapon for the two at the back, just under the plate for the others */
-  const TAG = { warrior: [439, 130], ranger: [832, 130], guardian: [225, 576], rogue: [1015, 576], mage: [395, 822], cleric: [845, 822] };
-  /* the light of the lines worn, in two sheets: back = under the props and the hero, front = the thin veil before the hero. The stage darkens a little so the light has something to stand out from.
-     A beam runs from the plate's rim to the rim of the dais, aimed from centre to centre. power 3 / 2 / 1 = how bright: one line alone 3 as an Expert (2 Advance, 1 Basic) · two lines 2 · three lines 1.
-     The dais takes the colours of the lines, each from the side of its own plinth. */
-  function lights(L, tier) {
-    if (!L.length) return { back: '', front: '' };
-    const power = L.length === 1 ? tier + 1 : L.length === 2 ? 2 : 1, one = L.length === 1, R = Math.round, D = SPOT.dais.top, [X, Y] = D;
-    const el = ([x, y, a, b], c = '', k = 1) => `<ellipse ${c} cx="${R(x)}" cy="${R(y)}" rx="${R(a * k)}" ry="${R(b * k)}"/>`;
-    const grad = (id, col, stops) => `<radialGradient id="${id}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c || col}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
-    const up = (id, stops) => `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
-    /* a hollow column of light: its wall is brightest at the sides, and it thins out upwards */
-    const side = (id, c) => `<linearGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".8"/><stop offset=".22" stop-color="${c}" stop-opacity=".35"/><stop offset=".5" stop-color="${c}" stop-opacity=".18"/><stop offset=".78" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity=".95"/></linearGradient>`;
-    const column = ([x, y, a, b], h, w = 1.1) => `M${R(x - a)} ${y}A${a} ${b} 0 0 0 ${R(x + a)} ${y}L${R(x + a * w)} ${y - h}A${R(a * w)} ${R(b * w)} 0 0 1 ${R(x - a * w)} ${y - h}Z`;
-    const defs = L.map(k => { const c = GLOW[k]; return grad('juC-' + k, c, [[0, 0, 1], [.5, 0, .7], [1, 0, 0]]) + grad('juP-' + k, c, [[0, '#ffffff', 1], [.3, '#fff7de', .9], [.62, 0, .95], [1, 0, .55]]) + side('juS-' + k, c) }).join('')
-      + up('juFade', [[0, '#fff', 1], [.45, '#fff', .45], [1, '#fff', 0]]) + `<radialGradient id="juNight" gradientUnits="userSpaceOnUse" cx="${X}" cy="${Y}" r="640"><stop offset="0" stop-color="#0b0720" stop-opacity=".3"/><stop offset=".6" stop-color="#0b0720" stop-opacity=".5"/><stop offset="1" stop-color="#0b0720" stop-opacity=".62"/></radialGradient>`;
-    const H = [0, 95, 150, 215][power], DH = [0, 170, 210, 260][power];
-    const beam = k => { const [x, y, a, b] = SPOT[k].disc, dx = X - x, dy = Y - y, m = 1.03 / Math.hypot(dx / a, dy / b), n = 1.0 / Math.hypot(dx / D[2], dy / D[3]), p = [x + dx * m, y + dy * m], q = [X - dx * n, Y - dy * n], len = Math.hypot(q[0] - p[0], q[1] - p[1]), u = -(q[1] - p[1]) / len, v = (q[0] - p[0]) / len;
-      const strip = (w0, w1) => `M${R(p[0] + u * w0)} ${R(p[1] + v * w0)}L${R(q[0] + u * w1)} ${R(q[1] + v * w1)}L${R(q[0] - u * w1)} ${R(q[1] - v * w1)}L${R(p[0] - u * w0)} ${R(p[1] - v * w0)}Z`, line = `M${p.map(R)}L${q.map(R)}`;
-      return `<path class="fall" fill="${GLOW[k]}" d="${strip(30, 38)}" transform="translate(0 26)"/><path class="wide" fill="${GLOW[k]}" d="${strip(15, 19)}"/><path class="mid" fill="${GLOW[k]}" d="${strip(8, 10)}"/><path class="core" d="${strip(3, 4)}"/><path class="run" d="${line}"/><ellipse class="tip" cx="${R(p[0])}" cy="${R(p[1])}" rx="12" ry="8"/><ellipse class="tip" cx="${R(q[0])}" cy="${R(q[1])}" rx="15" ry="9"/>` };
-    const from = k => { const [x, y] = SPOT[k].disc, n = Math.hypot(x - X, (y - Y) * 1.95); return one ? [X, Y] : [X + (x - X) / n * 88, Y + (y - Y) / n * 88] };
-    const wash = (k, s = 1) => { const [x, y] = from(k); return el([x, y, (one ? 230 : 150) * s, (one ? 118 : 80) * s], `fill="url(#juC-${k})"`) };
-    const plate = k => { const s = SPOT[k].disc, d = column(s, H); return `<path class="col" fill="url(#juS-${k})" mask="url(#juM-${k})" d="${d}"/>` + el(s, `class="plate" fill="url(#juP-${k})"`) + el(s, `class="ring" stroke="${GLOW[k]}"`, 1.03) + el(s, 'class="rim"') };
-    const masks = L.map(k => { const s = SPOT[k].disc, y = s[1] + s[3]; return `<mask id="juM-${k}" maskUnits="userSpaceOnUse" x="${s[0] - 130}" y="${y - H - 90}" width="260" height="${H + 90}"><rect x="${s[0] - 130}" y="${y - H - 90}" width="260" height="${H + 90}" fill="url(#juFade)"/></mask>` }).join('')
-      + `<clipPath id="juTop">${el(D)}</clipPath><mask id="juMD" maskUnits="userSpaceOnUse" x="${X - 190}" y="${Y + D[3] - DH}" width="380" height="${DH}"><rect x="${X - 190}" y="${Y + D[3] - DH}" width="380" height="${DH}" fill="url(#juFade)"/></mask>`;
-    /* the dais: a pool of each colour on its top, a ring, and a low veil of light standing on the ring */
-    const veilG = `<linearGradient id="juV" gradientUnits="userSpaceOnUse" x1="${X - D[2]}" x2="${X + D[2]}" y1="0" y2="0">${(one ? [L[0], L[0]] : [...L].sort((a, b) => SPOT[a].disc[0] - SPOT[b].disc[0])).map((k, i, A) => `<stop offset="${i / (A.length - 1)}" stop-color="${GLOW[k]}"/>`).join('')}</linearGradient>`;
-    const wall = f => f ? `M${X - D[2]} ${Y}A${D[2]} ${D[3]} 0 0 0 ${X + D[2]} ${Y}V${Y - DH}A${D[2]} ${D[3]} 0 0 1 ${X - D[2]} ${Y - DH}Z` : `M${X - D[2]} ${Y}A${D[2]} ${D[3]} 0 0 1 ${X + D[2]} ${Y}V${Y - DH}A${D[2]} ${D[3]} 0 0 0 ${X - D[2]} ${Y - DH}Z`;
-    const motes = (s, w, h, c, n, seed) => Array.from({ length: n }, (_, i) => { const a = (i * 2.4 + seed) % 6.28, q = .35 + (i * .37 + seed * .1) % .6; return `<circle class="mote" cx="${R(s[0] + Math.cos(a) * w * q)}" cy="${R(s[1] + Math.sin(a) * h * q)}" r="${i % 3 ? 2.6 : 4}" fill="${c}" style="animation-delay:${-(i * .73 + seed).toFixed(2)}s"/>` }).join('');
-    const svg = (c, x) => `<svg class="p${power} ${c}" viewBox="0 0 1240 1060">${x}</svg>`;
-    return { back: svg('back', `<defs>${defs}${masks}${veilG}</defs><rect class="night" x="-200" y="-300" width="1640" height="1560" fill="url(#juNight)"/>
-      <g class="spill">${L.map(k => { const f = SPOT[k].foot; return el([f[0], f[1] + 6, f[2] * 2.1, f[3] * 2.1], `fill="url(#juC-${k})"`) }).join('')}${L.map(k => wash(k, 1.75)).join('')}</g>
-      ${L.map(beam).join('')}<g class="pool"><g clip-path="url(#juTop)">${L.map(k => wash(k)).join('')}</g></g>${el(D, 'class="ring" stroke="url(#juV)"')}${el(D, 'class="rim"')}<path class="veil" fill="url(#juV)" mask="url(#juMD)" d="${wall(false)}"/>${L.map(plate).join('')}`),
-      front: svg('front', `<path class="veil" fill="url(#juV)" mask="url(#juMD)" d="${wall(true)}"/>${L.map((k, i) => motes(SPOT[k].disc, SPOT[k].disc[2], SPOT[k].disc[3], GLOW[k], 3 + power * 2, i + 1)).join('')}${L.map((k, i) => motes(D, D[2], D[3], GLOW[k], one ? 9 : 5, i + 4)).join('')}`) };
-  }
-  const FRONT = ['mage', 'cleric'], medal = (id, c = '') => `<img class="ju-medal ${c}" src="assets/ui/jobs/medal-${id}.webp" alt="">`;
-  /* v98.1677 · the lead in the battle-ready stance with the weapon in hand now: the battle's own pictures and grips (js/hero-stances.js · js/weapon-anchors.js, loaded when the page opens).
-     The canvas is wider and taller than the 384 frame so a spear or a raised sword is not cut; the feet are at (320, 523) of 640 × 640. */
-  const HERO_W = 640, HERO_H = 640, FRAME = 384, HX = (HERO_W - FRAME) / 2, HY = 160, V_ = 'v98.1745', PIC = {};
-  const need = src => { const i = PIC[src] ||= Object.assign(new Image(), { src }); return i.complete ? i : null };
-  const kit = () => ['js/grip-hands.js', 'js/weapon-anchors.js', 'js/hero-stances.js', 'js/offhand.js'].forEach((src, n) => { if (window[['GripHands', 'WeaponAnchors', 'HeroStances', 'OffHand'][n]] || document.querySelector(`script[src^="${src}"]`)) return; document.head.append(Object.assign(document.createElement('script'), { src: src + '?v=' + V_, async: false })) });
-  function paintHero(cv, P, g, tries = 0) {
-    if (!cv?.isConnected) return; const again = () => { if (tries < 80) setTimeout(() => paintHero(cv, P, g, tries + 1), 100) }, HS = window.HeroStances, WA = window.WeaponAnchors; if (!HS || !WA) return again();
-    if (g.who && g.who !== 'sib') {   /* a companion: his battle picture with his class's pieces, once they are here */
-      const src = 'assets/tactics/' + g.who + '_se_guard.webp', i = need(src), J = window.JobLook; if (!i) return again(); if (!i.naturalWidth) return;
-      const body = J?.ally ? J.ally(i, src, g.who, P.jobTier(g)) : i; if (body === i && J?.ally && !J.allyReady?.()) again();
-      const c = cv.getContext('2d'), k = cv.width / HERO_W, S = FRAME * k; c.clearRect(0, 0, cv.width, cv.height); c.drawImage(body, HX * k, HY * k, S, S); J?.over?.(c, body, HX * k, HY * k, S); cv.dataset.ready = g.who; return }
-    const sib = g.who === 'sib', b = sib ? { weapon: g.team.village.sibGear?.kind || 'log', look: null } : P.battleHero(g, P.recipes), look = woman() !== sib ? 'female' : 'male', wk = b.weapon || 'knife', OH = b.offhand && window.OffHand, O = OH?.valid(b.offhand) ? b.offhand : null; if (b.offhand && !OH) return again();
-    const st = O && OH.stance(look, O, 'SW') || (O && tries < 40 ? null : HS.pick(look, wk, 'SW')); if (!st) return again();
-    /* what the left hand holds (js/offhand.js), as in the battle */
-    const off = O && st.off, od = off && O.hold === 'dual' ? (d => d && O.art ? { ...d, src: 'assets/tactics/' + O.art + '.webp' } : d)(WA.defFor(O.wk, typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES : null)) : null, oi = off ? (od ? need(od.src) : O.art ? need('assets/tactics/' + O.art + '.webp') : false) : false; if (oi === null) return again();
-    let def = null, wi = null;
-    if (st.anchor) { const A = typeof TACTICS_SPRITES !== 'undefined' ? TACTICS_SPRITES : null; def = b.weaponArt === 'oldKnife' && WA.defFor('oldKnife', A) || WA.defFor(wk, A); if (!def) return;
-      const own = b.weaponArt && b.weaponArt !== 'oldKnife' ? need('assets/tactics/' + b.weaponArt + '.webp') : false; if (own === null) return again(); if (own && own.naturalWidth) def = { ...def, src: 'assets/tactics/' + b.weaponArt + '.webp' };
-      wi = need(def.src); if (!wi) return again(); if (!wi.naturalWidth) wi = null }
-    const c = cv.getContext('2d'), k = cv.width / HERO_W, S = FRAME * k, x = HX * k, y = HY * k, flat = (i, dx = 0, dy = 0) => { c.save(); if (st.flip) { c.translate(2 * x + S, 0); c.scale(-1, 1) } c.drawImage(i, x + dx * S, y + dy * S, S, S); c.restore() };
-    const body = window.JobLook?.busy && st.src ? JobLook.pic(st.body, st.src, b.look) : st.body; if (body === st.body && window.JobLook?.busy?.(st.src, b.look)) again();   /* v98.1696 · the job's worn pieces; the plain lead until they arrive */
-    c.clearRect(0, 0, cv.width, cv.height); if (wi && !st.over) HS.drawUnder(c, st, wi, def, S, x, y); flat(body); if (window.JobLook?.over) { c.save(); if (st.flip) { c.translate(2 * x + S, 0); c.scale(-1, 1) } JobLook.over(c, body, x, y, S); c.restore() } if (wi && st.over) { const an = WA.gripped(st.anchor, def); WA.draw(c, wi, def, an, S, x, y); WA.fistDraw(c, body, !!st.flip, an, S, x, y); if (an.hands && tries < 6) again() } else if (wi) HS.drawOver(c, st, wi, def, S, x, y); if (st.held) flat(st.held, ...(st.heldOffset || [0, 0])); if (off) OH.draw(c, O, off, { size: S, left: x, top: y, img: body, flip: false, mirror: false, k: 1, own: !od && oi && oi.naturalWidth ? oi : null, blade: od && oi.naturalWidth ? { def: od, img: oi } : null });
-    cv.dataset.ready = wk;
-  }
-  /* the path looked at when it is not the one worn and could be worn now: the stage lights it before the button is pressed */
-  const trying = (P, g, L) => { const W = path(); return P.pathOpen(g, W) && !(same(W, L) && W[0] === L[0]) ? W : null };
-  function stageHtml(P, g, L) {
-    const lv = id => P.jobLevel(g, id);
-    const prop = id => { const [x, y, w] = PROP[id], why = P.jobWhy(g, id); return `<button class="ju-line ${why ? 'lock' : L.includes(id) ? 'worn' : 'off'} ${id === sel ? 'sel' : ''}" data-sel="${id}" style="left:${x}%;top:${y}%;width:${w}%;--c:${GLOW[id]}" aria-label="${esc(P.JOBS[id].name)}" title="${esc(P.JOBS[id].name + (why ? ' · ' + why : ' · Lv.' + lv(id)) + ' · ดูเส้นทาง')}"><img src="assets/ui/jobs/line-${id}.webp" alt=""></button>` };
-    const tag = id => { const [x, y] = TAG[id], why = P.jobWhy(g, id); return `<span class="ju-tag ${why ? 'lock' : L.includes(id) ? 'worn' : ''}" style="left:${x / 12.4}%;top:${y / 10.6}%">${why ? '🔒 ' : ''}${esc(P.JOBS[id].name)}${why ? '' : ' <b>Lv.' + lv(id) + '</b>'}</span>` };
-    const all = Object.keys(PROP), W = trying(P, g, L), light = W ? lights(W, picks.length ? P.rankOf(g, sel) : tier) : lights(L, L.length ? P.rankOf(g, L[0]) : 0), wi = W && info(P, g, W, tier);
-    return `<div class="ju-stage ${W ? 'try' : ''}"><div class="ju-scene"><img class="bg" src="assets/ui/jobs/stage-plain.webp" alt="">${light.back}${all.filter(k => !FRONT.includes(k)).map(k => prop(k)).join('')}
-      <canvas class="ju-hero" width="${HERO_W * 2}" height="${HERO_H * 2}" style="left:50%;top:53.4%"></canvas>${light.front}${FRONT.map(prop).join('')}${all.map(tag).join('')}</div>
-      <div class="ju-name"><b>${esc(wi ? wi.name : P.className(g))}</b></div>${wi ? '<div class="ju-try">กำลังลองดู ยังไม่ได้เปลี่ยน</div>' : ''}</div>`;
-  }
-  const cardText = id => (window.CardLore?.get?.('a-' + id)?.use || '');
-  const gain = (pic, name, text, off) => `<div class="ju-cc ${off ? 'off' : ''}" title="${esc(text)}">${pic}<div><h5>${esc(name)}</h5><p>${esc(text)}</p></div></div>`, QQ = '<span class="ju-qq">?</span>', TRAIT = '<span class="ju-trait">✦</span>';
-  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-  const orb = (lines, known, c = '') => known ? `<span class="ju-orb k${lines.length} ${c}">${lines.map(k => `<img src="assets/ui/jobs/medal-${k}.webp" alt="">`).join('')}</span>` : `<span class="ju-orb q ${c}">?</span>`;
-  /* the path shown on the right: the chosen line (it becomes the main one) and what is mixed into it */
-  const path = () => [sel, ...picks];
-  /* one path's state: worn now · found · ready (never worn, but it can be now) · locked. A single line is asked per tier n */
-  function info(P, g, lines, n = 0) {
-    const m = lines.length > 1 ? P.mixOf(lines) : null, L = P.jobLines(g), open = P.pathOpen(g, lines), J = P.JOBS[lines[0]];
-    if (m) { const on = same(L, lines), known = P.mixFound(g, m.id); return { m, lines, known, open, on, name: known ? m.name : '???' } }
-    const known = n === 0 || P.tierFound(g, sel, n), on = L.length === 1 && L[0] === sel && P.rankOf(g, sel) === n;
-    return { n, lines, known, open, on, name: known ? J.titles[n] : '???' };
-  }
-  /* the road of the chosen line, Lv.1 to 9: its three forms stand on it, and (for the lead) the four cards it teaches */
-  function roadHtml(P, g, D) {
-    const J = P.JOBS[sel], lv = P.jobLevel(g, sel), jp = P.jobsOf(g).jobs[sel]?.jp || 0, max = lv >= P.JOB_MAX, need = P.jobNeed(lv), why = P.jobWhy(g, sel), up = P.promotion(g, sel), at = n => 9 + (n - 1) * 10.25;
-    const fill = Math.min(P.JOB_MAX, lv + (max ? 0 : Math.min(1, jp / need)));
-    const form = n => { const i = info(P, g, [sel], n), l = [1, P.JOB_ADV, P.JOB_EXPERT][n], sub = i.on ? 'ใช้อยู่ตอนนี้' : up?.n === n ? '⬆ พร้อมเลื่อนขั้น' : P.TIER_TH[n] + ' · Lv.' + l;
-      return `<button class="ju-form ${i.known ? 'known' : 'lock'} ${i.on ? 'on' : ''} ${up?.n === n ? 'ready' : ''} ${!picks.length && tier === n ? 'sel' : ''}" data-tier="${n}" style="left:${at(l)}%" aria-label="${esc(i.name + ' · ' + sub)}">${orb([sel], i.known)}<b>${esc(i.name)}</b><small>${esc(sub)}</small></button>` };
-    const dots = Array.from({ length: P.JOB_MAX }, (_, i) => { const n = i + 1, c = g.who ? -1 : P.CARD_LV.indexOf(n), name = c >= 0 ? (lv >= n ? D[J.cards[c]]?.name || J.cards[c] : 'การ์ดใหม่') : ''; return `<i class="ju-dot ${lv >= n ? 'ok' : ''} ${c >= 0 ? 'card' : ''} ${n === lv ? 'now' : ''}" style="left:${at(n)}%;--i:${i}" ${name ? `title="Lv.${n} · ${esc(name)}"` : ''}>${n}</i>` }).join('');
-    return `<section class="ju-box ju-road" style="--c:${J.col}">${medal(sel, 'ju-wm')}<div class="ju-hd">${medal(sel)}<div class="ju-grow"><h3>${esc(J.name)}</h3><span class="ju-muted">${esc(J.desc)}</span></div><div class="ju-lv"><b>Lv.${lv}</b><span>${why ? '🔒 ยังไม่เปิด' : max ? 'เลเวลสูงสุด' : 'แต้มอาชีพ ' + jp + ' / ' + need}</span></div></div>
-      <div class="ju-track"><div class="ju-rail"><i style="width:${(fill - 1) / (P.JOB_MAX - 1) * 100}%"></i></div>${dots}${[0, 1, 2].map(form).join('')}</div></section>`;
-  }
-  /* mixing: press a class to put it into the path, press again to take it out. Each one says what the path would become with it */
-  function mixHtml(P, g) {
-    const r = P.rankOf(g, sel), others = ORDER.filter(k => k !== sel && k !== 'adventurer');
-    const cell = k => { const inn = picks.includes(k), shut = P.closedWhy(g, k), why = P.jobWhy(g, k), lv = P.jobLevel(g, k), i = info(P, g, inn ? path() : [sel, ...picks.slice(0, 1), k]), ok = lv >= P.JOB_ADV && !why;
-      return `<button class="ju-mixin ${inn ? 'in' : ''} ${shut ? 'shut' : ok ? 'ok' : 'low'} ${!inn && i.open && !i.known ? 'ready' : ''}" data-mix="${k}" style="--c:${GLOW[k]}" aria-pressed="${inn}" title="${esc(shut ? '"' + shut + '"' : why || 'ผสม ' + P.JOBS[k].name)}">${medal(k)}<b>${esc(P.JOBS[k].name)}</b><small>${shut ? '🔒 ยังไม่ยอมเป็น' : why ? '🔒 ยังไม่เปิด' : 'Lv.' + lv + (ok ? '' : ' / ' + P.JOB_ADV)}</small>${inn ? '<em>✓ ผสมอยู่</em>' : i.known ? '<em>เป็น ' + esc(i.name) + '</em>' : i.open ? '<em>พร้อมค้นพบ</em>' : ''}</button>` };
-    return `<section class="ju-box ju-mixer"><div class="ju-hd"><h3>ผสมกับ ${esc(P.JOBS[sel].name)}</h3><span class="ju-slots" aria-label="ช่องผสม">${[0, 1].map(n => `<i class="${picks[n] ? 'full' : r > n ? 'free' : ''}">${picks[n] ? `<img src="assets/ui/jobs/medal-${picks[n]}.webp" alt="">` : r > n ? '+' : '🔒'}</i><small>${picks[n] ? esc(P.JOBS[picks[n]].name) : r > n ? 'ว่าง' : 'เปิดที่ ' + P.TIER_TH[n + 1]}</small>`).join('')}</span></div><div class="ju-mixes">${others.map(cell).join('')}</div></section>`;
-  }
-  /* what the chosen node is, what it takes and what it gives; a path never walked keeps its name, card and passive to itself */
-  const sampleNames = { mixWRS: 'เคียร์', mixMCS: 'ลูน่า', mixWRG: 'เบิร์ก' };
-  function paintSample(cv, id, tries = 0) {
-    if (!cv?.isConnected) return;
-    const body = window.JobLook?.sample?.(id);
-    if (!body) { if (tries < 60) setTimeout(() => paintSample(cv, id, tries + 1), 120); return }
-    const ctx = cv.getContext('2d');
-    ctx.drawImage(body, -48, 64, 384, 384);
-    JobLook.over(ctx, body, -48, 64, 384);
-    cv.hidden = false;
-  }
-  /* how the figures change against the class worn now (the main line gives them) */
-  function change(P, L) { const a = P.JOBS[L[0]]?.mods || {}, b = P.JOBS[sel].mods, o = {}; for (const k of Object.keys(MODN)) { const d = (b[k] || 0) - (a[k] || 0); if (Math.abs(d) > 1e-6) o[k] = d } return o }
-  function detailHtml(P, g, D) {
-    const i = info(P, g, path(), tier), J = P.JOBS[sel], L = P.jobLines(g), lv = P.jobLevel(g, sel), why = P.jobWhy(g, sel);
-    const worn = same(L, i.lines), main = worn && L[0] === sel, needs = P.pathNeeds(g, i.lines), id = i.m?.id, diff = change(P, L);
-    const label = main ? '✓ ใช้อยู่' : !i.open ? '🔒 ยังใช้ไม่ได้' : worn ? 'ตั้ง ' + J.name + ' เป็นสายหลัก' : i.m && !i.known ? 'ค้นพบอาชีพนี้' : 'เปลี่ยนเป็น ' + (i.m ? i.name : J.titles[P.rankOf(g, sel)]);
-    const refused = i.lines.some(k => P.closedWhy(g, k)), need1 = !refused && needs.some(n => !n.ok) ? `<div class="ju-need full">${needs.map(n => `<span class="${n.ok ? 'ok' : ''}"><img src="assets/ui/jobs/medal-${n.line}.webp" alt="">${n.ok ? '✓' : ''} ${esc(P.JOBS[n.line].name)} Lv.${n.lv}${n.ok ? '' : n.quest ? ' <small>ผ่านเควส "' + esc(n.quest) + '" ก่อน</small>' : ' <small>ตอนนี้ ' + n.now + '</small>'}${n.opens ? ' <small>เพื่อเปิดสาย ' + esc(P.JOBS[n.opens].name) + '</small>' : ''}</span>`).join('')}</div>` : '';
-    const no = i.lines.find(k => P.closedWhy(g, k)), block = no ? `<div class="ju-say full">🔒 <b>ยังไม่ยอมเป็น ${esc(P.JOBS[no].name)}</b> “${esc(P.closedWhy(g, no))}”</div>` : why && !i.m ? `<div class="ju-say full">🔒 ${esc(why)}</div>` : '';
-    const sample = i.known && sampleNames[id] ? `<canvas hidden class="ju-sample" width="288" height="448" style="width:72px;height:112px;flex:none" title="ตัวอย่างชุดบน${sampleNames[id]} · แสดงภาพเท่านั้น" aria-label="ตัวอย่างชุดบน${sampleNames[id]}"></canvas>` : '';
-    const sum = i.lines.map(k => P.JOBS[k].name).join(' + ');
-    const desc = i.m ? esc(sum) + (i.known ? ' · ' + esc(i.m.desc) : i.open ? ' · พร้อมแล้ว ลองใช้ดูถึงจะรู้ว่าเป็นอะไร' : '') : i.known ? 'ขั้น ' + P.TIER_TH[i.n] + ' ของสาย ' + esc(J.name) : 'ไปให้ถึงขั้น ' + P.TIER_TH[i.n] + ' ที่ Lv.' + [1, P.JOB_ADV, P.JOB_EXPERT][i.n] + ' ถึงจะรู้';
-    const stats = main ? '' : `<div class="ju-diff full"><span>เทียบกับที่ใช้อยู่</span>${Object.keys(diff).length ? modChips(diff) : '<span class="ju-muted">ค่าพลังพื้นฐานเท่าเดิม</span>'}</div>`;
-    let gains;
-    if (i.m) gains = i.known ? gain(TRAIT, 'พาสซีฟ', P.traitText(i.m)) + gain(art(id), D[id]?.name || id, 'การ์ดประจำอาชีพ · ' + cardText(id)) : gain(QQ, '???', 'พาสซีฟประจำอาชีพ', true) + gain(QQ, '???', 'การ์ดประจำอาชีพ', true);
-    else { const pas = i.known ? gain(TRAIT, 'พาสซีฟ', J.tierText[i.n]) : gain(QQ, '???', 'พาสซีฟขั้น ' + P.TIER_TH[i.n], true);
-      gains = pas + (g.who ? gain(`<img src="${faceOf(g.who)}" alt="">`, 'อาวุธและท่าเดิม', 'เขายังใช้ของประจำตัวได้ทุกสาย') : J.cards.map((k, n) => lv >= P.CARD_LV[n] ? gain(art(k), D[k]?.name || k, 'ได้แล้ว') : gain(QQ, 'Lv.' + P.CARD_LV[n], 'การ์ดใหม่', true)).join('')) }
-    return `<section class="ju-box ju-det" style="${[0, 1, 2].map(n => `--c${n + 1}:${GLOW[i.lines[n % i.lines.length]] || '#ffc947'}`).join(';')}"><div class="tt">${orb(i.lines, i.known, id && id === fresh ? 'new' : '')}${sample}<div class="ju-grow"><b>${esc(i.name)}</b><div class="ju-muted">${desc}</div></div></div><div class="go"><button class="ju-btn hot" data-wear="1" ${main || !i.open ? 'disabled' : ''}>${esc(label)}</button></div>${block}${need1}${stats}
-      <div class="ju-gain full ${i.m || g.who ? 'two' : ''}">${gains}</div></section>`;
-  }
-  /* under the stage: what is worn now and the ONE thing to do next */
-  function nowHtml(P, g, L) {
-    if (!L.length) return `<section class="ju-box ju-now"><h3>ยังไม่เลือกสาย</h3><p class="ju-hint">กดอาวุธบนแท่นเพื่อดูสายนั้น แล้วกดปุ่มเปลี่ยนทางขวา</p></section>`;
-    const k = L[0], lv = P.jobLevel(g, k), jp = P.jobsOf(g).jobs[k]?.jp || 0, max = lv >= P.JOB_MAX, need = P.jobNeed(lv), ready = [k, ...ORDER.filter(x => x !== k && P.JOBS[x].titles)].find(x => P.promotion(g, x)), up = ready && P.promotion(g, ready), next = [P.JOB_ADV, P.JOB_EXPERT][P.tierOf(lv)];
-    const goal = up ? `<div class="ju-up"><b>⬆ ${esc(P.JOBS[ready].name)} พร้อมเลื่อนเป็น ${up.name}</b><span>ทำเควส "${esc(up.quest)}" ครั้งเดียว ได้ทั้งทีม</span><span>${esc(up.text)}</span></div>`
-      : next ? `<div class="ju-goal"><b>อีก ${next - lv} เลเวลถึงขั้น ${P.TIER_TH[P.tierOf(next)]}</b><span>${next === P.JOB_ADV ? 'เลื่อนแล้วผสมได้ 2 สาย' : 'เลื่อนแล้วผสมได้ 3 สาย'} · ได้แต้มอาชีพเมื่อชนะการต่อสู้</span></div>` : `<div class="ju-goal"><b>ถึงขั้น Expert แล้ว</b><span>${max ? 'เลเวลสูงสุด ลองผสมสายอื่นดูได้' : 'ผสมได้ถึง 3 สาย'}</span></div>`;
-    return `<section class="ju-box ju-now"><div class="ju-ln">${medal(k)}<div class="ju-grow"><b>${esc(P.JOBS[k].name)} Lv.${lv}</b>${L.length > 1 ? ' <em>สายหลัก</em>' : ''}<div class="ju-bar" style="--c:${P.JOBS[k].col}"><i style="width:${max ? 100 : Math.min(100, jp / need * 100)}%"></i></div></div>${L.slice(1).map(x => `<span class="ju-sub" title="${esc(P.JOBS[x].name)}">${medal(x)}<small>Lv.${P.jobLevel(g, x)}</small></span>`).join('')}</div>${goal}</section>`;
-  }
-  /* the page opens on what is worn when that line is in it, else on the line itself */
-  function pick(P, g, id) { sel = P.JOBS[id]?.titles ? id : 'warrior'; const L = P.jobLines(g); picks = L.includes(sel) ? L.filter(k => k !== sel) : []; tier = P.rankOf(g, sel) }
-  let key = null;
-  const SPOTS = () => Object.fromEntries(Object.keys(PROP).map(k => [k, SPOT[k].disc]));
-  function close() { removeEventListener('keydown', key, true); key = null; document.getElementById('jobsUI')?.remove() }
-  /* act = what was just done, for the effects (js/jobs-fx.js) */
-  function draw(act = {}) {
-    const P = window.Progression, g = G(); if (!P || !g) return; css(); const old = document.getElementById('jobsUI'), was = old?.querySelector('.ju-pn')?.scrollTop || 0, foc = old?.contains(document.activeElement) ? document.activeElement : null, at = foc && ['tier', 'mix', 'sel', 'who'].find(k => foc.dataset[k]), back = at ? `[data-${at}="${foc.dataset[at]}"]` : '[data-wear]';
-    if (!sel) pick(P, g, P.jobsOf(g).job);
-    const D = window.TacticsDecks?.COMBAT || {}, L = P.jobLines(g), n = P.foundCount(g), d = document.createElement('div'); d.id = 'jobsUI';
-    d.innerHTML = `<div class="ju-pn" role="dialog" aria-label="อาชีพ"><button class="ju-x" data-x="1" title="ปิด (Esc)" aria-label="ปิด">✕</button><div class="ju-rib"><b>อาชีพของทีม</b></div><div class="ju-count">ค้นพบ <b>${n.n} / ${n.all}</b><div class="ju-bar"><i style="width:${n.n / n.all * 100}%"></i></div></div>
-      ${P.teamKeys ? teamHtml(P, G0()) : ''}<div class="ju-body"><div class="ju-left">${stageHtml(P, g, L)}${nowHtml(P, g, L)}</div><div class="ju-right">${roadHtml(P, g, D)}${mixHtml(P, g)}${detailHtml(P, g, D)}</div></div></div>`;
-    old?.remove(); document.body.append(d); fresh = ''; kit(); paintSample(d.querySelector('.ju-sample'), picks.length ? P.mixOf(path())?.id : ''); paintHero(d.querySelector('.ju-hero'), P, g); d.querySelector('.ju-pn').scrollTop = was; d.querySelector(back)?.focus({ preventScroll: true });
-    try { const W = trying(P, g, L); window.JobsFx?.after(d, { ...act, colors: GLOW, spots: SPOTS(), lines: W || (same(L, path()) ? L : [sel, ...picks].filter(k => L.includes(k))), name: P.className(g) }) } catch (er) { console.warn('[jobs] fx', er) }
-    if (!key) addEventListener('keydown', key = e => { if (!document.getElementById('jobsUI')) return close(); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }, true);
-    const keep = () => { try { save() } catch (er) { window.WorldState?.commit?.() } };
-    d.onclick = e => { const t = e.target; if (t === d || t.closest('[data-x]')) return close();
-      const it = t.closest('[data-sel]'); if (it) { pick(P, g, it.dataset.sel); return draw({ type: 'sel', id: it.dataset.sel }) }
-      const f = t.closest('[data-tier]'); if (f) { tier = +f.dataset.tier; picks = []; return draw({ type: 'tier' }) }
-      const mx = t.closest('[data-mix]'); if (mx) { const k = mx.dataset.mix; picks = picks.includes(k) ? picks.filter(x => x !== k) : [...picks.slice(0, P.MIX_MAX - 2), k]; if (!picks.length) tier = P.rankOf(g, sel); return draw({ type: picks.includes(k) ? 'mix' : 'unmix', id: k }) }
-      const wb = t.closest('[data-who]'); if (wb) { who = wb.dataset.who; sel = null; return draw({ type: 'who' }) }
-      const b = t.closest('[data-wear]'); if (!b || b.disabled) return; const r = P.wearPath(g, path()); if (!r) return;
-      if (r.fresh) fresh = r.mix.id; if (!r.mix) tier = P.rankOf(g, sel); keep(); window.StoryToast?.((r.fresh ? 'ค้นพบอาชีพใหม่: ' : 'เปลี่ยนอาชีพเป็น ') + P.className(g), 'quest'); draw({ type: 'wear', fresh: !!r.fresh }) };
-  }
-  window.JobsUI = { open: (id, person) => { sel = null; who = typeof person === 'string' ? person : 'hero'; const P = window.Progression, g = G(); if (P && g && typeof id === 'string' && P.JOBS[id]) pick(P, g, id); draw({ type: 'open' }) } };
+  const nameOf = k => { const v = G().village; return k === 'hero' ? v.heroName || (woman() ? 'น้องสาว' : 'พี่ชาย') : k === 'sib' ? v.siblingName || (woman() ? 'พี่ชาย' : 'น้องสาว') : [...(v.party || []), ...(v.bench || [])].find(m => m.key === k)?.name || k };
+  const lineOf = x => P().linesOfKey(x)[0], me = () => P().personOf(G(), who) || G();
+  const lead = k => k === 'hero' || k === 'sib', picOf = k => lead(k) ? 'hero-' + ((k === 'hero') === woman() ? 'female' : 'male') : k;
+  const head = (k, mood) => `background-image:url(assets/portraits/${picOf(k)}-${mood}.webp);` + (lead(k) ? '' : `background-size:${k === 'berg' ? 165 : 215}%;background-position:50% ${FACE_Y[k] ?? 19}%`);
+  const sheet = (f, c, r, R) => `background-image:url(${DIR}${f}.webp);background-size:600% ${R * 100}%;background-position:${c * 20}% ${R > 1 ? r * 20 : 0}%`;
+  const face = k => { const i = [...k].map(x => L.indexOf(x)); return !k[1] ? sheet('novice', i[0], 0, 1) : !k[2] ? sheet('veteran', i[1], i[0], 6) : sheet('master-' + k[0], i[2], i[1], 6) };
+  const classCard = k => sheet('class', L.indexOf(k), 0, 1), orb = k => `background-image:url(${DIR}novice.webp);background-size:${44 * 6 * 4.6}px auto;background-position:${-(L.indexOf(k) + .5) * 44 * 4.6 + 22}px ${-44 * 4.6 * 1.468 * .768 + 22}px`;
+  const roles = k => { const [a, b, c] = k; if (!b) return [TX[a]]; const R = PAIR[a + b].slice(); if (c) R.push(a === b && b === c ? MORE[c].replace('ขึ้น', 'ที่สุด') : c === a || c === b ? MORE[c] : ADD[c]); return R };
+  const jobName = k => P().jobName(P().linesOfKey(k));
+  const keep = () => { try { save() } catch (e) { window.WorldState?.commit?.() } };
+  /* state of the person shown: now = the job worn · room = the next slot is open */
+  const look = () => { const p = me(), now = P().jobNow(p); return { p, now, n: now.key.length, room: now.key.length < 3 && (!now.key || now.lv >= P().JOB_MAX) } };
+  const roomFor = k => { const p = P().personOf(G(), k), n = p && P().jobNow(p); return !!n && n.key.length < 3 && (!n.key || n.lv >= P().JOB_MAX) };
+  const shut = x => P().jobWhy(me(), lineOf(x));
+
+  function arrows() { const e = $('team'), K = P().teamKeys(G()), x = e.scrollLeft, over = e.scrollWidth > e.clientWidth + 4, far = (a, b) => K.some((k, i) => i * 84 + 45 > a && i * 84 + 45 < b && roomFor(k));
+    for (const [c, off, up] of [['al', x < 4, far(-1, x)], ['ar', x > e.scrollWidth - e.clientWidth - 4, far(x + e.clientWidth, 1e4)]]) { const b = $(c); b.hidden = !over; b.style.display = over ? '' : 'none'; b.classList.toggle('dim', off); b.classList.toggle('up', up) } }
+  function hand() { $('hand').innerHTML = [...L].map((k, i) => { const d = i - 2.5, w = shut(k); return `<button data-k="${k}" class="${w ? 'no' : ''}" aria-label="การ์ดคลาส ${P().JOBS[lineOf(k)].name}${w ? ' · ' + esc(w) : ''}" style="left:${414 + d * 88}px;transform:translateY(${d * d * 1.6}px) rotate(${d * 2.4}deg)"><div class="j-card" style="${classCard(k)}"></div>${w ? LOCK.replace('ROT', -d * 2.4) : ''}</button>` }).join('') }
+  /* the sentence under the big card */
+  function sayHtml(S, pv) {
+    if (tip) return tip; const { now, n, room } = S, w = hov && shut(hov); if (w) return esc(w);
+    if (pv) return `${P().JOBS[lineOf(pv)].name} จะทำให้เป็น ${jobName(now.key + pv)}<small>${room ? 'กดเพื่อวางการ์ด หยิบคืนได้เสมอ' : `ดูล่วงหน้าได้ แต่ต้องถึง ${P().RANK_TH[n - 1]} Lv.10 ก่อนจึงวางได้`}</small>`;
+    if (n === 3) return now.lv >= 10 ? 'ครบสามใบ และใช้ท่าสุดยอดได้แล้ว<small>กดใบขวาสุดเพื่อหยิบคืนแล้วลองผสมใหม่</small>' : 'ครบสามใบแล้ว<small>ถึง Lv.10 แล้วจะได้ท่าสุดยอด · กดใบขวาสุดเพื่อหยิบคืนแล้วลองผสมใหม่</small>';
+    return room ? `เลือกการ์ดใบที่ ${n + 1} ได้แล้ว<small>ชี้การ์ดในกองเพื่อดูก่อนว่าจะกลายเป็นอาชีพอะไร</small>` : `อีก ${10 - now.lv} เลเวลจะวางการ์ดใบที่ ${n + 1} ได้<small>ใส่สายเดิมซ้ำจะเก่งขึ้น ใส่สายอื่นจะได้ท่าหลากหลายขึ้น</small>` }
+  function draw(flip) {
+    const g = G(), S = look(), { now, n, room } = S, K = P().teamKeys(g), pv = hov && n < 3 && !shut(hov) ? hov : null, k = now.key + (pv || ''), J = k ? P().linesOfKey(k) : [], T = $('team');
+    if (T.dataset.k !== K.join()) { T.dataset.k = K.join(); T.innerHTML = K.map(q => `<button data-who="${esc(q)}" aria-label="${esc(nameOf(q))}" title="${esc(nameOf(q))}" style="${head(q, 'neutral')}"></button>`).join('') }
+    [...T.children].forEach(b => { b.className = (b.dataset.who === who ? 'on ' : '') + (roomFor(b.dataset.who) ? 'up' : ''); b.setAttribute('aria-current', b.dataset.who === who) }); arrows();
+    $('who').innerHTML = `<b>${esc(nameOf(who))}</b>${n ? P().RANK_TH[n - 1] + ' Lv.' + now.lv : 'ยังไม่มีการ์ด'}`; $('cnt').textContent = P().foundCount(me()).n + ' / 258';
+    $('slots').innerHTML = [0, 1, 2].map(i => { const x = now.key[i], nm = x && P().JOBS[lineOf(x)].name; let h;
+      if (x) h = i === n - 1 ? `<button class="j-card" data-take="1" aria-label="หยิบ ${nm} คืน" style="${classCard(x)}"></button><span class="j-back">กดเพื่อหยิบคืน</span>` : `<div class="j-card" role="img" aria-label="${nm}" style="${classCard(x)}"></div>`;
+      else if (i === n && pv) h = `<div class="j-pit ${room ? 'go' : ''}"></div><div class="j-card j-ghost" style="${classCard(pv)}"></div>`;
+      else if (i === n && room) h = `<div class="j-pit go"><span><b>วางการ์ดตรงนี้</b>${n ? 'เพื่อเลื่อนขั้นเป็น ' + P().RANK_TH[n] : 'เลือกจากกองด้านล่าง'}</span></div>`;
+      else h = `<div class="j-pit"><span><b>ยังไม่เปิด</b>${i === n ? 'อาชีพต้องถึง Lv.10 ก่อน' : `วางใบที่ ${i} ก่อน`}</span></div>`;
+      return `<div class="j-slot" style="left:${178 + i * 205}px"><em>${SLOT[i]}<small>การ์ดใบที่ ${i + 1}</small></em>${h}</div>` }).join('') + [0, 1].map(i => `<i class="j-join ${now.key[i + 1] || pv && i + 1 === n ? '' : 'off'}" style="left:${354.5 + i * 205}px"></i>`).join('');
+    const full = now.lv >= 10; $('rank').innerHTML = n ? `<p><b class="r${n}">${P().RANK_TH[n - 1]}</b><span>${full ? 'Lv.10 เต็มแล้ว' + (now.jp ? ` · เก็บแต้มไว้ให้ใบต่อไป ${now.jp}` : '') : `Lv.${now.lv} / 10 · อีก ${now.need - now.jp} แต้ม`}</span></p><div class="j-bar"><i style="width:${full ? 100 : (now.lv - 1 + now.jp / now.need) / 9 * 100}%"></i></div>` : '';
+    $('say').innerHTML = sayHtml(S, pv);
+    $('big').className = 'j-big' + (pv ? ' try' : ''); $('big').innerHTML = `<div class="j-card" role="img" aria-label="${k ? jobName(k) : 'ยังไม่มีการ์ด'}" style="${k ? face(k) : `background:url(${DIR}back.webp) 0 0/100% 100%`}"></div>`; if (flip) { void $('big').offsetWidth; $('big').classList.add('flip') }
+    const R = k ? roles(k) : [], U = k && P().JOBS[J[0]].cards[3];
+    $('info').innerHTML = `<div class="j-face" style="${head(who, pv || n === 3 ? 'happy' : 'neutral')}"><b>${esc(k ? jobName(k) : nameOf(who))}</b></div><ul>${[0, 1, 2].map(i => k[i] ? `<li data-line="${k[i]}" class="${pv && i === n ? 'new' : ''}"><i style="${orb(k[i])}"></i><span><b>${R[i]}</b>${SLOT[i]} ${P().JOBS[J[i]].name}</span></li>` : `<li class="no"><i style="background:#a98150"></i><span>${SLOT[i]}</span></li>`).join('')}</ul>${U ? `<div class="j-ult"><b>${esc(window.TacticsDecks?.COMBAT[U]?.name || '')}</b>${n === 3 && full ? 'ท่าสุดยอด พร้อมใช้' : 'ท่าสุดยอด ได้เมื่อ Master ถึง Lv.10'}</div>` : ''}`;
+    $('info').dataset.job = k }
+
+  /* pointing at the parts of the right page explains them in numbers, in the place of the sentence */
+  function explain(t) { const k = $('info')?.dataset.job; if (!k) return ''; const J = P().linesOfKey(k), li = t.closest('[data-line]');
+    if (li) { const l = lineOf(li.dataset.line), c = J.filter(x => x === l).length; return `${P().JOBS[l].tierText[c - 1]}<small>ความสามารถประจำคลาส ${P().JOBS[l].name} ${c > 1 ? `จากการ์ด ${c} ใบ` : 'จากการ์ด 1 ใบ'}</small>` }
+    if (t.closest('.j-ult')) { const U = window.FlatBattle?.ultInfo?.(J), r = U?.rule, base = r ? r.dmg ? 'แรง ' + r.dmg : [r.aura?.heal && 'ฟื้น HP ' + r.aura.heal, r.aura?.guard && 'ป้องกัน ' + r.aura.guard].filter(Boolean).join(' · ') : ''; return U ? `ใช้ได้ครั้งเดียวต่อการต่อสู้ · ${base}<small>${U.adds.length ? U.adds.join(' · ') : 'การ์ดใบที่ 2 และ 3 จะเพิ่มผลให้ท่านี้'}</small>` : '' }
+    if (t.closest('.j-big')) { const M = P().mixOf([...new Set(J)]); return M ? `การ์ดประจำอาชีพ: ${esc(window.TacticsDecks?.COMBAT[M.id]?.name || '')}<small>${esc(P().traitText(M).replace(' → ', ' แล้วได้ '))}</small>` : '' } return '' }
+
+  /* sparks: small elements moved by the browser itself (no canvas) */
+  function burst(x, y, cols, n) { const fx = $('fx'); if (calm() || !fx) return;
+    const bit = (css, frames, ms, ease) => { const e = document.createElement('i'); e.style.cssText = `left:${x}px;top:${y}px;${css}`; fx.append(e); e.animate(frames, { duration: ms, easing: ease, fill: 'forwards' }).onfinish = () => e.remove() };
+    bit(`width:660px;height:660px;margin:-330px;border-radius:50%;border:5px solid ${cols[0]}`, [{ transform: 'scale(.05)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], 620, 'ease-out');
+    for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 70 + Math.random() * 300, r = 5 + Math.random() * 9, X = Math.cos(a) * v, Y = Math.sin(a) * v - 40;
+      bit(`width:${r * .8}px;height:${r * 2}px;background:${cols[k % cols.length]};clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)`, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${X * .8}px,${Y * .8}px)`, opacity: 1, offset: .45 }, { transform: `translate(${X}px,${Y + 120}px)`, opacity: 0 }], 800 + Math.random() * 500, 'cubic-bezier(.1,.7,.5,1)') } }
+
+  function place(x, b) {
+    if (busy) return; const S = look(); if (P().placeWhy(S.p, lineOf(x))) { hov = x; const c = b.firstChild; c.classList.add('j-shake'); setTimeout(() => c.classList.remove('j-shake'), 400); draw(); return }
+    busy = 1; hov = null; const left = 178 + S.n * 205, B = box, f = document.createElement('div'); f.className = 'j-card j-fly'; f.style.cssText = classCard(x) + `;left:${b.offsetLeft}px;top:520px;width:158px;height:232px`; $('pg').append(f);
+    const end = () => { busy = 0; f.remove(); const had = P().foundAll(S.p), r = P().placeCard(S.p, lineOf(x)); if (r) keep(); if (box !== B) return; hand(); draw(1); if (!r) return; burst(left + 90, 352, [CO[x], '#ffe9b6'], 34); burst(1015, 400, [...r.key].map(q => CO[q]).concat('#ffcf3f'), 90); window.StoryToast?.((!had.has(r.key) ? 'ค้นพบอาชีพใหม่: ' : 'เปลี่ยนอาชีพเป็น ') + P().className(S.p), 'quest'); $('hand').querySelector(`[data-k=${x}]`)?.focus({ preventScroll: true }) };
+    calm() ? end() : f.animate([{}, { left: left - 10 + 'px', top: '190px', width: '200px', height: '294px', transform: 'rotate(-6deg)', offset: .75 }, { left: left + 'px', top: '220px', width: '180px', height: '264px' }], { duration: 430, easing: 'cubic-bezier(.3,.1,.3,1)' }).onfinish = end }
+  function take() { if (busy) return; const p = me(); if (!P().takeCard(p)) return; keep(); hov = null; hand(); draw(1) }
+  function album() { const f = P().foundAll(me()), all = [tab, ...[...L].flatMap(b => [tab + b, ...[...L].map(c => tab + b + c)])];
+    $('tabs').innerHTML = [...L].map(x => `<button data-t="${x}" class="${x === tab ? 'on' : ''}">${P().JOBS[lineOf(x)].name}</button>`).join('');
+    $('grid').innerHTML = all.map(k => `<div class="j-card ${f.has(k) ? '' : 'dark'}" role="img" title="${jobName(k)}${f.has(k) ? '' : ' · ยังไม่เคยเป็น'}" aria-label="${jobName(k)}" style="${face(k)}"></div>`).join('') }
+  const fit = () => { if (!box) return; const z = Math.min(innerWidth / 1600, innerHeight / 900); $('st').style.transform = `scale(${z}) translate(-50%,-50%)` };
+  function close() { removeEventListener('keydown', key, true); removeEventListener('resize', fit); key = null; box?.remove(); box = null; busy = 0; hov = null; tip = '' }
+
+  function open(id, person) {
+    if (!P() || !G()) return; close(); if (!document.getElementById('jobsCss')) { const e = document.createElement('style'); e.id = 'jobsCss'; e.textContent = CSS; document.head.append(e) }
+    who = typeof person === 'string' && P().teamKeys(G()).includes(person) ? person : 'hero'; box = document.createElement('div'); box.id = 'jobsUI'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'สมุดอาชีพ');
+    box.innerHTML = `<div class="j-st"><div class="ju-pn"></div><div class="j-pg"><button class="j-arr j-al" aria-label="เลื่อนไปทางซ้าย"></button><div class="j-team"></div><button class="j-arr j-ar" aria-label="เลื่อนไปทางขวา"></button><p class="j-who"></p><button class="j-album"><i></i>สมุดสะสม <span class="j-cnt"></span></button><button class="j-x" title="ปิด (Esc)" aria-label="ปิด"></button>
+<div class="j-slots"></div><div class="j-rank"></div><i class="j-join eq"></i><p class="j-say" aria-live="polite"></p><div class="j-big"></div><div class="j-info"></div><div class="j-hand"></div></div>
+<div class="j-alb"><h2>สมุดสะสมการ์ดอาชีพ</h2><div class="j-tabs"></div><button class="j-shut">กลับไปที่สมุด</button><div class="j-grid"></div></div><div class="j-fx" aria-hidden="true"></div></div>`;
+    document.body.append(box); fit(); addEventListener('resize', fit); hand(); draw(1); const now = P().jobNow(me()).key; if (now) new Image().src = DIR + 'master-' + now[0] + '.webp'; new Image().src = DIR + 'veteran.webp';
+    $('team').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    $('team').onscroll = arrows; $('team').addEventListener('wheel', e => { e.preventDefault(); $('team').scrollBy({ left: Math.sign(e.deltaY || e.deltaX) * 168 }) }, { passive: false });
+    box.onclick = e => { const t = e.target, q = s => t.closest(s); let b;
+      if (t === box || q('.j-x')) return close(); if (q('.j-al')) return $('team').scrollBy({ left: -504 }); if (q('.j-ar')) return $('team').scrollBy({ left: 504 });
+      if (b = q('[data-who]')) { if (busy) return; who = b.dataset.who; hov = null; tip = ''; b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); hand(); return draw(1) }
+      if (q('[data-take]')) return take(); if (b = q('[data-k]')) return place(b.dataset.k, b);
+      if (q('.j-album')) { tab = P().jobNow(me()).key[0] || 'W'; album(); $('alb').classList.add('on'); return $('shut').focus() } if (q('.j-shut')) return $('alb').classList.remove('on'); if (b = q('[data-t]')) { tab = b.dataset.t; album() } };
+    box.onpointerover = e => { if (busy) return; const k = e.target.closest('.j-hand [data-k]')?.dataset.k || null, x = k ? '' : explain(e.target), moved = k !== hov, was = hov; if (!moved && x === tip) return; hov = k; tip = x;
+      if (moved && look().n < 3 && (k && !shut(k) || was && !shut(was))) draw(); else $('say').innerHTML = sayHtml(look(), null) };
+    box.addEventListener('focusin', e => { const b = e.target.closest('.j-hand [data-k]'); if (b && !busy && b.matches(':focus-visible')) { hov = b.dataset.k; draw() } });
+    addEventListener('keydown', key = e => { if (!box?.isConnected) return close(); if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); if ($('alb').classList.contains('on')) $('alb').classList.remove('on'); else close() }, true) }
+  window.JobsUI = { open, close };
 })();

@@ -318,20 +318,20 @@ test('v98.1482 · §37: poison / burn remembers who put it on and the damage ste
   assert.equal(steps[0].type, 'dot'); assert.equal(steps[0].by, h.id, 'the hero gets the poison damage');
   st.actor = null; B.inflict(st, m, 'burn', 1); const s2 = []; B.tickStatus(st, m, s2); assert.equal(s2.find(x => x.kind === 'burn').by, undefined, 'no actor known: nobody is credited');
 });
-test('v98.1675 · job line cards: worn line needed · Expert only alone · once per battle · new rule keys', () => {
+test('v98.1675 · job line cards: worn line needed · ultimates only for a Master Lv.10 · once per battle · new rule keys', () => {
   const mk = (o, foes, al = []) => B.create({ bounds: { u0: 0, v0: 0, u1: 9, v1: 9 }, kindAt: () => 'normal', cards: true, rng: () => .5, hero: { u: 4, v: 4, weapon: 'sword', stamina: 100, stMax: 100, ...o }, allies: al, monsters: foes || [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }] });
   const put = (st, id) => { const h = st.deck.combat.hand; h[0] = { id, uid: 'x' + Math.random() }; return 0 };
   let st = mk({}); assert.match(B.combatBlock(st, put(st, 'riposteCut')), /Warrior/, 'no line worn');
-  st = mk({ lines: ['warrior'], tier: 1 }); assert.equal(B.combatBlock(st, put(st, 'riposteCut')), ''); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Expert/);
-  st = mk({ lines: ['warrior', 'mage'], tier: 2 }); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Expert/, 'never in a mix');
-  st = mk({ lines: ['warrior'], tier: 2 }, [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }, { u: 4, v: 5, hp: 200, maxHp: 200, atk: 5 }]);
+  st = mk({ lines: ['warrior'], tier: 1 }); assert.equal(B.combatBlock(st, put(st, 'riposteCut')), ''); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Master Lv\.10/);
+  st = mk({ lines: ['mage', 'warrior'], tier: 2, ult: ['mage', 'warrior', 'warrior'] }); assert.match(B.combatBlock(st, put(st, 'stormBlade')), /Master Lv\.10/, 'the first card decides which ultimate');
+  st = mk({ lines: ['warrior'], tier: 2, ult: ['warrior', 'warrior', 'warrior'] }, [{ u: 5, v: 4, hp: 200, maxHp: 200, atk: 5 }, { u: 4, v: 5, hp: 200, maxHp: 200, atk: 5 }]);
   let r = B.playCombat(st, put(st, 'stormBlade')); assert.equal(r.hits.length, 2, 'everyone around'); assert.equal(st.units[1].u, 6, 'pushed one cell'); assert.equal(st.units[2].v, 6);
   assert.ok(!st.deck.combat.discard.some(c => c.id === 'stormBlade'), 'gone for this battle'); st.spent = 0; st.units[1].u = 5; assert.match(B.combatBlock(st, put(st, 'stormBlade')), /ครั้งเดียว/);
   st = mk({ lines: ['warrior'], tier: 1 }); B.playCombat(st, put(st, 'riposteCut')); assert.equal(B.hero(st).counter, 1, 'stands ready to strike back');
   st = mk({ lines: ['mage'], tier: 1 }); B.playCombat(st, put(st, 'chainCast')); assert.equal(B.hero(st).focus, 1.2);
   st = mk({ lines: ['ranger'], tier: 1, weapon: 'bow' }, [{ u: 6, v: 4, hp: 90, maxHp: 90, atk: 5 }, { u: 6, v: 5, hp: 90, maxHp: 90, atk: 5 }]); B.playCombat(st, put(st, 'arrowRain')); assert.ok(st.units[1].slowed && st.units[2].slowed, 'both are slowed');
   st = mk({ lines: ['cleric'], tier: 1, hp: 20, maxHp: 60 }, null, [{ u: 3, v: 4, hp: 10, maxHp: 40, atk: 5, name: 'a' }]); st.units[1].sts = { burn: 2 }; r = B.playCombat(st, put(st, 'cleanseLight')); assert.equal(st.units[1].hp, 18); assert.ok(!st.units[1].sts.burn); assert.equal(r.doused.length, 1);
-  st = mk({ lines: ['guardian'], tier: 2 }); B.playCombat(st, put(st, 'lastRampart')); assert.equal(B.hero(st).guard, 18); assert.equal(B.hero(st).counter, 1);
+  st = mk({ lines: ['guardian'], tier: 2, ult: ['guardian', 'guardian', 'guardian'] }); B.playCombat(st, put(st, 'lastRampart')); assert.equal(B.hero(st).guard, 26, '18, and 45 % more with three Guardian cards'); assert.equal(B.hero(st).counter, 1);
 });
 test('v98.1675 · mixed lines: one card takes the bonus of one line only · switching lines gives stamina back', () => {
   const passes = [{ line: 'mage', spellMult: 1.25 }, { line: 'rogue', flankPlus: 1.25 }];

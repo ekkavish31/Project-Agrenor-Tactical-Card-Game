@@ -1,6 +1,6 @@
 /* v97.68 · T7 phase 2 (rank ladders, offices in other towns) and T8 phase 2 (town events by policy, Fernvale council) */
 const assert = require('node:assert/strict');
-const g = { day: 1, village: { coins: 0, character: { job: 'warrior', jobs: { warrior: { lv: 2 } } } } };
+const g = { day: 1, village: { coins: 0, character: {} } };
 globalThis.WorldState = { game: () => g, commit: () => { } };
 globalThis.Progression = require('../js/progression.js'); const F = require('../js/factions.js'); const ST = require('../js/settlements.js');
 const O = require('../js/offices.js'); const E = require('../js/town-events.js');
@@ -9,13 +9,13 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++ }, eq = (a, b, m) => { as
 const S = { battles: 0 };
 Object.defineProperty(S, 'gold', { get: () => g.village.coins, set: v => { g.village.coins = v }, enumerable: true });
 eq(O.OFFICES.garrison.ranks.length, 5, 'garrison has five ranks'); eq(O.OFFICES.garrison.ranks[4][0], 'แม่ทัพ', 'the top rank is general');
-F.add('garrison', 25); eq(O.why(S, 'garrison'), ''); ok(O.take(S, 'garrison')); eq(O.title('garrison', 1), 'พลทหารด่าน');
-eq(O.promote(S), false, 'squad leader needs job Lv.3'); g.village.character.jobs.warrior.lv = 3; F.add('garrison', 20); ok(O.promote(S)); eq(S.office.rank, 2);
+globalThis.Progression.wearCards(g, ['warrior'], 3); F.add('garrison', 25); eq(O.why(S, 'garrison'), ''); ok(O.take(S, 'garrison')); eq(O.title('garrison', 1), 'พลทหารด่าน');
+eq(O.promote(S), false, 'squad leader needs job Lv.3'); globalThis.Progression.wearCards(g, ['warrior'], 6); F.add('garrison', 20); ok(O.promote(S)); eq(S.office.rank, 2);
 S.battles = 3; g.day = 8; O.settle(S); eq(S.gold, 80, 'squad leader pay');
-g.village.character.jobs.warrior.lv = 5; F.add('garrison', 60); ok(O.promote(S) && O.promote(S) && O.promote(S)); eq(O.title('garrison', S.office.rank), 'แม่ทัพ'); eq(O.promote(S), false, 'no rank above general');
+globalThis.Progression.wearCards(g, ['warrior', 'warrior'], 3); F.add('garrison', 60); ok(O.promote(S) && O.promote(S) && O.promote(S)); eq(O.title('garrison', S.office.rank), 'แม่ทัพ'); eq(O.promote(S), false, 'no rank above general');
 S.wagon = 0; ok(ST.escorted(S), 'a general\'s soldiers guard the wagon'); eq(O.perk(S, 'garrison'), 5);
 /* harbour office: any job, duty counts goods sold */
-O.resign(S); g.village.character.job = 'mage'; g.village.character.jobs.mage = { lv: 2 }; F.add('merchants', 25); eq(O.why(S, 'harbor'), '', 'any job may be a harbour clerk'); ok(O.take(S, 'harbor'));
+O.resign(S); globalThis.Progression.wearCards(g, ['mage'], 3); F.add('merchants', 25); eq(O.why(S, 'harbor'), '', 'any job may be a harbour clerk'); ok(O.take(S, 'harbor'));
 eq(ST.cargoMax(S), ST.CARGO_MAX + 5, 'a clerk\'s wagon carries 5 more');
 S.cargo = { salt: 12 }; ST.trade('haven', S, 'salt', -12); eq(S.traded, 12, 'selling counts toward the duty');
 /* old Fernvale offices still two ranks with 40/70 */

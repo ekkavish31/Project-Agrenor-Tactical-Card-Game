@@ -47,8 +47,8 @@
 .cb-v2 .cb-pg{position:absolute;top:10%;height:73%;width:38.6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:0 calc(var(--u)*.8);margin:0;justify-items:center;align-items:start;overflow:hidden}
 .cb-v2 .cb-pg.L{left:9.2%}.cb-v2 .cb-pg.R{left:53.2%}
 .cb-v2 .cb-pg .collection-tile,.cb-v2 .cb-pg .bag-item-card{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.3);font-size:calc(var(--u)*1.05)}
-.cb-v2 .cb-pg .card-thumb{width:calc(var(--u)*10.6);height:calc(var(--u)*15.9);padding:0}
-.cb-v2 .cb-pg .bag-item-card .adv-card{width:calc(var(--u)*10.6);height:calc(var(--u)*15.9)}
+.cb-v2 .cb-pg .card-thumb{width:calc(var(--u)*var(--cw));height:calc(var(--u)*var(--ch));padding:0}
+.cb-v2 .cb-pg .bag-item-card .adv-card{width:calc(var(--u)*var(--cw));height:calc(var(--u)*var(--ch))}
 .cb-v2 .cb-pg .collection-tile>p,.cb-v2 .cb-pg .bag-item-card small{margin:0;font-size:calc(var(--u)*1.05);line-height:1.2;color:#5a4222}
 .cb-v2 .cb-pg .collection-tile button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card button{font-size:calc(var(--u)*1.05);padding:calc(var(--u)*.2) calc(var(--u)*1);min-height:0;border-radius:calc(var(--u)*.5)}
 .cb-v2 .cb-pg .collection-count{font-size:calc(var(--u)*1.1)}
@@ -88,9 +88,9 @@
 .cb-v2 .cb-tabs{left:calc(var(--u)*14.3)}
 .cb-v2 .cb-tabs button[data-t="event"]{position:absolute;bottom:0;left:calc(var(--u)*38.9)}   /* 14.3 + 38.9 = 53.2 u from the book's left edge: just right of the spine */
 /* v98.673 · the action buttons (ใช้ / สวมใส่ / ถอด / ขาย…) sit on the card's bottom-left corner instead of under it */
-.cb-v2 .cb-pg .collection-tile>button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb){position:absolute;top:calc(var(--u)*15.9 - var(--u)*2.9);left:calc(50% - var(--u)*5.3 + var(--u)*.45);min-height:0;height:calc(var(--u)*2.3);padding:0 calc(var(--u)*.9);font-size:calc(var(--u)*1.05);line-height:1;white-space:nowrap;z-index:3;box-shadow:0 1px 3px #0008}
-.cb-v2 .cb-pg .collection-tile>button:not(.card-thumb)~button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb)~button:not(.card-thumb){top:calc(var(--u)*15.9 - var(--u)*5.4)}
-.cb-v2 .cb-pg .gear-card-item>button:not(.card-thumb){top:calc(var(--u)*15.9 - var(--u)*2.9 + var(--u)*1.05)}
+.cb-v2 .cb-pg .collection-tile>button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb){position:absolute;top:calc(var(--u)*var(--ch) - var(--u)*2.9);left:calc(50% - var(--u)*var(--cw)/2 + var(--u)*.45);min-height:0;height:calc(var(--u)*2.3);padding:0 calc(var(--u)*.9);font-size:calc(var(--u)*1.05);line-height:1;white-space:nowrap;z-index:3;box-shadow:0 1px 3px #0008}
+.cb-v2 .cb-pg .collection-tile>button:not(.card-thumb)~button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb)~button:not(.card-thumb){top:calc(var(--u)*var(--ch) - var(--u)*5.4)}
+.cb-v2 .cb-pg .gear-card-item>button:not(.card-thumb){top:calc(var(--u)*var(--ch) - var(--u)*2.9 + var(--u)*1.05)}
 .cb-v2 .cb-pg .collection-tile>button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb){width:auto!important;min-width:0!important;min-height:0!important;height:calc(var(--u)*2.3)!important;padding:0 calc(var(--u)*.8)!important;font-size:calc(var(--u)*1.0)!important;border-radius:calc(var(--u)*.5)!important;margin:0!important}
 
 /* v98.758 · card cells of the book, tidied:
@@ -101,7 +101,7 @@
 .cb-v2 .cb-pg .gear-card-item,.cb-v2 .cb-pg .gear-card-item.equipped{background:none!important;outline:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .cb-v2 .cb-pg .collection-tile>button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb),.cb-v2 .cb-pg .gear-card-item>button:not(.card-thumb){position:static!important;top:auto!important;left:auto!important;margin:calc(var(--u)*.3) auto 0!important;height:calc(var(--u)*1.8)!important;padding:0 calc(var(--u)*.8)!important;font-size:calc(var(--u)*.95)!important;border-radius:calc(var(--u)*.45)!important;box-shadow:0 1px 2px #0006!important}
 .cb-v2 .cb-pg .gear-instance,.cb-v2 .cb-pg .collection-tile>p,.cb-v2 .cb-pg .bag-item-card small,.cb-v2 .cb-pg .bag-item-card>p{display:none!important}
-.cb-v2 .cb-pg .cb-price{position:absolute;top:calc(var(--u)*15.9 - var(--u)*2.4);left:50%;transform:translateX(calc(var(--u)*5.3 - 100% - var(--u)*.5)) translateY(50%);display:flex;align-items:center;gap:calc(var(--u)*.25);padding:calc(var(--u)*.15) calc(var(--u)*.5) calc(var(--u)*.15) calc(var(--u)*.6);border-radius:calc(var(--u)*1);background:#2a1a0ae0;color:#ffe08a;font:700 calc(var(--u)*1.15)/1.2 AgThai,VillageThai,system-ui,sans-serif;z-index:4;pointer-events:none;box-shadow:0 1px 2px #0008}
+.cb-v2 .cb-pg .cb-price{position:absolute;top:calc(var(--u)*var(--ch) - var(--u)*2.4);left:50%;transform:translateX(calc(var(--u)*var(--cw)/2 - 100% - var(--u)*.5)) translateY(50%);display:flex;align-items:center;gap:calc(var(--u)*.25);padding:calc(var(--u)*.15) calc(var(--u)*.5) calc(var(--u)*.15) calc(var(--u)*.6);border-radius:calc(var(--u)*1);background:#2a1a0ae0;color:#ffe08a;font:700 calc(var(--u)*1.15)/1.2 AgThai,VillageThai,system-ui,sans-serif;z-index:4;pointer-events:none;box-shadow:0 1px 2px #0008}
 .cb-v2 .cb-pg .cb-price i{display:block;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23c8901f' stroke='%237a4f0c' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%23f6cf55' stroke='%23e0a62a' stroke-width='1.5'/%3E%3Cpath d='M12 11.5h8M12 16h8M12 20.5h8' stroke='%23b87a14' stroke-width='1.6' stroke-linecap='round'/%3E%3Cellipse cx='11.5' cy='10.5' rx='3' ry='1.6' fill='%23fff3b0' opacity='.7' transform='rotate(-30 11.5 10.5)'/%3E%3C/svg%3E") center/contain no-repeat}
 /* v98.788 · the ability line on the small card: 4.4cqw (≈5px) was unreadable → 6.6cqw (≈8px); the lines are short now (js/bag.js CARD_SHORT) */
 .cb-v2 .cb-pg .gcard [data-zone=text]{font-size:6.6cqw!important;line-height:1.18;gap:0!important}
@@ -119,7 +119,7 @@
 #panel.under-bar:has(.card-book.cb-v2){top:max(.4vh,3px)}
 /* v98.831 · one look and one row for the buttons under every card (ใช้ · ขาย · สวมใส่ · ถอด): gold, side by side */
 .cb-v2 .cb-pg .collection-tile,.cb-v2 .cb-pg .bag-item-card{flex-flow:row wrap!important;justify-content:center;column-gap:calc(var(--u)*.4)}
-.cb-v2 .cb-pg .collection-tile>.card-thumb,.cb-v2 .cb-pg .bag-item-card>.card-thumb{margin-inline:calc((100% - var(--u)*10.6)/2)!important}
+.cb-v2 .cb-pg .collection-tile>.card-thumb,.cb-v2 .cb-pg .bag-item-card>.card-thumb{margin-inline:calc((100% - var(--u)*var(--cw))/2)!important}
 .cb-v2 .cb-pg .collection-tile>button:not(.card-thumb),.cb-v2 .cb-pg .bag-item-card>button:not(.card-thumb){margin:calc(var(--u)*.3) 0 0!important;background:linear-gradient(#f0c560,#c99a38)!important;border:1px solid #7a4b06!important;color:#3a2a14!important;font-weight:700!important}
 .cb-v2 .cb-pg .collection-count{top:calc(var(--u)*-.55)!important}   /* the row-wrap layout moved its static spot: pin it to the card top-right */
 /* v98.831 → v98.1360 · the guided lesson used to shrink the book (body.gt-on) to leave room for the dialogue box; now the book keeps its normal size and the box lies over its bottom edge */
@@ -242,3 +242,10 @@ dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*4.8)!important}
 .cb-v2 .cb-pg.R{left:52.1%!important;width:37.8%!important}
 .cb-v2 .cb-close,dialog#collectionFocus.grim .collection-close{right:calc(var(--u)*6.2)!important;width:calc(var(--u)*3.8)!important;height:calc(var(--u)*3.8)!important}
 .cb-v2 .cb-close{top:calc(var(--u)*3.4)!important}dialog#collectionFocus.grim .collection-close{top:calc(var(--u)*3.4)!important}
+/* v98.1794 · no leaf ornaments in the corners of the paper any more (creator 31 Dec 2026, every book), so the pages use the whole sheet:
+   cards 12 u wide (were 10.6), the same margin left and right on both pages, rows close together; the X sits in the freed corner */
+.card-book.cb-v2{--cw:12;--ch:18}
+.cb-v2 .cb-pg{top:6.9%!important;height:76.2%!important;width:40%!important;gap:0!important}
+.cb-v2 .cb-pg.L{left:7.4%!important}.cb-v2 .cb-pg.R{left:50.6%!important;width:39.6%!important}
+.cb-v2 .cb-close,dialog#collectionFocus.grim .collection-close{right:calc(var(--u)*5.6)!important;width:calc(var(--u)*3.4)!important;height:calc(var(--u)*3.4)!important}
+.cb-v2 .cb-nav{bottom:12.4%!important;right:11%!important}

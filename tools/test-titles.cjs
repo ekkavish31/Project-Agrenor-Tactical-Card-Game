@@ -51,7 +51,7 @@ ok(T.view(g).rows.every(r => r.tier < 5 || r.got), 'unearned secret still unlist
 // save-derived titles via check()
 g = game(); g.day = 8; g.village.character.level = 5; g.village.coins = 600; T.check(g);
 ok(g.village.titles.earned.wayfarer && g.village.titles.earned.seasoned && g.village.titles.earned.pennywise, 'day / level / coins titles');
-g = game(); g.village.character.jobs = { warrior: { lv: 5 } }; T.check(g); ok(g.village.titles.earned.adept && g.village.titles.earned.scholar, 'job level titles');
+g = game(); g.village.character.jobs = { warrior: { lv: 13 } }; T.check(g); ok(g.village.titles.earned.adept && g.village.titles.earned.scholar, 'job level titles');
 
 // slots: 1 at Lv1, 2 at Lv5, 3 at Lv10, 4 at Lv18; extra titles are earned but not worn
 g = game(); ok(T.slots(g) === 1, 'Lv1 → 1 slot');

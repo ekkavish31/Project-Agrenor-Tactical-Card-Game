@@ -60,6 +60,7 @@
       st.units.forEach((u, i) => { if (i) { if (u.def === 1 && u.side === 'monster') u.def = 0; u.guard = u.guard || 0 } });
       st.cards = true; st.rng = o.rng || Math.random; st.deck = TD.create(o.deckConfig || TD.DEFAULT, st.rng); st.mp = 0; applyWeapon(st);
       if (h.trait?.card && CARD[h.trait.card]) { const p = st.deck.combat.draw; p.splice(Math.max(0, p.length - Math.floor(st.rng() * 3)), 0, { id: h.trait.card, uid: h.trait.card + '-0', used: false }) }   /* v98.1676 · the mixed job's own card is among the first three drawn after the opening hand */
+      { const U = h.ult && Object.keys(ULT).find(id => TD.JOB_LINE[id][0] === h.ult[0]), D = st.deck.combat; if (U && ![...D.draw, ...D.hand].some(c => c.id === U)) D.draw.splice(Math.max(0, D.draw.length - 2 - Math.floor(st.rng() * 3)), 0, { id: U, uid: U + '-0', used: false }) }   /* v98.1795 · the ultimate of a Master Lv.10 is dealt the same way */
       st.crystalMax = o.crystals || CRYSTALS; st.spent = 0; st.bag = o.bag ? { ...o.bag } : null; st.itemHand = []; st.itemsUsed = {}; st.itemTurn = 0; if (st.bag) itemDraw(st); st.drawn = [...st.deck.movement.hand, ...st.deck.combat.hand].map(c => c.uid);
     }
     if (st.cards) { openLearned(st); st.traitTurn = trait(st, ['start', 'turn']) }
@@ -73,7 +74,7 @@
   /* v98.1560 · THE LEVEL of a spell's picture, 1–5 (looks only, js/vfx-great-gl.js · method: .claude/skills/spell-vfx-levels): 1 = staff / tome basics and small tricks · 2 = the ordinary spell cards (not listed) · 3 = strong or wide ·
      4 = the strongest cards · 5 = a companion's or a boss's great skill. A new spell card that is not listed is level 2. */
   const SPELL_LEVEL = {
-    spellCollapse: 5, sunfall: 5, stormBlade: 5, moonless: 5, dawnWard: 5, lastRampart: 5,   /* v98.1675 · the six Expert cards */
+    spellCollapse: 5, sunfall: 5, stormBlade: 5, moonless: 5, dawnWard: 5, lastRampart: 5,   /* v98.1675 · the six ultimates */
     gust: 1, pull: 1, hookSwap: 1, markBrand: 1, toxicSpread: 1, vortex: 1,
     flame: 3, whirl: 3, emberBurst: 3, chillWave: 3, frostPath: 3, staffNova: 3, markBurst: 3, groundPound: 3, stoneSpike: 3, galeLance: 3, tideSurge: 3, lightningArc: 3, rockfall: 3, holyRay: 3,
     quake: 4, smite: 4, chaosBolt: 4, chaosRend: 4
@@ -166,7 +167,7 @@
     flame: { range: 1, dmg: 22, st: 16, fx: 'fire' }, gust: { range: 3, dmg: 7, st: 10, push: 1, fx: 'wind' }, push: { range: 1, dmg: 9, st: 8, push: 1, fx: 'blunt' },
     pull: { range: 3, dmg: 6, st: 8, pull: 1, fx: 'arcane' }, line: { range: 1, dmg: 16, st: 12, fx: 'spear' }, quake: { range: 1, dmg: 10, st: 16, fx: 'earth', aoe: 'splash' },
     aimed: { range: 1, dmg: 26, st: 20, fx: 'rapier' }, whirl: { range: 1, dmg: 14, st: 14, fx: 'wind', aoe: 'self' }, twin: { range: 1, dmg: 10, st: 12, hits: 2, fx: 'knife' },
-    guard: { self: true, guard: 8, st: 0, fx: 'shield' },
+    guard: { self: true, guard: 8, st: 0, fx: 'shield' }, standWatch: { self: true, guard: 8, brace: 1, st: 4, fx: 'shield' },   /* v98.1795 · given by the quest โล่สองบาน */
     /* v92.13 flat versions of the reaction / position cards */
     evade: { self: true, evade: 1, st: 8, fx: 'wind' }, counter: { self: true, counter: 1, st: 10, fx: 'parry' }, ambush: { self: true, ambush: 1.6, st: 10, fx: 'arcane' },
     firstAid: { self: true, heal: 14, st: 0, fx: 'heal' }, backstab: { range: 1, dmg: 18, st: 12, behind: 12, fx: 'knife' }, dive: { range: 3, dmg: 16, st: 14, leap: 1, fx: 'blunt' },
@@ -1002,7 +1003,7 @@
     const TD = deckLib(), c = st.deck.combat.hand[index]; if (!c) return 'ไม่มีไพ่ใบนี้';
     const rule = CARD[c.id]; if (!rule) return TD.COMBAT[c.id].name + ' ยังไม่รองรับในสนามแบน';
     { const sw = TD.styleWhy?.(hero(st).weapon, c.id); if (sw) return sw }   /* v98.1330 · attack styles (js/tactics-decks.js) */
-    { const jw = TD.jobWhy?.(hero(st).lines, hero(st).tier, c.id); if (jw) return jw }   /* v98.1675 · cards of a job line */
+    { const jw = TD.jobWhy?.(hero(st).lines, c.id, hero(st).ult); if (jw) return jw }   /* v98.1675 · cards of a job line */
     if (rule.once && st.onceUsed?.[c.id]) return 'ใช้ได้ครั้งเดียวต่อการต่อสู้ (ใช้ไปแล้ว)';
     if (rule.weapon && !rule.weapon.includes(hero(st).weapon)) return 'ต้องถือ' + rule.weapon.map(w => WEAPON_TH[w] || w).join('/') + ' (ตอนนี้ถือ' + (WEAPON_TH[hero(st).weapon] || hero(st).weapon || 'มือเปล่า') + ')';
     if (hero(st).sts?.silence && SPELL_CARDS.has(c.id)) return '🔇 ใบ้ ใช้การ์ดธาตุไม่ได้ (' + hero(st).sts.silence + ' เทิร์น)';
@@ -1032,6 +1033,22 @@
     if (st.lineTurn && st.lineTurn !== line) { out.changed = true; const b = h.stamina; h.stamina = Math.min(h.stMax || 100, h.stamina + (SWITCH_ST[h.passes.length] || 0)); out.switched = h.stamina - b; if (out.switched) st.log.push('สลับสาย แรง +' + out.switched) } st.lineTurn = line }
   function pickTarget(st, rule) { const h = hero(st), inR = targets(st, h, reachOf(h, rule)).filter(t => rule.high ? gap(st, h, t) >= rule.high : rule.leap ? gap(st, h, t) >= (rule.upLevel ? -2 : -1) : rule.aoe === 'splash' ? gap(st, t, h) < 2 : true), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
   function setTarget(st, id) { const t = st.units.find(u => u.id === id && u.side === 'monster' && alive(u)); st.target = t ? t.id : null; return t || null }
+  /* v98.1795 · ULTIMATES (table approved 31 Dec 2026): the first card of a Master Lv.10 decides the move, a second / third card of the same line makes its numbers 30 / 15 % bigger,
+     one of another line adds its own small effect after it. h.ult = the three lines in order */
+  const ULT = { stormBlade: 1, sunfall: 1, spellCollapse: 1, dawnWard: 1, moonless: 1, lastRampart: 1 };
+  function ruleOf(h, id) { const r = CARD[id]; if (!ULT[id] || !h.ult) return r; const k = 1 + (h.ult[1] === h.ult[0] ? .3 : 0) + (h.ult[2] === h.ult[0] ? .15 : 0); if (k === 1) return r;
+    const n = x => Math.round(x * k + 1e-9), A = r.aura; return { ...r, ...(r.dmg ? { dmg: n(r.dmg) } : {}), ...(A ? { aura: { ...A, ...(A.heal ? { heal: n(A.heal) } : {}), ...(A.guard ? { guard: n(A.guard) } : {}) } } : {}) } }
+  const ULT_ADD = {
+    warrior: (st, h, n, out) => { const o = opponents(st, h).filter(alive).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (o) out.hits.push({ target: o, damage: hurt(st, o, [12, 6][n]).damage, notes: ['ฟันตาม'], crit: false, splash: true }) },
+    ranger: (st, h, n, out) => { const o = opponents(st, h).filter(x => alive(x) && dist(x, h) <= 6).sort((a, b) => dist(b, h) - dist(a, h))[0]; if (o) out.hits.push({ target: o, damage: hurt(st, o, [10, 5][n]).damage, notes: ['ยิงซ้ำ'], crit: false, splash: true }) },
+    mage: (st, h, n, out) => { for (const o of opponents(st, h).filter(alive).sort((a, b) => dist(a, h) - dist(b, h)).slice(0, 2 - n)) { const k = inflict(st, o, 'weak', 1); if (k) (out.statuses ||= []).push({ unit: o, kind: k }) } },
+    cleric: (st, h, n, out) => { const f = st.units.filter(u => u.side === h.side && u !== h && alive(u)).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; for (const u of [h, f]) if (u) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + [10, 5][n]); (out.ultHeal ||= []).push({ unit: u, n: u.hp - b }) } },
+    rogue: (st, h, n) => { h.ambush = Math.max(h.ambush || 0, [1.4, 1.2][n]) },
+    guardian: (st, h, n, out) => { for (const u of st.units) if (u.side === h.side && alive(u) && dist(u, h) <= 1) u.guard = Math.max(u.guard || 0, 0) + [10, 5][n]; out.guard = h.guard } };
+  function ultAdd(st, h, id, out) { if (!ULT[id] || !h.ult || !out.ok) return; const got = []; h.ult.slice(1).forEach((l, i) => { if (l !== h.ult[0]) { ULT_ADD[l](st, h, i, out); got.push(ULT_TH[l][i]) } }); if (got.length) st.log.push('ท่าสุดยอดเสริม: ' + got.join(' · ')); checkOutcome(st) }
+  const ULT_TH = { warrior: [12, 6].map(n => 'ฟันตามศัตรูที่ใกล้ที่สุด แรง ' + n), ranger: [10, 5].map(n => 'ยิงซ้ำศัตรูที่ไกลที่สุดในระยะ 6 แรง ' + n), mage: ['ศัตรูที่ใกล้ที่สุด 2 ตัวอ่อนแรง', 'ศัตรูที่ใกล้ที่สุดอ่อนแรง'], cleric: [10, 5].map(n => 'ตัวเองกับเพื่อนที่เจ็บที่สุดฟื้น HP ' + n), rogue: [1.4, 1.2].map(n => 'ตีครั้งถัดไป ×' + n), guardian: [10, 5].map(n => 'ตัวเองกับเพื่อนที่ติดกันป้องกัน +' + n) };
+  /* what the ultimate of these three cards does, for the class page and the battle card */
+  function ultInfo(L) { const id = Object.keys(ULT).find(k => deckLib()?.JOB_LINE?.[k]?.[0] === L[0]); return id ? { id, rule: ruleOf({ ult: L }, id), adds: L.slice(1).map((l, i) => l === L[0] ? 'แรงขึ้น ' + [30, 15][i] + '%' : ULT_TH[l][i]) } : null }
   /* v98.1676 · the trait of a mixed job (h.trait = { name, on, do }): checked at the start of the fight, at the start of each of the hero's turns and after each card. Returns what it gave (null = nothing) */
   function trait(st, when, t) {
     const h = hero(st), T = h.trait; if (!T || !when.includes(T.on) || !alive(h) || st.outcome) return null; const D = T.do, got = [], team = st.units.filter(u => u.side === h.side && alive(u) && dist(u, h) <= 3);
@@ -1047,7 +1064,7 @@
     if (D.status && t && alive(t) && inflict(st, t, D.status[0], D.status[1])) got.push(STATUS[D.status[0]].name);
     if (!got.length) return null; st.log.push(T.name + ': ' + got.join(' · ')); return got }
   function playCombat(st, index) {
-    const h = hero(st), id = st.deck?.combat.hand[index]?.id, out = playCard(st, index); if (!out.ok || !h.trait) return out;
+    const h = hero(st), id = st.deck?.combat.hand[index]?.id, out = playCard(st, index); ultAdd(st, h, id, out); if (!out.ok || !h.trait) return out;
     const r = CARD[id], hit = out.hits.some(x => x.damage > 0), w = [];
     if (SPELL_CARDS.has(id)) w.push('spell'); if (hit) w.push(r.range > 1 ? 'ranged' : 'melee');
     if (out.hits.some(x => x.target !== h && !alive(x.target))) w.push('kill'); if (out.hits.some(x => x.crit && !x.splash)) w.push('crit'); if (hit && out.side === 'back') w.push('back');
@@ -1055,7 +1072,7 @@
     const got = trait(st, w, out.target); if (got) out.trait = got; return out }
   function playCard(st, index) {
     const why = combatBlock(st, index); if (why) return { ok: false, reason: why }; st.actor = hero(st);
-    const TD = deckLib(), h = hero(st), t = pickTarget(st, CARD[st.deck.combat.hand[index].id]) || foe(st, h), c0 = st.deck.combat.hand[index], id = c0.id, rule = CARD[id], name = TD.COMBAT[id].name;
+    const TD = deckLib(), h = hero(st), t = pickTarget(st, CARD[st.deck.combat.hand[index].id]) || foe(st, h), c0 = st.deck.combat.hand[index], id = c0.id, rule = ruleOf(h, id), name = TD.COMBAT[id].name;
     /* v98.1007 · Hilda's pumpkin lesson: the FIRST card played at the wrong element (any card, any pumpkin / pest) works and the companion scolds; every later one is refused —
        no effect, no crystal, no card spent — until the fight ends. loan.noBad = {} switches it on. */
     const NB = st.loan?.noBad;
@@ -1066,6 +1083,7 @@
     { const used = wearLine(st, h, id, rule.self ? null : t); if (used) out.line = used; lineSwitch(st, h, id, used, out) }
     if (rule.self) {
       if (rule.guard) { h.guard = Math.max(h.guard, Math.round((rule.guard + (h.guardPlus || 0)) * (h.supportMult || 1))); out.guard = h.guard }
+      if (rule.brace) { h.brace = Math.max(h.brace || 0, rule.brace); out.brace = rule.brace }
       if (rule.restore) { h.stamina = Math.min(h.stMax || 100, h.stamina + rule.restore); out.restore = rule.restore }
       if (rule.heal) { const b = h.hp; h.hp = Math.min(h.maxHp, h.hp + Math.round(rule.heal * (h.supportMult || 1))); out.heal = h.hp - b }
       if (rule.perch) { h.perch = rule.perch; out.perch = true } if (rule.climb) { h.climb = 1; out.climb = true } if (rule.evade) { h.evade = 1; out.evade = true } if (rule.counter) { h.counter = 1; out.counter = true } if (rule.ambush) { h.ambush = rule.ambush; out.ambush = true }
@@ -1161,7 +1179,7 @@
   }
   /* what combat card `index` would do to the target it would pick now: { target, perHit, hits, total, kill, notes, critTotal } · { self:true } for self cards · null when nothing in range */
   function preview(st, index) {
-    const c = st.deck?.combat.hand[index], rule = c && CARD[c.id]; if (!rule) return null; if (rule.self) return { self: true };
+    const c = st.deck?.combat.hand[index], rule = c && ruleOf(hero(st), c.id); if (!rule) return null; if (rule.self) return { self: true };
     const h = hero(st), t = pickTarget(st, rule); if (!t) return null; wearLine(st, h, c.id, t);
     const d0 = gap(st, h, t), notes = []; let bonus = 0, mult = 1;
     if (rule.behind && t.face && faceOf(t, h) !== t.face) { bonus = rule.behind; notes.push('ข้างหลัง +' + rule.behind) }
@@ -1368,6 +1386,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem, free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit, allyPlan, allySkillNow, allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill, setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency, attackWhy, CARD, cardRule, combatBlock, playMove, playCombat, hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move, targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
