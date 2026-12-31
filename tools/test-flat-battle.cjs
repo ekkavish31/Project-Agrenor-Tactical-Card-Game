@@ -395,6 +395,20 @@ test('Sigrid', () => {
   { const st = mkM({ allies: [], monsters: F([[8, 8, 60]]) }), h = B.hero(st); st.deck.combat.hand[0] = { id: 'callSigrid', uid: 'q' }; const why = B.combatBlock(st, 0); assert.ok(!why || /ไม่ได้อยู่/.test(why)) }
   assert.equal(B.ITEM.seventhPile.call, 'sigrid');
 });
+/* v98.1802 · Luna: "หน้าต้องห้าม", reading the strongest foe, light, the turned page, her card and her sheet */
+test('Luna', () => {
+  const L = (x = {}) => ({ u: 1, v: 1, key: 'luna', name: 'ลูน่า', hp: 40, maxHp: 40, atk: 11, def: 0, move: 3, range: 4, weapon: 'staff', ...x }), F = l => l.map(([u, v, hp, x]) => ({ u, v, hp, maxHp: hp, atk: 10, move: 4, range: 1, ...x })), dark = stage => ({ dark: { stage, left: 3 } }), G = st => B.allies(st)[0], M = st => st.units.filter(u => u.side === 'monster'), mk = (a, m) => mkM({ allies: [a], monsters: F(m) });
+  for (const [s, dmg, own, drain, stun] of [[1, 20, 36, 10, 0], [2, 22, 36, 20, 1], [3, 30, 32, 30, 1]]) { const st = mk(L(dark(s)), [[5, 1, 90], [5, 2, 90], [7, 1, 90]]), h = B.hero(st); h.stamina = 50; const r = B.allySkill(st, G(st).id, 'forbid'); assert.ok(r.ok, r.reason); assert.deepEqual(M(st).map(m => 90 - m.hp), [dmg, dmg, 0]); assert.equal(G(st).hp, own); assert.equal(h.stamina, 50 - drain); assert.equal(M(st)[0].stun || 0, stun); G(st).cd = 0; assert.equal(B.allySkill(st, G(st).id, 'forbid').reason, 'ใช้ได้ศึกละครั้ง') }
+  { const st = mk(L(dark(1)), [[6, 1, 90]]); assert.match(B.allySkill(st, G(st).id, 'forbid').reason, /4 ช่อง/); assert.ok(B.allySkill(mk(L(dark(3)), [[6, 1, 90]]), G(st).id, 'forbid').ok, 'the full form reaches 5') }
+  { const st = mk(L(), [[4, 1, 90]]); assert.equal(B.foeRead(st), null, 'nobody can read') }
+  { const st = mk(L({ learn: ['circuit'] }), [[4, 1, 90], [4, 3, 60, { atk: 20 }]]), was = JSON.stringify(st.units), R = B.foeRead(st), m = M(st)[1]; assert.equal(R.foe, m, 'the strongest'); assert.ok(R.target && R.damage > 0 && R.to); assert.equal(JSON.stringify(st.units), was, 'reading changes nothing');
+    assert.equal(B.skillsOf(G(st)).length, 1, 'a passive is no button'); const hp = R.target.hp; st.turn = 'monster'; st.rng = () => .5; const l = B.aiAct(st, m); assert.equal(l.find(x => x.type === 'attack').target, R.target, 'it does what was read'); assert.equal(hp - R.target.hp, R.damage); assert.deepEqual([m.u, m.v], [R.to.u, R.to.v]) }
+  { const st = mk(L({ learn: ['circuit', 'circuitFull'] }), [[3, 1, 90, { boss: true, bossT: 2 }]]), m = M(st)[0], R = B.foeRead(st); assert.ok(R.great, 'the great skill is read'); const r = B.allySkill(st, G(st).id, 'circuit'); assert.ok(r.ok, r.reason); assert.equal(r.cancelled, m); st.turn = 'monster'; assert.ok(!B.aiAct(st, m).some(x => x.type === 'bossSkill')); assert.ok(!B.aiAct(st, m).some(x => x.type === 'bossSkill'), 'gone, not put off'); st.turn = 'hero'; G(st).cd = 0; assert.equal(B.allySkill(st, G(st).id, 'circuit').reason, 'ใช้ได้ศึกละครั้ง') }
+  { const st = mk(L({ learn: ['glow'] }), [[4, 1, 90]]), r = B.allySkill(st, G(st).id, 'glow'); assert.ok(r.ok, r.reason); assert.ok(90 - M(st)[0].hp >= 8); assert.ok(M(st)[0].sts.silence) }
+  { const st = mk(L({ learn: ['flip'] }), [[4, 0, 90]]), r = B.allySkill(st, G(st).id, 'flip'); assert.ok(r.ok, r.reason); assert.equal(B.sideOf(M(st)[0], B.hero(st)), 'back') }
+  { const st = mk(L(), [[4, 1, 90]]), h = B.hero(st); h.stamina = 50; st.deck.combat.hand[0] = { id: 'callLuna', uid: 'q' }; const r = B.playCombat(st, 0); assert.ok(r.ok, r.reason); assert.deepEqual([M(st)[0].hp, M(st)[0].stun, h.stamina, r.shotBy.unit], [78, 1, 38, G(st)]) }
+  assert.equal(B.ITEM.tracedSheet.call, 'luna');
+});
 /* v98.1801 · Ren and Berg: "ยิงก่อนถาม", "เหยื่อล่อ", the first shot, "รอจังหวะ", "อ่านรอย", traps, "กลิ่นฝูง", their cards and items */
 test('Ren and Berg', () => {
   const REN = (x = {}) => ({ u: 1, v: 1, key: 'ren', name: 'เรน', hp: 40, maxHp: 40, atk: 11, def: 0, move: 4, range: 5, ...x }), BERG = (x = {}) => ({ u: 1, v: 1, key: 'berg', name: 'เบิร์ก', hp: 50, maxHp: 50, atk: 13, def: 0, move: 4, range: 4, ...x });

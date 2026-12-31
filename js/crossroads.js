@@ -206,7 +206,7 @@
         { label: '"ไปดูเหมืองก่อน แล้วค่อยตัดสิน"', run: c => { bump(c.g, 'mineInfo'); setf(c.g, 'kierChoice', 'look'); return ['เคียร์ตกลงขอเวลาดูงานจริงเสียก่อน — ได้ข้อมูลจากเขาเรื่องการเฝ้าเหมืองมาบ้างหลังกลับ', '✦ ได้ข้อมูลเรื่องเหมืองเพิ่ม'] } }
       ] },
     { id: 'luna', icon: '📚', title: 'ลูน่ากับซากโบราณ', towns: ['lakenhold', 'thornwatch'], from: 'wake', until: 'mine', who: 'luna', cast: 'ลูน่า', companion: 'luna',
-      when: (g, S) => inParty(S, 'luna') && num(flag(g, 'ruinStudy')) >= 1,
+      when: (g, S) => !root.SideQuests /* v98.1802 · told as her quest now: js/quests-luna.js part 4 */ && inParty(S, 'luna') && num(flag(g, 'ruinStudy')) >= 1,
       text: 'ลูน่านั่งทับสมุดจดทั้งคืน ข้างหน้ามีลายคัดลอกจากสำนักชายป่ากับสมุดวิจัยของพิพิธภัณฑ์ "ถ้าเอาสองอย่างนี้มารวมกัน… ข้าคิดว่าเข้าใจบางอย่าง แต่ถ้าข้าตีพิมพ์ บางคนจะรู้ว่าอะไรอยู่ใต้เหมือง" มีจดหมายจากสถาบันวางอยู่ข้างสมุด — ทุนวิจัยก้อนใหญ่ แลกกับสิทธิ์ในงานของเธอทั้งหมด เธอยังไม่ตอบ',
       choices: [
         { label: '"ตีพิมพ์เลย ความรู้ควรเปิด" (รับทุน +30 💰)', run: c => { gold(c.S, 30); rep('crown', 1, 'ลูน่าตีพิมพ์ผลวิจัย'); rep('supply', 1, 'ลูน่าตีพิมพ์ผลวิจัย'); setf(c.g, 'lunaChoice', 'publish'); lean(c.g, 'crown'); return ['งานตีพิมพ์ทำให้ลูน่าดังในแวดวง — และมีคนที่ไม่ได้ชอบงานนี้เริ่มถามหาเธอ'] } },
@@ -718,7 +718,7 @@
      before this a mage heard Irene say "I saw you stand at the door and leave" about the cleric's day, and Mip was "quieter than usual" after it had run away. */
   const held = g => !!flag(g, 'mipJoined') && !flag(g, 'finaleRelease');
   const NEEDS = {
-    bram: () => !root.SideQuests, kier: () => !root.SideQuests, sigrid: () => !root.SideQuests, jobWatch: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
+    bram: () => !root.SideQuests, kier: () => !root.SideQuests, sigrid: () => !root.SideQuests, luna: () => !root.SideQuests, jobWatch: g => jobIs(g, 'warrior', 'guardian') && !(root.SideQuests && root.Progression?.hasSeal?.(g, 'guardian')), jobHunt: g => jobIs(g, 'ranger'), jobMagus: g => jobIs(g, 'mage'), jobWarden: g => jobIs(g, 'cleric'), jobEye: g => jobIs(g, 'rogue'),
     n9Ask: g => num(flag(g, 'vaelari')) >= 3, n9Mine: g => !!flag(g, 'n9Asked'), n9Shrine: g => !!flag(g, 'n9Asked'), n9Swamp: g => !!flag(g, 'n9Asked'),
     supplyLedger: g => !!flag(g, 'r1Ledger'), lightNews: g => num(flag(g, 'cr_lightPass')) >= 1, sickRefugee: g => num(flag(g, 'campHelped')) >= 1,
     languageLeaf: g => num(flag(g, 'ruinStudy')) >= 1, corvinInvite: held, moonRite: held

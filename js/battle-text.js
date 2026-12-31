@@ -11,10 +11,10 @@
 
   /* ---------- what the words are ---------- */
   const WORDS = {
-    'CHARGE!': 'บุก', FOLLOW: 'ตามมา', HOLD: 'คุ้มกัน', AI: 'ให้ AI เล่น', MANUAL: 'สั่งเอง', CURED: 'หายจากอาการ', 'EVADE READY': 'พร้อมหลบ', WATCHTOWER: 'ตั้งหอยิง', COVERED: 'มีคนรับแทน', READY: 'แรงเต็ม', 'STAND FIRM': 'ยืนมั่น', 'CRYSTAL +1': 'คริสตัล +1', 'COUNTER READY': 'พร้อมสวนกลับ', MIRROR: 'พร้อมสะท้อน',
+    'CHARGE!': 'บุก', FOLLOW: 'ตามมา', HOLD: 'คุ้มกัน', AI: 'ให้ AI เล่น', MANUAL: 'สั่งเอง', CURED: 'หายจากอาการ', 'EVADE READY': 'พร้อมหลบ', WATCHTOWER: 'ตั้งหอยิง', OVERWATCH: 'ยิงรับ', COVERED: 'มีคนรับแทน', READY: 'แรงเต็ม', 'STAND FIRM': 'ยืนมั่น', 'CRYSTAL +1': 'คริสตัล +1', 'COUNTER READY': 'พร้อมสวนกลับ', MIRROR: 'พร้อมสะท้อน',
     UNDO: 'ย้อนกลับ', DOUSED: 'ดับไฟแล้ว', SWAP: 'สลับที่', ROOTED: 'ติดราก', MISS: 'หลบพ้น', BLOCKED: 'กันได้หมด', DOWN: 'ล้ม', COUNTER: 'สวนกลับ', FROZEN: 'แข็ง', 'FROZEN — SKIP': 'แข็งอยู่ ข้ามเทิร์น', 'SLEEP — SKIP': 'หลับอยู่ ข้ามเทิร์น', 'YOUR MOVE': 'ตาของคุณ', TARGET: 'เป้าหมาย',
   };
-  const STARTS = [[/^AMBUSH /, 'ซุ่มโจมตี '], [/^FOCUS /, 'เพ่งสมาธิ '], [/^MARK /, 'ตรา '], [/^MOVE \+/, 'เดินเพิ่ม '], [/^STAMINA \+/, 'แรง +'], [/^GUARD /, 'ตั้งรับ '], [/ ATK (\d)/, ' พลังโจมตี $1'], [/^ATK (\d)/, 'พลังโจมตี $1'], [/ATK ↑/, 'พลังโจมตีเพิ่ม'], [/^ป้องกัน −/, 'กันไว้ '], [/^กำบัง /, 'ที่กำบัง '], [/^เกราะ −/, 'เกราะลดไป ']];
+  const STARTS = [[/^AMBUSH /, 'ซุ่มโจมตี '], [/^FOCUS /, 'เพ่งสมาธิ '], [/^MARK /, 'ตรา '], [/^MOVE \+/, 'เดินเพิ่ม '], [/^STAMINA \+/, 'แรง +'], [/^STAMINA −/, 'แรง −'], [/^GUARD /, 'ตั้งรับ '], [/ ATK (\d)/, ' พลังโจมตี $1'], [/^ATK (\d)/, 'พลังโจมตี $1'], [/ATK ↑/, 'พลังโจมตีเพิ่ม'], [/^ป้องกัน −/, 'กันไว้ '], [/^กำบัง /, 'ที่กำบัง '], [/^เกราะ −/, 'เกราะลดไป ']];
   const HARM = { FALL: 'ตกจากที่สูง', 'ชน': 'กระแทก', BOUNCE: 'กระดอน', 'กระดอน': 'กระดอน', THORNS: 'โดนหนาม' };   /* "word −n": the number is damage, the word is the reason */
   const PICS = [['burn', /ไหม้/], ['poison', /พิษ/], ['freeze', /แข็ง/], ['stun', /สตันท์/], ['shock', /^ชา$/], ['weak', /อ่อนแรง/], ['sleep', /หลับ/], ['silence', /ใบ้|ผนึก/], ['root', /เถาวัลย์|ติดราก|ตรึง/], ['armor', /เกราะ/], ['guard', /กันได้|กันไว้|ตั้งรับ|กำบัง/], ['haste', /หลบ|เดินเพิ่ม|เดินฉุกเฉิน/], ['regen', /เมล็ด/], ['attack-up', /พลังโจมตี|สวนกลับ/], ['aim', /เป้าหมาย|ตรา/]];
   /* v98.1680 · a multiplier or a bonus is a symbol and its number, never a sentence (user, 26 Dec 2026). The rules (js/flat-battle.js notes) keep their Thai wording for the log.
