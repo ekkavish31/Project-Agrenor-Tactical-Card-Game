@@ -391,7 +391,46 @@
       await ctx.scene('เตียงที่ห้า', [tell('เช้านี้ผ้าห่มของออร์ลาไม่ได้พับ เธอยังอยู่ใต้มัน ตาลืม แต่ยกมือไม่ขึ้น'), say(ORK, 'ขอโทษนะ … วันนี้ข้าไม่ไหว'), tell('ไม่มีใครเคยได้ยินเธอพูดประโยคนี้มาก่อน'), say('sib', 'ไม่เป็นไร … ไม่เป็นไรเลย'), tell('พวกคุณหามเธอไปที่วิหาร นักบวชบอกว่าเธอจะไม่ตาย แต่ร่างกายของเธอให้คนอื่นไปหมดแล้ว เธอจะอยู่บนเตียงนั้น ให้คนอื่นป้อนยาให้บ้าง')]);
       leave(g, ctx.S, 'lost', ORK); ctx.toast('ออร์ลาพักอยู่ที่วิหาร และจะไม่กลับมาร่วมทางอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('ออร์ลาล้มป่วยหนัก อยู่ที่วิหารถาวร'); return 'done' } }
   };
-  const PEOPLE = { orla: { events: ORLA }, olwen: { events: OLWEN, town: 'thornwatch' }, nadia: { events: NADIA, town: 'lakenhold' }, luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
+  /* ---------- v98.1806 · MIL (approved table 31 Dec 2026): −7 bounty hunters believe what he wrote about us; walk him up to their leader without felling anyone · −9 his bad stories go round, everything costs more for three days (dear(), js/factions.js priceMult) · −10 he gives the book back with our names struck out and goes ---------- */
+  const ML = 'mil', MT = 'ทุกคำที่มิลเขียน';
+  async function milStay(g, ctx, forced) {
+    await ctx.scene(MT, forced ? [tell('นักล่าค่าหัวหนีไปหมดแล้ว มิลยืนอยู่กลางค่าย หอบ แล้วหยิบปากกาขึ้นมา'), say(ML, 'จบสวยไหม เจ้าอยากให้มันจบแบบนี้ใช่ไหม … ข้าเขียนให้ได้หมดแหละ'), tell('เขาเขียนโดยไม่เงยหน้ามองคุณ')] : [say(ML, 'ก็ได้ แต่ต่อจากนี้ข้าจะแต่งเอาเองนะ ของจริงมันไม่สนุกแล้ว'), tell('เขาพูดยิ้ม ๆ รอยยิ้มนั้นไม่ขึ้นไปถึงตา')]);
+    B().put(ML, -8); rec(g, ML).uses = 0; ctx.toast('มิลยังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่าแต่งให้จบสวยแรงเต็มที่ แต่เขาอาจไม่ทำตามคำสั่งอื่น'); return 'done';
+  }
+  async function milPart(g, ctx) {
+    await ctx.scene(MT, [tell('มิลนั่งพลิกสมุดย้อนกลับไปทีละหน้า จนถึงหน้าแรก'), say(ML, 'ข้าออกมาหาคนที่ทำตำนานได้จริง แล้วพอเจอ ข้าก็เอาแต่แก้ให้มันใหญ่ขึ้น … ข้าว่าข้าควรไปหัดจดใหม่ จากเรื่องเล็ก ๆ')]);
+    let v = null; while (!v) v = await ctx.choose(MT, 'เขาปิดสมุด แต่นิ้วยังคั่นหน้าแรกไว้ เขารอให้คุณพูด', [
+      { label: 'ไปหัดจดเถอะ มิล', value: 'go', desc: 'เขาจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'อยู่ก่อน เรื่องของเรายังไม่จบ', value: 'stay', desc: 'เขาจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: ML, must: true });
+    if (v === 'stay') return milStay(g, ctx, false);
+    await ctx.scene(MT, [tell('เขาฉีกหน้าแรกออกจากสมุด อย่างระวังที่สุด พับสองทบ แล้วยื่นให้คุณ'), say(ML, 'หน้านี้ข้าไม่ได้เติมอะไรเลยสักคำ เจ้าเก็บไว้ … ถ้ามีศึกไหนที่ต้องมีคนเห็น กางมันออก ข้าจะวิ่งมา ได้ครั้งเดียวนะ กระดาษมันบาง'), tell('เขาเดินถอยหลังออกไปตามถนน โบกมือจนลับโค้ง แล้วมีเสียงคนสะดุดอะไรสักอย่าง')]);
+    leave(g, ctx.S, 'left', ML); B().put(ML, 0); ctx.goods('firstPage', 1); ctx.toast('มิลออกจากทีมไปด้วยดี · ได้หน้าสมุดหน้าแรก ใช้ในศึกเพื่อเรียกเขามาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('มิลออกจากทีมไปด้วยดี ทิ้งหน้าสมุดหน้าแรกไว้ให้'); return 'done';
+  }
+  const MILD = {
+    break: { id: 'milBreak', quest: MT, goal: MT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, ML); if (b.made) return milPart(g, ctx);
+      await ctx.scene(MT, [tell('กลางดึก มีคนห้าคนเดินเข้ามาในแสงไฟของค่าย ไม่ได้ย่อง พวกเขากางกระดาษแผ่นหนึ่งเทียบกับหน้าของคุณ'), say('sqMlHunter', '"เผาโรงนาสามหลังแล้วหัวเราะ" … ตรงนี้เขียนไว้ชัดเลย ค่าหัวก็ชัดเหมือนกัน'), say('sib', 'พวกเราไม่เคยเผาโรงนา'), say(ML, 'ข้า … ข้าแค่อยากให้พวกเจ้าดูน่ากลัว จะได้ไม่มีใครกล้ามายุ่ง'), say('hero', 'ไปบอกเขาสิ'), say(ML, 'บอกว่าข้าโกหกหรือ ต่อหน้าทุกคนเลยหรือ')]);
+      for (;;) {
+        const r = await ctx.battle('bandit', .5, { n: 5, obj: '', scene: 'milHunters', night: 1, practice: true }), last = ctx.last?.() || {};
+        if (r === 'win') {
+          if ((last.dark || []).includes(ML)) return milStay(g, ctx, true);
+          if (last.wonBy === 'open') {
+            await ctx.scene(MT, [tell('หัวหน้านักล่าค่าหัวฉีกกระดาษเป็นสองซีก ยื่นซีกหนึ่งให้มิล'), say('sqMlHunter', 'ข้าเดินมาสี่วันเพราะเรื่องนี้ เขียนดีเกินไปแล้วไอ้หนู ครั้งหน้าเขียนให้แย่ลงหน่อย'), tell('พวกเขาไปแล้ว มิลยังยืนถือกระดาษครึ่งแผ่นอยู่ที่เดิม มือสั่น'), say(ML, 'เจ้าโดนฟันไปตั้งกี่ที ไม่มีใครล้มเลยสักคน … เรื่องแบบนี้ไม่มีใครเชื่อหรอก'), say('hero', 'งั้นก็จดไว้')]);
+            b.made = 1; b.uses = 0; B().put(ML, -3); ctx.toast('ปรับความเข้าใจกับมิลแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+          }
+          await ctx.scene(MT, [tell('คนที่เหลือลากพวกของเขากลับเข้าป่าไป ก่อนลับตา หัวหน้าตะโกนกลับมาว่า ทุกคำในกระดาษนั่นจริงหมด'), say(ML, 'ตอนนี้มันจริงแล้ว')]); return milPart(g, ctx);
+        }
+        await ctx.scene(MT, [tell('ทุกคนถอยไปหลังแนวไม้ คนพวกนั้นรื้อค่ายหาอะไรสักอย่าง มิลมองกระดาษในมือหัวหน้าไม่วางตา')]);
+        let v = null; while (!v) v = await ctx.choose(MT, 'พวกเขายังไม่ไปไหน และยังเชื่อทุกคำในกระดาษแผ่นนั้น', [{ label: 'พามิลกลับไปหาหัวหน้าของพวกเขา', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: 'sib', must: true });
+      } } },
+    shut: { id: 'milBadPress', quest: 'เรื่องเล่าอีกแบบ', goal: 'มีเรื่องเล่าอีกแบบเกี่ยวกับเรา', location: 'camp', async play(g, ctx) {
+      const b = rec(g, ML); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('เรื่องเล่าอีกแบบ', [tell('แม่ค้าคนหนึ่งขึ้นราคาแอปเปิลต่อหน้าคุณ แล้วกอดตะกร้าไว้แน่น บนผนังข้างหลังเธอมีกระดาษแผ่นใหม่ ลายมือคุ้นตา'), say('sib', 'มิล เจ้าเขียนว่าเราไม่จ่ายเงินหรือ'), say(ML, 'ข้าเขียนตามที่ข้ารู้สึก อาจารย์บอกว่านั่นแหละคือความจริง'), tell('เขาพูดโดยไม่มองหน้าใคร ถ้าคุณสั่งให้เขาแต่งให้จบสวยอีกสามศึก เขาจะไม่อยู่จดตอนจบ')]);
+      ctx.toast('ข่าวร้ายเรื่องเราไปทั่ว · ของที่ร้านแพงขึ้น 10% เป็นเวลา 3 วัน'); return 'done' } },
+    lost: { id: 'milLost', quest: 'ชื่อที่ถูกขีดออก', goal: 'มิลคืนสมุด', location: 'camp', async play(g, ctx) {
+      await ctx.scene('ชื่อที่ถูกขีดออก', [tell('เช้านี้มีสมุดวางอยู่บนที่นอนของคุณ ทุกหน้ายังอยู่ครบ แต่ตรงไหนที่เคยเป็นชื่อของคุณ มีเส้นหมึกขีดทับไว้เรียบร้อย'), say('sib', 'เขาขีดของข้าด้วย'), tell('หน้าสุดท้ายเขียนว่า "เรื่องนี้ไม่มีวีรบุรุษ คนจดเข้าใจผิดเอง" ข้างล่างไม่มีลายเซ็น'), tell('ไม่มีใครเห็นว่าเขาออกไปตอนไหน แปลกดี เขาไม่เคยออกไปไหนเงียบ ๆ มาก่อนเลย')]);
+      leave(g, ctx.S, 'lost', ML); ctx.toast('มิลจากไปและจะไม่กลับมาอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('มิลคืนสมุดที่ขีดชื่อเราออก แล้วจากไป'); return 'done' } }
+  };
+  const PEOPLE = { mil: { events: MILD }, orla: { events: ORLA }, olwen: { events: OLWEN, town: 'thornwatch' }, nadia: { events: NADIA, town: 'lakenhold' }, luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
     if (!B() || !g?.village || g.village.story?.mode === 'active') return null;
@@ -412,7 +451,9 @@
       await ctx.scene('ประตูเหนือเปิด', [tell('ประตูเปิดออก คนที่นั่งอยู่ข้างนอกลุกขึ้นทีละคน ไม่มีใครวิ่ง'), say('sqCandle', 'คราวนี้ไม่ต้องรอถึงเช้าเลยนะ'), say('bram', 'ข้ายืนดูเจ้ายกสองท่อนแรก ข้านับได้สิบเก้าคนที่เดินเข้ามา'), say('bram', 'ข้าจะไม่ปิดมันอีก ถ้าเจ้าไม่ขอ')]);
       const b = rec(g); b.made = 1; b.shut = 0; b.uses = 0; delete b.shutDay; B().put(WHO, -3); ctx.toast('ปรับความเข้าใจกับบรัมแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done' } };
   /* the people of a town who do not talk about work now */
+  /* v98.1806 · Mil's bad stories: prices are up while it lasts (js/factions.js) */
+  const dear = (g = root.WorldState?.game?.()) => { const b = g?.village?.bonds?.[ML]; return !!b && b.shutDay != null && (+g.day || 0) < b.shutDay + SHUT_DAYS };
   const silent = (g, town) => Object.entries(PEOPLE).some(([who, P]) => { const b = g?.village?.bonds?.[who]; return town === P.town && !!b && b.shutDay != null && (+g.day || 0) < b.shutDay + SHUT_DAYS });
-  root.BondDark = { due, EVENTS, PEOPLE, PIER, TRAIL, HIDES, ndLooks, ndAt, ndHid, openStep, silent, gone, leave };
+  root.BondDark = { due, EVENTS, PEOPLE, PIER, TRAIL, HIDES, ndLooks, ndAt, ndHid, openStep, silent, dear, gone, leave };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.BondDark;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
