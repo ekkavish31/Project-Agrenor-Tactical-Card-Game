@@ -115608,6 +115608,526 @@
    "artRevision": "v98.1630"
   },
   {
+   "id": "weapon-mil-thrust-sw-reel-1",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 1",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-2",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 2",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-3",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 3",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-4",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 4",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-5",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 5,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 5",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-6",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 6,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 6",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-7",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 7,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 7",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-8",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 8,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 8",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-9",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 9,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 9",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-thrust-sw-reel-10",
+   "file": "assets/tactics/companion-attacks/mil/thrust-r10.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust",
+   "frame": 10,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil thrust reel 10",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/thrust/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-1",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 1",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-2",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 2",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-3",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 3",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-4",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 4",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-5",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 5,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 5",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-6",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 6,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 6",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-7",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 7,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 7",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-8",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 8,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 8",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-9",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 9,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 9",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
+   "id": "weapon-mil-slash2-sw-reel-10",
+   "file": "assets/tactics/companion-attacks/mil/slash2-r10.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 10,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2 reel 10",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1791",
+   "reference": "assets/tactics/mil_sw_idle.webp",
+   "headReferenceSha256": "86a4911a577cc2178b9e5f8a26c2465bc5018053b07169252edeb844d81ebfe1",
+   "poseTag": "mil/slash2/sw"
+  },
+  {
    "id": "weapon-mil-thrust-sw-1",
    "file": "assets/tactics/companion-attacks/mil/thrust-1.webp",
    "category": "allies",
