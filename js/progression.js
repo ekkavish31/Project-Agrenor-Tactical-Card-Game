@@ -227,7 +227,7 @@
   }
   const teamKeys = g => { const v = teamOf(g).village || {}; return ['hero', ...[...(v.party || []), ...(v.bench || [])].map(m => m.key).filter((k, i, A) => innateOf(g, k) && A.indexOf(k) === i)] };
   /* what a companion says about a line he does not accept ('' = he can walk it) */
-  const closedWhy = (g, id) => { const who = whoOf(g), C = CLOSED[who]; if (!C?.[id]) return ''; const a = root.Bond?.aff?.(who) || 0; return a >= [8, 10][Object.keys(C).indexOf(id)] ? '' : C[id] };
+  const closedWhy = (g, id) => { const who = whoOf(g), C = CLOSED[who]; if (!C?.[id]) return ''; const a = Math.max(root.Bond?.aff?.(who) || 0, root.Bond?.rise?.(who, teamOf(g)) || 0); return a >= [8, 10][Object.keys(C).indexOf(id)] ? '' : C[id] };
   /* the lead's own class is put on when the prologue ends */
   function startClass(g) { g = teamOf(g); const c = jobsOf(g); if (c.cards.length || c.began || !['done', 'off'].includes(g.village?.story?.mode)) return false; c.began = true; c.cards = [innateOf(g, 'hero')]; jobsOf(g); return true }   /* once: a lead who takes the last card back stays without one until another is placed */
   /* the highest level anyone in the team has in a line (the later parts of a class quest ask for it) */

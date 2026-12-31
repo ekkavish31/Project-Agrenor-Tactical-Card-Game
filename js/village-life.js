@@ -229,8 +229,10 @@
       return !(M.flag(g, 'farmWay') === 'bargain' && DRAFT_BACK.includes(id)) } catch (e) { return false }
   }
   /* is p in Fernvale at this day/hour? (residents always · v98.1464 not while drafted) */
+  /* v98.1796 · a companion who left the team for good (js/bond-dark.js) is nowhere to be met and cannot be asked again */
+  const goneFor = id => { try { return !!WS().game()?.village?.bonds?.[id]?.gone } catch (e) { return false } };
   function present(p, day, hour) {
-    if (p && drafted(p.id)) return false;
+    if (p && drafted(p.id)) return false; if (p && goneFor(p.id)) return false;
     const v = p?.visit; if (!v) return true;
     if (v.daily) return hour >= v.daily[0] && hour < v.daily[1];
     const k = (((day - 1 + (v.offset || 0)) % v.every) + v.every) % v.every;
@@ -286,7 +288,7 @@
   function writeSave(S) { WS().writeWorld(S) }
   const inParty = (S, key) => S.party.some(p => p.key === key) || S.bench.some(p => p.key === key);
   function join(S, key) {
-    const st = ALLY_STATS[key]; if (!st || inParty(S, key)) return false;
+    const st = ALLY_STATS[key]; if (!st || inParty(S, key) || goneFor(key)) return false;
     const m = { key, name: st.name, hp: st.hp, max: st.hp, order: 'charge' };
     if (S.party.length < MAX_ACTIVE) S.party.push(m); else S.bench.push(m);
     return true;

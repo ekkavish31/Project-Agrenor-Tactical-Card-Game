@@ -181,8 +181,9 @@
     const T = { love: ['💛', 'รัก'], like: ['♥', 'ชอบ'], hate: ['✕', 'เกลียด'] };
     return `<div class="cu-bk">${one.map(m => { const p = BD.page(g, m.key), n = m.key === 'sib' ? v.siblingName || m.name || 'พี่น้อง' : m.name || BD.P[m.key].name;
       return `<div class="cu-card cu-bkp" data-bk="${esc(m.key)}"><h4>${esc(n)} <b>${p.aff > 0 ? '+' : p.aff < 0 ? '−' : ''}${Math.abs(Math.round(p.aff * 10) / 10)}</b> <small>${esc(p.mood)}</small></h4>
-        <div class="cu-ax" title="ความสัมพันธ์ ตั้งแต่ −7 ถึง +7"><i style="left:${(p.aff + 7) / 14 * 100}%"></i><u style="left:50%"></u><u style="left:${11 / 14 * 100}%"></u></div>
-        ${p.aff <= -5 ? '<div class="cu-warn">เขาเริ่มไม่มองหน้าเรา ควรทำอะไรสักอย่างก่อนจะสายไป</div>' : ''}
+        <div class="cu-ax" title="ความสัมพันธ์ ตั้งแต่ −7 ถึง +7"><i style="left:${Math.max(0, (p.aff + 7) / 14 * 100)}%"></i><u style="left:50%"></u><u style="left:${11 / 14 * 100}%"></u></div>
+        ${p.warn ? `<div class="cu-warn">${esc(p.warn)}</div>` : p.aff <= -5 ? '<div class="cu-warn">เขาเริ่มไม่มองหน้าเรา ควรทำอะไรสักอย่างก่อนจะสายไป</div>' : ''}
+        ${p.dark ? `<div class="cu-muted">ท่าฝั่งมืด “${esc(p.dark.name)}” ขั้น ${p.dark.stage}/3 · ใช้อีก ${p.dark.left} ครั้ง ความสัมพันธ์ −1</div>` : ''}${p.rise ? `<div class="cu-muted">ความผูกพันถึงขั้น +${p.rise} แล้ว ไม่ลดอีก</div>` : ''}
         <div class="cu-bs"><b>“${esc(p.status[0].name)}”</b>${p.status.map(s => `<span class="${s.on ? 'on' : ''}">+${s.at} · ${esc(s.text)}</span>`).join('')}</div>
         ${p.tastes.map(t => `<div class="cu-tt ${t.known ? 'on' : ''}"><em>${T[t.kind][0]} ${T[t.kind][1]}</em><div><b>${esc(t.name)}</b>${t.from ? ` <small>${esc(t.from)}</small>` : ''}${t.quote ? `<q>${esc(t.quote)}</q>` : ''}</div></div>`).join('')}
         ${p.plain.length ? `<div class="cu-muted">เฉย ๆ กับ ${esc(p.plain.join(', '))}</div>` : ''}</div>` }).join('')}</div>`;
