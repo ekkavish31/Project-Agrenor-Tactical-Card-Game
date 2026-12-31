@@ -8,6 +8,11 @@
   /* outfit: the cloth pixels (the old green cloak, or the dull dark brown between shoulders and boots of the current outfit) take the job's hue / saturation / lightness — skin and hair stay */
   const jobPics = new Map();
   function pic(img, src, L) {
+    const fit = standing(src, L);
+    if (fit && !failed(fit.image)) {
+      if (!loaded(fit.image)) return img;
+      return standingPic(fit, L);
+    }
     if (L?.lines) return worn(img, src, L);
     if (!L || L.hue == null || !img || !img.complete || !img.naturalWidth) return img;
     const k = src + '|' + L.hue + ',' + L.sat + ',' + L.light; let c = jobPics.get(k); if (c) return c;
@@ -33,6 +38,40 @@
   const file = src => { let i = files.get(src); if (!i) { i = new Image(); i.src = src.startsWith(DIR) ? src + '?v=' + REV : src; files.set(src, i) } return i };
   const loaded = i => i.complete && i.naturalWidth > 0, failed = i => i.complete && !i.naturalWidth;
   const norm = src => String(src).split('?')[0];
+  const pictureKey = src => { const a = norm(src), n = a.indexOf('assets/'); return n > 0 ? a.slice(n) : a };
+  // Fit 07 replaces the entire ordinary idle. The renderer still applies the
+  // studio flip, so match the source file's facing here, not the unit's facing.
+  const standingViews = new Map([
+    ['assets/tactics/imported/idle-sw-mwfkzn64-62zu/frame-01.webp', 'sw'],
+    ['assets/tactics/imported/idle-se-mwfkzn64-62zu/frame-01.webp', 'se'],
+    ['assets/tactics/imported/idle-ne-mwfkzbt2-dmar/frame-01.webp', 'ne'],
+    ['assets/tactics/imported/idle-nw-mwfkzbt2-dmar/frame-01.webp', 'nw']
+  ]);
+  const standingFile = (id, view) => file('assets/characters/hero-male/class-equipment/fit-07/' + id + '-' + view + '.webp');
+  function standing(src, L) {
+    const id = L?.lines ? (L.lines.length === 1 && L.lines[0]) : L?.standingId;
+    if (!id || !ORDER.includes(id)) return null;
+    const dir = standingViews.get(pictureKey(src));
+    if (!dir) return null;
+    const view = dir[0] === 's' ? 'sw' : 'ne';
+    return { id, dir, view, image: standingFile(id, view) };
+  }
+  function standingPic({ id, dir, view, image }, L) {
+    const symbol = L.lines && expert(L);
+    if (!symbol && dir === view) return image;
+    const key = 'fit07|' + id + '|' + dir + '|' + !!symbol;
+    if (wornPics.has(key)) return wornPics.get(key);
+    const c = canvas(S, S), x = c.getContext('2d');
+    if (dir !== view) { x.translate(S, 0); x.scale(-1, 1) }
+    x.drawImage(image, 0, 0);
+    if (symbol) {
+      file(DIR + 'symbol-' + id + '.webp');
+      const cx = view === 'sw' ? 183 : 203;
+      TOP.set(c, { sym: { id, x: dir === view ? cx : S - cx, y: id === 'mage' ? -4 : 6 } });
+    }
+    wornPics.set(key, c);
+    return c;
+  }
   /* v98.1733 · a walking picture in between two painted ones (js/walk-between.js) wears what those two wear, halfway: the pieces' places and the cape's mask are taken from both */
   const mixed = new Map();
   function entry(key) {
@@ -49,9 +88,18 @@
   const rowsOf = L => L.lines.length === 2 || (L.lines.length === 1 && L.tier >= 1) ? [0, 1] : [0];
   const capeOf = e => file(DIR + (e.cf || (e.l ? 'female-' : 'male-') + 'cape') + '.webp');   /* cf (v98.1760): the picture's cape mask is in a sheet of its own */
   const sheets = (L, lead, e) => [e ? capeOf(e) : file(DIR + (lead ? 'female-' : 'male-') + 'cape.webp'), ...linesOf(L).map(k => file(DIR + (lead ? 'female-' : 'male-') + k + '.webp'))];
-  function preload(L, look) { if (!L?.lines?.length) return; data(); sheets(L, look === 'female' ? 1 : 0); file(DIR + (look === 'female' ? 'female' : 'male') + (look === 'female' ? '-cape-slash.webp' : '-cape-reel.webp')); if (expert(L)) file(DIR + 'symbol-' + L.lines[0] + '.webp') }
+  function preload(L, look) {
+    if (!L?.lines?.length) return;
+    if (look !== 'female' && L.lines.length === 1 && ORDER.includes(L.lines[0])) {
+      standingFile(L.lines[0], 'sw'); standingFile(L.lines[0], 'ne');
+    }
+    data(); sheets(L, look === 'female' ? 1 : 0); file(DIR + (look === 'female' ? 'female' : 'male') + (look === 'female' ? '-cape-slash.webp' : '-cape-reel.webp')); if (expert(L)) file(DIR + 'symbol-' + L.lines[0] + '.webp')
+  }
   /* is a worn look still waiting for its files? (a file that cannot be loaded ends the wait) */
-  function busy(src, L) { if (!L?.lines?.length) return false; const D = data(); if (!D) return true; const e = entry(norm(src)); if (!e) return false; if (e.a) return !file(e.a).complete || busy(e.a, L);
+  function busy(src, L) {
+    const fit = standing(src, L);
+    if (fit && !failed(fit.image)) return !fit.image.complete || !!(L.lines && expert(L) && !file(DIR + 'symbol-' + fit.id + '.webp').complete);
+    if (!L?.lines?.length) return false; const D = data(); if (!D) return true; const e = entry(norm(src)); if (!e) return false; if (e.a) return !file(e.a).complete || busy(e.a, L);
     return sheets(L, e.l, e).some(i => !i.complete) || (expert(L) && !file(DIR + 'symbol-' + L.lines[0] + '.webp').complete) }
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
   function worn(img, src, L) {
@@ -93,7 +141,6 @@
   function allyData() { if (root.COMPANION_WEAR) return root.COMPANION_WEAR;
     if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1764'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
   function preloadAlly(key, tier = 0) { allyData(); file(ATLAS); file(INSIGNIA); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
-  const allyKey = src => { const a = norm(src), n = a.indexOf('assets/'); return n > 0 ? a.slice(n) : a };
   // Alternate detail sheet: source rectangles, followed by logical width and height in the 384 pose.
   const band = [22, 107, 211, 56, 67, 18], charm = [334, 25, 96, 211, 24, 51],
     sun = [582, 25, 116, 206, 31, 53], knives = [42, 279, 170, 207, 42, 51],
@@ -115,7 +162,7 @@
   }
   function ally(img, src, who, tier = 0, sampleId = '') {
     if (!img || !img.complete || !img.naturalWidth) return img; const D = allyData(), at = file(ATLAS), extra = file(INSIGNIA); if (!D) return img;
-    const key = allyKey(src), k = key + '|' + tier + '|' + loaded(extra) + '|' + sampleId; let c = allyPics.get(k); if (c) return c;
+    const key = pictureKey(src), k = key + '|' + tier + '|' + loaded(extra) + '|' + sampleId; let c = allyPics.get(k); if (c) return c;
     const e = D.pics[key]; if (!e || !at.complete) return img; if (failed(at)) return img;
     const N = img.naturalWidth, up = Math.round(RISE * N / S), full = canvas(N, N + up), x = full.getContext('2d'), [mir, sx, sy, regular] = e, list = samples[sampleId]?.[1] || regular, on = list.filter(q => q[1] <= tier);
     x.drawImage(img, 0, up); if (mir) { x.translate(N, 0); x.scale(-1, 1) }
@@ -200,7 +247,10 @@
     g.restore();
   }
   function mine() {
-    try { const P = root.Progression, g = root.WorldState?.game(); if (!P || !g) return null; const j = P.jobCombat(g); return j.look ? { ...j.look, icon: j.icon, col: j.col } : null } catch (e) { return null } }
+    try { const P = root.Progression, g = root.WorldState?.game(); if (!P || !g) return null; const j = P.jobCombat(g);
+      // Keep map auras and walking colours independent of the battle equipment layers.
+      return j.look ? { ...j.look, icon: j.icon, col: j.col, standingId: j.lines?.length === 1 ? j.lines[0] : null } : null
+    } catch (e) { return null } }
   /* v97.26 · J6: enemy variants from the same picture — every coloured pixel (not greys) turns by `hue` degrees, lightness × `light`
      (fierce night monsters: deep violet and darker · elites: a hot red-gold) · cached per image */
   const tints = new WeakMap();
