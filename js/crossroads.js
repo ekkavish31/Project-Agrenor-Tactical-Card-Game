@@ -469,7 +469,7 @@
       ],
       fallback: c => { setf(c.g, 'papersWay', 'camp'); return ['ด่านส่งครอบครัวนั้นไปค่ายผู้อพยพตามระเบียบ'] } },
     { id: 'texiaLetter', icon: '⛰', title: 'จดหมายจากเท็กเซีย', towns: ['thornwatch', 'fernvale'], from: 'wake', until: 'mine', who: 'olwen', cast: 'โอลเวน', companion: 'olwen',
-      when: (g, S) => inParty(S, 'olwen') && war(g) >= 2,
+      when: (g, S) => !root.SideQuests /* v98.1804: told on foot in js/quests-olwen.js part 2, with the same flag */ && inParty(S, 'olwen') && war(g) >= 2,
       text: 'โอลเวนอ่านจดหมายที่เขียนบนแผ่นหนังแข็ง ๆ จบแล้ววางลงช้า ๆ "ชาวเท็กเซียบนเชิงเขาไม่ยอมให้คนของราชสำนักขึ้นไปเกณฑ์คน พวกเขาไม่ได้เป็นศัตรูกับใคร — แค่ไม่เคยเป็นของใคร" เขาเคาะค้อนเล็กของพ่อกับโต๊ะเป็นจังหวะ',
       choices: [
         { label: 'ไปกับโอลเวนช่วยพูดกับผู้เกณฑ์', run: c => { c.ctx.passTime?.(6); setf(c.g, 'texiaWay', 'mediate'); bump(c.g, 'bond_olwen'); rep('village', 1, 'ช่วยเท็กเซียต่อรอง'); return ['ผู้เกณฑ์ยอมถอยเมื่อโอลเวนพูดถึงช่องเขาที่ชาวเท็กเซียดูแลมาก่อนมีถนนหลวง — "เราเฝ้าทางให้ทุกคน ไม่ใช่ให้ฝ่ายเดียว"'] } },

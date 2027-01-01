@@ -1127,6 +1127,8 @@
     name: sc => ({ enemies: sc.enemies.map(e => e.id === 'mipDark' ? { ...e, hp: Math.round(e.hp * 60) / 100 } : e), says: { who: 'mip', pose: 'waver', text: 'คุณเรียกคำแรกของชื่อเก่า "เมียร์" ร่างดำชะงักกลางก้าว เหมือนมีใครเรียกมันจากอีกห้องหนึ่ง' }, hint: 'Mip จำต้นชื่อของตัวเองได้: ร่างดำของ Mip แตกง่ายขึ้น' }),
     /* v98.1798 · the knights Kier and the lead cut out of their armour (js/quests-kier.js mineNight) */
     knights: sc => ({ waves: { ...sc.waves, first: sc.waves.first + sc.waves.everyRounds }, says: { who: 'darren', text: 'คนที่เจ้าตัดเกราะออกให้เมื่อคืน เขาขอลงมาเอง ไม่มีเกราะสักคน แต่ขอยันปากอุโมงค์ให้หนึ่งรอบ' }, hint: 'อัศวินที่ออกจากเกราะได้ยันอุโมงค์ไว้: สัตว์ทมิฬมาช้าลงหนึ่งระลอก' }),
+    /* v98.1804 · the people of the mountain road Olwen kept open (js/quests-olwen.js road) */
+    texia: sc => ({ waves: { ...sc.waves, first: sc.waves.first + sc.waves.everyRounds }, says: { who: 'olwen', text: 'คนเท็กเซียยันปากอุโมงค์ให้หนึ่งรอบ พวกเขาไม่เคยลงเขามาช่วยใครเลยนะ รู้ไหม' }, hint: 'คนเท็กเซียยันอุโมงค์ไว้: สัตว์ทมิฬมาช้าลงหนึ่งระลอก' }),
     light: () => ({ rootShield: .65, says: { who: 'mierris', text: 'ตะเกียงของเราทำให้มันกินไม่ถนัด ฟันมันตอนนี้ยังไม่ดีที่สุด แต่ก็ไม่เสียเปล่าแล้ว' }, hint: 'ตะเกียงของผู้เฝ้าแสง: ก้อนหิวเจ็บมากขึ้นแม้ปมยังอยู่ (ลด 35% แทน 50%)' }),
     shadow: () => ({ rootHeal: 2, says: { who: 'lorrik', text: 'เราลงมาก่อนแล้วเมื่อคืน เส้นที่ป้อนมันขาดไปครึ่งหนึ่ง อีกครึ่งเจ้าจัดการเอง' }, hint: 'นักล่าเงาตัดเส้นเลี้ยงไว้: ปมหิวป้อนเลือดก้อนหิวน้อยลง' }),
     north: () => ({ aid: { kind: 'throw', first: 3, every: 3, part: .2, text: 'ผู้แสวงบุญขว้างหินจากบันได' }, says: { who: 'helga', text: 'พวกเราสู้ไม่เป็น แต่ขว้างหินเป็นทุกคน เจ้าอย่ายืนบังบันไดก็แล้วกัน' }, hint: 'คนของเฮลกาขว้างหินใส่ศัตรูที่อ่อนแรงที่สุดทุก 3 รอบ (ไม่โดนก้อนหิวและ Mip)' }),
@@ -1648,7 +1650,48 @@
     intro: [{ who: null, text: 'พื้นไหวอีกครั้ง ทางออกหายไปในฝุ่น เชือกเส้นหนึ่งตกลงมาจากความมืดข้างบน ไม่มีใครบอกคุณไว้ก่อนว่ามันจะมา' }, { who: 'nadia', text: 'จะยืนสงสัยข้าต่อ หรือจะจับเชือก' }],
     hints: ['ยืนบนช่องสีเขียวให้ถึงต้นรอบถัดไป เชือกจะพาคนขึ้นไปหนึ่งเที่ยว แล้วย้ายที่', 'เธอยังไม่ได้บอกว่าเชือกจะย้ายไปไหน กระจายกันยืนไว้'] };
 
-  const SCENES = { nadiaQuay, nadiaRope, nadiaRopeLate, lunaRuin, lunaPage, lunaVault, lunaVaultHeld, renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  /* ===================================================================================================
+     v98.1804 · Olwen (js/quests-olwen.js · js/bond-dark.js). Burning ground = st.tiles 'fire' with hot (js/flat-battle.js "ไฟไม่ยอมดับ").
+     "olwenForge" (part 3): sc.marks with keep, and embers.lay: every round he throws fire at the foe nearest to him, one round later it has crept a cell further. It burns us too.
+     "olwenWild" (−7): embers.wild: the ground round every spot that nobody put out burns, wider from round `grow` on · marks.then = afterwards one of us has to stand beside him.
+     "olwenRoad" / "olwenRoadShaky" (part 5): sc.beat {by, rounds, strain, line, hold, gaps: [{ stand, cells }]}: whoever stands on a spot when a round begins calls the beat, his fire shuts that gap for `hold` rounds.
+       A foe that gets down to the road (v ≥ line) is one too many; `strain` of them and he burns the whole pass at once and falls asleep ('sleep'). Until round `rounds` = 'beat'.
+     =================================================================================================== */
+  const olwenForge = { id: 'olwenForge', name: 'เตาเก่าเชิงเขา', R: 6, biome: 'hills', noFlee: true, look: 'olwenForge',
+    obj: { type: 'escort', cells: [], text: 'ยืนตรงช่องสีเขียวเมื่อขึ้นรอบใหม่ เพื่อซ่อมเตาให้ครบ 4 ขั้น' },
+    map: ['nnnnnnnnnnnnn', 'nMMMMMMMMMMMn', 'nMMM.....MMMn', 'nM.........Mn', 'nM..#...#..Mn', 'n...........n', 'n...........n', 'n..+.....+..n', 'n...........n', 'nM..O.O.O..Mn', 'nM.........Mn', 'nMMMM...MMMMn', 'nnnnnnnnnnnnn'],
+    hero: { u: 0, v: 1 }, allies: [{ u: -1, v: 2 }, { u: 1, v: 2 }, { u: 1, v: 4 }], at: { olwen: { u: -1, v: 4 } },
+    enemies: [{ id: 'k1', kind: 'kobold', u: 0, v: -3, ct: 4 }, { id: 'k2', kind: 'kobold', u: -4, v: -1, ct: 2 }, { id: 'k3', kind: 'kobold', u: 4, v: -1, ct: 0 }],
+    embers: { by: 'olwen', lay: 1, hot: 6 },
+    marks: { keep: 'olwen', order: true, tell: true, turns: 10, spots: [{ u: -2, v: 2 }, { u: 0, v: 2 }, { u: 2, v: 2 }, { u: 0, v: 2 }], words: { spot: 'เตาของโอลเวน', unit: 'ขั้น', did: 'เสร็จ', first: 'ลมเข้าแล้ว! ทีนี้ไปที่ทั่ง', next: ['อย่าเหยียบไฟข้า มันไม่รู้จักใคร', 'ชุบเลย เร็ว ก่อนมันเย็น', 'กลับไปที่ทั่ง ทีสุดท้าย'], all: 'ได้ยินไหม … เสียงเหมือนของพ่อเลย', shut: 'ถ่านในเตาเย็นลงหมดแล้ว', fell: 'โอลเวนล้มลงข้างเตา', goal: 'ซ่อมเตา' } },
+    waves: { kind: 'kobold', first: 3, everyRounds: 2, per: 1, cap: 3, count: 3, mouths: [{ u: 0, v: -4 }], as: { name: 'โคโบลด์ขุดแร่', hpMul: .6, atkMul: .7 } }, waveHint: 'มีเสียงเล็บขูดหินอยู่หลังเนิน', waveSay: 'มันมาเพิ่มอีกแล้ว!', waveLog: 'โคโบลด์ปีนออกมาจากรูหลังเตา',
+    intro: [{ who: null, text: 'พอถ่านก้อนแรกติดไฟ รูหลังเตาก็มีตาโผล่ขึ้นมาทีละคู่ พวกมันอยู่ที่นี่มานานกว่าที่ใครคิด' }, { who: 'olwen', text: 'เจ้าซ่อม ข้ากัน … แล้วอย่ายืนใกล้ไฟข้านะ มันยังไม่รู้จักใคร ฮึก' }],
+    hints: ['ซ่อมตามช่องสีเขียวทีละขั้น ยืนให้ถึงต้นรอบถัดไป เพื่อนช่วยยืนแทนได้', 'ไฟของโอลเวนลงตรงศัตรูที่ใกล้เขาที่สุด แล้วลามอีกหนึ่งช่องในรอบถัดไป มันไหม้เราด้วย'] };
+  const olwenWild = { id: 'olwenWild', name: 'กลางหมู่บ้าน · ไฟที่ใหญ่เกินตัว', R: 6, biome: 'town', noFlee: true, night: true, look: 'olwenWild',
+    obj: { type: 'escort', cells: [], text: 'ยืนดับไฟให้ครบ 4 กองก่อนลามถึงบ้าน แล้วไปยืนข้างโอลเวน' },
+    map: ['xxxxxxxxxxxxx', 'xx.........xx', 'x...........x', 'x...........x', 'x....F.F....x', 'x...........x', 'x...........x', 'x...........x', 'x....z.k....x', 'x...........x', 'x...........x', 'xx.........xx', 'xxxxxxxxxxxxx'],
+    hero: { u: 0, v: 4 }, allies: [{ u: -1, v: 4 }, { u: 1, v: 4 }, { u: 0, v: 5 }], at: { olwen: { u: 0, v: 0 } },
+    enemies: [{ id: 'w1', kind: 'wisp', u: -2, v: -3, ct: 4, name: 'ไฟที่หลุดมือ' }, { id: 'w2', kind: 'wisp', u: 2, v: -3, ct: 2, name: 'ไฟที่หลุดมือ' }, { id: 'w3', kind: 'wisp', u: 0, v: -4, ct: 0, name: 'ไฟที่หลุดมือ' }],
+    embers: { by: 'olwen', wild: 1, grow: 5, hot: 6 },
+    marks: { keep: 'olwen', then: true, turns: 9, spots: [{ u: -4, v: 2 }, { u: 4, v: 2 }, { u: -4, v: -3 }, { u: 4, v: -3 }], words: { spot: 'กองไฟ', unit: 'กองไฟ', did: 'ดับแล้ว', next: ['มันไม่ฟังข้า … มันไม่เคยฟังข้า', 'ถอยไป! ข้าคุมมันไม่อยู่', 'ปีกเดียว … ข้าบอกว่าแค่ปีกเดียว'], beside: 'ดับครบแล้ว ไปยืนข้างเขา', all: '… เจ้าไม่กลัวหรือ ยืนใกล้ข้าขนาดนี้', shut: 'ไฟแตะชายคาบ้านหลังแรกแล้ว', fell: 'โอลเวนล้มลงกลางกองไฟของตัวเอง', goal: 'ดับไฟ' } },
+    waves: { kind: 'wisp', first: 3, everyRounds: 2, per: 1, cap: 3, count: 3, mouths: [{ u: 0, v: -5 }], as: { name: 'ไฟที่หลุดมือ', hpMul: .8, atkMul: .8 } }, waveHint: 'เปลวไฟรอบตัวเขาม้วนขึ้นอีกครั้ง', waveSay: 'ไฟแตกออกมาอีกดวง!', waveLog: 'ไฟแตกออกจากกองใหญ่',
+    intro: [{ who: null, text: 'ลานกลางหมู่บ้านสว่างเหมือนกลางวัน โอลเวนยืนอยู่กลางวงไฟ แขนสองข้างยกค้าง ไม่กล้าเอาลง' }, { who: 'olwen', text: 'ข้าแค่จะให้มันอุ่น … ข้าแค่จะให้มันอุ่น' }],
+    hints: ['ยืนบนช่องสีเขียวให้ถึงต้นรอบถัดไป ไฟกองนั้นจะดับ เพื่อนช่วยยืนแทนได้', 'พื้นรอบกองไฟไหม้ทุกคนที่ยืน ยิ่งช้าไฟยิ่งกว้าง'] };
+  const olwenRoad = { id: 'olwenRoad', name: 'ช่องเขาตะวันออก · ไฟที่นับจังหวะ', R: 6, biome: 'hills', noFlee: true, look: 'olwenRoad',
+    obj: { type: 'escort', cells: [], text: 'ยืนบอกจังหวะให้โอลเวนจุดไฟปิดช่องเขา อย่าให้ศัตรูลงถึงถนนจนครบ 8 รอบ' },
+    map: ['nnnnnnnnnnnnn', 'nM.........Mn', 'nM.........Mn', 'nM.........Mn', 'nM.MMM.MMM.Mn', 'nM.........Mn', 'nM.........Mn', 'nM...#.#...Mn', 'nM.........Mn', 'nM.........Mn', 'n...........n', 'n...........n', 'nnnnnnnnnnnnn'],
+    hero: { u: 0, v: 1 }, allies: [{ u: -3, v: 1 }, { u: 3, v: 1 }, { u: 1, v: 3 }], at: { olwen: { u: 0, v: 3 } },
+    enemies: [{ id: 'e1', kind: 'blightWolf', u: -4, v: -4, ct: 2 }, { id: 'e2', kind: 'blightApe', u: 0, v: -4, ct: 0 }, { id: 'e3', kind: 'blightWolf', u: 4, v: -4, ct: 2 }, { id: 'e4', kind: 'murk', u: 1, v: -5, ct: 0 }],
+    beat: { by: 'olwen', rounds: 8, strain: 4, line: 5, hold: 2, gaps: [{ name: 'ช่องซ้าย', stand: { u: -4, v: 0 }, cells: [{ u: -4, v: -2 }] }, { name: 'ช่องกลาง', stand: { u: 0, v: 0 }, cells: [{ u: 0, v: -2 }] }, { name: 'ช่องขวา', stand: { u: 4, v: 0 }, cells: [{ u: 4, v: -2 }] }],
+      words: { lit: ['หนึ่ง สอง สาม … ปิด!', 'หายใจ แล้วค่อยปล่อย … ปิด!', 'ตรงนั้น พอดีมือ!'], none: 'บอกข้าสิว่าช่องไหน ข้าจุดเองไม่ได้ ข้าจะจุดมากไป', slip: 'มันลงไปถึงถนนแล้ว!', beat: 'ครบแล้ว … ข้านับครบ ไม่เกินสักจังหวะเดียว', sleep: 'พอแล้ว ข้าปิดเอง … ทั้งเขานี่แหละ', fell: 'โอลเวนทรุดลง ไฟในช่องเขาดับหมด', goal: 'ปิดช่องเขา' } },
+    waves: { kind: 'blightWolf', first: 3, everyRounds: 2, per: 1, cap: 6, count: 3, mouths: [{ u: -4, v: -5 }, { u: 0, v: -5 }, { u: 4, v: -5 }], as: { name: 'หมาป่าทมิฬ', hpMul: .7, atkMul: .8 } }, waveHint: 'มีเสียงหอนรับกันจากหลังเขา', waveSay: 'ฝูงใหม่มาแล้ว!', waveLog: 'สัตว์ทมิฬวิ่งลงมาจากหลังเขา',
+    intro: [{ who: null, text: 'ข้างหลังคือถนนที่คนอพยพเดินต่อกันยาวจนมองไม่เห็นหัวแถว ข้างหน้าคือช่องเขาสามช่อง กับเสียงที่กำลังลงมา' }, { who: 'olwen', text: 'ข้าทำไฟใหญ่ได้ ใครก็รู้ … วันนี้ข้าขอทำไฟเล็ก ๆ ที่ลงถูกที่ เจ้าบอกจังหวะให้ข้าหน่อย' }],
+    hints: ['ยืนบนช่องสีเขียวหลังช่องเขาให้ถึงต้นรอบถัดไป โอลเวนจะจุดไฟปิดช่องนั้น 2 รอบ', 'เขาจุดได้รอบละช่อง สลับกันยืนสองช่อง แล้วกันช่องที่เหลือด้วยมือ'] };
+  const olwenRoadShaky = { ...olwenRoad, id: 'olwenRoadShaky', beat: { ...olwenRoad.beat, hold: 1, strain: 4 },
+    intro: [{ who: null, text: 'ข้างหลังคือถนนที่คนอพยพเดินต่อกันยาวจนมองไม่เห็นหัวแถว ข้างหน้าคือช่องเขาสามช่อง มือของโอลเวนสั่นตั้งแต่ยังไม่ได้จุดไฟ' }, { who: 'olwen', text: 'ข้ายังไม่ได้บอกความจริงกับใครเลยสักคน … แล้วไฟมันจะเชื่อข้าได้ยังไง' }],
+    hints: ['ยืนบนช่องสีเขียวหลังช่องเขาให้ถึงต้นรอบถัดไป โอลเวนจะจุดไฟปิดช่องนั้นได้รอบเดียว', 'มือเขาสั่น ไฟดับเร็ว กันด้วยมือให้มาก'] };
+
+  const SCENES = { olwenForge, olwenWild, olwenRoad, olwenRoadShaky, nadiaQuay, nadiaRope, nadiaRopeLate, lunaRuin, lunaPage, lunaVault, lunaVaultHeld, renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -1886,19 +1929,40 @@
     }
     /* v98.1802 · cells of the old circuit that somebody has to finish (sc.marks) */
     const marksOf = st => st.marks = st.marks || { done: [], held: !!sc.marks.held }, marksLeft = st => { const L = sc.marks.spots.filter((c, i) => !marksOf(st).done.includes(i)); return sc.marks.order ? L.slice(0, sc.marks.tell ? 2 : 1) : L }, marker = st => keyed(st, sc.marks.by || sc.marks.keep);
-    const markCells = st => { if (st.obj) st.obj = { ...st.obj, cells: marksOf(st).held && marker(st) ? [...Array(9)].map((_, i) => ({ u: marker(st).u + i % 3 - 1, v: marker(st).v + (i / 3 | 0) - 1 })).filter(c => beside(c, marker(st)) && walk(sc, c.u, c.v)) : marksLeft(st).map(c => ({ u: c.u, v: c.v })) } };
+    const markCells = st => { if (st.obj) st.obj = { ...st.obj, cells: (marksOf(st).held || marksOf(st).near) && marker(st) ? [...Array(9)].map((_, i) => ({ u: marker(st).u + i % 3 - 1, v: marker(st).v + (i / 3 | 0) - 1 })).filter(c => beside(c, marker(st)) && walk(sc, c.u, c.v)) : marksLeft(st).map(c => ({ u: c.u, v: c.v })) } };
     function loosen(st) { const N = marksOf(st), she = marker(st); if (!N.held || !she || !st.units.some(x => x !== she && x.side === 'hero' && api.alive(x) && beside(x, she))) return false; N.held = false; if (she.tied) { she.control = true; she.tied = 0 } markCells(st); st.log.push(she.name + ' หลุดจากเชือกแล้ว'); return true }
+    const by1 = (st, she) => st.units.some(x => x !== she && x.side === 'hero' && api.alive(x) && beside(x, she));
     function marksTurn(st, r, steps) {
       const S = sc.marks, N = marksOf(st), W = S.words, she = marker(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero'), end = (v, text) => { st.outcome = 'win'; st.wonBy = v; steps.push({ type: 'say', unit: she && api.alive(she) ? she : hu, text, big: true }) };
       if (!she || !api.alive(she)) { if (S.keep) return end('shut', W.fell); if (!N.fell) { N.fell = 1; st.obj = { ...st.obj, cells: [] }; steps.push({ type: 'say', unit: hu, text: W.fell + ' · ล้มศัตรูที่เหลือ', big: true }) } return }
       if (loosen(st) || N.free) { N.free = 0; steps.push({ type: 'say', unit: she, text: W.loose, big: true }); return }
       if (N.held || r < 2) { markCells(st); return }
       let got = 0; const now = N.done.length; S.spots.forEach((c, i) => { if (N.done.includes(i) || S.order && i !== now) return; const x = st.units.find(x => x.side === 'hero' && api.alive(x) && x.u === c.u && x.v === c.v && (!S.by || x === she)); if (!x) return; N.done.push(i); got++; st.log.push(x.name + ': ' + W.unit + ' ' + W.did + ' ' + N.done.length + '/' + S.spots.length) });
-      markCells(st); if (N.done.length === S.spots.length) return end('open', W.all);
+      markCells(st); if (N.done.length === S.spots.length) { if (!S.then || by1(st, she)) return end('open', W.all); if (!N.near) { N.near = 1; markCells(st); steps.push({ type: 'say', unit: she, text: W.beside, big: true }); return } }
       if (S.turns && r > S.turns) return end('shut', W.shut);
       if (got && N.done.length === got && S.teach && !(she.learn || []).some(x => x.startsWith(S.teach))) she.learn = [...(she.learn || []), S.teach];
       const left = S.turns ? ' · เหลืออีก ' + (S.turns - r + 1) + ' รอบ' : '';
       if (got) steps.push({ type: 'say', unit: she, text: (N.done.length === got && W.first || W.next[(N.done.length - 1) % W.next.length]) + ' · ' + W.unit + W.did + ' ' + N.done.length + '/' + S.spots.length + left, big: true }); else if (left) steps.push({ type: 'say', unit: she, text: W.next[r % W.next.length] + left });
+    }
+    /* v98.1804 · Olwen's fire on the ground (sc.embers) and the gaps he shuts to the beat (sc.beat). The clock of a tile runs down right after this (js/flat-battle.js beginHeroTurn), so 3 = two rounds */
+    const lit = (st, u, v, t, x) => { if (!walk(sc, u, v) || st.tiles?.[u + ',' + v] && st.tiles[u + ',' + v].k !== 'fire') return; (st.tiles ||= {})[u + ',' + v] = { k: 'fire', t, hot: sc.embers?.hot || 6, ...x } }, CROSS = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+    function embersTurn(st, r, steps) {
+      const S = sc.embers, he = keyed(st, S.by), T = st.tiles ||= {}; if (!he || !api.alive(he) || st.outcome) return;
+      if (S.lay) { for (const [k, x] of Object.entries(T)) if (x.k === 'fire' && x.laid === r - 1) { const [u, v] = k.split(',').map(Number); for (const [a, b] of CROSS.slice(1)) if (!T[(u + a) + ',' + (v + b)]) lit(st, u + a, v + b, 2, {}) }
+        const t = r > 1 && st.units.filter(x => x.side === 'monster' && api.alive(x)).sort((p, q) => Math.abs(p.u - he.u) + Math.abs(p.v - he.v) - Math.abs(q.u - he.u) - Math.abs(q.v - he.v))[0]; if (t) { for (const [a, b] of CROSS) lit(st, t.u + a, t.v + b, 3, { laid: r }); st.log.push(he.name + ' ทิ้งไฟไว้ใต้เท้า' + t.name) } }
+      if (S.wild) { const n = r >= S.grow ? 2 : 1, done = marksOf(st).done; for (const k in T) if (T[k].k === 'fire' && done.includes(T[k].of)) delete T[k]; sc.marks.spots.forEach((c, i) => { if (done.includes(i)) return; for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (Math.abs(a) + Math.abs(b) <= n) lit(st, c.u + a, c.v + b, 2, { of: i }) }) }
+    }
+    const beatOf = st => st.beat = st.beat || { slip: 0, i: 0 };
+    function beatTurn(st, r, steps) {
+      const S = sc.beat, N = beatOf(st), W = S.words, he = keyed(st, S.by), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero'), end = (v, unit, text) => { st.outcome = 'win'; st.wonBy = v; steps.push({ type: 'say', unit, text, big: true }) }, T = st.tiles ||= {};
+      if (st.obj) st.obj = { ...st.obj, cells: S.gaps.map(g => g.stand) }; if (r < 2) return;
+      if (!he || !api.alive(he)) return end('sleep', hu, W.fell);
+      const past = st.units.filter(x => x.side === 'monster' && api.alive(x) && x.v >= S.line); for (const x of past) { x.hp = 0; N.slip++; st.log.push(x.name + ' ลงถึงถนน ' + N.slip + '/' + S.strain) }
+      if (past.length) steps.push({ type: 'say', unit: hu, text: W.slip + ' ' + N.slip + '/' + S.strain, big: true, hits: past });
+      if (N.slip >= S.strain) { for (const x of st.units) if (x.side === 'monster') x.hp = 0; return end('sleep', he, W.sleep) }
+      if (r > S.rounds) return end('beat', he, W.beat);
+      const at = st.units.filter(x => x.side === 'hero' && api.alive(x) && x !== he).sort((p, q) => (q.id === 'hero') - (p.id === 'hero')), dark = g => g.cells.some(c => !(T[c.u + ',' + c.v]?.t > 1)), g = S.gaps.filter(dark).map(g => ({ g, i: at.findIndex(x => x.u === g.stand.u && x.v === g.stand.v) })).filter(x => x.i >= 0).sort((p, q) => p.i - q.i)[0]?.g;
+      if (g) { for (const c of g.cells) if (!st.units.some(x => api.alive(x) && x.u === c.u && x.v === c.v)) T[c.u + ',' + c.v] = { k: 'fire', t: S.hold + 1, hot: 6, safe: 1, wall: 1 }; st.log.push(he.name + ' จุดไฟปิด' + g.name); steps.push({ type: 'say', unit: he, text: W.lit[N.i++ % W.lit.length] + ' · ' + g.name }) } else if (r === 2) steps.push({ type: 'say', unit: he, text: W.none });
     }
     /* v98.1799 · a hurt man who stays where he is (sc.keep) */
     const keepOf = st => st.keep = st.keep || { hp: sc.keep.hp }, guarded = st => st.units.some(x => x.side === 'hero' && api.alive(x) && (x.key === sc.keep.by || x.id === 'hero') && beside(x, sc.keep.at));
@@ -1961,19 +2025,20 @@
       /* the tide: which cells are under water now · fire does not burn in it (js/flat-battle.js kind · combatBlock · skillBlock · itemBlock) */
       wet: (st, u, v) => wetAt(st, u, v),
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
-      busy: (st, u) => !!(sc.marks && u?.key && (u.key === sc.marks.keep || u.key === sc.marks.by && marksOf(st).held) || sc.aim && u?.key === sc.aim.who && !u.control || sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
+      busy: (st, u) => !!(sc.marks && u?.key && (u.key === sc.marks.keep || u.key === sc.marks.by && marksOf(st).held) || sc.aim && u?.key === sc.aim.who && !u.control || sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.beat && u?.key === sc.beat.by || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
       /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
-      setup(st) { if (sc.marks) { const she = marker(st); if (she?.control && (sc.marks.keep || sc.marks.held)) { she.control = false; if (sc.marks.held) she.tied = 1 } markCells(st) } for (const c of sc.snares || []) (st.tiles ||= {})[c.u + ',' + c.v] = { k: 'snare', t: 99, dmg: 10, pass: 0 } },
-      seek: (st, u) => sc.marks ? sc.marks.by && u?.key === sc.marks.by && u.side === 'hero' && !marksOf(st).held && !['guard', 'follow'].includes(u.order) && marksLeft(st).length ? marksLeft(st) : null : sc.aim && u?.key === sc.aim.who && u.side === 'hero' ? [{ u: u.u, v: u.v }] : sc.keep ? keepSeek(st, u) : sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.beside && u?.key === sc.beside.who && u.side === 'hero' && !besideOf(st).done ? [{ u: u.u, v: u.v }] : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
+      setup(st) { if (sc.beat) { const he = keyed(st, sc.beat.by); if (he) he.control = false; st.obj = { ...st.obj, cells: sc.beat.gaps.map(g => g.stand) } } if (sc.marks) { const she = marker(st); if (she && sc.marks.then) she.aside = 1; if (she?.control && (sc.marks.keep || sc.marks.held)) { she.control = false; if (sc.marks.held) she.tied = 1 } markCells(st) } for (const c of sc.snares || []) (st.tiles ||= {})[c.u + ',' + c.v] = { k: 'snare', t: 99, dmg: 10, pass: 0 } },
+      seek: (st, u) => sc.beat ? u?.side === 'monster' && !u.ranged && !st.units.some(x => x.side === 'hero' && api.alive(x) && beside(x, u)) ? [-4, -2, 0, 2, 4].map(x => ({ u: x, v: sc.beat.line })) : null : sc.marks ? sc.marks.by && u?.key === sc.marks.by && u.side === 'hero' && !marksOf(st).held && !['guard', 'follow'].includes(u.order) && marksLeft(st).length ? marksLeft(st) : null : sc.aim && u?.key === sc.aim.who && u.side === 'hero' ? [{ u: u.u, v: u.v }] : sc.keep ? keepSeek(st, u) : sc.rescue?.push && u?.fromWave && u.side === 'monster' && !outBy(st, u) ? sc.obj.cells : sc.beside && u?.key === sc.beside.who && u.side === 'hero' && !besideOf(st).done ? [{ u: u.u, v: u.v }] : sc.rescue ? u?.key === sc.rescue.by && u.side === 'hero' ? [{ u: u.u, v: u.v }] : null : sc.escort ? escortSeek(st, u) : sc.sway && u?.key === sc.sway.best && !['guard', 'follow'].includes(u.order) && !onGold(st, u) ? st.obj.cells : null,
       /* nobody walks through the person who is led out (js/flat-battle.js kind) */
       taken: (st, u, v) => sc.keep ? sc.keep.at.u === u && sc.keep.at.v === v : sc.rescue ? outside(st).some(p => p.u === u && p.v === v) : !!sc.escort && escortOf(st).u === u && escortOf(st).v === v,
       autoFights: !!sc.marks?.by,
-      escortAt: st => sc.marks ? !sc.marks.by || marksOf(st).held ? st.units.find(u => u.id === 'hero') : null : sc.escort ? escortOf(st) : null,
+      escortAt: st => sc.beat ? st.units.find(u => u.id === 'hero') : sc.marks ? !sc.marks.by || marksOf(st).held ? st.units.find(u => u.id === 'hero') : null : sc.escort ? escortOf(st) : null,
       keepAt: st => sc.keep ? { ...sc.keep.at, hp: keepOf(st).hp } : null,
       rescueLeft: st => sc.rescue ? rescueLeft(st) : 0,
       /* the state of the scene's own goal in one line (js/town-battle.js goal box) */
       goalLine(st) {
-        if (sc.marks) { const N = marksOf(st), S = sc.marks; return N.fell ? S.words.fell + ' · ล้มศัตรูที่เหลือ' : N.held ? S.words.tied : S.words.goal + ' ' + N.done.length + '/' + S.spots.length + (S.turns ? ' · เหลืออีก ' + Math.max(0, S.turns - (st.round || 1) + 1) + ' รอบ' : '') }
+        if (sc.beat) { const N = beatOf(st), S = sc.beat; return S.words.goal + ' เหลืออีก ' + Math.max(0, S.rounds - (st.round || 1) + 1) + ' รอบ · ลงถึงถนน ' + N.slip + '/' + S.strain }
+        if (sc.marks) { const N = marksOf(st), S = sc.marks; return N.fell ? S.words.fell + ' · ล้มศัตรูที่เหลือ' : N.held ? S.words.tied : N.near ? S.words.beside + (S.turns ? ' · เหลืออีก ' + Math.max(0, S.turns - (st.round || 1) + 1) + ' รอบ' : '') : S.words.goal + ' ' + N.done.length + '/' + S.spots.length + (S.turns ? ' · เหลืออีก ' + Math.max(0, S.turns - (st.round || 1) + 1) + ' รอบ' : '') }
         if (sc.beside) { const d = besideOf(st).done; return (d ? (d === 'open' ? BW.done : BW.miss) + ' · ล้มศัตรูที่เหลือ' : BW.goal + (sc.beside.hold ? ' ' + (besideOf(st).held || 0) + '/' + sc.beside.hold + ' รอบ · เหลืออีก ' : 'ในอีก ') + besideLeft(st) + ' รอบ') }
         if (sc.first) return st.firstBy ? (st.firstBy === 'kept' ? sc.first.other : sc.first.mine) + ' · ล้มศัตรูที่เหลือ' : sc.first.goal;
         if (sc.aim) { const N = aimOf(st); return 'ขวางแนวยิงของเรน ' + Math.min(N.stood, sc.aim.need) + '/' + sc.aim.need + ' รอบ · ' + sc.escort.name + ' HP ' + N.hp + '/' + sc.aim.hp + (N.stood >= sc.aim.need ? ' · เรนลดธนูแล้ว พาเขาไปช่องสีเขียว' : '') }
@@ -1982,7 +2047,7 @@
         return '' },
       rescueAt: st => sc.rescue ? rescueOf(st).people : null,
       /* stepping on the thing that takes you away answers at once (js/flat-battle.js move) */
-      onStep(st, u) { if (sc.marks?.held && u?.side === 'hero' && !st.outcome && loosen(st)) marksOf(st).free = 1; if (sc.beside && !sc.beside.hold && u?.id === 'hero' && !st.outcome && !besideOf(st).done) { const he = keyed(st, sc.beside.who); if (he && api.alive(he) && beside(u, he)) besideSet(st, 'open') } if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
+      onStep(st, u) { if (sc.marks?.then && st.marks?.near && u?.side === 'hero' && !st.outcome) { const he = marker(st); if (he && api.alive(he) && u !== he && beside(u, he)) { st.outcome = 'win'; st.wonBy = 'open'; st.log.push(he.name + ': “' + sc.marks.words.all + '”') } } if (sc.marks?.held && u?.side === 'hero' && !st.outcome && loosen(st)) marksOf(st).free = 1; if (sc.beside && !sc.beside.hold && u?.id === 'hero' && !st.outcome && !besideOf(st).done) { const he = keyed(st, sc.beside.who); if (he && api.alive(he) && beside(u, he)) besideSet(st, 'open') } if (sc.rescue && u?.side === 'hero' && !st.outcome) reached(st, u); const L = sc.touch?.leave; if (L && u?.id === 'hero' && u.u === L.u && u.v === L.v && !st.outcome) answer(st, L.id) },
       fireBlock(st, rule, from, to) { if (to && sc.sway && this.busy(st, from)) return 'กำลังพูดกับ' + sc.sway.name + 'อยู่ รอบนี้โจมตีไม่ได้'; if (to && sc.chain && this.busy(st, from)) return 'กำลังหมุนกว้านอยู่ รอบนี้โจมตีไม่ได้'; return rule?.fx === 'fire' && [from, to].some(x => x && wetAt(st, x.u, x.v)) ? 'น้ำท่วมแอ่งอยู่ ใช้ไฟไม่ได้' : '' },
       dmgMod(st, tgt, d, notes) {
         if (stony(tgt)) { if (wetAt(st, tgt.u, tgt.v)) { notes.push('ข้อต่อเปิด ×' + (sc.tide.wet || 1)); return Math.round(d * (sc.tide.wet || 1)) } notes.push('หินแห้งแข็ง −' + Math.round((1 - sc.tide.dry) * 100) + '%'); return Math.max(1, Math.round(d * sc.tide.dry)) }
@@ -1994,6 +2059,7 @@
       shielded(st, tgt) { return stony(tgt) ? !wetAt(st, tgt.u, tgt.v) : !!(tgt.boss && tgt.side === 'monster' && sc.rootShield && roots(st).length) },
       /* ยังมีคลื่นที่ยังไม่มา = ยังไม่ชนะแม้ศัตรูตอนนี้หมด (ฉากป้องกัน) */
       pending(st) {
+        if (sc.beat) return true;
         if (sc.marks) { if (sc.marks.turns) return true; const she = marker(st); st.wonBy = she && api.alive(she) ? 'calm' : 'fell' }
         if (sc.first) st.wonBy = st.firstBy || 'kept';
         if (sc.beside) { const he = keyed(st, sc.beside.who); if (!besideOf(st).done && !(he && api.alive(he))) besideOf(st).done = st.wonBy = 'shut'; return !besideOf(st).done }
@@ -2036,6 +2102,8 @@
         if (sc.rescue) { rescueTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.beside) { besideTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.marks) { marksTurn(st, r, steps); if (st.outcome) return steps }
+        if (sc.embers) embersTurn(st, r, steps);
+        if (sc.beat) { beatTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.keep) keepTurn(st, r, steps);
         if (sc.locked) { lockedTurn(st, r, steps); if (st.outcome) return steps }
         if (sc.passing && r >= sc.passing.from) { const S = sc.passing, N = st.passing = st.passing || { n: 0 }; N.n++; st.log.push('เด็กถึงรั้ว ' + N.n + '/' + S.n);
@@ -2074,12 +2142,13 @@
     if (sc.chain) for (const p of [...sc.chain.winches, ...(sc.chain.pin ? [sc.chain.pin] : []), ...sc.chain.mouths]) if (!vis.has(key(p.u, p.v))) err.push('chain spot unreachable ' + p.u + ',' + p.v);
     for (const c of sc.snares || []) if (!vis.has(key(c.u, c.v))) err.push('trap in a wall ' + c.u + ',' + c.v);
     if (sc.marks) { for (const c of sc.marks.spots) if (!vis.has(key(c.u, c.v))) err.push('circuit spot in a wall ' + c.u + ',' + c.v); if (!sc.at?.[sc.marks.by || sc.marks.keep]) err.push('nobody for the circuit') }
+    if (sc.beat) { for (const g of sc.beat.gaps) for (const c of [g.stand, ...g.cells]) if (!vis.has(key(c.u, c.v))) err.push('gap in a wall ' + c.u + ',' + c.v); if (!sc.at?.[sc.beat.by]) err.push('nobody for the fire') }
     if (sc.aim && !sc.at?.[sc.aim.who]) err.push('nobody aims');
     if (sc.keep && !vis.has(key(sc.keep.at.u, sc.keep.at.v))) err.push('the kept man stands in a wall');
     if (sc.beside && !(sc.at?.[sc.beside.who] && vis.has(key(sc.at[sc.beside.who].u, sc.at[sc.beside.who].v)))) err.push('nobody to stand beside');
     if (sc.wind) for (const f of sc.wind.fires) { if (!vis.has(key(f.u, f.v))) err.push('fire spot unreachable ' + f.u + ',' + f.v); if (walk(sc, f.at.u, f.at.v) || Math.abs(f.at.u - f.u) + Math.abs(f.at.v - f.v) !== 1) err.push('brazier ' + f.id + ' must be a wall cell beside its spot') }
     const boss = sc.enemies.find(e => e.boss);
-    if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'escort') { for (const at of sc.marks ? [] : sc.rescue ? sc.rescue.people.map(p => p.at) : [sc.escort?.at]) if (!at || !vis.has(key(at.u, at.v))) err.push('escort needs a person on open ground'); for (const c of sc.obj.cells || []) if (!vis.has(key(c.u, c.v))) err.push('exit unreachable ' + c.u + ',' + c.v) } else if (sc.obj.type === 'survive') { if (!(sc.obj.turns > 0)) err.push('survive needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
+    if (sc.obj.type === 'boss') { if (!boss) err.push('boss scene needs a boss') } else if (sc.obj.type === 'defend') { if (!(sc.obj.cells || []).length || sc.obj.cells.some(c => !walk(sc, c.u, c.v))) err.push('defend cells must be open ground'); if (!(sc.obj.turns > 0)) err.push('defend needs turns') } else if (sc.obj.type === 'escort') { for (const at of sc.marks || sc.beat ? [] : sc.rescue ? sc.rescue.people.map(p => p.at) : [sc.escort?.at]) if (!at || !vis.has(key(at.u, at.v))) err.push('escort needs a person on open ground'); for (const c of sc.obj.cells || []) if (!vis.has(key(c.u, c.v))) err.push('exit unreachable ' + c.u + ',' + c.v) } else if (sc.obj.type === 'survive') { if (!(sc.obj.turns > 0)) err.push('survive needs turns') } else if (sc.obj.type === 'rout') { if (!(sc.enemies || []).length) err.push('rout scene needs enemies') } else err.push('unknown objective ' + sc.obj.type);
     return err;
   }
   /* ---------- v98.596 · แก้แผนที่ฉากตายตัวด้วย Editor (✏ ฉากตายตัว ในแท็บ ⚔ สนามต่อสู้) ----------
