@@ -19,6 +19,19 @@
     fallen: .25          // เพื่อนที่ล้มลุกขึ้นมาหลังศึกด้วยเลือดกี่ส่วน (เท่ากับกติกาบนแผนที่โลก)
   };
   const PLACES = {
+    /* v98.1815 · a place only walked in: nobody lies in wait. people = who stands there (closed cells), looks = js/town-folk-kit.js. Who is there today and what they say comes in run.people { id: คำที่พูด } (js/quests-class.js) */
+    guild: {
+      id: 'guild', name: 'ลานหลังสมาคม', calm: true, reward: 0,
+      rooms: [{ scene: 'sealYard', name: 'เดินไปหาครูของสายที่อยากลอง', biome: 'grass', poi: 'town', chests: [], dens: [], signs: [],
+        exits: [{ to: -1, name: 'กลับไปที่เคาน์เตอร์', cells: [{ u: 3, v: 4 }, { u: 4, v: 4 }, { u: 5, v: 4 }] }],
+        people: [
+          { id: 'warrior', u: -4, v: 2, name: 'ครูสาย Warrior', flip: true, folk: { body: 'courier', head: 'undercut', dress: 'madder', hair: 'chestnut' } },
+          { id: 'mage', u: -4, v: -1, name: 'ครูสาย Mage', flip: true, folk: { body: 'scribe', head: 'updo', dress: 'wine', hair: 'm-brown' } },
+          { id: 'guardian', u: -3, v: -3, name: 'ครูสาย Guardian', folk: { body: 'ken', head: 'bandana', dress: 'navy', tone: 'brown' } },
+          { id: 'rogue', u: -1, v: -4, name: 'ครูสาย Rogue', folk: { body: 'lamplighter', head: 'puffs', dress: 'slate', tone: 'fair', hair: 'm-black' } },
+          { id: 'ranger', u: 2, v: -4, name: 'ครูสาย Ranger', folk: { body: 'shep', head: 'redbeard', dress: 'forest', tone: 'tan' } }
+        ] }]
+    },
     den: {
       id: 'den', name: 'ถ้ำจ่าฝูง', reward: 120,
       rooms: [

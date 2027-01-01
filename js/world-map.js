@@ -724,6 +724,7 @@
   .wm-enc b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(2.2);font:italic 900 64px AgThai,system-ui,sans-serif;color:#fff3b0;letter-spacing:3px;text-shadow:0 0 22px #ff6a2a,0 6px 0 #7a2400;opacity:0;animation:wmEncT .9s .25s forwards}
   @keyframes wmShard{to{transform:translateX(0) skewX(-20deg)}}@keyframes wmEncT{20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
   .wm-area{position:fixed;inset:0;z-index:15;background:#07080c;animation:wmFade .3s}.wm-area .say{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(640px,92vw);padding:10px 16px;background:#20190fe6;border:1px solid #8a6a3a;border-radius:10px;color:#f3e6c6;font:15px/1.5 VillageThai,system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}.wm-area .say.on{opacity:1}.wm-area .say b{color:#ffd98a}.wm-area canvas{position:absolute;inset:0;cursor:pointer}
+  .wm-walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.wm-walk .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#120d0a;color:#ffe2a8;font:700 24px AgThai,VillageThai,system-ui,sans-serif;transition:opacity .25s}.wm-walk .wait.off{opacity:0;pointer-events:none}
   .wm-area header{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#20190fe6;border:1px solid #8a6a3a;border-radius:10px;color:#f3e6c6;font-family:VillageThai,system-ui,sans-serif}
   .wm-area header b{font-size:17px;color:#ffd98a}.wm-area header small{opacity:.8;flex:1}.wm-area header .st{font-size:13px;opacity:.9}.wm-area header button{background:#4a3e2e;color:#fff;border:0;border-radius:8px;padding:6px 10px}
   #wmBattle{position:fixed;inset:0;z-index:35;border:0;width:100%;height:100%;background:#000;opacity:0;transition:opacity .35s}#wmBattle.on{opacity:1}
@@ -1392,7 +1393,17 @@
      A small hex field (13 × 9) drawn from the hex's land: the way in on the left, the lair / treasure room on the far right, a few things on
      the way (foes, a chest, an old tablet, a spring) under a short fog. Each step is 15 minutes. Resolves 'win' (boss beaten), 'done' (prize
      taken) or 'left'. */
+  /* v98.1815 · o.walk = a place of js/dungeons.js that is really walked in, in 3D (battle-field.html?walk=, js/dungeon-walk.js): whoever is walked up to is the answer, run() of the spot with that id says what it means */
+  async function walkPlace(o) {
+    const P = Dungeons.get(o.walk), room = P.rooms[0], box = document.createElement('div'); box.className = 'wm-area wm-walk'; busy = true;
+    const party = S.party.filter(p => p.hp > 0).map(p => [p.key, p.hp, p.max, 'charge', p.level || 1, 1].join(':')).join(','), fr = document.createElement('iframe'); fr.title = P.name;
+    fr.src = 'battle-field.html?' + new URLSearchParams({ battle: 1, embed: 1, r: 7, scene: room.scene, biome: room.biome, poi: room.poi || '', walk: P.id + ':0', run: JSON.stringify({ people: o.people || {} }), m: 'soldier', hhp: S.hp, hmax: S.maxHp, party, noitems: 1, title: '' }) + (window.Progression ? '&' + Progression.battleParam(WS.game()) : '') + (new URLSearchParams(location.search).get('look') ? '&look=' + new URLSearchParams(location.search).get('look') : '');
+    const cover = document.createElement('div'); cover.className = 'wait'; cover.innerHTML = (window.MipLoader ? MipLoader.html({ size: '72px', width: '190px' }) : '') + `<b>${esc(P.name)}</b>`; box.append(fr, cover); document.body.append(box); let up = false;
+    const to = await new Promise(done => { const on = e => { if (e.source !== fr.contentWindow) return; const t = e.data?.type; if (t === 'agrenor-battle-ready' || t === 'failed3d') { up = true; cover.classList.add('off'); fr.focus() } else if (t === 'agrenor-dungeon') { removeEventListener('message', on); done(e.data.to) } }; addEventListener('message', on); box.__t = { walk: true, busy: () => !up, frame: () => fr } });
+    const s = o.spots.find(s => s.id === to) || o.spots.find(s => s.id === 'gate'), v = await s.run(); cover.classList.remove('off'); await wait(260); box.remove(); busy = false; hudSync(); save(); return v.startsWith('finish:') ? v.slice(7) : 'left';
+  }
   function areaExplore(o) {
+    if (o.walk && window.Dungeons) return walkPlace(o);
     return new Promise(resolve => {
       const rnd = G.rng((o.seed >>> 0) || 7), AW = 13, AH = 9, RAD = 30, AHW = Math.sqrt(3) * RAD, AVS = 1.5 * RAD, KK = (c, r) => c + ',' + r;
       const NBR = [[[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]], [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]]];

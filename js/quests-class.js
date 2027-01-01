@@ -36,7 +36,7 @@
     }
     /* the yard behind the guild: the people of the classes still closed stand in it. Walking up to one is the choice; the gate leads back to the counter */
     const YARD = ['#############', '#...........#', '#...........#', '#....#.#....#', '.............', '#....#.#....#', '#...........#', '#...........#', '#############'];
-    const yard = (g, ctx) => ctx.area({ title: 'ลานหลังสมาคม', sub: 'เดินไปหาตัวแทนของสายที่อยากลอง · ผ่านแล้วทั้งทีมใช้คลาสนั้นได้ ไม่ผ่านก็ลองใหม่ได้ไม่เสียอะไร', biome: 'grass', seed: 7913, dang: 0, foes: [], map: YARD, lit: true, pace: .01, road: (c, r) => r === 4 && ['#a8895c', '#b0925f'][c & 1], start: { c: 1, r: 4 },
+    const yard = (g, ctx) => ctx.area({ walk: 'guild', people: Object.fromEntries(left(g).map(id => [id, TRIAL[id].line || 'ยืนเฉยๆ ก็เป็นงานนะ ยากด้วย'])), title: 'ลานหลังสมาคม', sub: 'เดินไปหาตัวแทนของสายที่อยากลอง · ผ่านแล้วทั้งทีมใช้คลาสนั้นได้ ไม่ผ่านก็ลองใหม่ได้ไม่เสียอะไร', biome: 'grass', seed: 7913, dang: 0, foes: [], map: YARD, lit: true, pace: .01, road: (c, r) => r === 4 && ['#a8895c', '#b0925f'][c & 1], start: { c: 1, r: 4 },
       status: () => ' · สายที่ยังไม่เปิด: ' + left(g).map(id => NAME[id]).join(' '),
       spots: [...left(g).map(id => ({ id, c: TRIAL[id].c, r: TRIAL[id].r, icon: TRIAL[id].icon, name: 'ตัวแทนสาย ' + NAME[id], run: async () => 'finish:' + id })), { id: 'gate', c: 0, r: 4, icon: '🚪', name: 'กลับไปที่เคาน์เตอร์', run: async () => 'finish:gate' }] });
     async function counter(g, ctx) {
