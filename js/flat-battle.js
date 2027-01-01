@@ -170,7 +170,7 @@
     guard: { self: true, guard: 8, st: 0, fx: 'shield' }, standWatch: { self: true, guard: 8, brace: 1, st: 4, fx: 'shield' },   /* v98.1795 · given by the quest โล่สองบาน */
     callRen: { self: true, shotAlly: 'ren', dmg: 16, reach: 6, st: 8, fx: 'arrow' },   /* v98.1801 · given by the quest หลุมศพใต้ต้นสน (numbers approved 31 Dec 2026): Ren shoots the foe you point at */
     callLuna: { self: true, shotAlly: 'luna', dmg: 12, stun: 1, reach: 6, st: 12, fx: 'ice' },   /* v98.1802 · given by the quest ตีพิมพ์หรือเผา: her ice spear at the foe you point at (damage, stun, stamina approved 31 Dec 2026) */
-    callMil: { self: true, echoAlly: 'mil', echo: .5, st: 10, fx: 'wind' },   /* v98.1806 · given by the quest เงินปิดปาก (numbers approved 31 Dec 2026): your next attack card this turn is played again by Mil at half strength */
+    callMil: { self: true, echoAlly: 'mil', echo: .8, st: 10, fx: 'wind' },   /* v98.1806 · given by the quest เงินปิดปาก (numbers approved 31 Dec 2026): your next attack card this turn is played again by Mil at 80 % */
     callOrla: { self: true, mendAlly: 'orla', mend: 12, cureOne: 1, st: 8, fx: 'heal' },   /* v98.1805 · given by the quest คนที่หายไปทุกคืน (numbers approved 31 Dec 2026): Orla heals you and takes one bad status off, wherever she stands */
     callOlwen: { self: true, shotAlly: 'olwen', dmg: 12, reach: 6, splashAlly: 1, st: 12, fx: 'fire' },   /* v98.1804 · given by the quest ขอโทษครูมิรา (damage, stamina approved 31 Dec 2026): his fire on the foe you point at and whoever stands beside it */
     callNadia: { self: true, backAlly: 'nadia', dmg: 18, st: 9, fx: 'knife' },   /* v98.1803 · given by the quest ขึ้นเกวียนเกรเวน (numbers approved 31 Dec 2026): Nadia stands behind the foe you point at and stabs */
@@ -535,7 +535,7 @@
   function beginHeroTurn(st) {
     st.turn = 'hero'; st.cur = null; st.turns++; checkOutcome(st); st.acted = false; st.mp = 0; st.emergency = 0; st.redrawn = 0; { const h = hero(st); if (h?.stepPlus) { st.mp += h.stepPlus; h.stepPlus = 0 } }
     if (st.tiles) for (const k of Object.keys(st.tiles)) if (--st.tiles[k].t <= 0) delete st.tiles[k];
-    if (st.cards) { const h = hero(st); h.guard = 0; if (h.brace) h.brace--; if (h.perch && --h.perch <= 0) h.perch = 0; for (const a of allies(st)) { if (a.cd) a.cd--; if (a.shelter === 'hero') shelterEnd(a); doorStep(a, 0); veilStep(st, a, 0); if (a.leaveIn && --a.leaveIn <= 0) { st.left = a; st.units.splice(st.units.indexOf(a), 1); st.log.push(a.name + ' ออกเดินต่อ') } } bondStep(st); refill(st); st.traitTurn = trait(st, h.hp < h.maxHp * .4 ? ['turn', 'low'] : ['turn']) }
+    if (st.cards) { const h = hero(st); h.guard = 0; if (h.brace) h.brace--; if (h.perch && --h.perch <= 0) h.perch = 0; for (const a of allies(st)) { if (a.cd) a.cd--; if (a.cdL) a.cdL--; if (a.shelter === 'hero') shelterEnd(a); doorStep(a, 0); veilStep(st, a, 0); if (a.leaveIn && --a.leaveIn <= 0) { st.left = a; st.units.splice(st.units.indexOf(a), 1); st.log.push(a.name + ' ออกเดินต่อ') } } bondStep(st); refill(st); st.traitTurn = trait(st, h.hp < h.maxHp * .4 ? ['turn', 'low'] : ['turn']) }
   }
   /* after the hero ends the turn: run the AI units' turns in CT order until the hero is up again. Returns the steps (type 'turn' marks each unit's start) */
   const spent = u => !!(u && u.mystery && (u._rev || (u.hp <= 1 && u.hp < u.maxHp)));
@@ -609,7 +609,7 @@
     if (st.turn === 'hero') for (const u of st.units) if (u.side === 'hero' && u.sts?.bind) { delete u.sts.bind; if (!Object.keys(u.sts).length) delete u.sts }   /* v98.331 · vines let go after one of your turns */
     st.turn = st.turn === 'hero' ? 'monster' : 'hero'; if (st.turn === 'hero') { st.turns++; checkOutcome(st) }
     st.acted = false; st.mp = st.cards && st.turn === 'hero' ? 0 : actor(st).move;
-    if (st.cards && st.turn === 'hero') { const h = hero(st); h.guard = 0; if (h.brace) h.brace--; if (h.perch && --h.perch <= 0) h.perch = 0; for (const a of allies(st)) { a.guard = 0; shelterEnd(a); doorStep(a, 0); veilStep(st, a, 0); if (a.cd) a.cd-- } refill(st); st.traitTurn = trait(st, h.hp < h.maxHp * .4 ? ['turn', 'low'] : ['turn']) }
+    if (st.cards && st.turn === 'hero') { const h = hero(st); h.guard = 0; if (h.brace) h.brace--; if (h.perch && --h.perch <= 0) h.perch = 0; for (const a of allies(st)) { a.guard = 0; shelterEnd(a); doorStep(a, 0); veilStep(st, a, 0); if (a.cd) a.cd--; if (a.cdL) a.cdL-- } refill(st); st.traitTurn = trait(st, h.hp < h.maxHp * .4 ? ['turn', 'low'] : ['turn']) }
     return { ok: true, turn: st.turn };
   }
   /* one AI unit (monster or companion): pick the opponent it can reach soonest (terrain-aware), walk toward it within its own move points
@@ -914,10 +914,10 @@
     },
     /* v98.1798 · Kier (numbers approved 31 Dec 2026, https://claude.ai/artifact/7LwQsHP2TE4bqu6DmdWrS4) */
     kier: {
-      lead: { id: 'lead', name: 'นำทาง', start: true, step: 1, desc: 'รอบแรก คุณกับเคียร์เดินได้เพิ่ม 1 ช่อง' },
-      norest: { id: 'norest', name: 'ไม่รอใคร', passive: true, after: 2, part: .6, desc: 'เมื่อเคียร์ล้มศัตรู เขาเดินต่อได้ 2 ช่องแล้วตีอีกครั้งที่ 60% · รอบละครั้ง' },
-      verse: { id: 'verse', name: 'สวดหนึ่งวรรค', mend: 14, near: 2, fx: 'heal', desc: 'ฟื้น HP 14 ให้เพื่อนที่เจ็บที่สุดในระยะ 2 ช่อง' },
-      norestFull: { id: 'norest', name: 'ไม่รอใคร', passive: true, after: 2, part: .6, pull: 1, over: 'norest', desc: 'เมื่อเคียร์ล้มศัตรู เขาเดินต่อได้ 2 ช่องแล้วตีอีกครั้งที่ 60% · รอบละครั้ง · คนที่ยืนติดเขาได้เดินตามอีก 1 ช่อง' }
+      lead: { id: 'lead', name: 'นำทาง', start: true, step: 1, brace: 8, desc: 'รอบแรก คุณกับเคียร์เดินได้เพิ่ม 1 ช่อง และได้ป้องกัน 8' },
+      norest: { id: 'norest', name: 'ไม่รอใคร', passive: true, after: 2, part: .8, desc: 'เมื่อเคียร์ล้มศัตรู เขาเดินต่อได้ 2 ช่องแล้วตีอีกครั้งที่ 80% · รอบละครั้ง' },
+      verse: { id: 'verse', name: 'สวดหนึ่งวรรค', mend: 18, near: 2, fx: 'heal', desc: 'ฟื้น HP 18 ให้เพื่อนที่เจ็บที่สุดในระยะ 2 ช่อง' },
+      norestFull: { id: 'norest', name: 'ไม่รอใคร', passive: true, after: 2, part: .8, pull: 1, over: 'norest', desc: 'เมื่อเคียร์ล้มศัตรู เขาเดินต่อได้ 2 ช่องแล้วตีอีกครั้งที่ 80% · รอบละครั้ง · คนที่ยืนติดเขาได้เดินตามอีก 1 ช่อง' }
     },
     /* v98.1799 · Sigrid (numbers approved 31 Dec 2026, the same table) */
     sigrid: {
@@ -928,24 +928,24 @@
     },
     /* v98.1801 · Ren and Berg (numbers approved 31 Dec 2026, the same table) */
     ren: {
-      first: { id: 'first', name: 'นัดแรก', passive: true, firstCrit: .2, desc: 'ลูกธนูดอกแรกของศึก โอกาสคริติคอล +20%' },
-      wait: { id: 'wait', name: 'รอจังหวะ', passive: true, aim: .3, desc: 'ตาไหนเรนไม่ขยับ ดอกถัดไปแรงขึ้น 30% และทะลุเกราะ' },
-      read: { id: 'read', name: 'อ่านรอย', range: 5, track: .15, fx: 'arrow', desc: 'ศัตรู 1 ตัวในระยะ 5 ช่อง โดนทุกคนแรงขึ้น 15% 1 รอบ' },
-      waitFull: { id: 'wait', name: 'รอจังหวะ', passive: true, aim: .3, watch: .6, over: 'wait', desc: 'ตาไหนเรนไม่ขยับ ดอกถัดไปแรงขึ้น 30% และทะลุเกราะ · ระหว่างรอ ยิงสวนศัตรูตัวแรกที่เดินเข้าระยะ แรง 60%' }
+      first: { id: 'first', name: 'นัดแรก', passive: true, firstCrit: .4, desc: 'ลูกธนูดอกแรกของศึก โอกาสคริติคอล +40%' },
+      wait: { id: 'wait', name: 'รอจังหวะ', passive: true, aim: .45, desc: 'ตาไหนเรนไม่ขยับ ดอกถัดไปแรงขึ้น 45% และทะลุเกราะ' },
+      read: { id: 'read', name: 'อ่านรอย', range: 5, track: .3, fx: 'arrow', desc: 'ศัตรู 1 ตัวในระยะ 5 ช่อง โดนทุกคนแรงขึ้น 30% 1 รอบ' },
+      waitFull: { id: 'wait', name: 'รอจังหวะ', passive: true, aim: .45, watch: .6, over: 'wait', desc: 'ตาไหนเรนไม่ขยับ ดอกถัดไปแรงขึ้น 45% และทะลุเกราะ · ระหว่างรอ ยิงสวนศัตรูตัวแรกที่เดินเข้าระยะ แรง 60%' }
     },
     /* v98.1802 · Luna (numbers approved 31 Dec 2026, the same table) · foresee = foeRead() tells what the strongest foe is about to do (js/battle-danger.js shows it) */
     luna: {
       circuit: { id: 'circuit', name: 'อ่านวงจร', passive: true, foresee: true, desc: 'เห็นล่วงหน้าว่าศัตรูตัวที่แรงที่สุดจะเดินไปไหน และจะตีใคร' },
-      glow: { id: 'glow', name: 'แสงจากหน้ากระดาษ', range: 4, dmg: 8, status: ['silence', 1], fx: 'holy', desc: 'ศัตรู 1 ตัวในระยะ 4 ช่อง −8 และใบ้' },
+      glow: { id: 'glow', name: 'แสงจากหน้ากระดาษ', range: 4, dmg: 12, aoe: 'splash', status: ['silence', 1], fx: 'holy', desc: 'ศัตรู 1 ตัวในระยะ 4 ช่อง −12 และใบ้ · ตัวที่ติดกันโดนด้วย' },
       flip: { id: 'flip', name: 'หน้าที่สลับ', range: 4, flip: true, fx: 'arcane', desc: 'ศัตรู 1 ตัวในระยะ 4 ช่อง หันหลังให้เรา' },
-      circuitFull: { id: 'circuit', name: 'อ่านวงจร', foresee: true, cancel: true, over: 'circuit', fx: 'arcane', desc: 'เห็นล่วงหน้าว่าศัตรูตัวที่แรงที่สุดจะทำอะไร · กดเพื่อยกเลิกสิ่งที่มันจะทำในตาถัดไป ได้ศึกละครั้ง' }
+      circuitFull: { id: 'circuit', name: 'อ่านวงจร', foresee: true, cancel: 2, over: 'circuit', fx: 'arcane', desc: 'เห็นล่วงหน้าว่าศัตรูตัวที่แรงที่สุดจะทำอะไร · กดเพื่อยกเลิกสิ่งที่มันจะทำในตาถัดไป ได้ศึกละ 2 ครั้ง' }
     },
     /* v98.1806 · Mil (numbers approved 31 Dec 2026, the same table) · copy = the last skill a friend used, at that part of its strength (st.noted, js/flat-battle.js noted) · hush = the strongest foe's first blow */
     mil: {
-      noted: { id: 'noted', name: 'จดไว้แล้ว', copy: .6, fx: 'knife', desc: 'ใช้ท่าพิเศษล่าสุดของเพื่อนซ้ำ แรง 60% · ถ้ายังไม่มีใครใช้ท่า จะใช้การ์ดโจมตีล่าสุดของคุณแทน' },
-      tale: { id: 'tale', name: 'เรื่องเล่าเกินจริง', start: true, hush: .25, desc: 'ศัตรูที่แรงที่สุดตีครั้งแรกเบาลง 25%' },
-      watch: { id: 'watch', name: 'คนเฝ้าประตู', pair: 8, fx: 'shield', desc: 'มิลกับเพื่อนที่ยืนติดกัน 1 คน (คนที่เจ็บที่สุด) ได้ป้องกัน 8' },
-      notedFull: { id: 'noted', name: 'จดไว้แล้ว', copy: .6, first: 1, over: 'noted', fx: 'knife', desc: 'ใช้ท่าพิเศษล่าสุดของเพื่อนซ้ำ · ครั้งแรกของศึกแรงเท่าต้นฉบับ ครั้งต่อไป 60%' }
+      noted: { id: 'noted', name: 'จดไว้แล้ว', copy: .9, fx: 'knife', desc: 'ใช้ท่าพิเศษล่าสุดของเพื่อนซ้ำ แรง 90% · ถ้ายังไม่มีใครใช้ท่า จะใช้การ์ดโจมตีล่าสุดของคุณแทน' },
+      tale: { id: 'tale', name: 'เรื่องเล่าเกินจริง', start: true, hush: .5, desc: 'ศัตรูที่แรงที่สุดตีครั้งแรกเบาลง 50%' },
+      watch: { id: 'watch', name: 'คนเฝ้าประตู', pair: 12, fx: 'shield', desc: 'มิลกับเพื่อนที่ยืนติดกัน 1 คน (คนที่เจ็บที่สุด) ได้ป้องกัน 12' },
+      notedFull: { id: 'noted', name: 'จดไว้แล้ว', copy: .9, first: 1, over: 'noted', fx: 'knife', desc: 'ใช้ท่าพิเศษล่าสุดของเพื่อนซ้ำ · ครั้งแรกของศึกแรงเท่าต้นฉบับ ครั้งต่อไป 90%' }
     },
     /* v98.1805 · Orla (numbers approved 31 Dec 2026, the same table) · vial and lift happen by themselves (care), once a fight each · act = the lifted one is next to act */
     orla: {
@@ -957,9 +957,9 @@
     /* v98.1804 · Olwen (numbers approved 31 Dec 2026, the same table) · ember = the ground his fire blast leaves burning for `rounds`, whoever begins a turn on it loses `hot` · safe = not us */
     olwen: {
       fourth: { id: 'fourth', name: 'เล่าครั้งที่สี่', start: true, sap: 1, desc: 'เริ่มศึก ศัตรูตัวที่ใกล้โอลเวนที่สุดอ่อนแรง 1 รอบ' },
-      word: { id: 'word', name: 'คำที่คนฟัง', near: 2, boost: .1, fx: 'fire', desc: 'เพื่อนในระยะ 2 ช่องตีแรงขึ้น 10% 1 รอบ' },
-      ember: { id: 'ember', name: 'ไฟไม่ยอมดับ', passive: true, hot: 6, rounds: 2, desc: 'ระเบิดไฟของโอลเวนทิ้งไฟไว้บนพื้น 2 รอบ ใครเริ่มตาบนไฟเสีย HP 6 รวมถึงฝ่ายเราด้วย' },
-      emberFull: { id: 'ember', name: 'ไฟไม่ยอมดับ', passive: true, hot: 6, rounds: 2, safe: 1, over: 'ember', desc: 'ระเบิดไฟของโอลเวนทิ้งไฟไว้บนพื้น 2 รอบ ศัตรูที่เริ่มตาบนไฟเสีย HP 6 · ไฟไม่ไหม้ฝ่ายเรา' }
+      word: { id: 'word', name: 'คำที่คนฟัง', near: 2, boost: .2, fx: 'fire', desc: 'เพื่อนในระยะ 2 ช่องตีแรงขึ้น 20% 1 รอบ' },
+      ember: { id: 'ember', name: 'ไฟไม่ยอมดับ', passive: true, plus: 5, hot: 10, rounds: 2, desc: 'ระเบิดไฟของโอลเวนแรงขึ้น 5 และทิ้งไฟไว้บนพื้น 2 รอบ ใครเริ่มตาบนไฟเสีย HP 10 รวมถึงฝ่ายเราด้วย' },
+      emberFull: { id: 'ember', name: 'ไฟไม่ยอมดับ', passive: true, plus: 5, hot: 10, rounds: 2, safe: 1, over: 'ember', desc: 'ระเบิดไฟของโอลเวนแรงขึ้น 5 และทิ้งไฟไว้บนพื้น 2 รอบ ศัตรูที่เริ่มตาบนไฟเสีย HP 10 · ไฟไม่ไหม้ฝ่ายเรา' }
     },
     /* v98.1803 · Nadia (numbers approved 31 Dec 2026, the same table) · veil = no foe can aim at her */
     nadia: {
@@ -970,9 +970,9 @@
     },
     berg: {
       back: { id: 'back', name: 'รู้ทางกลับ', start: true, ease: 2, desc: '2 รอบแรก พื้นเดินยากไม่ทำให้ทีมช้าลง' },
-      trap: { id: 'trap', name: 'วางกับดัก', trap: 3, max: 1, dmg: 10, fx: 'earth', desc: 'วางในระยะ 3 ช่อง บนทางที่ศัตรูจะเดินมา ใครเหยียบโดน 10 และหยุด 1 ตา · มีได้ 1 อัน พวกเราเดินข้ามไม่ได้' },
-      scent: { id: 'scent', name: 'กลิ่นฝูง', scare: 2, fx: 'wind', desc: 'ศัตรูทุกตัวในระยะ 2 ช่องถอยออกไป 1 ช่อง' },
-      trapFull: { id: 'trap', name: 'วางกับดัก', trap: 3, max: 2, pass: 1, dmg: 10, over: 'trap', fx: 'earth', desc: 'วางในระยะ 3 ช่อง บนทางที่ศัตรูจะเดินมา ใครเหยียบโดน 10 และหยุด 1 ตา · มีได้ 2 อัน พวกเราเดินข้ามได้' }
+      trap: { id: 'trap', name: 'วางกับดัก', trap: 3, max: 1, dmg: 16, fx: 'earth', desc: 'วางในระยะ 3 ช่อง บนทางที่ศัตรูจะเดินมา ใครเหยียบโดน 16 และหยุด 1 ตา · มีได้ 1 อัน พวกเราเดินข้ามไม่ได้' },
+      scent: { id: 'scent', name: 'กลิ่นฝูง', scare: 3, sapAll: 1, fx: 'wind', desc: 'ศัตรูทุกตัวในระยะ 3 ช่องถอยออกไป 1 ช่อง และอ่อนแรง' },
+      trapFull: { id: 'trap', name: 'วางกับดัก', trap: 3, max: 2, pass: 1, dmg: 16, over: 'trap', fx: 'earth', desc: 'วางในระยะ 3 ช่อง บนทางที่ศัตรูจะเดินมา ใครเหยียบโดน 16 และหยุด 1 ตา · มีได้ 2 อัน พวกเราเดินข้ามได้' }
     }
   };
   /* v98.1796 · the dark side of a bond (approved 31 Dec 2026, https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC): a strong thing a companion does when he no longer trusts the lead. unit.dark = { stage 1–3, left: uses until the bond falls } (js/bond.js dark).
@@ -1021,9 +1021,9 @@
       cost: (S, pc) => `HP มิล −${pc(S.self)}` + (S.drain ? ` · แรงของคุณ −${S.drain}` : '') },
     /* v98.1805 · give = what everybody but her gets back · vuln as Kier's */
     orla: { id: 'takeon', name: 'รับไว้เอง', dark: true, fx: 'heal', stages: [
-      { give: 12, self: .2 },
-      { give: 18, self: .25, vuln: .25 },
-      { give: 28, self: .4, vuln: .5 }],
+      { give: 16, self: .2 },
+      { give: 26, self: .25, vuln: .25 },
+      { give: 40, self: .4, vuln: .5 }],
       desc: (S, pc) => `ทุกคนยกเว้นออร์ลาฟื้น HP ${S.give} · ใช้ได้ศึกละครั้ง`,
       cost: (S, pc) => `HP ออร์ลา −${pc(S.self)}` + (S.vuln ? ` · ออร์ลาโดนแรงขึ้น ${pc(S.vuln)} 1 รอบ` : '') },
     /* v98.1804 · blaze = how far he throws it · r = how wide it opens · burn = what a friend inside the circle loses */
@@ -1055,7 +1055,9 @@
   const learned = a => { const L = (a?.learn || []).map(id => LEARN[a.key]?.[id]).filter(Boolean); return L.filter(x => !L.some(y => y.over && y !== x && y.over === x.id)) };
   const skillsOf = a => [ALLY_SKILL[a?.key], ...learned(a).filter(x => !x.start && !x.passive), darkOf(a)].filter(Boolean);
   const skillOf = (a, id) => id ? skillsOf(a).find(x => x.id === id) : ALLY_SKILL[a?.key];
-  const openLearned = st => { for (const a of allies(st)) if (!alive(a)) a.wasDown = 1; for (const a of allies(st)) for (const x of learned(a)) if (x.start && alive(a)) if (x.hide) { a.veil = { n: x.hide, first: 1 }; st.log.push(a.name + ': “' + x.name + '”') } else if (x.sap) { const o = opponents(st, a).filter(alive).sort((p, q) => dist(p, a) - dist(q, a) || p.hp - q.hp)[0]; if (o) { (o.sts ||= {}).weak = STATUS.weak.turns; st.log.push(a.name + ': “' + x.name + '” ' + o.name + ' อ่อนแรง') } } else if (x.hush) { const o = strongest(st); if (o) { o.hushed = x.hush; st.log.push(a.name + ': “' + x.name + '” ' + o.name + ' ลังเล') } } else if (x.ease) { st.ease = x.ease; st.log.push(a.name + ': “' + x.name + '”') } else if (x.all) { for (const f of st.units) if (f.side === 'hero' && alive(f)) f.guard = Math.max(f.guard || 0, x.all); st.log.push(a.name + ': “' + x.name + '”') } else if (x.step) { a.stepPlus = x.step; st.mp += x.step; st.log.push(a.name + ': “' + x.name + '”') } else for (const f of st.units) if (f !== a && f.side === 'hero' && alive(f) && dist(f, a) <= 1) f.guard = Math.max(f.guard || 0, x.near) };
+  /* v98.1812 · a skill given by a quest rests on its own clock, the signature skill (and the dark move) on theirs (approved 1 Jan 2027) */
+  const isLearned = (a, sk) => !!sk && !sk.dark && learned(a).some(x => x.id === sk.id), restOf = (a, sk) => (isLearned(a, sk) ? a.cdL : a.cd) || 0;
+  const openLearned = st => { for (const a of allies(st)) if (!alive(a)) a.wasDown = 1; for (const a of allies(st)) for (const x of learned(a)) if (x.start && alive(a)) if (x.hide) { a.veil = { n: x.hide, first: 1 }; st.log.push(a.name + ': “' + x.name + '”') } else if (x.sap) { const o = opponents(st, a).filter(alive).sort((p, q) => dist(p, a) - dist(q, a) || p.hp - q.hp)[0]; if (o) { (o.sts ||= {}).weak = STATUS.weak.turns; st.log.push(a.name + ': “' + x.name + '” ' + o.name + ' อ่อนแรง') } } else if (x.hush) { const o = strongest(st); if (o) { o.hushed = x.hush; st.log.push(a.name + ': “' + x.name + '” ' + o.name + ' ลังเล') } } else if (x.ease) { st.ease = x.ease; st.log.push(a.name + ': “' + x.name + '”') } else if (x.all) { for (const f of st.units) if (f.side === 'hero' && alive(f)) f.guard = Math.max(f.guard || 0, x.all); st.log.push(a.name + ': “' + x.name + '”') } else if (x.step) { a.stepPlus = x.step; st.mp += x.step; if (x.brace) for (const f of [a, hero(st)]) f.guard = Math.max(f.guard || 0, x.brace); st.log.push(a.name + ': “' + x.name + '”') } else for (const f of st.units) if (f !== a && f.side === 'hero' && alive(f) && dist(f, a) <= 1) f.guard = Math.max(f.guard || 0, x.near) };
   const SIG = { level: 0, femaleLead: false };
   const setSignature = (level, femaleLead) => { SIG.level = Math.max(0, Math.min(2, level | 0)); SIG.femaleLead = !!femaleLead };
   const SKILL_CD = 3;
@@ -1093,7 +1095,7 @@
   function skillBlock(st, a, skId) {
     if (!st.cards) return 'ไม่ได้เปิดโหมดไพ่'; if (st.outcome) return 'จบการต่อสู้แล้ว'; if (st.turn !== 'hero') return 'ไม่ใช่ตาคุณ';
     if (!a || !alive(a) || a.side !== 'hero' || a === hero(st)) return 'สั่งไม่ได้'; let sk = skillOf(a, skId); if (!sk) return 'ไม่มีท่าพิเศษ'; if (sk.copy && !(sk = notedOf(st, a, sk))) return 'ยังไม่มีท่าให้จด ให้เพื่อนใช้ท่าก่อน';
-    if (sk.dark && a.darkUsed || sk.cancel && a.cancelUsed) return 'ใช้ได้ศึกละครั้ง'; if (a.cd > 0) return 'รออีก ' + a.cd + ' เทิร์น'; if (a.sts?.silence) return '🔇 ใบ้ ใช้ท่าพิเศษไม่ได้'; if (!crystals(st)) return 'คริสตัลหมดแล้วในเทิร์นนี้';
+    if (sk.dark && a.darkUsed) return 'ใช้ได้ศึกละครั้ง'; if (sk.cancel && a.cancelUsed >= sk.cancel) return 'ใช้ครบ ' + sk.cancel + ' ครั้งแล้วในศึกนี้'; if (restOf(a, sk) > 0) return 'รออีก ' + restOf(a, sk) + ' เทิร์น'; if (a.sts?.silence) return '🔇 ใบ้ ใช้ท่าพิเศษไม่ได้'; if (!crystals(st)) return 'คริสตัลหมดแล้วในเทิร์นนี้';
     if (sk.dash) { if (a.sts?.bind || a.stun) return 'ขยับไม่ได้'; if (!dashTo(st, a, sk.dash, sk.dash + 2)) return 'ไม่มีศัตรูที่พุ่งถึงในระยะ ' + sk.dash + ' ช่อง' }
     if (sk.way) { if (a.sts?.bind || a.stun) return 'ขยับไม่ได้'; if (!wayTo(st, a, sk.way)) return 'ไม่มีศัตรูที่ไปถึงข้างหลังได้ในระยะ ' + sk.way + ' ช่อง' }
     if (sk.swap) { if (a.sts?.bind || a.stun) return 'ขยับไม่ได้'; if (!swapWho(st, a, sk.swap)) return 'ไม่มีเพื่อนในระยะ ' + sk.swap + ' ช่อง' }
@@ -1116,7 +1118,7 @@
     const own = st.ownTurn, sk0 = skillOf(a, skId), sk = sk0.copy ? notedOf(st, a, sk0) : sk0, out = { ok: true, ally: a, skill: sk0.id, name: sk.name, fx: sk.fx, look: sk.look, hits: [], shielded: [] }; if (sk0.copy) { out.copied = { by: sk.copied.by, part: sk.part }; a.notedFull = 1 }
     st.spent++;
     if (!sk.dark && a.dark?.stage === 3 && (st.rng || Math.random)() < REFUSE) { out.refused = true; st.log.push(a.name + ' ไม่ทำตามคำสั่ง'); return out }
-    a.cd = SKILL_CD; note(st, a, sk0);
+    if (isLearned(a, sk0)) a.cdL = SKILL_CD; else a.cd = SKILL_CD; note(st, a, sk0);
     if (sk.dash) { a.darkUsed = 1; out.price = Math.min(a.hp - 1, Math.round(a.maxHp * sk.self)); a.hp -= out.price; out.dashes = [];
       for (let i = 0; i < sk.chain && !st.outcome; i++) { const t = dashTo(st, a, sk.dash, sk.dash + 2); if (!t) break; const d = dashHit(st, a, t, sk.dmg, sk.dash + 2); out.dashes.push(d); out.hits.push(d); checkOutcome(st); if (alive(t)) break }
       if (sk.drain) { const H = hero(st); out.drained = Math.min(H.stamina || 0, sk.drain); H.stamina = (H.stamina || 0) - out.drained } out.target = out.dashes[0].target; if (sk.vuln) a.rush = { self: sk.vuln, out: sk.out || 0, n: 1, own: !!own };
@@ -1147,7 +1149,7 @@
       for (const f of st.units) if (f !== a && f.side === 'hero' && alive(f) && f.hp < f.maxHp) { const b = f.hp; f.hp = Math.min(f.maxHp, f.hp + sk.give + healPlus(a)); out.heals.push({ unit: f, heal: f.hp - b }) }
       if (sk.vuln) a.rush = { self: sk.vuln, out: 0, n: 1, own: !!own }; st.log.push(a.name + ' ' + sk.name + ' +' + out.heals.reduce((x, h) => x + h.heal, 0)); return out }
     if (sk.purge) { const L = friendsIn(st, a, sk.near); out.purged = L.map(f => { const cured = !!(f.sts || f.stun || f.slowed); delete f.sts; f.stun = 0; f.slowed = 0; return { unit: f, cured } }); a.pure = { who: L.map(f => f.id), n: 1, own: !!own }; st.log.push(a.name + ' ' + sk.name); return out }
-    if (sk.cancel) { const R = foeRead(st), t = R.foe; a.cancelUsed = 1; if (t.boss && ((t.bossT || 0) + 1) % 3 === 0) t.bossT++; t.stun = 1; t.stunBy = 'bind'; a.face = faceOf(a, t); out.cancelled = t; st.log.push(a.name + ' ' + sk.name + ' ' + t.name + ' หยุดกลางท่า'); return out }
+    if (sk.cancel) { const R = foeRead(st), t = R.foe; a.cancelUsed = (a.cancelUsed || 0) + 1; if (t.boss && ((t.bossT || 0) + 1) % 3 === 0) t.bossT++; t.stun = 1; t.stunBy = 'bind'; a.face = faceOf(a, t); out.cancelled = t; st.log.push(a.name + ' ' + sk.name + ' ' + t.name + ' หยุดกลางท่า'); return out }
     if (sk.lure) { a.darkUsed = 1; out.price = Math.min(a.hp - 1, Math.round(a.maxHp * sk.self)); a.hp -= out.price; out.lured = [];
       for (const o of opponents(st, a).filter(o => alive(o) && dist(o, a) <= sk.lure).sort((x, y) => dist(x, a) - dist(y, a))) { let path = [];
         if (dist(o, a) > 1 && !MON_ANCHOR[o.kind] && !isBig(st, o)) { const R = reach(st, o, sk.lure * 3); let b = null; for (const e of R.values()) if (dist(e, a) <= 1 && (!b || e.cost < b.cost)) b = e; if (b) { path = pathTo(R, b); o.u = b.u; o.v = b.v; o.face = faceOf(o, a) } }
@@ -1158,11 +1160,11 @@
       st.log.push(a.name + ' ' + sk.name + ' −' + out.hits.reduce((x, h) => x + h.damage, 0)); checkOutcome(st); return out }
     if (sk.trap) { const c = trapSpot(st, a, sk), mine = Object.keys(st.tiles ||= {}).filter(k => st.tiles[k].k === 'snare'); while (mine.length >= sk.max) delete st.tiles[mine.shift()];
       st.tiles[c.u + ',' + c.v] = { k: 'snare', t: 99, dmg: sk.dmg, pass: sk.pass || 0 }; out.trapAt = c; a.face = faceOf(a, c); st.log.push(a.name + ' ' + sk.name); return out }
-    if (sk.scare) { out.scared = []; for (const o of opponents(st, a).filter(o => alive(o) && dist(o, a) <= sk.scare).sort((x, y) => dist(y, a) - dist(x, a))) { const from = { u: o.u, v: o.v }; if (!shove(st, o, a, 1)) continue; const d = { unit: o, from }, k = o.u + ',' + o.v, T = st.tiles?.[k]; if (T?.k === 'snare') { delete st.tiles[k]; d.damage = trapBite(st, o, T.dmg, 1) } out.scared.push(d) } st.log.push(a.name + ' ' + sk.name + ' ถอย ' + out.scared.length + ' ตัว'); return out }
+    if (sk.scare) { out.scared = []; for (const o of opponents(st, a).filter(o => alive(o) && dist(o, a) <= sk.scare).sort((x, y) => dist(y, a) - dist(x, a))) { const from = { u: o.u, v: o.v }; if (sk.sapAll) (o.sts ||= {}).weak = STATUS.weak.turns; if (!shove(st, o, a, 1)) continue; const d = { unit: o, from }, k = o.u + ',' + o.v, T = st.tiles?.[k]; if (T?.k === 'snare') { delete st.tiles[k]; d.damage = trapBite(st, o, T.dmg, 1) } out.scared.push(d) } st.log.push(a.name + ' ' + sk.name + ' ถอย ' + out.scared.length + ' ตัว'); return out }
     if (sk.mend) { const f = mendWho(st, a, sk.near), b = f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(sk.mend * (a.pass?.supportMult || 1))); out.heals = [{ unit: f, heal: f.hp - b }]; st.log.push(a.name + ' ' + sk.name + ' ' + f.name + ' +' + (f.hp - b)); return out }
     if (sk.healAll) { out.heals = []; for (const f of st.units) if (f.side === 'hero' && alive(f)) { const b = f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(sk.healAll * (a.pass?.supportMult || 1)) + healPlus(a)); if (f.hp > b) out.heals.push({ unit: f, heal: f.hp - b }) } st.log.push(a.name + ' ' + sk.name); return out }
     /* v98.1780 · a companion's class on his own skill (unit.pass, js/progression.js allyClass) */
-    const P = a.pass || {}, sup = n => Math.round((n + (P.guardPlus || 0)) * (P.supportMult || 1)), force = (sk.dmg || 0) + (sk.range === 1 ? P.meleePlus || 0 : 0), aim = sk.range > 1 && sk.dmg ? aimOf(a) : 0, pw = (1 + aim) * Math.max(1, sk.range > 1 ? P.rangedMult || 1 : 1, ['staff', 'tome'].includes(a.weapon) ? P.spellMult || 1 : 1);
+    const P = a.pass || {}, sup = n => Math.round((n + (P.guardPlus || 0)) * (P.supportMult || 1)), force = (sk.dmg || 0) + (sk.aoe === 'splash' ? learned(a).find(x => x.plus)?.plus || 0 : 0) + (sk.range === 1 ? P.meleePlus || 0 : 0), aim = sk.range > 1 && sk.dmg ? aimOf(a) : 0, pw = (1 + aim) * Math.max(1, sk.range > 1 ? P.rangedMult || 1 : 1, ['staff', 'tome'].includes(a.weapon) ? P.spellMult || 1 : 1);
     if (sk.guard) { a.guard = Math.max(a.guard || 0, sup(sk.guard)); out.shielded.push({ unit: a, guard: a.guard }); for (const f of st.units) if (f !== a && f.side === 'hero' && alive(f) && dist(f, a) <= 1) { f.guard = Math.max(f.guard || 0, sup(sk.near)); out.shielded.push({ unit: f, guard: f.guard }) } st.log.push(a.name + ' ' + sk.name); return out }
     if (sk.pair) { const f = friendsIn(st, a, 1).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0]; for (const u of [a, f]) if (u) { u.guard = Math.max(u.guard || 0, sup(sk.pair)); out.shielded.push({ unit: u, guard: u.guard }) } st.log.push(a.name + ' ' + sk.name); return out }
     if (sk.cleanse) { out.cleansed = friendsIn(st, a, sk.near).map(f => { const cured = !!(f.sts || f.stun || f.slowed); delete f.sts; f.stun = 0; f.slowed = 0; f.guard = Math.max(f.guard || 0, sup(sk.ward)); return { unit: f, guard: f.guard, cured } }); st.log.push(a.name + ' ' + sk.name); return out }
@@ -1786,6 +1788,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { restOf, aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
