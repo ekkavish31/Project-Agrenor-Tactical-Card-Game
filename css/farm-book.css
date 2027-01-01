@@ -19,3 +19,9 @@
 #farmBook .field{display:grid;grid-template-columns:repeat(10,1fr);gap:0;border:2px solid #7a5a32;background:#8b9a55}#farmBook .t{position:relative;display:grid;place-items:center;aspect-ratio:1.12;overflow:hidden}
 #farmBook .t.grass{background:#93a25c}#farmBook .t.grass:nth-child(odd){background:#8b9a55}#farmBook .t.soil{background:url(../assets/interior/tex-floor-dirt.webp) center/160%;box-shadow:inset 0 0 0 1px #4a2f1855}#farmBook .t.wet{filter:brightness(.66) saturate(1.1)}#farmBook .t img{width:92%;height:92%;object-fit:contain}#farmBook .t.dead img{filter:sepia(1) brightness(.7)}#farmBook .t.ripe{box-shadow:inset 0 0 0 2px #f0c860}#farmBook .t .kit{width:96%;height:72%}
 #farmBook .line{grid-column:1/-1;height:0}#farmBook .line.on{height:.32em;margin:-.16em 0;z-index:1;background:#5b9cb8;border:solid #7a5330;border-width:1px 0}
+
+/* v98.1824 · the calendar page */
+#farmBook .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:6px 0}#farmBook .cal>div{position:relative;min-height:54px;padding:2px 4px;border:1px solid #b08a5088;background:#fff6dd66;font-size:12px}
+#farmBook .cal .past{opacity:.5}#farmBook .cal .fest{background:#8a1c1622;border-color:#8a1c16}#farmBook .cal .fest b{color:#8a1c16}#farmBook .cal .now{outline:2px solid #6a3410;opacity:1}
+#farmBook .cal b{position:absolute;left:4px;top:1px}#farmBook .cal img{position:absolute;right:2px;bottom:2px;width:38px;height:38px;object-fit:cover;object-position:top;border-radius:50%;border:1px solid #9b722f;background:#ead5aa}#farmBook .cal .sky{position:absolute;right:4px;top:1px;font-style:normal;font-size:11px;color:#5a4a30}
+#farmBook .pic>img[src*=portraits]{width:3em;height:3em;object-fit:cover;object-position:50% 0;border-radius:50%}

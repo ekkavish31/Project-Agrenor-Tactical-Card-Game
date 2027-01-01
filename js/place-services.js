@@ -55,7 +55,7 @@
           { id: 'potion', name: 'ยาฟื้นฟู', short: 'ฟื้นเลือด 25', text: 'ฟื้นเลือด 25 ใช้ได้ทุกที่', img: 'assets/cards/item/potion.webp', el: 'nature', sign: 'wild', price: PRICE.potion, own: bagOf('potion') },
           { id: 'food', name: 'เสบียง 3 ห่อ', short: 'กินตอนเดินทางไกล', text: 'เสบียงสำหรับออกเดินทางไกล ซื้อหนึ่งชิ้นได้ 3 ห่อ', img: 'assets/cards/item/bread.webp', el: 'fire', sign: 'food', price: PRICE.food * 3, own: bagOf('food') },
           { id: 'flare', name: 'พลุเรียกเกวียน', short: 'กลับหมู่บ้านทันที', text: 'จุดบนแผนที่โลกเพื่อกลับหมู่บ้านทันที', img: 'assets/cards/item/returnFlare.webp', price: PRICE.flare, own: bagOf('flare') }] }); return }
-      else if (k === 'contest') { const S0 = E.S; window.Garden?.contestPanel(S0, () => { L.writeSave(S0); hud._html = ''; hudSync() }); return }   /* v97.81 · the harvest contest */
+      else if (k === 'contest') { toast('ประกวดผลผลิตจัดที่ลานกลางหมู่บ้าน วันที่ 22 ถึง 28 ฤดูใบไม้ร่วง'); return }   /* v98.1824 · played in the square: js/fest-play.js */
       else if (k === 'bounty') { const S0 = E.S; window.Bounties.panel(S0, 'fernvale', () => { L.writeSave(S0); hud._html = ''; hudSync() }); return }
       else if (k === 'turnin') { const G = contract(), a = G.active; if (!a || (E.S.kills || 0) - a.base < a.n) return; a.reward = Math.round(a.reward * (FC()?.payMult('guild') ?? 1) * (1 + .15 * (window.Offices?.perk(E.S, 'magus') || 0))); E.S.gold += a.reward; FC()?.add('guild', 6, 'ส่งงาน ' + a.label); window.Law?.service(E.S, 'fernvale'); FC()?.add('village', 2, 'ช่วยกำจัดภัยรอบหมู่บ้าน'); G.done = (G.done || 0) + 1; G.active = null; L.writeSave(E.S); toast('✔ ส่งงานกิลด์ +' + a.reward + '💰 (ทำสำเร็จแล้ว ' + G.done + ' งาน)') }
       else if (k === 'drop') { const G = contract(); G.active = null; L.writeSave(E.S); toast('ยกเลิกงานแล้ว') }
@@ -130,6 +130,9 @@
       iron: { name: 'แท่งเหล็ก', icon: '▰', like: /เหล็ก|ดาบ|โล่/, has: () => (mats().iron || 0) > 0, take: () => { mats().iron-- } },
       wood: { name: 'ไม้', icon: '▤', like: /ไม้/, has: () => (mats().wood || 0) > 0, take: () => { mats().wood-- } }
     };
+    /* v98.1824 · produce from our farm that is in the bag (js/farm-year.js): who likes what, more for big and golden pieces, twice on a birthday */
+    const farmGift = k => { const key = String(k).startsWith('veg_') && k, X = key && window.ADVENTURE_DATA?.GOODS?.[key], b = () => window.WorldState.game()?.village?.bag || {}; return X ? { name: X.name, farm: key, has: () => b()[key] > 0, take: () => { if (--b()[key] <= 0) delete b()[key] } } : null };
+    const farmGifts = () => { try { return Object.keys(window.WorldState.game()?.village?.bag || {}).filter(k => k.startsWith('veg_') && farmGift(k)?.has()) } catch (e) { return [] } };
     function mats() { try { return window.WorldState.game().village.materials || {} } catch (e) { return {} } }
     /* v98.1784 · companions: what they love, like or hate is found out by giving (js/bond.js) · one thing a day */
     function bondPanel(a) {
@@ -153,15 +156,15 @@
       if (window.Bond?.has(a.p.id)) return bondPanel(a);
       const p = a.p, n = MIND.npc(p.id), day = CLK.read().day;
       if (n.giftDay === day) { talk(a, 'วันนี้ให้ข้ามาแล้วนี่ ไว้วันหลังเถอะ ขอบใจนะ'); return }
-      talk(a, 'ให้ของข้าหรือ? …'); const acts = E.dlg.querySelector('.acts');
-      acts.innerHTML = Object.entries(GIFTS).map(([k, G]) => `<button data-a="gift:${k}" ${G.has() ? '' : 'disabled'}>${G.icon} ${G.name}</button>`).join('') + '<button class="ghost" data-a="talk">ย้อนกลับ</button>';
+      talk(a, window.FarmYear?.birthday(p.id, day) ? 'วันนี้วันเกิดข้าพอดี เจ้าจำได้ด้วยหรือ' : 'ให้ของข้าหรือ? …'); const acts = E.dlg.querySelector('.acts');
+      acts.innerHTML = Object.entries(GIFTS).map(([k, G]) => `<button data-a="gift:${k}" ${G.has() ? '' : 'disabled'}>${G.icon} ${G.name}</button>`).join('') + farmGifts().map(k => `<button data-a="gift:${k}">${farmGift(k).name}</button>`).join('') + '<button class="ghost" data-a="talk">ย้อนกลับ</button>';
       acts.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(a, b.dataset.a));
     }
     function giveGift(a, k) {
       if (window.Bond?.has(a.p.id)) return bondGive(a, k);
-      const p = a.p, G = GIFTS[k], n = MIND.npc(p.id), day = CLK.read().day; E.S = L.save(); if (!G || !G.has() || n.giftDay === day) return;
-      const liked = G.like.test(p.likes || ''), before = tierOf(n.aff || 0); G.take(); L.writeSave(E.S); try { window.WorldState.commit?.() } catch (e) { }
-      n.giftDay = day; MIND.affect(p.id, liked ? 2 : .5); MIND.save(); const after = tierOf(n.aff || 0); hud._html = ''; hudSync();
+      const p = a.p, G = GIFTS[k] || farmGift(k), n = MIND.npc(p.id), day = CLK.read().day; E.S = L.save(); if (!G || !G.has() || n.giftDay === day) return;
+      const W = G.farm && window.FarmYear?.giftWorth(p.id, G.farm, day), liked = W ? W.taste !== 'none' : !!G.like?.test(p.likes || ''), before = tierOf(n.aff || 0); G.take(); L.writeSave(E.S); try { window.WorldState.commit?.() } catch (e) { }
+      n.giftDay = day; MIND.affect(p.id, W ? W.aff : liked ? 2 : .5); MIND.save(); const after = tierOf(n.aff || 0); hud._html = ''; hudSync();
       talk(a, liked ? `${G.name}! เจ้ารู้ได้ไงว่าข้าชอบ … ขอบใจจริง ๆ` : 'ขอบใจนะ ข้าจะเก็บไว้ใช้');
       if (after !== before) toast(`${p.name} · ความสัมพันธ์: ${after[1]} ${after[2]}`); else if (liked) toast('💝 ' + p.name + ' ชอบของขวัญนี้มาก');
     }
