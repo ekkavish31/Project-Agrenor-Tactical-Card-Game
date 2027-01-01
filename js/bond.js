@@ -123,7 +123,7 @@
   const num = (m, key) => m?.[key] ? status(key, m[key]).n : 0;
 
   /* ---------- ของขวัญ ---------- */
-  const taste = (key, id) => id === P[key].love ? 'love' : id === P[key].like ? 'like' : id === P[key].hate ? 'hate' : 'none';
+  const taste = (key, id) => id === P[key].love ? 'love' : id === P[key].like ? 'like' : id === P[key].hate ? 'hate' : /^veg_/.test(id) && root.FarmYear?.taste(key, id) === 'like' ? 'like' : 'none';   /* v98.1823 · food from our own farm: js/farm-year.js MATES */
   const goodsOf = g => { const G = root.ADVENTURE_DATA?.GOODS || GIFTS, B = g.village?.bag || {}; return Object.keys(B).filter(id => B[id] > 0 && G[id]).map(id => ({ id, n: B[id], name: G[id].name })) };
   /* give one thing: { ok, d, kind, line } · one a day per person · the loved thing again within 7 days counts +1 */
   function gift(g, key, id, day, M = root.Mind) {
@@ -132,7 +132,7 @@
     const kind = taste(key, id), d = kind === 'love' ? (b.loveDay != null && day - b.loveDay < 7 ? 1 : 2) : kind === 'like' ? 1 : kind === 'hate' ? -2 : 0;
     if (--B[id] <= 0) delete B[id]; b.giftDay = day; if (kind === 'love') b.loveDay = day; b.seen[id] = kind;
     if (d) { M.affect(key, d); M.save() }
-    return { ok: true, d, kind, line: P[key].say[kind] || 'ขอบใจนะ ข้าจะเก็บไว้' };
+    return { ok: true, d, kind, line: /^veg_/.test(id) ? (kind === 'like' ? 'จากไร่ของเจ้าเองหรือ ของชอบข้าเลย ขอบใจนะ' : 'ของจากไร่หรือ ขอบใจนะ') : P[key].say[kind] || 'ขอบใจนะ ข้าจะเก็บไว้' };
   }
   /* ---------- คุย: คำใบ้ และคำถามที่มีผล ---------- */
   function clue(g, key, day) { const b = of(g, key); if (b.clueDay === day) return ''; const k = ['love', 'hate', 'like'].find(x => !b.clues.includes(x) && !b.seen[P[key][x]]); if (!k) return ''; b.clueDay = day; b.clues.push(k); return P[key].clue[k] }

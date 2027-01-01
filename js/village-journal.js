@@ -34,7 +34,7 @@
     const j = vj(); if (!j) return; let w = false; try { w = !!root.VillageTown?.onWorld?.() } catch (e) { }
     if (w && !was && j.from == null) { j.from = G().day; doSave() }
     if (!w && was && j.from != null) { const days = (G().day || 1) - j.from; j.from = null; doSave(); if (days >= 1) roll(days) }
-    was = w;
+    was = w; if (!w) farmAsk();
   }
   function roll(days) {
     const j = vj(), st = V().story; if (st && st.mode === 'active') return;   // never during the intro quests
@@ -60,16 +60,20 @@
   }
 
   /* ---------- requests finish by talking to the person ---------- */
+  const homeGarden = () => { try { return root.HomeFarm?.read()?.garden || null } catch (e) { return null } };
+  const live = r => !r.done && !(r.until && G().day > r.until);   /* v98.1823 · a request for produce runs out quietly (js/farm-year.js) */
+  function farmAsk() { const j = vj(), v = V(), Y = root.FarmYear, mode = v?.story?.mode; if (!j || !Y || !['done', 'off'].includes(mode)) return; const r = Y.nextAsk(v, homeGarden(), G().day); if (!r) return; j.reqs = [r, ...j.reqs.filter(x => !x.farm || x.done)].slice(0, 12); j.log.unshift({ day: G().day, text: nm(r.who) + 'อยากได้' + r.title }); j.log = j.log.slice(0, 30); doSave(); toast(esc(nm(r.who)) + 'ฝากขอ' + esc(r.title) + ' · ดูได้ในสมุดไร่') }
   function progress(r) {
-    const v = V(); if (r.need.battles) return { met: (v.battles || 0) - r.base >= r.need.battles, text: `ชนะแล้ว ${Math.min(r.need.battles, (v.battles || 0) - r.base)}/${r.need.battles}` };
+    const v = V(); if (r.need.veg) { const n = root.FarmYear?.have(v, homeGarden(), r.need.veg) || 0; return { met: n >= r.need.n, text: `มี ${Math.min(n, r.need.n)} จาก ${r.need.n}` } }
+    if (r.need.battles) return { met: (v.battles || 0) - r.base >= r.need.battles, text: `ชนะแล้ว ${Math.min(r.need.battles, (v.battles || 0) - r.base)}/${r.need.battles}` };
     if (r.need.wood) return { met: (v.materials?.wood || 0) >= r.need.wood, text: `มีไม้ ${v.materials?.wood || 0}/${r.need.wood}` };
     return { met: true, text: 'พร้อมแล้ว' };
   }
   function onTalk(id) {
     const j = vj(); if (!j) return;
-    for (const r of j.reqs) { if (r.done || r.who !== id) continue; const p = progress(r);
+    for (const r of j.reqs) { if (!live(r) || r.who !== id) continue; const p = progress(r);
       if (!p.met) { toast('คำขอของ' + esc(nm(id)) + ': ' + esc(r.hint) + ' (' + esc(p.text) + ')'); continue }
-      const v = V(); if (r.need.wood) v.materials.wood -= r.need.wood;
+      const v = V(); if (r.need.wood) v.materials.wood -= r.need.wood; if (r.need.veg && !root.FarmYear.pay(v, homeGarden(), r.need.veg, r.need.n)) continue;
       if (r.reward.coins) v.coins = (v.coins || 0) + r.reward.coins;
       if (r.reward.potion) { v.bag ||= {}; v.bag.potion = (v.bag.potion || 0) + r.reward.potion }
       r.done = true; j.log.unshift({ day: G().day, text: 'ช่วย' + nm(id) + 'เรื่อง "' + r.title + '" สำเร็จ' }); doSave(); doRender();
@@ -85,7 +89,7 @@
   function open() {
     if (typeof villageDialog !== 'function') return; const j = vj(); if (!j) return;
     const m = mindData(), now = (G().day || 1) * 24 + (G().minutes || 0) / 60;
-    const reqs = j.reqs.filter(r => !r.done), done = j.reqs.filter(r => r.done).slice(0, 3);
+    const reqs = j.reqs.filter(live), done = j.reqs.filter(r => r.done).slice(0, 3);
     const reqHtml = reqs.length ? reqs.map(r => { const p = progress(r); return `<li><b>${esc(r.title)}</b> <small>· ${esc(nm(r.who))}</small><br><span class="muted small">${esc(r.hint)}</span><br><small class="${p.met ? 'vj-ok' : ''}">${esc(p.text)}${p.met ? ' · ไปคุยกับ' + esc(nm(r.who)) + 'ได้เลย' : ''}</small></li>` }).join('') : '<li class="muted">ยังไม่มีคำขอ</li>';
     const doneHtml = done.map(r => `<li class="muted">✓ ${esc(r.title)}</li>`).join('');
     const news = j.log.slice(0, 8).map(n => `<li><small>วันที่ ${n.day}</small> ${esc(n.text)}</li>`).join('') || '<li class="muted">ยังไม่มีข่าว</li>';

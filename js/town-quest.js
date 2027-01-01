@@ -56,6 +56,8 @@
     let list = objs.get(sp.key) || [];
     const mys = list.filter(x => x.mystery); list = list.filter(x => !x.mystery);   /* v98.472 · the odd extra goat is not one of the quest's goats: it never counts toward n */
     if (list.length > sp.n) list = list.slice(0, sp.n);
+    /* v98.1823 · a festival says where its things stand (js/fest-play.js): the same object stays while the spot stays, and moves with it */
+    if (sp.at) { const a = sp.live || sp.at[0], o = list[0] || { phase: (hash(sp.key) % 60) / 10, i: 0, mode: 'idle', t: 0, cool: 0 }; Object.assign(o, { key: sp.key, kind: sp.kind, label: sp.label || '', click: !!sp.click, touch: !!sp.touch, item: sp.item, u: a.u, v: a.v, flee: false }); objs.set(sp.key, [o]); return [o] }
     const r = rng(hash(sp.key + ':' + (sp.seed || 0))), near = [].concat(sp.near || 'square'), spread = sp.spread || 5;
     let i = 0;
     while (list.length < sp.n && i < 40) {
@@ -88,6 +90,7 @@
   function poll(now, force) {
     if (!force && now - lastPoll < 400) return; lastPoll = now;
     try { T = story()?.questTargets?.() || null } catch (e) { T = null }
+    if (!T) try { T = root.FestPlay?.targets() || null } catch (e) { console.warn('[festival]', e) }   /* v98.1823 */
     const keys = new Set((T?.spots || []).map(s => s.key));
     for (const k of [...objs.keys()]) if (!keys.has(k)) objs.delete(k);
     for (const sp of T?.spots || []) spawn(sp);
@@ -159,11 +162,11 @@
   }
   function use(o) {
     if (o.busy || o.cool > 0) return; o.busy = true;
-    let r = null; try { r = story()?.questEvent?.({ key: o.key, kind: o.kind, i: o.i }) } catch (e) { r = null }
+    let r = null; try { r = o.key.startsWith('fest:') ? root.FestPlay?.use(o) : story()?.questEvent?.({ key: o.key, kind: o.kind, i: o.i }) } catch (e) { r = null }
     Promise.resolve(r).then(res => {
       o.busy = false; if (res?.msg) { status(res.msg); float(res.msg, o.u, o.v) }
       if (res?.consume) { const l = objs.get(o.key); if (l) objs.set(o.key, l.filter(x => x !== o)); if (pending === o) pending = null }
-      else o.cool = 3;
+      else o.cool = o.click ? .3 : o.touch ? 1 : 3;
       lastPoll = 0;
     }).catch(() => { o.busy = false; o.cool = 3 });
   }
@@ -172,12 +175,13 @@
   function update(dt, now) {
     if (frozen()) { pending = null; chaseTo = null; return }
     poll(now);
+    try { root.FestPlay?.update(now); for (const sp of T?.spots || []) if (sp.live) { const o = objs.get(sp.key)?.[0]; if (o) { o.u = sp.live.u; o.v = sp.live.v } } } catch (e) { console.warn('[festival]', e) }   /* v98.1823 */
     for (const list of objs.values()) herdStep(list, dt);   /* v98.1332 · the flock runs as one */
     for (const list of objs.values()) for (const o of list) {
       o.cool = Math.max(0, o.cool - dt);
       if (o.mystery) { mysteryStep(o, dt); continue }
-      const reach = o.flee ? 1.05 : 1.35;
-      if (dist(hero, o) < reach && (o.flee || pending === o || !path.length)) use(o);
+      const reach = o.flee ? 1.05 : o.kind === 'fest-pot' || o.kind === 'fest-table' ? 1.9 : 1.35;
+      if (dist(hero, o) < reach && (o.flee || o.touch || pending === o || !o.click && !path.length)) { if (o.click) { pending = null; path = [] } use(o) }
     }
     // chasing a goat: follow it as it moves
     /* v98.355 · chasing a goat re-planned a full A* search twice a second for as long as the chase lasted (a visible stutter until the goat was caught). Now: re-plan only when the goat has moved ≥1.6 cells (or the path is used up),
@@ -290,6 +294,7 @@
     gx.restore(); return true;
   }
   function drawObj(gx, o, t, k) {
+    if (o.kind.startsWith('fest-')) return root.FestPlay?.draw(gx, o, t);
     if (o.kind === 'goat' && !o.mystery && goatLoading(o, t)) return;   /* v98.1074 · picture still loading: nothing yet (no bare shadow) */
     /* v98.1408 · a fleeing GOAT hops slower (was one hop per ~120 ms = a flea) and each goat has its OWN tempo that also drifts a little over time, so two goats never hop in step (run speed unchanged) */
     const gHop = o => { const dt = o.hpT ? Math.min(80, Math.max(0, t - o.hpT)) : 0; o.hpT = t; const own = .0078 + ((Math.abs(o.phase) * 7.31) % 1) * .0042; o.hp = (o.hp ?? o.phase * 3) + dt * own * (1 + .22 * Math.sin(t * .0011 + o.phase * 5)); return Math.abs(Math.sin(o.hp)) * (12 + 4 * Math.sin(t * .0017 + o.phase * 2)) };

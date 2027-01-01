@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const Gd = () => root.Garden, FT = () => root.FarmTools, FA = () => root.FarmAnimals, game = () => (typeof s !== 'undefined' && s?.village ? s : root.WorldState?.game?.());
-  const PAGES = [['today', 'ไร่วันนี้'], ['basket', 'ตะกร้าและครัว'], ['pen', 'คอกสัตว์'], ['crew', 'คนช่วยไร่'], ['build', 'เครื่องมือและรางน้ำ']];
+  const PAGES = [['today', 'ไร่วันนี้'], ['year', 'ปฏิทิน'], ['basket', 'ตะกร้าและครัว'], ['pen', 'คอกสัตว์'], ['crew', 'คนช่วยไร่'], ['build', 'เครื่องมือและรางน้ำ']];
   const KIT = ['weed', 'branch', 'rock', 'stump', 'fence', 'bin', 'plank', 'oldmap', 'chicken', 'sheep', 'cow', 'traveller'];   /* generated-village/farmprops.webp, 4 × 3 */
   const kit = k => { const i = KIT.indexOf(k); return `<i class="kit" style="background-position:${i % 4 / 3 * 100}% ${Math.floor(i / 4) / 2 * 100}%"></i>` };
   const beast = k => k === 'goat' ? '<i class="kit goat"></i>' : kit(k), crop = (k, n = 4) => `<img src="assets/crops/${k}-${n}.webp" alt="">`;
@@ -28,6 +28,16 @@
       return [`<h2>${o.title || 'ไร่ของเรา'}</h2><p class="lead">${sn} วันที่ ${g.seasonDay(d)} จาก 28 · ${g.rain(d) ? 'วันนี้ฝนตก รดน้ำให้แล้ว' : 'วันนี้ฟ้าโปร่ง'}<br>ฮิลดาว่าพรุ่งนี้${g.rain(d + 1) ? 'ฝนน่าจะตก' : 'แดดออก'}</p>
         <h3>งานที่รออยู่</h3><ul class="plain">${todo.map(x => `<li>${x}</li>`).join('') || '<li>วันนี้ไม่มีอะไรค้าง</li>'}</ul>${o.news?.length ? `<h3>เมื่อคืนที่ผ่านมา</h3><ul class="plain">${o.news.slice(0, 5).map(x => `<li>${x.replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, '').trim()}</li>`).join('')}${o.news.length > 5 ? `<li>และอีก ${o.news.length - 5} เรื่อง</li>` : ''}</ul>` : ''}${goals.length ? `<h3>เป้าหมายของไร่</h3><ul class="plain">${goals.map(x => `<li>${x.text}</li>`).join('')}</ul>` : ''}${craft ? `<p class="foot">${craft}</p>` : ''}`,
         `<h3>ผังแปลง</h3>${field(G)}<p class="foot">ดินเข้มคือได้น้ำแล้ว เส้นฟ้าคือรางน้ำ · ไถแล้ว ${c.soil} ช่อง ปลูกอยู่ ${c.planted} ช่อง<br>แห้งติดกัน 3 วันต้นจะตาย · ใส่ปุ๋ยและไม่ขาดน้ำเลยได้ดาวเพิ่ม เก็บได้มากขึ้น</p>`];
+    },
+    /* v98.1823 · the season on one page: festivals, birthdays, the weather Hilda can read, and the request that is waiting (js/farm-year.js) */
+    year(G) {
+      const Y = root.FarmYear, g = Gd(), v = game(), d = v.day; if (!Y) return ['<h2>ปฏิทิน</h2>', '']; const [, sn] = g.season(d), C = Y.calendar(d), N = Y.nextFest(d), P = people(), nm = id => id === 'mother' ? 'แม่' : P[id]?.name || id;
+      const ask = (v.village.vj?.reqs || []).find(r => r.farm && !r.done && r.until >= d), known = id => { const t = Y.PEOPLE[id]; return t ? g.GOODS[t[2]].name : '' }, soon = Object.keys(Y.PEOPLE).map(id => ({ id, left: (Y.at(Y.PEOPLE[id][0], Y.PEOPLE[id][1]) - Y.dayOfYear(d) + Y.YEAR) % Y.YEAR })).sort((a, b) => a.left - b.left).slice(0, 4);
+      const when = n => n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : `อีก ${n} วัน`, sky = n => n === d || n === d + 1 ? `<i class="sky">${g.rain(n) ? 'ฝน' : 'แดด'}</i>` : '', face = id => `<img src="assets/${{ mother: 'portraits/mom-calm', dork: 'portraits/guard-neutral', vera: 'generated-village/vera', graven: 'village-town/folk-kit/head-graven' }[id] || 'portraits/' + id + '-neutral'}.webp" alt="" onerror="this.remove()">`;
+      return [`<h2>${sn}</h2><div class="cal">${C.map(x => `<div class="${x.today ? 'now' : ''} ${x.past ? 'past' : ''} ${x.fest ? 'fest' : ''}" title="${[x.fest?.name, ...x.births.map(b => 'วันเกิด' + b.name)].filter(Boolean).join(' · ')}"><b>${x.n}</b>${x.births.map(b => face(b.id)).join('')}${sky(x.day)}</div>`).join('')}</div><p class="foot">ช่องสีแดงคือวันเทศกาล ใบหน้าคือวันเกิด</p>`,
+        `<h2>วันที่รออยู่</h2><ul>${row(face(N.host), N.name, `${when(N.left)} · ${N.left === 0 && Y.played(v.village, N.id, d) ? 'ร่วมงานปีนี้แล้ว' : N.what}<br>${Y.seasonDay(N.from)}${N.to > N.from ? ' ถึง ' + Y.seasonDay(N.to) : ''} ${g.season(N.from)[1]} · ${N.open}:00 ถึง ${N.close}:00 น.`)}</ul>
+        <h3>วันเกิด</h3><ul class="plain">${soon.map(x => `<li>${nm(x.id)} · ${when(x.left)} · ชอบ${known(x.id)}</li>`).join('')}</ul>
+        <h3>คำขอจากหมู่บ้าน</h3>${ask ? `<p>${nm(ask.who)}อยากได้${ask.title}<br>${ask.hint}<br>มี ${Math.min(ask.need.n, Y.have(v.village, G, ask.need.veg))} จาก ${ask.need.n} · ได้ ${ask.reward.coins} เหรียญ และความสนิท</p>` : '<p>ตอนนี้ยังไม่มีใครขออะไร</p>'}`]
     },
     basket(G) {
       const g = Gd(), list = Object.entries(G.basket).filter(([, n]) => n > 0), sum = k => list.reduce((a, [x, n]) => a + (g.GOODS[x]?.[k] || 0) * n, 0);
@@ -57,7 +67,7 @@
         `<h2>รางน้ำและของในไร่</h2><p class="lead">รางหนึ่งแนวรดน้ำทุกวันให้แปลงสองแถวที่ติดกัน ใช้เวลาวาง ${g.LINE.minutes / 60} ชั่วโมง</p><ul>${Array.from({ length: g.LINES }, (_, k) => row('', `แนวที่ ${k + 1}`, k * 2 + 2 <= g.FH ? `แถว ${k * 2 + 1} และ ${k * 2 + 2}` : `แถว ${k * 2 + 1}`, G.rows?.[k] ? '<em>วางแล้ว</em>' : btn('line:' + k, `ไม้ ${c.wood} · ${c.coins} เหรียญ`, !c.ok, c.extra ? 'รวมค่าไม้ที่ขาด ' + c.extra + ' เหรียญ' : ''))).join('')}${Object.entries(g.ITEMS).map(([k, I]) => row('', I.name, I.text, G.have[k] ? '<em>มีแล้ว</em>' : btn('up:' + k, I.cost + ' เหรียญ'))).join('')}</ul>`];
     }
   };
-  function css() { if (document.getElementById('farmBookCss')) return; const l = document.createElement('link'); l.id = 'farmBookCss'; l.rel = 'stylesheet'; l.href = 'css/farm-book.css?v=v98.1818'; document.head.append(l) }
+  function css() { if (document.getElementById('farmBookCss')) return; const l = document.createElement('link'); l.id = 'farmBookCss'; l.rel = 'stylesheet'; l.href = 'css/farm-book.css?v=v98.1823'; document.head.append(l) }
   /* the quest card of the game page lies over this frame: it steps aside while the book is open */
   const aside = on => { try { for (let w = root, n = 0; n < 4; n++) { w.document.getElementById('storyTracker')?.style.setProperty('visibility', on ? 'hidden' : ''); if (w.parent === w) break; w = w.parent } } catch (e) { } };
   function open(G, o = {}) {
