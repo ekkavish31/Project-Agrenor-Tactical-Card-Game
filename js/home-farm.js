@@ -47,6 +47,7 @@
     { id: 'harvest', text: 'เก็บเกี่ยวครั้งแรก', at: p => p.garden?.harvests ? 1 : 0 },
     { id: 'coop', text: 'ซ่อมโรงไก่', at: p => p.garden?.have?.coop ? 1 : 0 },
     { id: 'barn', text: 'ซ่อมโรงนา', at: p => p.garden?.have?.barn ? 1 : 0 },
+    { id: 'heart', text: 'สนิทกับสัตว์ตัวหนึ่งถึง 5 ดวง', at: p => p.garden?.animals?.some(a => (a.pts || 0) >= 50) ? 1 : 0 },
     { id: 'field', text: 'ถางทุ่งให้โล่งทั้งผืน', at: p => { const c = p.garden && Gd().fieldCount(p.garden); return c && !c.debris ? 1 : 0 } }
   ];
   const goals = p => GOALS.map(g => ({ id: g.id, text: g.text, done: g.at(p) >= 1 }));

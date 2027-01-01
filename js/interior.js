@@ -410,9 +410,9 @@
       if (A && !drawAnimal.pre) { drawAnimal.pre = 1; try { A.preload(['goat'], ['idle', 'walk', 'graze']) } catch (e) { } }   /* v98.999 · load the poses before they are needed (no code goat while loading) */
       const gp = h.wait > 0 ? 'graze' : 'walk', gf = dir > 0 ? 'SE' : 'SW'; let art = A?.frame('goat', gf, { pose: gp }, 1, t, 'farm-goat');
       if (art) h.lastArt = art; else if (A?.resolveClip('goat', gf, gp)) { art = h.lastArt || A.frame('goat', gf, { pose: 'idle' }, 1, t, 'farm-goat-idle'); if (!art) return }
-      if (art) { const hh = 35, ww = hh * art.sw / art.sh, pv = art.pivot || [.5, .95]; g.save(); g.translate(p.x, p.y - hop); if (art.flip) g.scale(-1, 1); g.drawImage(art.image, art.sx, art.sy, art.sw, art.sh, -ww * pv[0], -hh * pv[1], ww, hh); g.restore(); if (h.a.hungry) { g.fillStyle = '#c84a3a'; g.font = 'bold 12px sans-serif'; g.fillText('!', p.x + 14, p.y - 30) } return; }
+      if (art) { const hh = h.a.grow > 0 ? 20 : 35, ww = hh * art.sw / art.sh, pv = art.pivot || [.5, .95]; g.save(); g.translate(p.x, p.y - hop); if (art.flip) g.scale(-1, 1); g.drawImage(art.image, art.sx, art.sy, art.sw, art.sh, -ww * pv[0], -hh * pv[1], ww, hh); g.restore(); if (h.a.hungry) { g.fillStyle = '#c84a3a'; g.font = 'bold 12px sans-serif'; g.fillText('!', p.x + 14, p.y - 30) } return; }
     }
-    if (window.VillagePaintedArt?.draw(g, k, p.x, p.y - hop, k === 'chicken' ? 22 : k === 'sheep' ? 38 : 48, { flip: dir > 0 })) {
+    if (window.VillagePaintedArt?.draw(g, k, p.x, p.y - hop, (k === 'chicken' ? 22 : k === 'sheep' ? 38 : 48) * (h.a.grow > 0 ? .58 : 1), { flip: dir > 0 })) {
       if (h.a.hungry) { g.fillStyle = '#c84a3a'; g.font = 'bold 12px sans-serif'; g.fillText('!', p.x + 14, p.y - 30) } return;
     }
     g.save(); g.translate(p.x, p.y - hop); g.scale(dir, 1);
@@ -754,11 +754,15 @@
   }
   function castLine() { const r = farmDo(G => window.Garden.fish(G)); if (!r) return; toast(r.why || (r.k === 'koi' ? '🐠 ได้ปลาคาร์ปทอง! หายากมาก' : r.k ? '🐟 ได้ปลาบ่อ 1 ตัว · เข้าตะกร้าแล้ว' : '🎣 ปลาไม่กินเหยื่อ ลองใหม่อีกที')) }
   function shipAll() { const c = farmDo(G => window.Garden.sell(G)); toast(c ? '📦 ส่งขายผลผลิตในตะกร้า ได้ ' + c + ' 💰' : '📦 ตะกร้ายังว่าง · เก็บผักหรือผลผลิตจากคอกก่อน') }
-  function penAction() { const n = farmDo(G => G.animals.length ? window.Garden.patAll(G) : -1); toast(n < 0 ? '🐾 คอกยังว่าง · ซื้อสัตว์ได้ในสมุดไร่' : n ? '🤚 ลูบหัวสัตว์ ' + n + ' ตัว ดูอารมณ์ดีขึ้น' : '🐾 วันนี้ลูบหัวครบทุกตัวแล้ว') }
+  /* v98.1818 · the pen: each animal is cared for by itself (js/farm-animals.js); a click on the pen does the next thing for the next animal, the trough first */
+  function penAction() {
+    const FA = window.FarmAnimals, r = farmDo(G => { if (!G.animals.length) return { why: 'คอกยังว่าง ซื้อสัตว์ได้ในสมุดไร่' }; if (G.trough < G.animals.length) { const f = FA.feed(G); if (f.say) return f } const i = G.animals.findIndex(a => FA.next(a)); return i < 0 ? { why: 'วันนี้ดูแลครบทุกตัวแล้ว' } : FA.care(G, i) });
+    if (r?.minutes) window.FarmTools.spend(r.minutes); if (r) toast(r.say || r.why);
+  }
   function openFarm(pick) {
     const S0 = L.save(), fp = farmPlot(S0); if (!fp || !window.Garden) return; const G = window.Garden.of(fp), size0 = G.plots.length, barn0 = !!G.have.barn, have0 = JSON.stringify(G.have);
     modalOpen = true;
-    window.Garden.open(G, { title: fp.name, pick, onChange: () => { L.writeSave(S0); farmCache = null; hud._html = ''; hudSync() }, onClose: () => { modalOpen = false; L.writeSave(S0); farmCache = null; if (G.plots.length !== size0 || !!G.have.barn !== barn0 || JSON.stringify(G.have) !== have0) location.reload() } });
+    window.Garden.open(G, { title: fp.name, page: pick, onChange: () => { L.writeSave(S0); farmCache = null; hud._html = ''; hudSync() }, onClose: () => { modalOpen = false; L.writeSave(S0); farmCache = null; if (G.plots.length !== size0 || !!G.have.barn !== barn0 || JSON.stringify(G.have) !== have0) location.reload() } });
   }
   function toast(t) { if (window.Toast) return window.Toast.show(t, { ms: 2300 }); const d = document.createElement('div'); d.className = 'in-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2300) }
 

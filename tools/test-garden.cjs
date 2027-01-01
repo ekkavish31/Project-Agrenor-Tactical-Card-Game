@@ -51,11 +51,8 @@ eq(Gd.upgrade(G, 'compost'), ''); G.fert = 0; G.last = g.day; g.day += 4; Gd.tic
 const WG = Gd.of(wild.plot); for (let i = 0; i < 6; i++) WG.plots[i] = { crop: 'herb', g: 1, dry: 0, w: 0, fert: false, perfect: true }; let k = 0; const trod = Gd.trample(WG, () => (k++ % 2) / 2); eq(trod, 3, 'half trampled');
 /* v97.81 · the pen */
 g.village.coins = 1000; const P = Gd.of(r.plot); P.last = g.day; P.basket = {};
-eq(Gd.buyAnimal(P, 'chicken'), ''); eq(Gd.buyAnimal(P, 'cow'), ''); eq(P.animals.length, 2);
-g.day++; Gd.tick(P); eq(P.basket.egg || 0, 0, 'no hay: nothing'); ok(P.animals[0].hungry);
-eq(Gd.buyHay(P), ''); eq(P.hay, 10); Gd.patAll(P); g.day++; Gd.tick(P); eq(P.basket.egg, 1, 'a fed hen lays'); eq(P.basket.milk, 2, 'a fed cow gives 2'); eq(P.hay, 8, 'one bundle each');
-P.animals.forEach(a => a.mood = 9); g.day++; Gd.tick(P); eq(P.basket.egg, 3, 'a happy hen lays one more');
-P.hay = 0; P.basket.wheat = 2; g.day++; Gd.tick(P); eq(P.basket.wheat || 0, 0, 'wheat from the basket feeds them when the hay runs out');
+require('../js/farm-animals.js'); eq(Gd.buyAnimal(P, 'chicken'), ''); eq(Gd.buyAnimal(P, 'cow'), ''); eq(P.animals.length, 2);
+P.basket.egg = 3; P.basket.milk = 2; /* hearts, food and care: tools/test-farm-animals.cjs */
 for (let k = 0; k < 2; k++) Gd.buyAnimal(P, 'chicken'); ok(/คอกเต็ม/.test(Gd.buyAnimal(P, 'goat')), 'four to a pen'); eq(Gd.buildBarn(P), ''); eq(Gd.buyAnimal(P, 'goat'), '', 'a barn holds more');
 let st = 0; const stolen = Gd.steal(P, () => (st++ ? .1 : .2)); ok(stolen && P.animals.length === 4, 'raiders may drive one off');
 /* produce into the bag, known to the shop as goods */
