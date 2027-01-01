@@ -3,7 +3,7 @@
    spec: { title, who: { name, role, src(mood), up ยกภาพขึ้นกี่จุด }, hello, say: { pick?(good), bought, sold }, tabs: [{ name, on, go }], coins(), goods(), buy(id, n) → จำนวนที่สำเร็จ, max, sell, away, empty, note, onClose }
    good: { id, name, img | face(mini) → html, el กรอบ, sign ป้ายชนิด, price, own, short, text, one ขายทีละใบ, off เหตุผลที่กดไม่ได้, tag ป้ายที่ยังกดได้, blank ช่องว่าง, odds 0-1 = เหรียญสว่างกี่ใน 10,
            act: { lab, value, go, can, fly: 'npc' ส่งของให้คนขาย | 'none' } ใช้แทนการซื้อขายปกติ, step: { t, d, u } + spec.step(id, ±1) }
-   v98.1822 · spec.room ภาพห้อง = โต๊ะในห้องนั้นแทนแผงในตลาด · spec.extra() → { go, can, run } ปุ่มใต้โต๊ะ · spec.page = { n(), left(หน้า), cloth() } หน้ากระดาษแทนการ์ด · buy คืนข้อความได้ = คำพูดตอบ · ใช้กับร้านของเรา กระดานออร์เดอร์ และครูสอนท่า */
+   v98.1823 · spec.room ภาพห้อง = โต๊ะในห้องนั้นแทนแผงในตลาด · spec.extra() → { go, can, run } ปุ่มใต้โต๊ะ · spec.page = { n(), left(หน้า), cloth() } หน้ากระดาษแทนการ์ด · buy คืนข้อความได้ = คำพูดตอบ · ใช้กับร้านของเรา กระดานออร์เดอร์ และครูสอนท่า */
 (function (root) {
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

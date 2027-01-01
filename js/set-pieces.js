@@ -1853,6 +1853,8 @@
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
   try { if (/[?&]labscene=1/.test(root.location?.search || '')) { const o = JSON.parse(root.sessionStorage.getItem('agrenor-lab-scene') || 'null'); if (o && Array.isArray(o.map)) SCENES.__lab = o } } catch (e) { }
+  /* v98.1822 · a walking page of a quest (js/walk-stage.js) */
+  try { if (/[?&]scene=__walk/.test(root.location?.search || '')) { const o = JSON.parse(root.sessionStorage.getItem('agrenor-walk-stage') || 'null'); if (o && Array.isArray(o.map)) SCENES.__walk = o } } catch (e) { }
 
   /* ---------- ข้อมูลช่อง ---------- */
   /* v98.1436 · TODO §61 B4 (S3): a prop takes as many cells as its picture covers at the 1.6× battle cell (FIELD_K 2.4 ÷ FIELD_ART_K 1.5).

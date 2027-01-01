@@ -16,6 +16,7 @@ export const LOOKS = {
   ice: { haze: [9, 66, .90], low: '#cfdcea', high: '#6f9ccd', sun: [[-.78, .26, -.46], '#fff1da', .4], clouds: .6, cloud: '#ffffff' },
   coast: { haze: [14, 90, .90], low: '#dbe3d8', high: '#5a9ccc', sun: [[-.90, .20, -.30], '#ffe9b8', .5], clouds: .7, cloud: '#fffaf0', moss: .2 },
   ash: { haze: [7, 58, .90], low: '#8d7168', high: '#4c4450', sun: [[-.70, .12, -.70], '#ff8a4a', .40], clouds: .9, cloud: '#75625f', moss: .1 },
+  house: { haze: [.1, 1.5, 1], low: '#120d0a', high: '#0b0806', sun: [[-.7, .5, -.5], '#6a5a80', 0], clouds: 0, cloud: '#120d0a', moss: 0 },   /* v98.1822 · inside a building: nothing but dark beyond the walls */
   cave: { haze: [6, 44, .94], low: '#1d1620', high: '#08060b', sun: [[-.7, .5, -.5], '#6a5a80', .12], clouds: 0, cloud: '#1a141c', moss: .25 },
   town: { haze: [12, 80, .90], low: '#d5d8c0', high: '#6398c6', sun: [[-.78, .32, -.44], '#ffeab8', .42], clouds: .7, cloud: '#fff9ea', moss: .8 }
 };
@@ -35,6 +36,7 @@ export const outer = {
 export const keep = { lava: () => false, gorge: (x, z, o) => !(z < 0 && o > 3.4) && !(x < 0 && o > 4.5 && z < 9) && !(z > 0 && o > 9), moon: (x, z, o) => o > 2 && o < 11 && !(x < 0 && z < 0), coast: (x, z, o) => !(x < 0 && o > 1.5) && o < 14 };
 
 export function raise(kind, X) {
+  if (kind === 'house') return;
   const { THREE, PR, KIT, place, EDGE, tone, glow, NIGHT, model, T, things } = X, L0 = lookOf(T), { rr, rnd, reseed, pick, mul } = PR, { sin, cos, abs, max, min, pow, hypot, PI, floor, sqrt } = Math, TAU = PI * 2, C = h => new THREE.Color(h).toArray();
   const hs = (x, y, z) => { const s = sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - floor(s) }, f3 = t => t * t * (3 - 2 * t);
   const no = (x, y, z) => { const i = floor(x), j = floor(y), k = floor(z), a = f3(x - i), b = f3(y - j), c = f3(z - k), l = (p, q, t) => p + (q - p) * t; return l(l(l(hs(i, j, k), hs(i + 1, j, k), a), l(hs(i, j + 1, k), hs(i + 1, j + 1, k), a), b), l(l(hs(i, j, k + 1), hs(i + 1, j, k + 1), a), l(hs(i, j + 1, k + 1), hs(i + 1, j + 1, k + 1), a), b), c) };

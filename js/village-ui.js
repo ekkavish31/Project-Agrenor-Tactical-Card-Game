@@ -61,7 +61,7 @@ function renderMarket(){const here=s.village.location==='market';
  ShopStall.open({title:'ร้านวัตถุดิบ',who:ShopStall.VERA,hello:'เหล็ก ถ่าน ไม้ เสบียง ของใช้งานจริงทั้งนั้น เลือกได้เลย',say:{bought:'ขอบใจ ใช้ให้คุ้มล่ะ'},tabs:here?marketTabs('market'):[],max:20,away:here?'':'ต้องอยู่ที่ตลาดจึงจะซื้อของได้',coins:()=>s.village.coins,
   goods:()=>Object.entries(MATERIALS).map(([k,m])=>({id:k,name:m.name,short:MAT_INFO[k]?.desc||'',img:`assets/item-${k}.webp`,el:MAT_INFO[k]?.el,sign:MAT_INFO[k]?.sign,price:m.price,own:s.village.materials[k]||0})),
   buy:(k,n)=>{const c=buyMany(k,n);if(c)render();return c}})}
-/* v98.1822 · the order board: each request is the card of the thing they want, Vera keeps the notes */
+/* v98.1823 · the order board: each request is the card of the thing they want, Vera keeps the notes */
 function renderOrders(){const v=s.village,here=v.location==='market',rank=o=>{const t=v.orders[o.id];return t==='done'?3:t!=='active'?2:orderItem(o)?0:1},due=o=>v.orders[o.id]==='active';
  ShopStall.open({title:'กระดานออร์เดอร์',who:ShopStall.VERA,hello:'มีคนฝากงานไว้ รับกี่งานก็ได้ เสร็จแล้วเอามาส่งที่นี่',tabs:here?marketTabs('orders'):[],coins:()=>v.coins,empty:'วันนี้ยังไม่มีใครฝากงาน',note:'งานใหม่มาทุกวัน งานที่รับไว้ไม่หาย ของที่สวมอยู่ต้องถอดก่อนส่ง',
   say:{pick:o=>o.o.note?`${o.short}ฝากไว้ บอกว่า${o.o.note}`:`${o.o.name} งานนี้มีคนรออยู่`},

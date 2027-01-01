@@ -118,7 +118,7 @@
   const OPT = () => ({ gearName, gearValue, bagDef });
   const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const clock = (d, h) => `วันที่ ${d} · ${String(h).padStart(2, '0')}:00`;
-  /* v98.1822 · the shop on the merchant's stall (js/shop-stall.js): the hero stands behind it. Three signs: the shelf (a card per slot, price up and down, the chance to sell in coins), putting things out, the sales book */
+  /* v98.1823 · the shop on the merchant's stall (js/shop-stall.js): the hero stands behind it. Three signs: the shelf (a card per slot, price up and down, the chance to sell in coins), putting things out, the sales book */
   let ui = null;
   const here = () => s.village.location === 'market', fresh = () => { try { save() } catch (e) { } try { root.render?.() } catch (e) { } };
   const HERO = { get name() { return s.village.heroName || 'นักผจญภัย' }, role: 'เจ้าของร้าน', src: m => `assets/portraits/hero-${root.HeroVariant?.get?.() === 'female' ? 'female' : 'male'}-${m}.webp` };

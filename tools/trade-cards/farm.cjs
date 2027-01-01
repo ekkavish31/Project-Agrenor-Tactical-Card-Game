@@ -1,4 +1,4 @@
-// v98.1822 · what the farm gives, built as small 3D things and lit like the market goods, as PNG on nothing (our shop's cards). Serve the game first, then
+// v98.1823 · what the farm gives, built as small 3D things and lit like the market goods, as PNG on nothing (our shop's cards). Serve the game first, then
 //   node tools/trade-cards/farm.cjs <out> [name…]      then  python3 tools/trade-cards/paint.py <source> <renders> <out> farm [name…]
 const {chromium}=require('playwright'),fs=require('fs');const [,,out,...L]=process.argv;
 const ALL='lettuce carrot potato wheat tomato strawberry pumpkin cabbage egg goatmilk milk wool cheese goatcheese yarn flour jam soup omelette fish koi herb'.split(' ');

@@ -80,7 +80,7 @@
 
   /* ---------- 3 · trainers ---------- */
   function teaches(id) { return !!TRAINERS[id] && !legacy() }
-  /* v98.1822 · the trainer sits at a table with the cards they can teach (js/shop-stall.js) · hello, a card is picked, a card is learned */
+  /* v98.1823 · the trainer sits at a table with the cards they can teach (js/shop-stall.js) · hello, a card is picked, a card is learned */
   const LESSON = { sigrid: ['guild', 'ดูให้ดีก่อน ท่าพวกนี้ใช้จริง ไม่ได้มีไว้โชว์', 'ใบนี้ใช้ได้ ถ้าขาเจ้าแข็งพอ', 'จำไว้ในแขน ไม่ใช่ในหัว'], orla: ['temple', 'นั่งลงก่อนสิ แล้วค่อย ๆ เลือก ผืนดินไม่เคยเร่งใคร', 'ใบนี้เรียนแล้ว ใช้ปกป้องคนข้าง ๆ ด้วยนะ', 'ดีมาก ขอให้ได้ใช้มันช่วยใครสักคน'], olwen: ['inn', 'ฮึก… เวทหรือ? เรื่องนี้ข้ายังไม่เมา เลือกมาสักใบ', 'โอ้ ใบนี้! … ระวังชั้นหนังสือด้วยล่ะ', 'เห็นไหม ไม่มีอะไรไหม้สักอย่าง … เกือบ'] };
   const sid = k => (parse(k).group === 'movement' ? 'm-' : 'a-') + parse(k).id, face = id => mini => root.CardStudio?.renderCard?.(id, mini ? { mini: true } : {}) || '';
   const text = k => { const c = root.CardStudio?.cardById?.(sid(k)); return [k[0] === 'm' ? (c?.main?.value || '') + ' ' + (c?.main?.label || '') : c?.main?.label, ...(c?.effects || [])].filter(Boolean).join(' · ') };
