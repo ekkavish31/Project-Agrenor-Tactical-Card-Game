@@ -1,4 +1,4 @@
-"""v98.1810 · paints the goods cards of the market (assets/ui/trade): old printed paper cards, a quiet wash behind the goods, ink lines, worn foil.
+"""v98.1813 · paints the goods cards of the market (assets/ui/trade): old printed paper cards, a quiet wash behind the goods, ink lines, worn foil.
   python3 tools/trade-cards/paint.py <source> <renders> <out> <card… | seals | coin | label | tray>      (run from the repo, with assets/)
   source  = the class cards' brush (project files, job-cards-2026-12-31/source: paint16.py)
   renders = what render.cjs and glyphs.cjs wrote, plus iron.png = the ingots cut out of assets/item-iron.webp (corners: IRON)

@@ -1,4 +1,4 @@
-/* v98.1810 · the market window (js/trade-ui.js): every good has its card picture, and the pages that open the market load it after the rules */
+/* v98.1813 · the market window (js/trade-ui.js): every good has its card picture, and the pages that open the market load it after the rules */
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const S = require('../js/settlements.js'), at = k => path.join(root, 'assets/ui/trade', k + '.webp'); let n = 0;
 for (const k of [...Object.keys(S.TRADE), 'guard', 'cart0', ...S.WAGON.map((w, i) => 'wagon' + (i + 1))]) { assert.ok(fs.existsSync(at(k)), 'no card picture for ' + k); n++ }

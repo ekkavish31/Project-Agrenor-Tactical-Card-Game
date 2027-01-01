@@ -213,7 +213,7 @@
     if (n > 0) { n = Math.min(n, cargoMax(S) - load(S), Math.floor((S.gold || 0) / buyPrice(id, k))); if (n <= 0) return 0; const c = n * buyPrice(id, k); S.gold -= c; S.cargo[k] = (S.cargo[k] || 0) + n; if (n >= 5) root.Factions?.add('merchants', 1, 'ซื้อ' + GOODS[k] + 'ที่' + SETTLEMENTS[id].name); return -c }
     n = Math.min(-n, S.cargo[k] || 0); if (n <= 0) return 0; const g = n * sellPrice(id, k); S.gold += g; S.traded = (S.traded || 0) + n; S.cargo[k] -= n; if (!S.cargo[k]) delete S.cargo[k]; if (n >= 5) root.Factions?.add('merchants', 1, 'ขาย' + GOODS[k] + 'ที่' + SETTLEMENTS[id].name); return g;
   }
-  /* the market window (used by the world map's towns and Fernvale's market) — resolves when closed · v98.1810 · drawn by js/trade-ui.js */
+  /* the market window (used by the world map's towns and Fernvale's market) — resolves when closed · v98.1813 · drawn by js/trade-ui.js */
   const tradePanel = (id, S, onChange) => root.TradeUI ? root.TradeUI.open(id, S, onChange) : Promise.resolve();
   /* v98.1291 · MAIN-STORY-CANON §M: the polities of Nor'Chorthal (role names — the official names are not set yet) */
   const REALMS = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐการค้าฟาลเฟรน', autonomous: 'เขตปกครองตนเองเท็กเซีย' };

@@ -1,4 +1,4 @@
-// v98.1810 · pictures of the game's own 3D goods for the market cards (js/trade-ui.js), as PNG on nothing. Serve the game first: node tools/dev-server.cjs --port 8765
+// v98.1813 · pictures of the game's own 3D goods for the market cards (js/trade-ui.js), as PNG on nothing. Serve the game first: node tools/dev-server.cjs --port 8765
 //   node tools/trade-cards/render.cjs 900 <out> market-haven-fish-crates@15 …      (model[@turn in degrees] · a name that starts with : comes from 3d-r18/) · the list is G in paint.py
 const {chromium}=require('playwright'),fs=require('fs');const [,,S,out,...L]=process.argv;
 (async()=>{fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text().slice(0,200)));
