@@ -189,5 +189,5 @@
 #pshopToast.on{opacity:1;transform:translate(-50%,0)}`;
   document.head.appendChild(st);
   setInterval(tick, 2000);
-  root.PlayerShop = { ...core, tick, toast };
+  root.PlayerShop = { ...core, tick, toast, bagImg };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

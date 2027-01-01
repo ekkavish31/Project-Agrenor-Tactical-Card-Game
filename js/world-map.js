@@ -1057,7 +1057,7 @@
     if (en && M.flag(g, 'ev_ending') !== en) { M.set(g, 'ev_ending', en); ev('story:ending', { kind: en }) }
     const sid = M.stage(g)?.id;   /* v98.1366 · N4: the village hears when the story moves to a new stage (war phase / infection) — in each voice's words (VillageLines.VOICE_NEWS) */
     if (sid && M.flag(g, 'ev_stage') !== sid) { const first = M.flag(g, 'ev_stage') == null; M.set(g, 'ev_stage', sid); const w = M.war(g) || 0; if (!first && w >= 1 && !en) ev('story:stage', { stage: sid, war: w, inf: M.infection?.(g, 'fernvale') || 0 }) } } catch (e) { } }
-  window.WMArea = areaExplore; window.WMQuest = playQuest; window.WMCross = crossroadsAt; window.WMFinale = finaleScene; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)) };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
+  window.WMArea = areaExplore; window.WMQuest = playQuest; window.WMCross = crossroadsAt; window.WMFinale = finaleScene; window.WMRoad = { encounter: (kind, t) => { const here = tile(S.pos.c, S.pos.r); return encounter({ ...here, ...(t || {}), enc: { type: kind } }, 'test:' + kind + ':' + Date.now()) }, night: () => nightEvent(tile(S.pos.c, S.pos.r)), stop: type => { const t = { ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ค่ายริมทาง' } }; walkGoal = { c: t.c, r: t.r }; return landmark(t, 'test:' + type + ':' + Date.now()) }, town: id => { const t = world.towns.find(t => t.id === id); return townVisit(tile(t.c, t.r).poi) } };   /* tools/e2e-road-events.cjs */ window.WMCrossroads = crossroadsAt; window.WMFinale = finaleScene; window.WMQuest = playQuest; window.WMSide = playSide; window.WMTown = townVisit; window.WMLandmark = type => landmark({ ...tile(S.pos.c, S.pos.r), enc: { type, name: 'ทดสอบ', landmark: true } }, 'test:' + type + ':' + Date.now());   /* v98.1391 · tools/e2e-guild-contract.cjs */   /* ใช้ทดสอบ/ดีบัก */
   /* v98.1283 · TODO §48.5 walkable towns: the world map lives in the village frame; the top page's bridge (js/village-town-bridge.js) shows the town's sub-map */
   function topVillageTown() { try { return window.top !== window ? window.top.VillageTown : null } catch (e) { return null } }
   let walkedEvent = null;   /* the town event the last walk offered (js/town-events.js walkSpec) */
@@ -1117,7 +1117,7 @@
       /* v98.1284 · TODO §48.5d: everyone in town, for the walk map (each waits at the station of their work) */
       const talkers = [...localsRaw.map(([n, role, ls, pid]) => ({ n, role, ls, pid, lid: pid || window.Settlements?.localId?.(id, n) || null })), ...folk.map(p => ({ n: p.name, role: p.role, ls: p.lines?.[per] || p.lines?.day || p.lines?.evening || ['…'], pid: p.id }))];
       const locals = localsRaw.map(([n, role, ls, pid]) => `<p>${faceBox(pid || window.Settlements?.localId?.(id, n), 42, 48)}👤 <b>${esc(n)}</b> <small>${esc(role)}</small><br>“${esc(String(ls[Math.floor(Math.random() * ls.length)]).replace(/\{name\}/g, window.WorldState?.heroName() || ''))}”</p>`).join('');
-      const opts = [...(tev?.button ? [tev.button] : []), ...(window.TownServices ? TownServices.list(S, id).map(o => ({ label: o.label + (o.disabled && o.title ? ' (' + o.title + ')' : ''), value: 'svc:' + o.key, disabled: o.disabled })) : []), { label: '🛏 พักโรงเตี๊ยม · ' + (pInn ? pInn + ' 💰' : 'ไม่เสียเงิน'), value: 'inn', disabled: S.gold < pInn }, { label: 'เสบียง 4 ห่อ · ' + pFood + ' 💰', value: 'food', disabled: S.gold < pFood }, { label: 'ยาฟื้นฟู · ' + pPot + ' 💰', value: 'pot', disabled: S.gold < pPot }, ...(ST ? [{ label: '🛒 ซื้อขายสินค้า', value: 'trade' }] : []), ...(window.Estates || ST || window.Offices ? [{ label: '🏛 ศาลากลาง', value: 'hall' }] : []), { label: '📜 ฟังข่าวลือ', value: 'rumor' }];
+      const opts = [...(tev?.button ? [tev.button] : []), ...(window.TownServices ? TownServices.list(S, id).map(o => ({ label: o.label + (o.disabled && o.title ? ' (' + o.title + ')' : ''), value: 'svc:' + o.key, disabled: o.disabled })) : []), { label: '🛏 พักโรงเตี๊ยม · ' + (pInn ? pInn + ' 💰' : 'ไม่เสียเงิน'), value: 'inn', disabled: S.gold < pInn }, { label: '🧺 ซื้อเสบียงและยา', value: 'supply' }, ...(ST ? [{ label: '🛒 ซื้อขายสินค้า', value: 'trade' }] : []), ...(window.Estates || ST || window.Offices ? [{ label: '🏛 ศาลากลาง', value: 'hall' }] : []), { label: '📜 ฟังข่าวลือ', value: 'rumor' }];
       const canWalk = !!(window.TownWalkMaps?.has(id) && topVillageTown()?.walkTown);
       let v;
       if (walking && canWalk) { v = await walkTown(id, opts, talkers); if (v === 'leave') { if (questWalk) break; walking = false; continue } }   /* v98.1328 · came in for a quest: the exit leaves the town (no menu in between) */
@@ -1138,7 +1138,11 @@
       if (v === 'hall') v = await modal(`<h2><img src="assets/icons/menu/v2-village-projects.webp" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">ศาลากลาง · ${esc(poi.name)}</h2><p>${esc(ST?.SETTLEMENTS?.[id]?.leader || '')}</p>`, [...(window.Estates ? [{ label: '🏡 ที่ดิน', value: 'land' }] : []), ...(ST ? [{ label: '📜 ยื่นคำร้องนโยบาย', value: 'petition' }] : []), ...(window.Offices && (Object.values(Offices.OFFICES).some(O => O.town === id) || S.office) ? [{ label: '🏛 รับราชการ', value: 'office' }] : []), { label: 'กลับ', value: 'back', ghost: true }]);
       if (v === 'back') continue;
       if (v === 'inn') { S.gold -= pInn; const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('พักที่ ' + poi.name + ' ตื่นเช้าวันใหม่'); toast('🛏 พักเต็มอิ่ม · HP เต็ม') }
-      else if (v === 'food') { S.gold -= pFood; S.food += 4; log('ซื้อเสบียง 4 ที่ ' + poi.name) }
+      else if (v === 'supply') {   /* v98.1824 · food and potions on the town merchant's stall; the other sign = trade goods */
+        let next = false; const who = window.TradeUI.kit.person(id), sup = supplies(4, pFood, pPot, 'ที่ ' + poi.name);
+        await stall({ title: 'เสบียงและยา · ' + poi.name, who, hello: who.hello, say: { bought: 'ขอบใจ กลับมาให้ครบคนล่ะ' }, ...sup, tabs: [{ name: 'เสบียงและยา', on: true }, { name: 'สินค้าค้าขาย', go: () => { next = true } }] });
+        if (next) await ST.tradePanel(id, S, () => { save(); hudSync() });
+      }
       else if (v === 'petition') { const pol = await ST.petitionPanel(id); if (pol) { log('📜 ' + poi.name + ' เปลี่ยนนโยบายเป็น ' + ST.POLICIES[pol].name); toast('📜 นโยบายใหม่: ' + ST.POLICIES[pol].name) } }
       else if (typeof v === 'string' && v.startsWith('svc:')) {   /* v97.72 · the town's own service (js/town-services.js) */
         const r = TownServices.run(S, id, v.slice(4), { passTime, healParty, game: () => window.WorldState.game(), reveal: n => { for (const [a, b] of G.within(S.pos.c, S.pos.r, Math.round(n * SCx))) S.known[K(a, b)] = 1; fogDirty = true; reveal() } });
@@ -1158,7 +1162,6 @@
       else if (v === 'office') { await Offices.panel(S, () => { save(); hudSync() }, id) }   /* v97.68 · T7 offices in other towns */
       else if (v === 'trade') { await ST.tradePanel(id, S, () => { save(); hudSync() }) }
       else if (v === 'land') { for (const m of Estates.tickAll(S)) log(m); const r = await Estates.panel(S, 'town:' + id, poi.name, () => { save(); hudSync() }); if (enterFarm(r)) return; if (r === 'sleep') { const to = S.hour < 8 ? 8 - S.hour : 32 - S.hour; passTime(to); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('🛏 นอนพักที่บ้านของตัวเองใน ' + poi.name); toast('🛏 พักเต็มอิ่ม · HP เต็ม') } }
-      else if (v === 'pot') { S.gold -= pPot; S.potions++; log('ซื้อยาฟื้นฟูที่ ' + poi.name) }
       else if (v === 'rumor') { const d = destOf() || world.dests.find(x => !S.done[x.id]); if (d) { const p = G.path(world, tile(S.pos.c, S.pos.r), d); if (p) p.slice(0, 6 * SCx).forEach(x => { for (const [a, b] of G.within(x.c, x.r, SCx)) S.known[K(a, b)] = 1 }); fogDirty = true; reveal(); toast('📜 ข่าวลือ: คนในโรงเตี๊ยมเล่าถึง ' + d.name + ' และวาดทางช่วงแรกให้') } else toast('📜 ช่วงนี้ไม่มีข่าวลือใหม่') }   /* v98.1438 · MA4 (48.16): a result only — a toast over the town card, no window */
       else break;
       save(); hudSync();
@@ -1351,12 +1354,15 @@
     if (STOPS.has(e.type) && !meantHere(t)) { say((e.type === 'hamlet' ? '🐎 ' : '🚩 ') + e.name, 'เดินผ่านไป · คลิกที่นี่ถ้าอยากแวะพักหรือฟังข่าว', 2600); return false }   /* v98.1718 · only passing through: no window, the walk goes on */
     /* v98.1391 · TODO 48.16 c: roadside places are walked, not clicked. The NEWS is heard on arrival (printed in the same card · no "ฟังข่าว" button) · the tower is climbed and the candle lit the moment you step there (told in the caption) · ruins: walking TO them on purpose goes straight in (passing through still asks) · only real choices keep a window: sleeping / buying / moving on */
     if (e.type === 'hamlet') {
-      let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; revealArea(t.c, t.r, 5); const lead = newLead('กองคาราวานที่ ' + e.name); log('ฟังข่าวที่ ' + e.name); news = `<p>🗨 <b>ข่าวจากกองคาราวาน</b> — ${lead ? 'พ่อค้าเล่าถึง <b>' + esc(lead.name) + '</b> “' + esc(lead.rumor) + '”' : 'พ่อค้าชี้ทางรอบ ๆ ให้ ทางแถบนี้ไม่มีอะไรน่ากลัวเป็นพิเศษ'}</p>` }
-      for (;;) {
-        const v = await roadsideModal('hamlet',`<h2>🐎 ${esc(e.name)}</h2><p>กองคาราวานจอดเกวียนพักริมทาง กางเต็นท์ล้อมกองไฟ มีที่ให้นอนและเสบียงแบ่งขาย</p>${news}<p>มี ${S.gold} 💰 · เสบียง ${S.food} · HP ${S.hp}/${S.maxHp}</p>`,
-          [{ label: 'พักค้างคืน · 8 💰', value: 'rest', disabled: S.gold < 8 }, { label: 'ซื้อเสบียง 2 ห่อ · 14 💰', value: 'food', disabled: S.gold < 14 }, ...(window.Bond && (S.northDay ?? -99) !== S.day ? [{ label: '⚔ คุ้มกันเกวียนที่จะขึ้นเหนือ', value: 'north' }] : []), { label: 'ไปต่อ', value: null, ghost: true }]);
+      let news = ''; if (S.lmk[k] !== S.day) { S.lmk[k] = S.day; revealArea(t.c, t.r, 5); const lead = newLead('กองคาราวานที่ ' + e.name); log('ฟังข่าวที่ ' + e.name); news = lead ? 'ข่าวจากทาง มีคนเล่าถึง' + lead.name + ' “' + lead.rumor + '”' : 'ทางแถบนี้ไม่มีอะไรน่ากลัวเป็นพิเศษ ข้าชี้ทางรอบ ๆ ให้แล้ว' }
+      for (;;) {   /* v98.1824 · the camp is a table by the fire: food, a bed in the tent and the wagon going north are cards */
+        let v = null; const sup = supplies(2, 14, 0, 'ที่ ' + e.name), act = (id, lab, value, go) => ({ one: true, own: 0, price: value, act: { lab, value, go, can: S.gold >= value, fly: 'none' } });
+        await stall({ title: e.name, who: { name: 'คนขับเกวียน', role: e.name, src: roadFace('carter') }, room: 'assets/scenes/roads/hamlet.webp', hello: news || 'มานั่งข้างกองไฟก่อน คืนนี้ยังมีที่ว่างในเต็นท์', say: { bought: 'แบ่งกันกินแบ่งกันใช้ ขอบใจ', pick: g => ({ food: 'เสบียงของพวกเราเอง แบ่งให้ได้ไม่มากนัก', rest: 'เต็นท์หลังนั้นยังว่าง ผ้าห่มอยู่ข้างใน', north: 'เกวียนคันนั้นต้องขึ้นเหนือ แต่ช่วงเนินมีโจร ถ้าได้คนไปส่งก็อุ่นใจ' })[g.id] }, note: `เลือด ${S.hp}/${S.maxHp}`,
+          goods: () => [...sup.goods(), { id: 'rest', name: 'พักค้างคืน', short: 'ตื่นเช้า เลือดเต็ม', text: 'นอนในเต็นท์จนเช้า เลือดเต็มและหายล้าทั้งทีม', img: 'assets/scenes/roads/hamlet.webp', crop: '430% auto;background-position:0 74%', ...act('rest', 'ค่าที่นอน', 8, 'พักค้างคืน') },
+            ...(window.Bond && (S.northDay ?? -99) !== S.day ? [{ id: 'north', name: 'คุ้มกันเกวียน', short: 'มีโจรดักทาง', text: 'เกวียนคันหนึ่งจะขึ้นเหนือ ทางช่วงเนินมีโจรดัก ต้องการคนไปส่ง', img: 'assets/scenes/roads/hamlet.webp', crop: '470% auto;background-position:30% 58%', sign: 'guard', ...act('north', 'ต้องสู้กับโจร', 0, 'ออกไปกับเกวียน') }] : [])],
+          buy: (id, n) => { if (id === 'food') return sup.buy(id, n); v = id; window.ShopStall.close(); return 1 } });
+        news = '';
         if (v === 'rest') { S.gold -= 8; passTime(S.hour < 8 ? 8 - S.hour : 32 - S.hour); S.hp = S.maxHp; S.fatigue = 0; healParty(1); log('พักที่ ' + e.name); toast('🛏 พักที่ ' + e.name + ' · ฟื้นเต็ม'); ev('rest:inn', { place: e.name }) }
-        else if (v === 'food') { S.gold -= 14; S.food += 2; log('ซื้อเสบียงที่ ' + e.name) }
         else if (v === 'north') {   /* v98.1784 · the caravan going north is set upon at the bend; keep it safe and they share their beer */
           S.northDay = S.day; await pageSeq('🐎 ' + e.name, [{ who: null, text: 'เกวียนออกจากค่ายได้ไม่ถึงชั่วโมง โจรก็ลงมาจากเนินข้างทาง' }]); passTime(1);
           const r = await battle('bandit', dang, { ambush: false }); if (r !== 'win') break;
@@ -1505,13 +1511,16 @@
       }
     });
   }
-  async function merchant() {
-    for (;;) {
-      const v = await roadsideModal('merchant',`<h2>💰 พ่อค้าเร่</h2><p>“เดินทางไกลถึงนี่เชียว? ของจำเป็นทั้งนั้น ราคามิตรภาพ”</p><p>มี ${S.gold} 💰 · เสบียง ${S.food} · ยา ${S.potions}</p>`,
-        [{ label: 'เสบียง 2 ห่อ · 18 💰', value: 'food', disabled: S.gold < 18 }, { label: 'ยาฟื้นฟู · 24 💰', value: 'pot', disabled: S.gold < 24 }, { label: 'ไปต่อ', value: null, ghost: true }]);
-      if (v === 'food') { S.gold -= 18; S.food += 2; log('ซื้อเสบียง 2') } else if (v === 'pot') { S.gold -= 24; S.potions++; log('ซื้อยาฟื้นฟู') } else break;
-      hudSync();
-    }
+  /* v98.1824 · buying on the road and in town = the merchant's stall with cards (js/shop-stall.js) · prices as before · resolves when it is closed */
+  const stall = spec => new Promise(done => { closeModal(); modalOpen = true; tipEl.style.display = 'none'; window.ShopStall.open({ coins: () => S.gold, max: 10, ...spec, onClose: () => { modalOpen = false; done() } }) });
+  const supplies = (n, food, pot, where) => ({
+    goods: () => [{ id: 'food', name: `เสบียง ${n} ห่อ`, short: 'กินตอนเดินทางไกล', text: `เสบียงสำหรับออกเดินทางไกล ซื้อหนึ่งชิ้นได้ ${n} ห่อ`, img: 'assets/cards/item/bread.webp', el: 'fire', sign: 'food', price: food, own: S.food },
+      ...(pot ? [{ id: 'pot', name: 'ยาฟื้นฟู', short: 'ฟื้นเลือด 25', text: 'ฟื้นเลือด 25 ใช้ได้ทุกที่', img: 'assets/cards/item/potion.webp', el: 'nature', sign: 'wild', price: pot, own: S.potions }] : [])],
+    buy: (id, k) => { const p = id === 'food' ? food : pot; let c = 0; while (c < k && S.gold >= p) { S.gold -= p; if (id === 'food') S.food += n; else S.potions++; c++ } if (c) { log(`ซื้อ${id === 'food' ? 'เสบียง ' + c * n + ' ห่อ' : 'ยาฟื้นฟู ' + c + ' ขวด'}${where}`); hudSync(); save() } return c }
+  });
+  const roadFace = id => () => `assets/portraits/local/${id}-neutral.webp`;
+  function merchant() {
+    return stall({ title: 'พ่อค้าเร่', who: { name: 'พ่อค้าเร่', role: 'ค้าขายตามทาง', src: roadFace('trader') }, room: 'assets/scenes/roads/merchant.webp', hello: 'เดินทางไกลถึงนี่เชียว? ของจำเป็นทั้งนั้น ราคามิตรภาพ', say: { bought: 'ขอบใจ เดินทางดี ๆ ล่ะ' }, ...supplies(2, 18, 24, 'จากพ่อค้าเร่') });
   }
   /* camp anywhere on the road: clears fatigue and heals (full with food, a little without); at night you sleep until morning.
      Out in the wild the camp can be attacked — more likely at night and deeper in the fog. A marked safe camp is never attacked. */

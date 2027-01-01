@@ -70,13 +70,19 @@ function runEvent(key,src={}){let E=EVENTS[key],D=AD.EVENT_CARDS[key],adv=state(
  const head=`<div class="adv-story"><div class="adv-card">${window.CardStudio?.renderCard('ev-'+key,{})||`<span class="adv-art">${E.art}</span>`}</div><div><p>${esc(E.story)}</p>${src.card?'<p class="muted small">เลือกแล้วการ์ดจะหายไป · กด ✕ ถ้ายังไม่ใช้</p>':''}</div></div>`;
  if(E.shop)return shop(D,head,spend,src);
  modal(D.name,head,E.choices.map(ch=>({label:ch.label,disabled:ch.disabled?.()||'',run:()=>done(ch.run({adv,area:adv?.area}))})),{onClose:src.node?()=>src.after?.():null,noClose:!!src.node})}
-function shop(D,head,spend,src){let used=false;const stock=Object.entries(AD.CONSUMABLES).filter(([,x])=>!x.gift&&(x.rarity!=='rare'||Math.random()<.4)).map(([k,x])=>[k,window.SideQuests?.price?.(s,k,x.price)??x.price]);/* v98.1598 · honey after Odric's hive */
- const draw=msg=>{let sell=[...Object.entries(bag()).filter(([k,n])=>n>0&&SellCards.price('item',k)).map(([k,n])=>['item',k,n,nameHtml(k)]),...Object.entries(s.village.materials||{}).filter(([k,n])=>n>0&&SellCards.price('material',k)).map(([k,n])=>['material',k,n,esc(MATERIALS[k]?.name||k)])];modal(D.name,head+`${msg?`<p class="adv-note">${esc(msg)}</p>`:''}<div class="currency-banner">◉ <strong>${s.village.coins} เหรียญ</strong></div>
-  <h4>ซื้อ</h4><div class="adv-shop">${stock.map(([k,p])=>`<button data-buy="${k}" data-p="${p}" ${s.village.coins<p?'disabled':''}>${nameHtml(k)}<small>◉ ${p}</small></button>`).join('')}</div>
-  <h4>ขายของ</h4><div class="adv-shop">${sell.map(([kd,k,n,nm])=>`<button data-sell="${kd}:${k}">${nm} ×${n}<small>◉ ${SellCards.price(kd,k)}</small></button>`).join('')||'<p class="muted small">ไม่มีของให้ขาย</p>'}</div>`,[{label:'จบการซื้อขาย',primary:true,run:()=>{closeModal();src.after?.()}}],{onClose:()=>src.after?.()});
-  modalEl.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let p=+b.dataset.p;if(s.village.coins<p)return;if(!used){spend();used=true}s.village.coins-=p;addItem(b.dataset.buy,1);save();render();draw('ซื้อ '+nameOf(b.dataset.buy)+' แล้ว')});
-  modalEl.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const [kd,k]=b.dataset.sell.split(':');if(!used){spend();used=true}const m=SellCards.sell(kd,k,true);render();draw(m)})};
- draw('')}
+/* v98.1824 · the travelling merchant stands at a stall by the road (js/shop-stall.js) · stock, prices and selling rule as before · the event card is spent on the first trade */
+const ROAD_TRADER={name:'พ่อค้าเร่',role:'ค้าขายตามทาง',src:()=>'assets/portraits/local/trader-neutral.webp'},ROAD_ROOM='assets/scenes/roads/merchant.webp';
+function shop(D,head,spend,src){let used=false,turn=false;const stock=Object.entries(AD.CONSUMABLES).filter(([,x])=>!x.gift&&(x.rarity!=='rare'||Math.random()<.4)).map(([k,x])=>[k,window.SideQuests?.price?.(s,k,x.price)??x.price]);/* v98.1598 · honey after Odric's hive */
+ const first=()=>{if(!used){spend();used=true}},heal=k=>AD.CONSUMABLES[k].kind==='ฟื้นฟู',eat=k=>/bread|soup|stew|pumpkin/i.test(k),
+  dress=(k,x)=>({name:x?.name||k,short:(x?.text||'').split(' · ')[0],text:x?.text||'',img:PlayerShop.bagImg(k),el:eat(k)?'fire':AD.CONSUMABLES[k]&&heal(k)?'nature':'plain',sign:eat(k)?'food':AD.CONSUMABLES[k]&&heal(k)?'wild':''}),
+  buyGoods=f=>()=>stock.filter(([k])=>f(k)).map(([k,p])=>({id:k,...dress(k,AD.CONSUMABLES[k]),price:p,own:bag()[k]||0})),
+  sellGoods=()=>[...Object.entries(bag()).filter(([k,n])=>n>0&&SellCards.price('item',k)).map(([k,n])=>({id:'item:'+k,...dress(k,AD.CONSUMABLES[k]||AD.GOODS[k]),price:SellCards.price('item',k),own:n})),...Object.entries(s.village.materials||{}).filter(([k,n])=>n>0&&SellCards.price('material',k)).map(([k,n])=>({id:'material:'+k,name:MATERIALS[k]?.name||k,short:MAT_INFO[k]?.desc||'',img:`assets/item-${k}.webp`,el:MAT_INFO[k]?.el,sign:MAT_INFO[k]?.sign,price:SellCards.price('material',k),own:n}))],
+  buy=(k,n)=>{const p=stock.find(x=>x[0]===k)[1];let c=0;while(c<n&&s.village.coins>=p){first();s.village.coins-=p;addItem(k,1);c++}if(c){save();render()}return c},
+  sell=(id,n)=>{const [kd,k]=id.split(':'),have=()=>kd==='item'?bag()[k]||0:s.village.materials[k]||0;let c=0;while(c<n&&have()>0){const h=have();first();SellCards.sell(kd,k,true);if(have()>=h)break;c++}if(c)render();return c},
+  show=t=>ShopStall.open({title:D.name,who:ROAD_TRADER,room:ROAD_ROOM,hello:t===2?'มีอะไรติดกระเป๋ามาบ้าง วางลงมาเลย':'ของครบทั้งเกวียน ข้าไม่ได้ผ่านทางนี้บ่อยนัก เลือกให้พอ',say:{bought:'ตกลงตามนั้น เดินทางดี ๆ ล่ะ',sold:'รับไว้ เมืองหน้ามีคนอยากได้'},sell:t===2,max:20,coins:()=>s.village.coins,
+   empty:t===2?'ไม่มีของให้ขาย':'',note:src.card&&!used?'เมื่อซื้อหรือขายชิ้นแรก การ์ดพ่อค้าเร่จะหายไป':'',goods:t===2?sellGoods:buyGoods(t?k=>!heal(k):heal),buy:t===2?sell:buy,
+   tabs:['ของฟื้นฟู','ของใช้อื่น','ขายของ'].map((name,i)=>({name,on:i===t,go:()=>{turn=true;show(i)}})),onClose:()=>queueMicrotask(()=>{if(!turn)src.after?.();turn=false})});
+ closeModal();show(0)}
 // v94.02: the old area adventure (node maps, quests, map fights) was deleted — journeys use the world map (world-map.html).
 const state=()=>null,refreshMap=()=>{},checkQuest=()=>'';
 // ---------------- battle items: 3 random consumables from the bag each turn, use 1 ----------------
