@@ -139458,6 +139458,2406 @@
    "subject": "ซุ่มโจมตี — ภาพเต็มใบ",
    "usedIn": "CardFace / a-ambush",
    "artRevision": "v98.1755"
+  },
+  {
+   "id": "weapon-kier-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/kier/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "kier slash2-ne body 1",
+   "studioOwner": {
+    "id": "kier"
+   },
+   "artRevision": "v98.1826",
+   "reference": "assets/tactics/kier_sw_idle.webp",
+   "headReferenceSha256": "e2f96b8615c970e8bd550cc1c22d7fd00aa6929a11547d0038163ff02fb69204"
+  },
+  {
+   "id": "weapon-kier-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/kier/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "kier slash2-ne body 2",
+   "studioOwner": {
+    "id": "kier"
+   },
+   "artRevision": "v98.1826",
+   "reference": "assets/tactics/kier_sw_idle.webp",
+   "headReferenceSha256": "e2f96b8615c970e8bd550cc1c22d7fd00aa6929a11547d0038163ff02fb69204"
+  },
+  {
+   "id": "weapon-kier-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/kier/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "kier slash2-ne body 3",
+   "studioOwner": {
+    "id": "kier"
+   },
+   "artRevision": "v98.1826",
+   "reference": "assets/tactics/kier_sw_idle.webp",
+   "headReferenceSha256": "e2f96b8615c970e8bd550cc1c22d7fd00aa6929a11547d0038163ff02fb69204"
+  },
+  {
+   "id": "weapon-kier-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/kier/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "kier slash2-ne body 4",
+   "studioOwner": {
+    "id": "kier"
+   },
+   "artRevision": "v98.1826",
+   "reference": "assets/tactics/kier_sw_idle.webp",
+   "headReferenceSha256": "e2f96b8615c970e8bd550cc1c22d7fd00aa6929a11547d0038163ff02fb69204"
+  },
+  {
+   "id": "weapon-mil-slash-ne-body-1",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash-ne body 1",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-mil-slash-ne-body-2",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash-ne body 2",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-mil-slash-ne-body-3",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash-ne body 3",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-mil-slash-ne-body-4",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash-ne body 4",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-mil-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2-ne body 1",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-mil-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2-ne body 2",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-mil-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2-ne body 3",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-mil-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/mil/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "mil slash2-ne body 4",
+   "studioOwner": {
+    "id": "mil"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash-ne-body-1",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash-ne body 1",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash-ne-body-2",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash-ne body 2",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash-ne-body-3",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash-ne body 3",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash-ne-body-4",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash-ne body 4",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-sw-body-1",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2 body 1",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-sw-body-2",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2 body 2",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-sw-body-3",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2 body 3",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-sw-body-4",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2 body 4",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2-ne body 1",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2-ne body 2",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2-ne body 3",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-luna-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/luna/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "luna slash2-ne body 4",
+   "studioOwner": {
+    "id": "luna"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-sw-body-1",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash body 1",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-sw-body-2",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash body 2",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-sw-body-3",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash body 3",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-sw-body-4",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash body 4",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-ne-body-1",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash-ne body 1",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-ne-body-2",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash-ne body 2",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-ne-body-3",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash-ne body 3",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash-ne-body-4",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash-ne body 4",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-sw-body-1",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2 body 1",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-sw-body-2",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2 body 2",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-sw-body-3",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2 body 3",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-sw-body-4",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2 body 4",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2-ne body 1",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2-ne body 2",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2-ne body 3",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-nadia-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/nadia/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "nadia slash2-ne body 4",
+   "studioOwner": {
+    "id": "nadia"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-sw-body-1",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash body 1",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-sw-body-2",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash body 2",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-sw-body-3",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash body 3",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-sw-body-4",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash body 4",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-ne-body-1",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash-ne body 1",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-ne-body-2",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash-ne body 2",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-ne-body-3",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash-ne body 3",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash-ne-body-4",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash-ne body 4",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-sw-body-1",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2 body 1",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-sw-body-2",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2 body 2",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-sw-body-3",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2 body 3",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-sw-body-4",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2 body 4",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2-ne body 1",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2-ne body 2",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2-ne body 3",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-orla-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/orla/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla slash2-ne body 4",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-sw-body-1",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash body 1",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-sw-body-2",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash body 2",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-sw-body-3",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash body 3",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-sw-body-4",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash body 4",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-ne-body-1",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash-ne body 1",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-ne-body-2",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash-ne body 2",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-ne-body-3",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash-ne body 3",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash-ne-body-4",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash-ne body 4",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-sw-body-1",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2 body 1",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-sw-body-2",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2 body 2",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-sw-body-3",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2 body 3",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-sw-body-4",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2 body 4",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2-ne body 1",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2-ne body 2",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2-ne body 3",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-olwen-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/olwen/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "olwen slash2-ne body 4",
+   "studioOwner": {
+    "id": "olwen"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-sw-body-1",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash body 1",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-sw-body-2",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash body 2",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-sw-body-3",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash body 3",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-sw-body-4",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash body 4",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-ne-body-1",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash-ne body 1",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-ne-body-2",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash-ne body 2",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-ne-body-3",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash-ne body 3",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash-ne-body-4",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash-ne body 4",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-sw-body-1",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2 body 1",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-sw-body-2",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2 body 2",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-sw-body-3",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2 body 3",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-sw-body-4",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2 body 4",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2-ne body 1",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2-ne body 2",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2-ne body 3",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-ren-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/ren/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "ren slash2-ne body 4",
+   "studioOwner": {
+    "id": "ren"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-sw-body-1",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash body 1",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-sw-body-2",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash body 2",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-sw-body-3",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash body 3",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-sw-body-4",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash body 4",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-ne-body-1",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash-ne body 1",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-ne-body-2",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash-ne body 2",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-ne-body-3",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash-ne body 3",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash-ne-body-4",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash-ne body 4",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-sw-body-1",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2 body 1",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-sw-body-2",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2 body 2",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-sw-body-3",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2 body 3",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-sw-body-4",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2 body 4",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-ne-body-1",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-ne-1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2-ne body 1",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-ne-body-2",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-ne-2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2-ne body 2",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-ne-body-3",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-ne-3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2-ne body 3",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
+  },
+  {
+   "id": "weapon-berg-slash2-ne-body-4",
+   "file": "assets/tactics/companion-attacks/berg/slash-study/slash2-ne-4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "NE",
+   "pose": "slash2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "berg slash2-ne body 4",
+   "studioOwner": {
+    "id": "berg"
+   },
+   "artRevision": "v98.1826"
   }
  ],
  "studioReviews": {

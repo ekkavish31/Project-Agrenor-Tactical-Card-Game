@@ -64,7 +64,7 @@
   function at(off, o) {
     if (!valid(off)) return null; if (o.stance) return o.stance.off || null;
     const back = away(o.dir), dual = off.hold === 'dual', T = THING[off.hold]; let h = null, a = back ? -118 : 118, over = !back;
-    if (o.atk) { h = HAND[o.look]?.[o.atk.anchorKey]; if (off.hold !== 'shield' && FRONT[o.look]?.includes(o.atk.anchorKey)) { over = true; a = 118 } }
+    if (o.atk) { h = HAND[o.look]?.[o.atk.bodyKey || o.atk.anchorKey]; if (off.hold !== 'shield' && FRONT[o.look]?.includes(o.atk.bodyKey || o.atk.anchorKey)) { over = true; a = 118 } }
     else if (o.hit) h = HIT[o.look]?.[MIR[o.dir] || o.dir];
     else if (o.walk) { if (dual) return { stow: true, over: back }; const n = +(/frame-(\d+)/.exec(o.walk)?.[1] || 0); if (!back) { h = WALK[o.look]?.[n - 1] } else if (off.hold === 'shield') h = NE_WALK }
     if (!h) return null; const flip = !!MIR[o.dir], up = !T ? 0 : o.walk ? (off.hold === 'orb' ? -.03 : 0) : T.up;   /* an orb hangs under the fingers while walking */

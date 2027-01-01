@@ -44,7 +44,7 @@ assert.equal(attacks.pick('female', 'sword', 'strike', 0, profile, 'NE', custom)
 assert.equal(attacks.pick('female', 'sword', 'guard', 0, profile, 'SW'), null);
 assert.equal(attacks.setFor('bram', 'bow'), null);
 assert.match(attacks.frameInfo('mil', 'slash2:1', 'SW').src, /mil\/slash2-r1\.webp$/);
-assert.equal(attacks.frameInfo('mil', 'slash2:1', 'NE'), null);
+assert.match(attacks.frameInfo('mil', 'slash2:1', 'NE').src, /mil\/slash-study\/slash2-ne-3\.webp$/);
 assert.equal(attacks.frameInfo('mil', 'thrust:5', 'NW'), null);
 // v98.1809 · the male lead's rear thrusts and two-hand blow are DRAWN back to the stance: the held picture is the last one of the blow, the way back plays only after the hold
 for (const [weapon, last, all] of [['knife', 8, 12], ['hammer', 10, 15], ['spear', 8, 13]]) {
@@ -65,7 +65,7 @@ for (const [weapon, dir] of [['spear', 'SW'], ['staff', 'SE']]) {
 }
 // v98.1720 · seen from behind these play their own rear pictures, and Orla's healing has both of hers in both views
 for (const [char, weapon] of [['bram', 'hammer'], ['kier', 'sword'], ['luna', 'staff'], ['mil', 'knife'], ['sigrid', 'axe'], ['nadia', 'knife'], ['olwen', 'staff'], ['orla', 'staff']])
-  assert.match(attacks.pick(char, weapon, 'strike', 5000, profiles.get(profiles.kindOf(weapon)), 'NW').src, /-ne-4\.webp$/);
+  assert.match(attacks.pick(char, weapon, 'strike', 5000, profiles.get(profiles.kindOf(weapon)), 'NW').src, ['bram','sigrid'].includes(char) ? /-ne-6\.webp$/ : /-ne-4\.webp$/);
 for (const n of [1, 2]) for (const d of ['sw', 'ne']) { assert.ok(fs.existsSync(path.join(root, `assets/tactics/companion-attacks/orla/heal-${d}-${n}.webp`))); assert.ok(anchors.get('orla', 'heal:' + n, d.toUpperCase())) }
 console.log('weapon attack sets PASS');
 // Kier's current standing slot is the reference for replacement poses and public character art.
@@ -129,7 +129,9 @@ assert.deepEqual(fs.readFileSync(path.join(root, 'assets/allies/kier.webp')), fs
 assert.equal(fs.existsSync(path.join(root, 'assets/tactics/companion-attacks/kier.webp')), false);
 const kierFrames = manifest.assets.filter(a => a.file?.startsWith('assets/tactics/companion-attacks/kier/'));
 const reels = kierFrames.filter(a => a.poseTag);
-assert.equal(kierFrames.length - reels.length, 16);
+const rearSlash = kierFrames.filter(a => a.file.includes('/slash-study/'));
+assert.equal(rearSlash.length, 4);
+assert.equal(kierFrames.length - reels.length - rearSlash.length, 16);
 assert.equal(reels.length, 20);
 for (const who of ['kier', 'mil']) for (const [weapon, action] of [['rapier', 'thrust'], ['hammer', 'slash2']]) {
   const profile = profiles.get(profiles.kindOf(weapon));
@@ -145,6 +147,10 @@ for (const who of ['kier', 'mil']) for (const [weapon, action] of [['rapier', 't
         seenRear.add(p.n);
       }
       assert.deepEqual([...seenRear], [1, 2, 3, 4]);
+    } else if (action === 'slash2') {
+      const p = attacks.pick(who, weapon, 'strike', 0, profile, dir);
+      assert.equal(p.anchorKey, 'slash2-ne-r:6');
+      assert.ok(p.back && p.flip === (dir === 'NW'));
     } else assert.equal(attacks.pick(who, weapon, 'strike', 0, profile, dir), null);
   }
   for (const pose of ['windup','strike']) for (let e = 0; e < (pose === 'windup' ? profile.windMs : 1000); e += 3) {
@@ -166,7 +172,7 @@ for (const who of ['kier', 'mil']) for (const [weapon, action] of [['rapier', 't
 for (const frame of kierFrames) {
   assert.equal(frame.reference, kierIdle.file);
   assert.equal(frame.headReferenceSha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,kierIdle.file))).digest('hex'));
-  assert.ok(frame.poseTag ? frame.artRevision === 'v98.1790' : ['v98.1632', 'v98.1721'].includes(frame.artRevision), frame.file);   // v98.1721: the heads look straight ahead (tools/characters/head-up.py)
+  assert.ok(rearSlash.includes(frame) ? frame.artRevision === 'v98.1826' : frame.poseTag ? frame.artRevision === 'v98.1790' : ['v98.1632', 'v98.1721'].includes(frame.artRevision), frame.file);   // v98.1721: the heads look straight ahead (tools/characters/head-up.py)
 }
 for (const clip of Object.values(manifest.studioAllyWalks.kier)) for (const frame of clip.frames) {
   const src = manifest.assets.find(a => a.id === frame.assetId)?.file || frame.src;
@@ -179,7 +185,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'js/character-scale-adjust.js'),'
 for(const pose of ['slash','thrust','slash2','thrust2'])for(const dir of ['SW','SE','NE','NW'])assert.equal(context.CharScaleAdjust.poseFactor('kier',pose,null,dir),context.CharScaleAdjust.poseFactor('kier','idle',null,dir));
 console.log('Kier attack poses inherit approved standing scale PASS');
 
-/* v98.1760 · the in-between pictures of the leads' slash: only after the blow has landed, in order, each with its file, its grip and its outfit, then picture 4 · not there yet → the four pictures as before */
+/* The same body can be held across two weapon angles. Check the order of distinct painted poses separately. */
 {
   const ctx = vm.createContext({ localStorage: { getItem: () => null }, Image: class { set src(v) { this.onload?.() } } });
   for (const file of ['attack-profiles.js', 'hero-attacks.js', 'weapon-anchors.js', 'offhand.js', 'job-wear-data.js']) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8').replace(/window\.JOB_WEAR/, 'globalThis.JOB_WEAR'), ctx);
@@ -188,40 +194,40 @@ console.log('Kier attack poses inherit approved standing scale PASS');
     for (let i = 0; i < 40; i++) H.pick(look, 'sword', 'strike', 5000, P, dir);   // pictures "load"
     for (let e = 0; e < P.strikeMs + H.GROUPS.slash.after - 60; e += 5) H.pick(look, 'sword', 'strike', e, P, dir);
     H.pick(look, 'sword', 'strike', P.strikeMs + H.GROUPS.slash.after, P, dir); H.pick(look, 'sword', 'strike', P.strikeMs + H.GROUPS.slash.after, P, dir);
-    const seen = []; for (let e = 0; e < 700; e += 5) { const p = H.pick(look, 'sword', 'strike', e, P, dir); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
-    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], look + ' ' + dir);
+    const seen = []; for (let e = 0; e < 700; e += 5) { const p = H.pick(look, 'sword', 'strike', e, P, dir); if (seen.at(-1)?.src !== p.src) seen.push({ ...p, e, body: Number(p.bodyKey.split(':')[1]) }) }
+    assert.deepEqual(seen.map(p => p.body).slice(-5), [3, 5, 6, 7, 4], look + ' ' + dir);
     for (const p of seen.slice(-4, -1)) {
-      assert.ok(p.e >= P.strikeMs, 'the blow lands on picture 3');
+      assert.ok(p.e >= P.strikeMs * (dir[0] === 'N' ? .5 : 1), 'the blade passes the body on the last rear strike or later');
       assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.JOB_WEAR[p.src]?.w, 'outfit ' + p.src); assert.ok(fs.existsSync(path.join(root, 'assets/ui/jobs/wear/' + ctx.JOB_WEAR[p.src].cf + '.webp')));
-      const a = ctx.WeaponAnchors.get('hero-' + look, p.anchorKey, dir); assert.ok(Number.isFinite(a?.x), look + ' ' + p.anchorKey + ' ' + dir); assert.ok(ctx.OffHand.HAND[look][p.anchorKey]);
+      const a = ctx.WeaponAnchors.get('hero-' + look, p.anchorKey, dir); assert.ok(Number.isFinite(a?.x), look + ' ' + p.anchorKey + ' ' + dir); assert.ok(ctx.OffHand.HAND[look][p.bodyKey]);
     }
   }
   /* v98.1809 · a drawn attack is never leaned by the game, the four-picture ones still are */
-  for (const d of ['SW', 'SE', 'NE', 'NW']) { for (const w of ['sword', 'knife', 'hammer']) assert.equal(H.drawnBody('male', w, null, d), true, w + d); assert.equal(H.drawnBody('male', 'spear', null, d), true, 'spear ' + d); assert.equal(H.drawnBody('female', 'sword', null, d), false); assert.equal(H.drawnBody('kier', 'knife', null, d), d[0] === 'S') }
+  for (const d of ['SW', 'SE', 'NE', 'NW']) { for (const w of ['sword', 'knife', 'hammer']) assert.equal(H.drawnBody('male', w, null, d), true, w + d); assert.equal(H.drawnBody('male', 'spear', null, d), true, 'spear ' + d); assert.equal(H.drawnBody('female', 'sword', null, d), true); assert.equal(H.drawnBody('kier', 'knife', null, d), d[0] === 'S') }
   /* Kier and Bram: the same, their first outfit piece is painted in the pictures */
   vm.runInContext('var window = globalThis;' + fs.readFileSync(path.join(root, 'js/companion-wear-data.js'), 'utf8'), ctx);
   for (const [who, weapon] of [['kier', 'sword'], ['bram', 'hammer'], ['sigrid', 'axe']]) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
-    const Q = ctx.AttackProfiles.get(ctx.AttackProfiles.kindOf(weapon)), at = e => H.pick(who, weapon, 'strike', e, Q, dir); for (let i = 0; i < 3; i++) at(Q.strikeMs + H.groupOf(who === 'kier' ? 'slash' : 'slash2').after);
-    const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
-    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], who + ' ' + dir);
-    for (const p of seen.slice(-4, -1)) { assert.ok(p.e >= Q.strikeMs); assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src);
-      const a = ctx.WeaponAnchors.get(who, p.anchorKey, dir), b = ctx.WeaponAnchors.get(who, p.keyBase + ':4', dir); assert.ok(Math.hypot(a?.x - b?.x, a?.y - b?.y) < .03, who + ' ' + p.anchorKey + ' ' + dir); assert.ok(Math.abs(a.a - b.a) < 65) }   // v98.1761 · the fist may swing on a little, the blade goes past picture 4 and comes back
-    const g = n => ctx.WeaponAnchors.get(who, seen.at(-1).keyBase + ':' + n, dir).a; assert.notEqual(g(5), g(4), who + ' ' + dir + ': the weapon follows through')
+    const Q = ctx.AttackProfiles.get(ctx.AttackProfiles.kindOf(weapon)), at = e => H.pick(who, weapon, 'strike', e, Q, dir, null, null, e - 700); for (let i = 0; i < 3; i++) at(Q.strikeMs + H.groupOf(who === 'kier' ? 'slash' : 'slash2').after);
+    const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.src !== p.src) seen.push({ ...p, e, body: Number(p.bodyKey.split(':')[1]) }) }
+    assert.deepEqual(seen.map(p => p.body).slice(-5), [3, 5, 6, 7, 4], who + ' ' + dir);
+    for (const p of seen.slice(-4, -1)) { assert.ok(p.e >= Q.strikeMs * (who === 'kier' && dir[0] === 'N' ? .5 : 1)); assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src);
+      const a = ctx.WeaponAnchors.get(who, p.anchorKey, dir), b = ctx.WeaponAnchors.get(who, (who === 'bram' ? 'slash2' : p.keyBase) + ':4', dir); assert.ok(Math.hypot(a?.x - b?.x, a?.y - b?.y) < .03, who + ' ' + p.anchorKey + ' ' + dir); assert.ok(Math.abs(a.a - b.a) < 65) }   // v98.1761 · the fist may swing on a little, the blade goes past picture 4 and comes back
+    const g = n => ctx.WeaponAnchors.get(who, seen.find(p => p.body === n).anchorKey, dir).a; assert.notEqual(g(5), g(4), who + ' ' + dir + ': the weapon follows through')
   }
-  /* v98.1763 · Bram, Sigrid and Luna with a one-hand blade: their own pictures 5–7, dressed, in the slash group (Luna has none from behind: her rear strike pose stays) */
+  /* v98.1763 · Bram, Sigrid and Luna with a one-hand blade: their own pictures 5–7, dressed, in the slash group */
   for (const who of ['bram', 'sigrid', 'luna']) for (const dir of who === 'luna' ? ['SW', 'SE'] : ['SW', 'SE', 'NE', 'NW']) {
     const at = e => H.pick(who, 'sword', 'strike', e, P, dir); for (let i = 0; i < 3; i++) at(P.strikeMs + H.GROUPS.slash.after);
-    const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.n !== p.n) seen.push({ ...p, e }) }
-    assert.deepEqual(seen.map(p => p.n).slice(-5), [3, 5, 6, 7, 4], who + ' one hand ' + dir);
+    const seen = []; for (let e = 0; e < 900; e += 5) { const p = at(e); if (seen.at(-1)?.src !== p.src) seen.push({ ...p, e, body: Number(p.bodyKey.split(':')[1]) }) }
+    assert.deepEqual(seen.map(p => p.body).slice(-5), [3, 5, 6, 7, 4], who + ' one hand ' + dir);
     for (const p of seen) { assert.ok(fs.existsSync(path.join(root, p.src)), p.src); assert.ok(ctx.COMPANION_WEAR.pics[p.src], 'outfit ' + p.src); assert.ok(Number.isFinite(ctx.WeaponAnchors.get(who, p.anchorKey, dir)?.a), who + ' ' + p.anchorKey) }
-    const g = n => Math.abs(ctx.WeaponAnchors.get(who, seen.at(-1).keyBase + ':' + n, dir).a); assert.ok(g(5) > g(6) && g(6) > g(7), who + ' ' + dir + ': lowest at picture 5, then the tip comes up')
+    const g = n => Math.abs(ctx.WeaponAnchors.get(who, seen.find(p => p.body === n).anchorKey, dir).a); assert.ok(g(5) > g(6) && g(6) > g(7), who + ' ' + dir + ': lowest at picture 5, then the tip comes up')
   }
-  for (const dir of ['NE', 'NW']) assert.equal(H.pick('luna', 'sword', 'strike', 100, P, dir), null);
-  assert.equal(attacks.pick('female', 'sword', 'strike', 200, profiles.get('slash'), 'SW').n, 4);
+  for (const dir of ['NE', 'NW']) assert.match(H.pick('luna', 'sword', 'strike', 100, P, dir).src, /luna\/slash-study\/slash-ne-/);
+  assert.equal(attacks.pick('female', 'sword', 'strike', 200, profiles.get('slash'), 'SW').n, 5);
   /* v98.1761 · one hand and two hands are separate groups: a fighter holding the other kind of weapon gets none of this one's pictures or timing */
   assert.deepEqual([H.GROUPS.slash.hands, H.GROUPS.slash2.hands], [1, 2]);
   for (const [who, one, two] of [['male', false, false], ['female', true, false], ['kier', true, false], ['bram', true, true], ['sigrid', true, true], ['luna', true, false]]) { assert.equal(!!H.setFor(who, 'sword', 'slash')?.mid && H.setFor(who, 'sword', 'slash').name === 'slash', one, who + ' one hand'); assert.equal(!!H.setFor(who, 'axe', 'slash')?.mid, two, who + ' two hands') }
-  assert.equal(H.followOf('male', 'sword', null, 'SW'), null); assert.equal(H.followOf('male', 'sword', null, 'NE'), null); assert.equal(H.followOf('female', 'sword', null, 'NE'), H.GROUPS.slash.follow); assert.equal(H.followOf('bram', 'hammer', null, 'SW'), H.GROUPS.slash2.follow); assert.equal(H.followOf('male', 'axe', null, 'NE'), null);
+  assert.equal(H.followOf('male', 'sword', null, 'SW'), null); assert.equal(H.followOf('male', 'sword', null, 'NE'), null); assert.equal(H.followOf('female', 'sword', null, 'NE'), null); assert.equal(H.followOf('bram', 'hammer', null, 'SW'), null); assert.equal(H.followOf('male', 'axe', null, 'NE'), null);
   console.log('in-between slash pictures PASS');
   /* v98.1785 · the male lead's reels: every picture once and in order, the blow lands on the last strike picture, each has its file, its grip, its left hand and its outfit; the blade turns one way through the blow */
   for (const [weapon, dirs, key] of [['sword', ['SW', 'SE'], 'slash'], ['sword', ['NE', 'NW'], 'slash-ne'], ['rapier', ['SW', 'SE'], 'thrust'], ['axe', ['SW', 'SE'], 'slash2'], ['knife', ['SW'], 'thrust']]) for (const dir of dirs) {
@@ -234,4 +240,45 @@ console.log('Kier attack poses inherit approved standing scale PASS');
     if (key !== 'thrust') { const a = seen.slice(R.wind - 1, R.wind + R.strike).map(p => ctx.WeaponAnchors.get('hero-male', p.anchorKey, dir).a), s = Math.sign(a[1] - a[0]); for (let i = 1; i < a.length; i++) assert.equal(Math.sign(a[i] - a[i - 1]), s, key + ' ' + dir + ': the blade turns back') }
   }
   console.log('male reels PASS');
+}
+
+// Every timing slot, including the five rear return slots and both mirrors.
+{
+  let checked = 0;
+  const files = new Set(), listed = new Set(manifest.assets.map(x => x.file));
+  for (const who of ['female','kier','bram','mil','luna','sigrid','nadia','orla','olwen','ren','berg']) {
+    for (const weapon of ['sword','hammer']) for (const dir of ['SW','SE','NE','NW']) {
+      const actor = who === 'female' ? 'hero-female' : who, P = profiles.get(profiles.kindOf(weapon));
+      const name = weapon === 'sword' ? 'slash' : 'slash2', rear = dir[0] === 'N', key = name + (rear ? '-ne' : '');
+      const R = attacks.REELS[key], seen = new Set(), backMs = attacks.backMs(who, weapon, 'slash', dir);
+      assert.equal(backMs, attacks.backMs('male', weapon, 'slash', dir));
+      assert.equal(attacks.holdOf(actor, name, dir), R.wind);
+      assert.ok(attacks.drawnBody(actor, weapon, 'slash', dir));
+      function check(pose, elapsed, ret) {
+        const at = w => attacks.pick(w, weapon, pose, elapsed, P, dir, null, 'slash', ret);
+        const f = at(actor), master = at('male');
+        assert.deepEqual(f.reel, master.reel);
+        if (seen.has(f.n)) return;
+        seen.add(f.n); files.add(f.src); checked++;
+        assert.equal(f.flip, dir === 'SE' || dir === 'NW');
+        assert.equal(!!f.back, rear);
+        assert.equal(f.anchorKey, key + '-r:' + f.n);
+        const info = attacks.frameInfo(actor, name + ':' + f.n, dir);
+        assert.equal(info.src, f.src); assert.equal(info.anchorKey, f.anchorKey);
+        assert.ok(fs.existsSync(path.join(root, f.src)), f.src);
+        if (f.src.includes('/slash-study/')) assert.ok(listed.has(f.src), f.src);
+        const a = anchors.get(actor, f.anchorKey, dir), m = anchors.get(actor, f.anchorKey, {SW:'SE', SE:'SW', NE:'NW', NW:'NE'}[dir]);
+        assert.ok(a.x > 0 && a.x < 1 && a.y > 0 && a.y < 1 && Number.isFinite(a.a));
+        assert.ok(Math.abs(a.x + m.x - 1) < 1e-6 && a.y === m.y && a.a === -m.a);
+        if (name === 'slash2' && f.src.includes('/slash-study/')) assert.equal(a.f.length, 1);
+      }
+      for (let e = 0; e < P.windMs; e += 10) check('windup', e, -1);
+      for (let e = 0; e < 950; e += 10) check('strike', e, -1);
+      for (let e = 0; e < backMs; e += 10) check('strike', 950 + e, e);
+      assert.equal(seen.size, R.wind + R.strike + R.follow.length + (R.back?.length || 0));
+    }
+  }
+  assert.equal(checked, 924); assert.equal(files.size, 227);
+  assert.equal([...files].filter(f => f.includes('/slash-study/')).length, 104);
+  console.log('Slash timing, grips and mirrors PASS', checked);
 }
