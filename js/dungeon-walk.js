@@ -8,10 +8,12 @@
   'use strict';
   const Q = new URLSearchParams(location.search), D = root.Dungeons, [pid, rid] = (Q.get('walk') || '').split(':'), P = D?.get(pid), I = +rid || 0, ROOM = P?.rooms[I];
   if (!ROOM) return;
-  const RUN = Object.assign({ from: -1, fights: 0, gold: 0, opened: [], rested: [], done: [] }, (() => { try { return JSON.parse(Q.get('run') || '{}') } catch (e) { return {} } })());
+  const RUN = Object.assign({ from: -1, fights: 0, gold: 0, opened: [], rested: [], done: [], people: {} }, (() => { try { return JSON.parse(Q.get('run') || '{}') } catch (e) { return {} } })());
   const R = D.RULES, SPEED = 3.4, GAP = .95, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const W = root.DungeonWalk = { on: true, walking: false, boss: ROOM.lair?.boss || null, room: ROOM, run: RUN };
   let A = null, st = null, foes = [], g = null, me = null, team = [], trail = [], way = [], goal = null, steps = 0, foot = 0, at = null, told = 0, eyes = [], hud = null, left = false;
+  const CALM = !!P.calm, folk = CALM ? ROOM.people.filter(p => p.id in RUN.people) : [], LINES = CALM ? ROOM.people : [];   /* v98.1818 · a place that is only walked in */
+  W.people = () => folk; let near1 = null; const eye = { hp: 1, vu: 0, vv: 0 }, gaze = () => { eye.vu = me.vu * .5 - .5; eye.vv = me.vv * .5 - .5 };   /* the whole yard stays in the picture */
   const keys = new Set(), left3 = () => RUN.done.includes(I), key = (k, c) => k + ':' + c;
 
   /* ---------- เริ่มห้อง ---------- */
@@ -23,7 +25,7 @@
     const door = ROOM.exits.find(e => e.to === RUN.from); if (door) { const c = door.cells[door.cells.length >> 1], n = inside(c); put(me, n) }
     team.forEach((a, i) => { const c = near({ u: Math.floor(me.vu), v: Math.floor(me.vv) }, [me, ...team.slice(0, i)]); if (c) put(a, c) });
     trail = [...team].reverse().map(a => ({ x: a.vu, y: a.vv })); trail.push({ x: me.vu, y: me.vv });
-    hudMake(); resume(); say(P.name + ' · ' + ROOM.name, 2600);
+    hudMake(); resume(); if (!CALM) say(P.name + ' · ' + ROOM.name, 2600);
   };
   const isExit = (u, v) => ROOM.exits.find(e => e.cells.some(c => c.u === u && c.v === v));
   const inside = c => { const q = [c], seen = new Set([c.u + ',' + c.v]); for (const n of q) { if (!isExit(n.u, n.v)) return n; for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const m = { u: n.u + a, v: n.v + b }, k = m.u + ',' + m.v; if (!seen.has(k) && g.open(m.u, m.v)) { seen.add(k); q.push(m) } } } return c };
@@ -35,7 +37,7 @@
       for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const m = { u: n.u + a, v: n.v + b }, k = m.u + ',' + m.v; if (seen.has(k) || !g.open(m.u, m.v) || Math.abs(g.level(m.u, m.v) - g.level(n.u, n.v)) > 1) continue; seen.add(k); q.push(m) } }
     return null;
   }
-  function resume() { W.walking = true; A.busy(true); A.look(me); document.body.classList.add('dg-walk'); sync() }
+  function resume() { if (CALM) gaze(); W.walking = true; A.busy(true); A.look(CALM ? eye : me); document.body.classList.add('dg-walk'); sync() }
 
   /* ---------- เดิน ---------- */
   const facing = (u, dx, dy) => { const a = Math.abs(dx), b = Math.abs(dy), across = u.dir === 'SE' || u.dir === 'NW'; if (Math.max(a, b) < 1e-4) return; const x = across ? a * 1.3 >= b : a > b * 1.3; u.dir = u.face = x ? (dx > 0 ? 'SE' : 'NW') : (dy > 0 ? 'SW' : 'NE') };
@@ -51,7 +53,7 @@
     const moved = Math.hypot(me.vu - x0, me.vv - y0);
     if (moved > 1e-5) {
       me.walking = true; facing(me, me.vu - x0, me.vv - y0); A.camBack(); me.u = Math.floor(me.vu); me.v = Math.floor(me.vv);
-      trail.push({ x: me.vu, y: me.vv }); if (trail.length > 900) trail.splice(0, 200); steps += moved; foot += moved; if (foot > .8) { foot = 0; A.sfx('step', .3) } follow(max); signs();
+      trail.push({ x: me.vu, y: me.vv }); if (trail.length > 900) trail.splice(0, 200); if (CALM) gaze(); steps += moved; foot += moved; if (foot > .8) { foot = 0; A.sfx('step', .3) } follow(max); signs();
     } else if (goal && !way.length) { const G = goal; goal = null; if (!G.exit || isExit(me.u, me.v) === G.exit) act(G) }
     prompt();
   };
@@ -70,6 +72,7 @@
 
   /* ---------- สัญญาณเตือน แล้วค่อยสู้ ---------- */
   function signs() {
+    if (CALM) return;
     if (ROOM.lair) { const b = foes.find(f => f.boss && f.hp > 0); if (!b) return; const q = Math.hypot(b.vu - me.vu, b.vv - me.vv); if (q <= ROOM.lair.warn && told < 1) { told = 1; say(ROOM.signs[0], 4200, 1); A.sfx('cast', .3) } if (q <= ROOM.lair.wake) fight(); return }
     const s = D.stage(at, steps); if (s > told && s < 3) { told = s; say(ROOM.signs[s - 1], 3800, 1); A.sfx('cast', .35); if (s === 2) { eyes = D.hideouts(ROOM, { u: me.u, v: me.v }, foes.length); glance(eyes[0]) } }
     if (s === 3) fight();
@@ -92,11 +95,12 @@
   };
 
   /* ---------- หีบ กองไฟ ทางออก ---------- */
-  const things = () => [...ROOM.chests.filter(c => !RUN.opened.includes(key(I, c.id)) && (!c.after || left3())).map(c => ({ ...c, chest: c, label: 'เปิดหีบ' })), ...(ROOM.camp && !RUN.rested.includes(I) ? [{ ...ROOM.camp, camp: true, label: 'พักข้างกองไฟ' }] : [])];
+  const things = () => [...folk.map(p => ({ ...p, person: p, label: 'คุยกับ' + p.name })), ...ROOM.chests.filter(c => !RUN.opened.includes(key(I, c.id)) && (!c.after || left3())).map(c => ({ ...c, chest: c, label: 'เปิดหีบ' })), ...(ROOM.camp && !RUN.rested.includes(I) ? [{ ...ROOM.camp, camp: true, label: 'พักข้างกองไฟ' }] : [])];
   const exitName = e => ROOM.lair && left3() ? 'กลับออกจากถ้ำ' : e.name;
   const here = () => { const t = things().find(t => Math.hypot(t.u + .5 - me.vu, t.v + .5 - me.vv) < 1.35); if (t) return t; const e = isExit(me.u, me.v); return e ? { exit: e, label: exitName(e) } : null };
   function act(T) {
     if (!T || !W.walking || left) return;
+    if (T.person) return leave(T.person.id);
     if (T.exit) return leave(ROOM.lair && left3() ? -1 : T.exit.to);
     if (T.chest) { RUN.opened.push(key(I, T.chest.id)); RUN.gold += T.chest.gold; A.sfx('chop', .5); say('ได้ทอง ' + T.chest.gold, 2200) }
     if (T.camp) { RUN.rested.push(I); for (const u of [me, ...team]) { const h = Math.min(u.maxHp - u.hp, Math.round(u.maxHp * R.rest)); u.hp += h; u.shown = u.hp; if (h) A.text(u, '+' + h) } A.sfx('heal', .6); say('นั่งพักข้างกองไฟ ทุกคนดีขึ้น', 2600) } sync();
@@ -119,7 +123,7 @@
     c.globalCompositeOperation = 'source-over'; c.textAlign = 'center'; c.lineJoin = 'round'; c.font = '700 14px AgThai,system-ui,"Noto Sans Thai",sans-serif';
     const tag = (s, p, y) => { c.lineWidth = 4; c.strokeStyle = 'rgba(16,10,6,.85)'; c.strokeText(s, p.x, y); c.fillStyle = '#ffe9b8'; c.fillText(s, p.x, y) };
     for (const e of ROOM.exits) { const q = e.cells[e.cells.length >> 1], p = A.project(q.u + .5, q.v + .5); tag(exitName(e), p, p.y - 6) }
-    for (const q of things()) { const p = A.project(q.u + .5, q.v + .5); tag(q.chest ? 'หีบ' : 'กองไฟ', p, p.y - A.unit * .95 * (p.s || 1)) } c.restore();
+    for (const q of things()) { if (q.person) continue; const p = A.project(q.u + .5, q.v + .5); tag(q.chest ? 'หีบ' : 'กองไฟ', p, p.y - A.unit * .95 * (p.s || 1)) } c.restore();
   };
 
   /* ---------- แถบข้อมูลตอนเดิน ---------- */
@@ -129,11 +133,15 @@
 #dgHud{position:fixed;left:14px;top:14px;z-index:60;min-width:210px;padding:12px 16px;border-radius:12px;background:#10201be6;border:1px solid #b9c48a66;color:#f3e9c9;font:15px/1.5 AgThai,VillageThai,system-ui,sans-serif;box-shadow:0 6px 18px #0008}#dgHud b{display:block;font-size:18px;color:#ffe2a8}#dgHud .p{display:grid;grid-template-columns:1fr auto;gap:0 14px;margin:6px 0}#dgHud .p i{font-style:normal;font-variant-numeric:tabular-nums}#dgHud .low{color:#ffa08a}#dgHud small{display:block;color:#cdbf98;font-size:13px}
 #dgAct{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:61;padding:11px 26px;border-radius:12px;border:2px solid #d8b46a;background:#c28a2c;color:#fff;font:700 17px AgThai,VillageThai,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px #0009}#dgAct:hover{background:#d39a38}#dgAct:focus-visible{outline:3px solid #ffe9b8;outline-offset:2px}#dgAct kbd{margin-left:10px;padding:1px 7px;border-radius:6px;background:#0004;font:600 13px system-ui}#dgAct[hidden]{display:none}
 #dgSay{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:61;max-width:min(640px,86vw);padding:12px 26px;border-radius:12px;background:#120d0ae0;color:#f6e7c4;font:600 19px/1.5 AgThai,VillageThai,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}#dgSay.on{opacity:1}#dgSay.warn{border:1px solid #e0813e;color:#ffd6a4}
-@media (prefers-reduced-motion:reduce){#dgSay{transition:none}}`; document.head.append(s);
+#dgHud.calm{left:50%;top:16px;transform:translateX(-50%);text-align:center;padding:14px 34px 12px;border:0;border-radius:6px;background:url(assets/ui/ivory-plain.webp) center/cover;color:#4a2f1a;box-shadow:inset 0 0 18px #b98a3c55,0 0 0 3px #7a3b1d,0 0 0 4.5px #d9ae5b,0 0 0 6px #5a2a14,0 9px 18px #000a}#dgHud.calm b{font-size:22px;color:#5a2413}#dgHud.calm small{color:#7a5c3c}#dgHud.calm .m{display:flex;justify-content:center;gap:10px;margin:8px 0 6px}#dgHud.calm .m i{position:relative;width:46px;height:46px}#dgHud.calm .m img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px #0006)}#dgHud.calm .got img{opacity:.35}#dgHud.calm .got u{position:absolute;inset:auto -8px 12px;font:700 12px AgThai,VillageThai,sans-serif;text-decoration:none;color:#2f6a3a}
+#dgTalk{position:fixed;left:50%;bottom:112px;transform:translate(-50%,12px);z-index:60;display:flex;align-items:center;gap:16px;width:max-content;max-width:min(620px,86vw);padding:12px 26px 12px 16px;border-radius:6px;background:url(assets/ui/ivory-plain.webp) center/cover;color:#3c2716;font:600 18px/1.45 AgThai,VillageThai,system-ui,sans-serif;box-shadow:inset 0 0 18px #b98a3c55,0 0 0 3px #7a3b1d,0 0 0 4.5px #d9ae5b,0 0 0 6px #5a2a14,0 9px 18px #000a;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}#dgTalk.on{opacity:1;transform:translate(-50%,0)}#dgTalk b{display:block;font-size:15px;color:#8a3a1c}#dgTalk img{width:58px;height:58px;object-fit:contain}body:not(.dg-walk) #dgTalk{display:none}
+@media (prefers-reduced-motion:reduce){#dgSay,#dgTalk{transition:none}}`; document.head.append(s);
     hud = document.createElement('div'); hud.id = 'dgHud'; const b = document.createElement('button'); b.id = 'dgAct'; b.type = 'button'; b.hidden = true; b.onclick = () => act(here()); const m = document.createElement('div'); m.id = 'dgSay'; m.setAttribute('role', 'status'); document.body.append(hud, b, m);
   }
-  function sync() { if (!hud) return; hud.innerHTML = `<b>${esc(P.name)}</b>${esc(ROOM.name)} · ห้อง ${I + 1}/${P.rooms.length}<div class="p">${[me, ...A.allies()].map(u => `<span>${esc(u.name)}</span><i class="${u.hp < u.maxHp * .3 ? 'low' : ''}">${u.hp}/${u.maxHp}</i>`).join('')}</div>ทองที่เก็บได้ ${RUN.gold}<small>คลิกหรือ WASD เพื่อเดิน · ลากเมาส์เพื่อหมุนกล้อง</small>` }
-  let shown = null; function prompt() { const T = way.length ? null : here(), l = T ? T.label : ''; if (l === shown) return; shown = l; const b = document.getElementById('dgAct'); b.hidden = !T; if (T) b.innerHTML = esc(l) + '<kbd>E</kbd>' }
+  function sync() { if (!hud) return; if (CALM) { hud.className = 'calm'; hud.innerHTML = `<b>${esc(P.name)}</b><span>${esc(ROOM.name)}</span><div class="m">${LINES.map(p => `<i class="${p.id in RUN.people ? '' : 'got'}"><img src="assets/ui/jobs/medal-${p.id}.webp" alt="">${p.id in RUN.people ? '' : '<u>ได้แล้ว</u>'}</i>`).join('')}</div><small>คลิกหรือ WASD เพื่อเดิน · ลากเมาส์เพื่อหมุนกล้อง</small>`; return } hud.innerHTML = `<b>${esc(P.name)}</b>${esc(ROOM.name)} · ห้อง ${I + 1}/${P.rooms.length}<div class="p">${[me, ...A.allies()].map(u => `<span>${esc(u.name)}</span><i class="${u.hp < u.maxHp * .3 ? 'low' : ''}">${u.hp}/${u.maxHp}</i>`).join('')}</div>ทองที่เก็บได้ ${RUN.gold}<small>คลิกหรือ WASD เพื่อเดิน · ลากเมาส์เพื่อหมุนกล้อง</small>` }
+  let shown = null; function prompt() { if (CALM) { const q = folk.map(p => [Math.hypot(p.u + .5 - me.vu, p.v + .5 - me.vv), p]).sort((a, b) => a[0] - b[0])[0], who = q && q[0] < 2.6 ? q[1] : null; if (who !== near1) { near1 = who; talk(who) } } const T = way.length ? null : here(), l = T ? T.label : ''; if (l === shown) return; shown = l; const b = document.getElementById('dgAct'); b.hidden = !T; if (T) b.innerHTML = esc(l) + '<kbd>E</kbd>' }
+  /* what a teacher says when you come near: a speech card under the picture, with the medal of the class */
+  function talk(p) { let d = document.getElementById('dgTalk'); if (!d) { d = document.createElement('div'); d.id = 'dgTalk'; d.setAttribute('role', 'status'); document.body.append(d) } if (p) d.innerHTML = `<img src="assets/ui/jobs/medal-${p.id}.webp" alt=""><div><b>${esc(p.name)}</b>${esc(RUN.people[p.id] || '')}</div>`; d.classList.toggle('on', !!p) }
   function say(s, ms, warn) { const d = document.getElementById('dgSay'); const more = notes.splice(0).join(' · '); d.textContent = more ? s + ' · ' + more : s; d.className = 'on' + (warn ? ' warn' : ''); clearTimeout(sayT); sayT = setTimeout(() => d.classList.remove('on'), ms) } const note = s => notes.push(s);
 
   /* ---------- ปุ่ม ---------- */
@@ -145,5 +153,5 @@
   const F = { walk: [], fight: [] }; let t0 = 0; const beat = t => { if (t0 && !document.hidden && me && !left) { const d = t - t0; if (d < 5000) { const l = F[W.walking ? 'walk' : 'fight']; l.push(d); if (l.length > 20000) l.shift() } } t0 = document.hidden ? 0 : t; requestAnimationFrame(beat) }; requestAnimationFrame(beat);
   W.perf = () => Object.fromEntries(Object.entries(F).map(([k, l]) => { if (l.length < 30) return [k, null]; const s = [...l].sort((a, b) => a - b), n = s.length; return [k, { n, avg: Math.round(1000 * n / s.reduce((a, b) => a + b, 0)), low: Math.round(1000 / s[Math.floor(n * .99)]) }] }));
   W.quiet = () => { at = null };   // เทสต์: ห้องนี้ไม่มีฝูง
-  W.debug = () => ({ at, steps, told, eyes, walking: W.walking, left, me: me && [me.vu, me.vv], way });
+  W.debug = () => ({ at, steps, told, eyes, walking: W.walking, left, me: me && [me.vu, me.vv], units: [me, ...team], way });
 })(window);
