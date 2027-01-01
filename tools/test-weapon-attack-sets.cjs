@@ -70,6 +70,47 @@ for (const n of [1, 2]) for (const d of ['sw', 'ne']) { assert.ok(fs.existsSync(
 console.log('weapon attack sets PASS');
 // Kier's current standing slot is the reference for replacement poses and public character art.
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/asset-manifest.json'), 'utf8'));
+// Orla uses Arz's full front thrust, including the release. Rear views keep their four original frames.
+for (const weapon of ['staff', 'spear']) for (const dir of ['SW', 'SE', 'NE', 'NW']) {
+  const p = profiles.get(profiles.kindOf(weapon)), rear = dir[0] === 'N';
+  const duration = attacks.backMs('orla', weapon, 'thrust', dir);
+  const pick = (who, pose, e, ret) => attacks.pick(who, weapon, pose, e, p, dir, null, 'thrust', ret);
+  assert.equal(attacks.drawnBody('orla', weapon, 'thrust', dir), !rear);
+  if (rear) {
+    assert.equal(duration, 0);
+    const last = pick('orla', 'strike', 900, -1);
+    assert.ok(last.back && !last.grip && !last.reel);
+    assert.match(last.src, /orla\/thrust2-ne-4\.webp$/);
+    continue;
+  }
+  assert.equal(duration, 255);
+  const seen = new Set();
+  function check(pose, e, ret = -1) {
+    const f = pick('orla', pose, e, ret);
+    assert.deepEqual(f.reel, pick('male', pose, e, ret).reel);
+    if (seen.has(f.n)) return;
+    seen.add(f.n);
+    const a = anchors.get('orla', f.anchorKey, dir);
+    assert.equal(f.anchorKey, 'thrust2-r:' + f.n);
+    assert.equal(a.layer, 'under');
+    assert.equal(a.f.length, 1);
+    assert.equal(f.flip, dir === 'SE');
+    assert.equal(f.src, 'assets/tactics/companion-attacks/orla/thrust2-r' + f.n + '.webp');
+    assert.equal(f.grip, f.src.replace('.webp', '-grip.webp'));
+    for (const file of [f.src, f.grip]) {
+      assert.ok(attacks.backFiles().includes(file));
+      assert.ok(fs.existsSync(path.join(root, file)), file);
+      assert.ok(manifest.assets.some(slot => slot.file === file && slot.frame === f.n));
+    }
+  }
+  for (let e = 0; e < p.windMs; e += 5) check('windup', e);
+  for (let e = 0; e < 900; e += 5) check('strike', e);
+  assert.equal(pick('orla', 'strike', 900, -1).n, 6);
+  for (let e = 0; e < duration; e += 5) check('strike', 900 + e, e);
+  assert.deepEqual([...seen], [1,2,3,4,5,6,7,8,9,10]);
+}
+console.log('Orla thrust and return PASS');
+
 const kierIdle = manifest.assets.find(a => a.id === 'tactics-kier-sw-idle');
 assert.equal(kierIdle.file, 'assets/tactics/kier_sw_idle.webp');
 assert.deepEqual(fs.readFileSync(path.join(root, 'assets/allies/kier.webp')), fs.readFileSync(path.join(root, kierIdle.file)));

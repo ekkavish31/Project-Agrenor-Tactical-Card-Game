@@ -260,6 +260,23 @@
    ],
    "note": "Front hand palm up, rear hand palm down: the same grip as the two-hand thrust that starts from it.",
    "sha1": "377edda5e70f5fb297773539b95a16df433477bd"
+  },
+  {
+   "id": "orla/thrust2/sw",
+   "character": "orla",
+   "label": "เออล่า · แทงสองมือ SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "expansion",
+   "master": "male/thrust2/sw",
+   "status": "done",
+   "version": "v98.1824",
+   "pictures": [
+    {
+     "pattern": "assets/tactics/companion-attacks/orla/thrust2-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "sha1": "f723e179a09dccec4132bb111b9b6e784fbabe53"
   }
  ],
  "notYet": []
