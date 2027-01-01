@@ -82,6 +82,7 @@
     pineWood: { land: 'forest', light: 'day', path: (u, v) => Math.abs(u) < 1.6 && v > -5, far: 'pines' },   /* v98.1801 · Ren's and Berg's fights in the wood */
     sigridPass: { land: 'snow', light: 'day', path: (u, v) => Math.abs(u) < 1.6 && v > -4, far: 'pines' },   /* v98.1799 · Sigrid's fights in the snow */
     northGate: { land: 'snow', light: 'night', beyond: '#191b2a', paved: (u, v) => v > 0 && Math.abs(u) < 2, far: 'pines', lights: [[-2, 3, 1.8, 'warm'], [2, 3, 1.8, 'warm']] },
+    sealYard: { calm: 1, land: 'town', light: 'day', path: () => true, far: 'houses', decor: [['war-training-dummy', -5, 3, .8, 1], ['hero-weapon-rack', -5, 1, 1.57, .9], ['kit-brazier', -5, -2, 0, 1], ['forge-weapons', -4, -4, .8, .9], ['hero-shield', -3, -4, .8, 1.2], ['trade-crates-barrel', -2, -5, .2, .9], ['war-archery-target', 3, -5, 0, 1], ['decor-banner-pole', -5, 4, 0, 1]] },   /* v98.1818 · the teachers' things */
     guardYard: { calm: 1, land: 'town', light: 'day', path: () => true, far: 'houses' },
     goatStreet: { land: 'town', light: 'day', paved: () => true, far: 'houses' }
   };

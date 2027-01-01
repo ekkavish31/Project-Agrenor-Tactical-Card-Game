@@ -1,4 +1,4 @@
-/* v98.1818 · ร้านขายของทุกเคาน์เตอร์ = แผงเดียวกับตลาดสินค้า (Arze 1 ม.ค. 2027: ระบบซื้อขายให้สวยเท่าหน้าอาชีพ ของเป็นการ์ด มีคนขาย)
+/* v98.1819 · ร้านขายของทุกเคาน์เตอร์ = แผงเดียวกับตลาดสินค้า (Arze 1 ม.ค. 2027: ระบบซื้อขายให้สวยเท่าหน้าอาชีพ ของเป็นการ์ด มีคนขาย)
    ShopStall.open(spec) → { close, draw } · ฉาก ป้าย ปุ่ม เหรียญ ใช้ชิ้นเดียวกับ js/trade-ui.js (TradeUI.kit) · ราคาและการจ่ายเงินอยู่กับร้านที่เรียก ไฟล์นี้แสดงผลอย่างเดียว
    spec: { title, who: { name, role, src(mood) }, hello, say: { pick?(good), bought, sold }, tabs: [{ name, on, go }], coins(), goods(), buy(id, n) → จำนวนที่สำเร็จ, max, sell, away, empty, note, onClose }
    good: { id, name, img | face(mini) → html, el กรอบ, sign ป้ายชนิด, price, own, short, text, one ขายทีละใบ, off เหตุผลที่กดไม่ได้ } */
