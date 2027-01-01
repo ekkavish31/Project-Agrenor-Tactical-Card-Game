@@ -56,7 +56,8 @@
     'farm-snag': { name: 'ต้นไม้ตาย', verb: 'โค่น', give: ['wood', 5] }, 'tree-sapling': { name: 'ต้นอ่อน', verb: 'ตัด', give: ['wood', 1] }, 'plant-bush': { name: 'พุ่มไม้', verb: 'ถาง', give: ['wood', 1] },
     'plant-bush-flowers': { name: 'พุ่มดอกไม้', verb: 'ถาง', give: ['wood', 1] }, 'farm-rocks': { name: 'กองหิน', verb: 'ทุบ', give: ['stone', 1] }, 'farm-boulder': { name: 'หินใหญ่', verb: 'ทุบ', give: ['stone', 3] }
   };
-  const addGive = D => { if (D.give) { const m = game().village.materials ||= {}; m[D.give[0]] = (m[D.give[0]] || 0) + D.give[1] } };
+  const craft = id => root.Progression?.craft?.(id) || 0;   /* v98.1808 · the lead's class cards on the farm */
+  const addGive = D => { if (D.give) { const m = game().village.materials ||= {}; m[D.give[0]] = (m[D.give[0]] || 0) + D.give[1] + (Math.random() < craft('haul') ? 1 : 0) } };
   const giveText = D => D.verb + D.name + 'แล้ว' + (D.give ? ' · ได้' + (D.give[0] === 'wood' ? 'ไม้ ' : 'หิน ') + D.give[1] : '');
   /* returns '' or why not */
   function clearLoose(G, id, model) { const D = LOOSE[model]; if (!D || !id) return 'ตรงนี้ไม่มีอะไรต้องถาง'; if (G.cleared?.[id]) return 'เก็บไปแล้ว'; (G.cleared ||= {})[id] = 1; tally(G, 'clear'); addGive(D); commit(); return '' }
@@ -99,8 +100,9 @@
       const cf = root.FarmCrew ? root.FarmCrew.dayFactor(G, game() || {}, { away: id => root.VillageMind?.away?.(id) }) : null;   /* v98.296 · the crew's share of the day's work (null = nobody is hired, you do it by hand) */
       for (let i = 0; i < G.plots.length; i++) {
         const p = G.plots[i]; if (!p || p.dead || p.ripe) continue; const C = CROPS[p.crop];
-        if (p.g < 1 && !G.have.scarecrow && hash('crow:' + d + ':' + i) < .08) { G.plots[i] = null; out.push('🐦 กาจิกต้นกล้า' + C.name + 'แปลงที่ ' + (i + 1) + ' หายไป'); continue }
+        if (p.g < 1 && !G.have.scarecrow && hash('crow:' + d + ':' + i) < .08 * (1 - craft('crow'))) { G.plots[i] = null; out.push('🐦 กาจิกต้นกล้า' + C.name + 'แปลงที่ ' + (i + 1) + ' หายไป'); continue }
         if (cf != null && !wet && p.w !== d && hash('crew:' + d + ':' + i) < cf) p.w = d;   /* the crew waters it */
+        if (!wet && p.w !== d && hash('dew:' + d + ':' + i) < craft('dew')) p.w = d;
         if (wet || p.w === d) { p.g += C.seasons.includes(sz) ? 1 : .5; p.dry = 0; if (p.g >= C.days) { p.ripe = true; out.push(C.icon + ' ' + C.name + 'แปลงที่ ' + (i + 1) + ' สุกแล้ว') } }
         else { p.dry = (p.dry || 0) + 1; p.perfect = false; if (p.dry >= 3) { p.dead = true; out.push('🥀 ' + C.name + 'แปลงที่ ' + (i + 1) + ' เหี่ยวตายเพราะขาดน้ำ') } }
       }
@@ -134,7 +136,7 @@
   /* v98.955 · reward from the card forge (js/card-forge.js lives in the game page; these files may run inside a frame) */
   const forgeReward = src => { try { let w = root; for (let i = 0; i < 4 && w && !w.CardForge; i++) { if (w.parent === w) break; w = w.parent } return w?.CardForge?.reward(src) || '' } catch (e) { return '' } };
   function harvest(G, i) {
-    const p = G?.plots[i]; if (!p?.ripe) return 0; const C = CROPS[p.crop], n = C.yield + (stars(p) - 1);
+    const p = G?.plots[i]; if (!p?.ripe) return 0; const C = CROPS[p.crop], n = C.yield + (stars(p) - 1) + (hash('bless:' + today() + ':' + i) < craft('harvest') ? 1 : 0);
     G.basket[p.crop] = (G.basket[p.crop] || 0) + n; G.harvests = (G.harvests || 0) + 1; if (G.harvests % 8 === 0) forgeReward('farm'); G.best ||= {}; G.best[p.crop] = Math.max(G.best[p.crop] || 0, stars(p));   /* v97.81 · for the harvest contest */
     if (C.regrow) { p.ripe = false; p.g = C.days - C.regrow; p.dry = 0 } else G.plots[i] = null;
     commit(); return n;
@@ -153,7 +155,7 @@
   const canMake = (G, k) => Object.entries(MADE[k]?.from || {}).every(([x, n]) => (G.basket[x] || 0) >= n);
   function make(G, k) { const M = MADE[k]; if (!M) return 'ไม่มีสูตรนี้'; if (!canMake(G, k)) return 'วัตถุดิบในตะกร้าไม่พอ'; for (const [x, n] of Object.entries(M.from)) { G.basket[x] -= n; if (!G.basket[x]) delete G.basket[x] } G.basket[k] = (G.basket[k] || 0) + 1; commit(); return '' }
   /* v97.86 · fishing at the farm pond: half an hour and a little fatigue a cast; most casts catch a pond fish, a few a golden carp */
-  function fish(G, rng = Math.random) { if (fatigue() >= TIRED || !work(2)) return { why: 'เหนื่อยเกินไปแล้ว พักก่อนเถอะ' }; try { root.WorldState?.advance?.(30) } catch (e) { } const r = rng(); const k = r < .05 ? 'koi' : r < .6 ? 'fish' : null; if (k) G.basket[k] = (G.basket[k] || 0) + 1; commit(); return { k } }
+  function fish(G, rng = Math.random) { if (fatigue() >= TIRED || !work(2)) return { why: 'เหนื่อยเกินไปแล้ว พักก่อนเถอะ' }; try { root.WorldState?.advance?.(30) } catch (e) { } const r = rng(); const k = r < .05 ? 'koi' : r < .6 + craft('fish') ? 'fish' : null; if (k) G.basket[k] = (G.basket[k] || 0) + 1; commit(); return { k } }
   /* v97.83 · clearing and tilling · returns '' or why not */
   const fatigue = () => 0;   /* v98.294 · fatigue is switched off */
   function work(n) { return true }   /* v98.294 · digging, clearing and fishing no longer tire anyone */
@@ -179,7 +181,8 @@
   const bagKey = k => 'veg_' + k;
   function toBag(G) { const g = game(), b = g.village.bag ||= {}; let n = 0; for (const [k, q] of Object.entries(G.basket)) { if (!GOODS[k] || q <= 0) continue; b[bagKey(k)] = (b[bagKey(k)] || 0) + q; n += q; delete G.basket[k] } commit(); return n }
   /* the bag and the shop know these as goods */
-  function registerGoods() { const AD = root.ADVENTURE_DATA; if (!AD?.GOODS) return; for (const [k, X] of Object.entries(GOODS)) AD.GOODS[bagKey(k)] ||= { name: X.name, element: 'nature', rarity: 'common', use: 'ขาย', price: X.sell, text: 'ผลผลิตจากไร่ของเรา' } }
+  const FIGHT = { soup: 'ตัวเองกับเพื่อนที่ติดกันฟื้น HP 15', omelette: 'ฟื้นแรง 30 และเวทครั้งถัดไป ×1.15', cheese: 'ฟื้น HP 22 และป้องกัน 6', goatcheese: 'ฟื้น HP 16 และล้างสถานะ', jam: 'ฟื้น HP 10 และเดินได้เพิ่ม 2 ช่อง' };   /* rules: js/flat-battle.js ITEM veg_* */
+  function registerGoods() { const AD = root.ADVENTURE_DATA; if (!AD?.GOODS) return; for (const [k, X] of Object.entries(GOODS)) AD.GOODS[bagKey(k)] ||= { name: X.name, element: 'nature', rarity: 'common', use: FIGHT[k] ? 'ขาย · ต่อสู้' : 'ขาย', price: X.sell, text: 'ผลผลิตจากไร่ของเรา' + (FIGHT[k] ? ' · ในสนามรบ: ' + FIGHT[k] : '') } }
   registerGoods(); if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', registerGoods);
   /* v97.81 · the harvest contest (Fernvale, the last week of autumn, once a year): your best entry across every farm against the village's growers */
   const year = d => Math.floor((Math.max(1, d) - 1) / 112);
@@ -262,7 +265,7 @@
       };
       const seeds = pick == null ? '' : `<div class="note">เลือกเมล็ดสำหรับแปลงที่ ${pick + 1} (ฮิลดาฝากขาย) <button data-a="unpick">ยกเลิก</button><div class="seeds">${Object.entries(CROPS).map(([k, C]) => { const ok = canPlant(k); return `<button data-a="plant:${k}" ${ok && (G.seeds?.[k] > 0 || (g.village.coins || 0) >= C.seed) ? '' : 'disabled'} title="${ok ? 'โต ' + C.days + ' วัน · ได้ ' + C.yield + ' · ขาย ' + C.sell + ' 💰' + (C.regrow ? ' · เก็บซ้ำได้' : '') : 'ไม่ขึ้นใน' + sn}">${C.icon} ${C.name} ${G.seeds?.[k] > 0 ? 'มี ' + G.seeds[k] + ' เมล็ด' : C.seed + '💰'}<br><small>${C.days} วัน · ${C.seasons.map(x => SEASONS.find(s => s[0] === x)[2]).join('')}</small></button>` }).join('')}</div></div>`;
       const basket = Object.entries(G.basket).filter(([, n]) => n > 0);
-      d.innerHTML = `<div class="box"><button class="x" data-x>✕</button><h2>🌾 ไร่ · ${opts.title || 'ไร่ของเรา'}</h2>
+      d.innerHTML = `<div class="box"><button class="x" data-x>✕</button><h2>🌾 ไร่ · ${opts.title || 'ไร่ของเรา'}</h2>${(n => n && `<div class="note">${n}</div>`)(root.Progression?.craftNote?.('harvest', 'dew', 'crow', 'haul', 'fish') || '')}
         <p class="sub">${si} ${sn} วันที่ ${seasonDay(now)}/28 · วันนี้${rain(now) ? '🌧 ฝนตก รดน้ำให้แล้ว' : '☀ ฟ้าโปร่ง'}${G.have.channel ? ' · 🚿 รางน้ำรดให้ทุกวัน' : ''} · ฮิลดาว่าพรุ่งนี้${tomorrow ? 'ฝนน่าจะตก' : 'แดดออก'} · 💰 ${g.village.coins || 0} · ปุ๋ย ${G.fert} ถุง</p>
         ${note ? `<div class="note">${note}</div>` : ''}
         <div class="row"><button data-a="waterall">💧 รดน้ำทุกแปลง</button><button data-a="harvestall">🧺 เก็บทุกแปลงที่สุก</button></div>

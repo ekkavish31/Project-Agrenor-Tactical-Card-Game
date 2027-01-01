@@ -14,7 +14,7 @@
   const day = () => { try { return root.WorldState?.game?.()?.day || 1 } catch (e) { return 1 } };
   const file = (S, id) => { S.law ||= {}; const f = S.law[id] ||= { heat: 0, fine: 0, wanted: false, last: day() }; const d = day(); if (d - f.last >= 7) { f.heat = Math.max(0, f.heat - Math.floor((d - f.last) / 7)); f.last = d } return f };
   const clean = (S, id) => { const f = file(S, id); return !f.fine && !f.wanted };
-  const stealChance = (opts = {}) => Math.min(.92, (opts.rogue ? .72 : .42) + (opts.unwatched ? .2 : 0) - (opts.heat || 0) * .06 - (opts.safety ? .15 : 0));   /* v97.56 · a town on a safety drive catches more thieves */
+  const stealChance = (opts = {}) => Math.min(.92, (opts.rogue ? .72 : .42) + (opts.unwatched ? .2 : 0) - (opts.heat || 0) * .06 - (opts.safety ? .15 : 0) + (root.Progression?.craft?.('sneak') || 0));   /* v97.56 · a town on a safety drive catches more thieves */
   /* a theft attempt: returns { ok } or { caught, fine } (the caller then offers pay / cells / run) */
   function steal(S, id, opts = {}) {
     const f = file(S, id), r = opts.rng || Math.random;
