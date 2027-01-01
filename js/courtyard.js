@@ -214,6 +214,25 @@ function Garden(scene,img,background){
   return cache[key]=c
  }
  const tex=layers.map(texture);
+ // Reuse one transparent surface per water pose size. Add the weighted, premultiplied
+ // frames here, never on the background, so the cascade does not pulse as poses blend.
+ const waterFrames=new Map();
+ function waterPose(a,clock){
+   const key=a.frames[0];
+   if(!waterFrames.has(key)){
+     const c=document.createElement('canvas');
+     c.width=img[key].width;c.height=img[key].height;
+     waterFrames.set(key,c.getContext('2d'));
+   }
+   const g=waterFrames.get(key),c=g.canvas,k=Math.floor(clock),f=clock-k;
+   g.clearRect(0,0,c.width,c.height);
+   g.globalCompositeOperation='lighter';
+   for(let i=0;i<2;i++){
+     g.globalAlpha=i?f:1-f;
+     g.drawImage(img[a.frames[(k+i)%a.frames.length]],0,0,c.width,c.height);
+   }
+   return c
+ }
  function breeze(t,x){
    const u=t-.00165*x;
    const gust=.60+.24*sin(.95*u-.36)+.16*cos(1.67*u-.57);
@@ -275,8 +294,18 @@ function Garden(scene,img,background){
   if(solo)ctx.clearRect(0,0,width,height);
   else ctx.drawImage(background,0,0,width,height);
   if(baseOnly){ctx.resetTransform();return}
+  let inLake=false;
   for(let i=0;i<layers.length;i++){
    const a=layers[i],group=a.group;
+   if(scene.shore){
+     const wet=group==='water'||group==='current'||group==='landing';
+     if(wet&&!inLake){
+       ctx.save();ctx.beginPath();
+       for(const [u,v] of scene.shore)ctx.lineTo(u,v);
+       ctx.closePath();ctx.clip();
+     }else if(!wet&&inLake)ctx.restore();
+     inLake=wet;
+   }
    if(solo?group!==solo:hidden?.has(group))continue;
    let {x,y,w,h,px,py,tilt,amp,flip,alpha}=a;
    let angle=tilt,phase=3.8*a.phase+x*.021;
@@ -321,6 +350,87 @@ function Garden(scene,img,background){
        ctx.lineWidth=weight;ctx.strokeStyle='#503928';ctx.stroke();
        ctx.lineWidth=weight*.58;ctx.strokeStyle='#c29159';ctx.stroke();ctx.restore();
      }
+   }
+   if(group==='gulls'){
+     // Register the six painted wing poses at the breast. Hold the level wings between beats.
+     const f=((t+a.offset)%a.period)/a.duration;
+     if(f>=1)continue;
+     const u=flip?1-f:f,arc=Math.PI*u,beat=(t+a.offset)*a.rate;
+     const frames=[0,1,2,3,4,3,2,5];
+     const gliding=beat%4.6>=3;
+     const pose=gliding?2:frames[Math.floor(beat*8)%8];
+     x+=u*a.span;
+     y-=amp*sin(arc)+4*sin(arc*3)+(gliding?0:1.25*sin(beat*2*Math.PI));
+     angle=(flip?-1:1)*(-6*cos(arc)+1.4*sin(4*arc));
+     ctx.save();ctx.translate(x,y);ctx.rotate(angle*rad);ctx.scale(flip?-1:1,1);
+     ctx.globalAlpha=alpha*Math.min(1,f*8,(1-f)*8);
+     ctx.drawImage(img[a.frames[pose]],-px*w,-py*h,w,h);
+     ctx.restore();continue;
+   }
+   if(group==='chime'){
+     // A gentle sway above the checkpoint. Keep the clapper within the bell.
+     const beat=t*2*Math.PI/6.8,drive=.5+.5*cos(beat*.25);
+     const swing=(1.7+2.8*drive)*sin(beat)+.42*breeze(.26*t,x);
+     angle+=swing;
+     if(a.asset==='clapper'){
+       // Occlude the upper rod with the bell's lip, in bell coordinates.
+       ctx.save();ctx.translate(x,y);ctx.rotate(swing*rad);
+       ctx.beginPath();ctx.moveTo(-57,102);ctx.bezierCurveTo(-44,81,44,81,57,102);
+       ctx.lineTo(72,152);ctx.lineTo(-72,152);ctx.closePath();ctx.clip();
+       ctx.translate(0,a.arm);ctx.rotate((2.2+3.4*drive)*sin(beat-1.15)*rad);
+       ctx.drawImage(tex[i],-px*w,-py*h,w,h);ctx.restore();continue;
+     }
+   }
+   if(group==='plume'||group==='spill'){
+     const jet=group==='plume',clock=t*a.rate*.30+a.phase*.37;
+     ctx.save();ctx.translate(x,y);ctx.scale(flip?-1:1,1);
+     ctx.globalAlpha=alpha;
+     ctx.drawImage(waterPose(a,clock),-px*w,-py*h,w,h);
+     if(!jet){
+       // Let a few soft highlights drift down each stream, from lip to basin.
+       for(let j=0;j<3;j++){
+         const u=(clock*.31+j/3)%1;
+         ctx.globalAlpha=.34*sin(u*Math.PI);
+         ctx.drawImage(img.wave,w*(.336*u-.051),h*(.184*u+.726*u*u),w*.13,2.7);
+       }
+     }
+     ctx.restore();continue;
+   }
+   if(group==='ferry'||group==='landing'){
+     const ferry=group==='ferry',swell=t*.46;
+     ctx.save();
+     if(ferry){
+       // Keep the sloop behind the open doors and well beyond the stone posts.
+       ctx.beginPath();ctx.rect(610,327,348,126);ctx.clip();
+       x+=((t*.36+6.3)%17)*28;
+     }else{
+       // Ease into the berth once, then ride the swell until the conversation ends.
+       const progress=Math.min(1,t/20);
+       const u=progress*(1+progress*(1-progress));
+       x-=u*199;y+=u*78;w*=1+.52*u;h*=1+.52*u;
+     }
+     y+=amp*(.44*sin(2.12*swell)+.19*sin(3.42*swell+.6));
+     x+=amp*.85*sin(1.05*swell);
+     angle=rad*(.48*sin(swell*1.53)+.16*sin(swell*3.12+.5));
+     ctx.translate(x,y);
+     // Broken reflection sampled only from the boat cutout.
+     if(!solo){
+       const depth=ferry?9:33;
+       for(let j=0;j<depth;j+=1.6){
+         const f=j/depth,v=(1-f*.89)*tex[i].height*.965;
+         ctx.globalAlpha=(1-f)*(.24+.05*sin(j*4+swell*4));
+         ctx.drawImage(tex[i],0,v,tex[i].width,tex[i].height*.038,
+           -w*.5+2.5*sin(3*swell+1.84*j),j-1,w,1.65);
+       }
+     }
+     ctx.rotate(angle);ctx.globalAlpha=alpha;
+     ctx.drawImage(tex[i],-w*.5,-h*.971,w,h);
+     for(let j=0;j<12;j++){
+       const u=(swell*.51+j*.382)%1;
+       ctx.globalAlpha=.44*sin(u*Math.PI);
+       ctx.drawImage(ferry?img.wave:img.blueWave,(j*.078-.53+(ferry?-1:1)*.104*u)*w,4*u+sin(j*2.3)-3,w*.19,ferry?3:6);
+     }
+     ctx.restore();continue;
    }
    if(group==='current'){
      const f=(t/a.period+a.phase*.381966)%1;
@@ -372,6 +482,17 @@ function Garden(scene,img,background){
    if(group==='tips'){
      // Only the loose heads move. Each origin is fixed to its own twine.
      angle+=amp*(.77*breeze(t-.21,x)+.22*sin(3.9*t+phase));
+   }
+   if(group==='balance'){
+     // The eye at the top of the beam stays on the hook. Each dish hangs from its moving end.
+     const [cx,cy]=a.pivot;
+     const phi=5.4*sin(2.3*t)*(.76+.24*cos(.69*t))+.65*breeze(t,cx);
+     if(a.asset==='brass')angle+=phi;
+     else{
+       const dx=x-cx,dy=y-cy,r=phi*rad;
+       x=cx+dx*cos(r)-dy*sin(r);y=cy+dx*sin(r)+dy*cos(r);
+       angle+=amp*(.68*breeze(t-.14,x)+.28*sin(3.6*t+phase))-.23*phi;
+     }
    }
    if(group==='scales'){
      // Rotate the beam about the knife edge, then hang each pan from its moving hook.
@@ -474,6 +595,7 @@ function Garden(scene,img,background){
    ctx.drawImage(tex[i],-px*w,-py*h,w,h);ctx.restore();
    ctx.globalCompositeOperation='source-over'
   }
+  if(inLake)ctx.restore();
   ctx.resetTransform()
  }
  return draw;
