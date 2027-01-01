@@ -10,12 +10,12 @@ import { isFlora, floraMaterial, FIELD_PLANTS } from './town3d/flora3d.js';
 import { makeProps } from './field-r18-props.js';
 import { makeKit } from './field-r19-kit.js';
 import { makeLands, OWN_MODELS } from './field-r19-lands.js';
-import { outer, keep, raise } from './field-grand.js?v=v98.1738';
+import { outer, keep, raise } from './field-grand.js?v=v98.1822';
 
 const T = window.FieldR19, API = window.FieldR18, { THREE, GLTFLoader } = window.THREE3;
 const HW = 28 * window.FIELD_K, CELL = 1.592, P = HW * Math.SQRT2 / CELL, R = T.map.R, EDGE = (R + .5) * CELL, OUT = 10;
 const LV = 2 * window.TerrainHeight.LEVEL_PX / (P * Math.cos(Math.PI / 6));   /* metres per rule level */
-const DIR = 'assets/village-town/3d-r18/', TAU = Math.PI * 2;
+const IN = 'assets/village-town/inside-r18/' /* v98.1822 · what stands in rooms */, DIR = 'assets/village-town/3d-r18/', TAU = Math.PI * 2;
 const { abs, min, max, hypot, floor, round, sin, cos, pow, sign } = Math, cx = u => u * CELL, cl = (v, a = 0, b = 1) => max(a, min(b, v)), col = h => new THREE.Color(h);
 
 /* ---------- the map ---------- */
@@ -252,9 +252,10 @@ async function build() {
   if (T.auto) for (const c of CELLS.values()) { if (['tree', 'pine', 'deadtree'].includes(c.prop)) want(infield(c)[0]); else if (c.prop === 'rock' && litter(c).startsWith('farm')) want(litter(c)); else if (c.prop === 'wagon') want('street-cart'); else if (c.prop === 'fallentree') want('farm-log', 'farm-branches'); else if (c.prop === 'bush') want('plant-bush', 'plant-bush-flowers', shrub(c.seed)); else if (c.prop === 'tuft') want(blooms(c.seed)); else if (c.prop === 'fence') want('wall-fence-picket') }
   for (const c of CELLS.values()) { const k = ownThing(c); if (k && OWN_MODELS[k]) want(...OWN_MODELS[k]) } for (const [n] of T.yonder || []) want(n);
   if (used.has('crates')) want('hero-crate-stack', 'hero-crate'); if (used.has('barrel')) want('hero-barrel'); if (used.has('sacks')) want('kit-flour-sacks'); if (used.has('cart')) want('street-wheelbarrow'); if (used.has('hay')) want('street-hay-bales'); if (used.has('lamp')) want('kit-street-lamp'); if (used.has('well')) want('street-well'); if (used.has('bench')) want('street-bench'); if (used.has('flowerbox')) want('garden-flower-box'); if (used.has('vegstand')) want('market-stall-produce'); if (used.has('stallR') || used.has('stallB')) want('shop-display-table', 'shop-basket', 'hero-crate');
-  if (TREES[T.far]) TREES[T.far].forEach(t => want(t[0])), want('plant-bush', 'plant-bush-flowers'); if (T.far === 'houses') want(...HOUSES); if (T.yard) want('war-archery-target', 'hero-weapon-rack', 'war-training-dummy'); for (const d of T.decor || []) want(d[0]); if (T.pillar === 'hut') want('farm-log', 'farm-stump'); if (TREES[T.far] && T.far !== 'houses') want('farm-log', 'farm-stump'); if (T.id === 'campDefense') want('hero-crate', 'hero-barrel', 'street-woodpile');
+  if (TREES[T.far]) TREES[T.far].forEach(t => want(t[0])), want('plant-bush', 'plant-bush-flowers'); if (T.grand === 'wood') want('tree-oak', 'tree-round');   /* v98.1822 · the big wood round a swamp plants them too: without this some swamp fields did not open */
+  if (T.far === 'houses') want(...HOUSES); if (T.yard) want('war-archery-target', 'hero-weapon-rack', 'war-training-dummy'); for (const d of T.decor || []) want(d[0]); if (T.pillar === 'hut') want('farm-log', 'farm-stump'); if (TREES[T.far] && T.far !== 'houses') want('farm-log', 'farm-stump'); if (T.id === 'campDefense') want('hero-crate', 'hero-barrel', 'street-woodpile');
   THREE.DefaultLoadingManager.setURLModifier(u => /r18-atlas\/\w+\.png$/.test(u) ? u.replace(/\.png$/, '.webp') : u);
-  const got = await loadModels(THREE, GLTFLoader, [...need], n => clayUrl(n, { glb: DIR + n + '.glb.gz', site: null }), (d, n) => { API.progress = d / n }); MODELS = got.MODELS; const miss = [...need].filter(n => !MODELS[n]); if (miss.length) throw Error('missing ' + miss.join(', '));
+  const got = await loadModels(THREE, GLTFLoader, [...need], n => clayUrl(n, { glb: (n.startsWith('inside-') ? IN : DIR) + n + '.glb.gz', site: null }), (d, n) => { API.progress = d / n }); MODELS = got.MODELS; const miss = [...need].filter(n => !MODELS[n]); if (miss.length) throw Error('missing ' + miss.join(', '));
   const [paint, relief, rough, glowT, leafs, rockT] = await Promise.all([...[['paint', 1], ['relief'], ['roughness'], ['glow', 1], ['foliage', 1]].map(([n, s]) => tex(DIR + 'r18-atlas/' + n + '.webp', !!s)), GT('mountain-rock')]);
   const seen = new Set(); for (const [nm, m] of Object.entries(MODELS)) m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const q = o.material; if (seen.has(q)) return; seen.add(q); if (isFlora(q)) return void floraMaterial(THREE, q); if (/foliage/.test(q.name)) { q.map = leafs; q.roughness = 1; q.color.setRGB(1.5, 1.42, 1.08); clayLeaves(THREE, q); q.alphaToCoverage = false; q.userData.leaf = true } else { q.map = paint; q.normalMap = relief; q.normalScale?.set(.68, .68); q.roughnessMap = rough; q.emissiveMap = glowT; q.emissiveIntensity = T.light === 'night' ? 1.5 : .2; q.roughness = max(.9, q.roughness); q.metalness = 0; clayWalls(THREE, q, { lean: 0 }) } q.needsUpdate = true });
   sculptPieces(THREE, MODELS);   /* R20: what the town has as sculpted clay is the same model here */
@@ -385,7 +386,7 @@ async function build() {
     if (COVER === 'mushrooms') { place(KIT.mushrooms(s), x, z, { id, y, size: 1.05 }); put('rock', [x - .35, y + .14, z - .3], [.34, .26, .28], [0, s * 6, 0], tone(), id) } else if (COVER === 'shards') { for (let i = 0; i < 5; i++) { const a = i * 1.3 + s * 6, q = rr(.17, .36); put('rock', [x + cos(a) * .36, y + q * .7, z + sin(a) * .36], [q * .72, q * 1.35, q * .7], [rr(-.3, .3), rr(0, 3), rr(-.3, .3)], tone(1.05), id) } }
     else { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + s * 6; place(model('plant-tall-grass'), x + cos(a) * .34, z + sin(a) * .34, { id, y, turn: a, size: rr(.80, 1.02), shade: T.leaf || 0xd0cc98 }) } place(model('plant-bush'), x + .1, z - .1, { id, y, turn: s * 6, size: .20, shade: T.leaf }) }
   }
-  if (T.snow) snowfall(); rim(); outskirts(); if (T.garlands) garlands(); if (T.grand) raise(T.grand, { THREE, PR, KIT, place, EDGE, tone, glow, NIGHT, model, root, T, things, H, trees: (TREES[T.far] || []).map(t => t[0]), taken: (x, z) => { const u = round(x / CELL), v = round(z / CELL), c = near(u, v); return isWet(c) || c.mat === 2 || !!T.path?.(u, v) && max(abs(u), abs(v)) < R + 8 } });
+  if (T.snow) snowfall(); rim(); if (T.grand !== 'house') outskirts(); if (T.garlands) garlands(); if (T.grand) raise(T.grand, { THREE, PR, KIT, place, EDGE, tone, glow, NIGHT, model, root, T, things, H, trees: (TREES[T.far] || []).map(t => t[0]), taken: (x, z) => { const u = round(x / CELL), v = round(z / CELL), c = near(u, v); return isWet(c) || c.mat === 2 || !!T.path?.(u, v) && max(abs(u), abs(v)) < R + 8 } });
   if (T.hearths) { const fires = {};   /* braziers the player lights (js/town-battle.js): the flame stands there unseen until hearth(u, v, true) */
     for (const [u, v] of T.hearths) { const o = KIT.brazier(), f = o.children.find(m => m.material?.isMeshBasicMaterial); f.scale.set(1.5, 1.9, 1.5); f.position.y -= .74; f.material.color.setRGB(1, .42, .12); f.visible = false; (API.glows ||= []).push(f.glow = { x: cx(u), y: lv(u, v) * LV + 1.4, z: cx(v), r: 8, k: 1, c: [1, .62, .30], fire: true, on: false }); fires[u + ',' + v] = f; place(o, cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), size: 1.15 }) }
     API.hearth = (u, v, on) => { const f = fires[u + ',' + v]; if (f && f.visible !== !!on) { f.visible = f.glow.on = !!on; FieldLive.ver++ } } }
@@ -393,7 +394,7 @@ async function build() {
   if (T.tools) workTools(...T.tools);
   for (const [u, v] of T.fires || []) { const c = at(u, v), x = cx(u) + .52, z = cx(v) + .52, y = (c?.level || 0) * LV + swell(x, z); place(KIT.brazier(), x, z, { id: idOf(u, v, 1), y, size: .92 }); glow(x, y + 1.3, z, 'fire', 1.1) } for (const [u, v, y, k] of T.lights || []) glow(cx(u), lv(u, v) * LV + y, cx(v), k);
   for (const d of T.doors || []) door(...d);
-  for (const [n, u, v, t, s] of T.decor || []) place(model(n), cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)), turn: t, size: s });
+  for (const [n, u, v, t, s, up] of T.decor || []) place(model(n), cx(u), cx(v), { id: idOf(u, v, 1), y: lv(u, v) * LV + swell(cx(u), cx(v)) + (up || 0), turn: t, size: s });
   if (T.crystals) for (const c of CELLS.values()) { const free = !c.prop && c.k === 'blocked', by = N4.some(([a, b]) => walk(at(c.u + a, c.v + b))); if (free && by && c.seed < .34 || c.ch === '#' && c.seed < .3) { const [a, b] = N4.find(([p, q]) => walk(at(c.u + p, c.v + q))) || [0, 0]; const o = KIT.crystals(c.seed, T.crystals), low = free && c.level > 1; o.traverse(q => { if (q.isMesh) { q.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .25, emissive: T.crystals, emissiveIntensity: .55, side: THREE.DoubleSide, flatShading: true }) } }); place(o, cx(c.u) + a * (low ? .2 : .55), cx(c.v) + b * (low ? .2 : .55), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 6, size: low ? .8 : .7 }) } }
   if (T.bones) { let n = 0; for (const c of CELLS.values()) if (!c.prop && c.ch === 'n' && c.seed < .12 && n++ < 3) place(KIT.bones(c.seed), cx(c.u), cx(c.v), { id: idOf(c.u, c.v, 1), y: c.level * LV, turn: c.seed * 9 }) }
   littles(); KIT.flush(land);
@@ -434,7 +435,7 @@ function littles() {
 Object.assign(API, { fill: T.beyond, ground: () => null, things: () => [], tile: () => null, sprite: () => null, scenery: () => [], has: () => false, want() { } });
 try {
   const t0 = performance.now(); await build(); if (bad) throw Error('drawing failed');
-  const { live } = await import('./field-live-gl.js?v=v98.1748'), gl = live({ THREE, S, rockMat: KIT.rockMat, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP });
+  const { live } = await import('./field-live-gl.js?v=v98.1822'), gl = live({ THREE, S, rockMat: KIT.rockMat, root, at: near, WET, land, things, RR, LIGHT, T, CELL, LV, P, R, EDGE, OUT, H, lv, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP });
   API.stats = { load: round(performance.now() - t0), live: gl.stats, things: things.length }; FieldLive.start(gl); FieldLive.gl.scene(); gl.trial(); if (bad || RR.getContext().isContextLost()) { FieldLive.on = false; try { sessionStorage.setItem('agrenor-nature-off', '1') } catch { }   /* v98.1679 · a graphics chip that cannot draw the weather still gets the field on the next try */
     throw Error('live drawing failed') }
   API.ready = true; API.settle(true);

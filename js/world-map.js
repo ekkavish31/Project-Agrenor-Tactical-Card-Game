@@ -725,6 +725,10 @@
   @keyframes wmShard{to{transform:translateX(0) skewX(-20deg)}}@keyframes wmEncT{20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
   .wm-area{position:fixed;inset:0;z-index:15;background:#07080c;animation:wmFade .3s}.wm-area .say{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(640px,92vw);padding:10px 16px;background:#20190fe6;border:1px solid #8a6a3a;border-radius:10px;color:#f3e6c6;font:15px/1.5 VillageThai,system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}.wm-area .say.on{opacity:1}.wm-area .say b{color:#ffd98a}.wm-area canvas{position:absolute;inset:0;cursor:pointer}
   .wm-walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.wm-walk .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#120d0a;color:#ffe2a8;font:700 24px AgThai,VillageThai,system-ui,sans-serif;transition:opacity .25s}.wm-walk .wait.off{opacity:0;pointer-events:none}
+  /* v98.1822 · over a 3D place: the name of the place on a leather-edged card in the middle, words on the same paper below */
+  .wm-stage header{left:50%!important;right:auto!important;top:14px!important;transform:translateX(-50%);display:grid!important;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:2px 16px!important;max-width:min(760px,78vw);padding:11px 26px 10px!important;border:0!important;border-radius:6px!important;background:url(assets/ui/ivory-plain.webp) center/cover!important;color:#4a2f1a!important;text-align:center;box-shadow:inset 0 0 18px #b98a3c55,0 0 0 3px #7a3b1d,0 0 0 4.5px #d9ae5b,0 0 0 6px #5a2a14,0 9px 18px #000a}
+  .wm-stage header b{font-size:21px!important;color:#5a2413!important;text-align:right}.wm-stage header .st{text-align:left;font-size:14px!important;opacity:1!important;color:#7a3b1d;font-weight:700}.wm-stage header small{grid-column:1/-1;grid-row:2;font-size:14.5px;line-height:1.45;opacity:1!important}.wm-stage header button{position:fixed;right:calc(-50vw + 50% + 18px);top:4px;padding:9px 16px!important;border-radius:22px!important;background:#2a1a12e6!important;color:#ffe9b8!important;border:1.5px solid #d9ae5b!important;box-shadow:0 5px 12px #0009;cursor:pointer;white-space:nowrap}
+  .wm-stage .say{bottom:34px;border:0;border-radius:6px;padding:14px 26px;background:url(assets/ui/ivory-plain.webp) center/cover;color:#3c2716;font-size:17px;box-shadow:inset 0 0 18px #b98a3c55,0 0 0 3px #7a3b1d,0 0 0 4.5px #d9ae5b,0 0 0 6px #5a2a14,0 9px 18px #000a}.wm-stage .say b{color:#9a3412}
   .wm-area header{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#20190fe6;border:1px solid #8a6a3a;border-radius:10px;color:#f3e6c6;font-family:VillageThai,system-ui,sans-serif}
   .wm-area header b{font-size:17px;color:#ffd98a}.wm-area header small{opacity:.8;flex:1}.wm-area header .st{font-size:13px;opacity:.9}.wm-area header button{background:#4a3e2e;color:#fff;border:0;border-radius:8px;padding:6px 10px}
   #wmBattle{position:fixed;inset:0;z-index:35;border:0;width:100%;height:100%;background:#000;opacity:0;transition:opacity .35s}#wmBattle.on{opacity:1}
@@ -1427,7 +1431,7 @@
       const pal = PAL[o.biome] || PAL.grass;
       const box = document.createElement('div'); box.className = 'wm-area';
       box.innerHTML = `<canvas></canvas><header><b>${esc(o.title)}</b><small>${esc(o.sub || '')}</small><span class="st"></span><button type="button" class="ghost">↩ ออกจากพื้นที่</button></header><div class="say"></div>`;
-      document.body.append(box); busy = true;
+      document.body.append(box); busy = true; const IN3 = window.WalkStage && !window.Only3D?.test2d(new URLSearchParams(location.search).get('look') === 'r19');   /* v98.1822 · the page is a real 3D place (js/walk-stage.js, js/stage-walk.js); the drawn hexes below are only what an automated browser clicks on */
       const cvA = box.querySelector('canvas'), gA = cvA.getContext('2d'), st = box.querySelector('.st');
       /* v98.1390 · TODO §48.16a: what a room gives is told in a caption at the bottom of the area (no window to click away) · sayT keeps the newest one */
       const sayEl = box.querySelector('.say'); let sayT = 0, warned = false;
@@ -1457,11 +1461,11 @@
         const pp = ctr(pos.c, pos.r), im = heroImgs[Math.floor(now / 160) % heroImgs.length]; if (im && im.complete && im.naturalWidth) { const h = 70 * sc, w = h * im.naturalWidth / im.naturalHeight; gA.drawImage(im, pp.x - w / 2, pp.y - h + 10 * sc, w, h) } else { gA.fillStyle = '#ffd36a'; gA.beginPath(); gA.arc(pp.x, pp.y - 10, 8, 0, 7); gA.fill() }
         requestAnimationFrame(frame);
       }
-      requestAnimationFrame(frame); status();
-      box.__t = { spots, cells, ctr, lair, pos: () => pos, busy: () => walking || acting, cv: cvA };   /* tools/e2e-area-explore.cjs */
+      if (!IN3) requestAnimationFrame(frame); status();
+      box.__t = { spots, cells, ctr, lair, pos: () => pos, busy: () => walking || acting, cv: cvA, frame: () => fr3, go: (c, r) => go(cells[KK(c, r)]) }; let fr3 = null; if (IN3) fr3 = stage3();   /* tools/e2e-area-explore.cjs */
       if (o.ctx) o.ctx.say = say;
       if (!o.lit) { const K = window.MipName?.scout(WS.game(), Object.values(spots), pos); if (K) { for (const x of K.show) seen.add(KK(x.c, x.r)); say(K.text, 5200) } }   /* v98.1685 · Mip goes with you: what it notices depends on how it is with you */
-      const finish = v => { done = true; removeEventListener('resize', fit); box.remove(); busy = false; hudSync(); save(); resolve(v) };
+      const finish = v => { done = true; watch3?.disconnect(); removeEventListener('resize', fit); box.remove(); busy = false; hudSync(); save(); resolve(v) };
       box.querySelector('header button').onclick = () => { if (!walking && !acting && !modalOpen) finish('left') };
       async function arrive(s) {
         const k = KK(s.c, s.r);
@@ -1476,9 +1480,9 @@
           if (o.lairText) await pageSeq('☠ ' + (o.boss.name || o.title), [{ who: null, text: o.lairText }]); else await encounterFx('☠ ' + (o.boss.name || o.title)); const r = await battle(o.boss.foe, 1, { boss: true, scene: typeof o.boss.scene === 'function' ? o.boss.scene() : o.boss.scene, ...(o.roster ? { roster: o.roster } : {}) }); if (r === 'win') { finish('win'); return } if (prev) pos = { ...prev } }
         hudSync(); status();
       }
-      cvA.addEventListener('click', async e => {
-        if (walking || acting || modalOpen || done) return; let best = null, bd = 1e9; for (const k in cells) { const x = cells[k], p = ctr(x.c, x.r), d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; best = x } }
-        if (!best || bd > RAD * sc || best.block) return;
+      cvA.addEventListener('click', e => { let best = null, bd = 1e9; for (const k in cells) { const x = cells[k], p = ctr(x.c, x.r), d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; best = x } } if (best && bd <= RAD * sc) go(best) });
+      async function go(best) {
+        if (walking || acting || modalOpen || done || !best || best.block || document.querySelector('#vsv.on')) return;
         /* shortest way over walkable cells (unknown cells count as walkable so you can head into the fog) */
         const start = KK(pos.c, pos.r), goal = KK(best.c, best.r);
         /* v98.1587 · go round a spot already in sight when there is another way (a shut passage must not catch you again and again) */
@@ -1486,9 +1490,19 @@
         let from = find(true); if (!from.has(goal)) from = find(false);
         if (!from.has(goal)) return; const path = []; for (let k = goal; k && k !== start; k = from.get(k)) path.unshift(k);
         walking = true;
-        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(o.pace || .25); { const q = o.onStep?.(pos, live); status(); await wait(170); if (typeof q === 'string' && q.startsWith('finish:')) { walking = false; finish(q.slice(7)); return } if (q === 'stop' && !(spots[k] && spots[k].kind !== 'mark')) { walking = false; save(); return } }   /* v98.1682 · o.onStep: the place answers every step (js/story-walks.js) */ if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k] && spots[k].kind !== 'mark') { walking = false; acting = true; try { await arrive(spots[k]) } finally { acting = false } if (done) return; break }   /* v98.1669 · acting: a click while a fight was still opening started a second one on top of it, and the game stood still */ }
+        for (const k of path) { const [c, r] = k.split(',').map(Number); prev = { ...pos }; pos = { c, r }; look(c, r); passTime(o.pace || .25); { const q = o.onStep?.(pos, live); status(); await wait(IN3 ? 235 : 170); if (typeof q === 'string' && q.startsWith('finish:')) { walking = false; finish(q.slice(7)); return } if (q === 'stop' && !(spots[k] && spots[k].kind !== 'mark')) { walking = false; save(); return } }   /* v98.1682 · o.onStep: the place answers every step (js/story-walks.js) */ if (!warned && o.boss && !spots[k] && nb(c, r).some(([a, b]) => a === lair.c && b === lair.r)) { warned = true; say('☠ ลมหายใจของบางอย่างดังอยู่ข้างหน้า… <b>' + esc(o.boss.name || o.title) + `</b> · HP ${S.hp}/${S.maxHp} · เดินเข้าไป = สู้ · ↩ ออก = ถอย`, 5000); walking = false; save(); return } if (spots[k] && spots[k].kind !== 'mark') { walking = false; acting = true; try { await arrive(spots[k]) } finally { acting = false } if (done) return; break }   /* v98.1669 · acting: a click while a fight was still opening started a second one on top of it, and the game stood still */ }
         walking = false; save();
-      });
+      }
+      /* v98.1822 · the 3D place: battle-field.html drawn without a fight. It reads where everybody is from here every frame, and sends back the cell that was clicked */
+      var watch3; function stage3() {
+        const named = Object.values(spots).map(s => WalkStage.look(s).ally).filter(Boolean), have = S.party.filter(p => p.hp > 0), guests = [...new Set([...named, ...(o.cast || [])])].filter(k => !have.some(p => p.key === k)), party = [...have.map(p => [p.key, p.hp, p.max, 'charge', p.level || 1, 1]), ...guests.map(k => [k, 40, 40, 'charge', 1, 1])].map(a => a.join(':')).join(',');
+        sessionStorage.setItem(WalkStage.KEY, JSON.stringify(WalkStage.scene(o, cells, spots, pos))); box.classList.add('wm-walk', 'wm-stage'); cvA.hidden = true;
+        const fr = document.createElement('iframe'), cover = document.createElement('div'), look = new URLSearchParams(location.search).get('look'); fr.title = o.title; cover.className = 'wait'; cover.innerHTML = (window.MipLoader ? MipLoader.html({ size: '72px', width: '190px' }) : '') + `<b>${esc(o.title)}</b>`;
+        fr.src = 'battle-field.html?' + new URLSearchParams({ battle: 1, embed: 1, r: 6, scene: '__walk', biome: 'grass', walk: '@stage', m: 'soldier', hhp: S.hp, hmax: S.maxHp, party, noitems: 1, title: '' }) + (window.Progression ? '&' + Progression.battleParam(WS.game()) : '') + (look ? '&look=' + look : ''); box.prepend(fr, cover); let up = false;
+        const on = e => { if (e.source !== fr.contentWindow || up) return; if (e.data?.type === 'agrenor-battle-ready' || e.data?.type === 'failed3d') { up = true; removeEventListener('message', on); const W3 = fr.contentWindow.DungeonWalk; if (W3) { W3.guests = guests; W3.host = { state: () => ({ pos, spots, seen, walking: walking || acting || modalOpen || !!document.querySelector('#vsv.on') }), go: (c, r) => go(cells[KK(c, r)]), toward: (x, y) => { const l = Math.hypot(x, y); let b = null, bk = .55; for (const [c, r] of nb(pos.c, pos.r)) { const q = cells[KK(c, r)], dx = c - pos.c, dy = r - pos.r, k = (dx * x + dy * y) / (Math.hypot(dx, dy) * l); if (!q.block && k > bk) { bk = k; b = q } } if (b) go(b) } } } cover.classList.add('off'); fr.focus() } }; addEventListener('message', on);
+        /* a fight covers it: the graphics card rests */
+        watch3 = new MutationObserver(() => { const f = !!document.querySelector('#wmBattle'); if (f !== (fr.style.display === 'none')) { fr.style.display = f ? 'none' : ''; if (!f) fr.contentWindow?.dispatchEvent(new Event('resize')) } }); watch3.observe(document.body, { childList: true }); return fr;
+      }
     });
   }
   async function merchant() {
