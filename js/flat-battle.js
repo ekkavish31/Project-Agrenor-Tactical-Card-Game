@@ -63,7 +63,7 @@
       { const U = h.ult && Object.keys(ULT).find(id => TD.JOB_LINE[id][0] === h.ult[0]), D = st.deck.combat; if (U && ![...D.draw, ...D.hand].some(c => c.id === U)) D.draw.splice(Math.max(0, D.draw.length - 2 - Math.floor(st.rng() * 3)), 0, { id: U, uid: U + '-0', used: false }) }   /* v98.1795 · the ultimate of a Master Lv.10 is dealt the same way */
       st.crystalMax = o.crystals || CRYSTALS; st.spent = 0; st.bag = o.bag ? { ...o.bag } : null; st.itemHand = []; st.itemsUsed = {}; st.itemTurn = 0; if (st.bag) itemDraw(st); st.drawn = [...st.deck.movement.hand, ...st.deck.combat.hand].map(c => c.uid);
     }
-    { const h = st.units[0]; h.flow = Array.isArray(h.flow) && h.flow.length > 1 && h.flow.length < 4 && h.flow.every(l => RELEASE[l]) ? h.flow : null; h.pips = 0; h.from0 = { u: h.u, v: h.v } }   /* v98.1802 */
+    { const h = st.units[0]; h.flow = Array.isArray(h.flow) && h.flow.length > 1 && h.flow.length < 4 && h.flow.every(l => RELEASE[l]) ? h.flow : null; h.pips = 0; h.slip = 1; h.from0 = { u: h.u, v: h.v } }   /* v98.1802 */
     if (st.cards) { openLearned(st); st.traitTurn = trait(st, ['start', 'turn']) }
     return st;
   }
@@ -488,6 +488,10 @@
     adapt: { name: 'จำทาง', tell: 'โดนการ์ดใบเดิมซ้ำเบาลง 40%', beat: 'ใช้การ์ดธาตุสองใบที่ต่างกันต่อกัน', line: 'mage' },
     venom: { name: 'แผลพิษ', tell: 'ตีทะลุป้องกันได้ ติดพิษทุกครั้ง', beat: 'ฟื้น HP ให้คนที่ติดพิษ พิษจะหายด้วย', line: 'cleric' },
     rush: { name: 'พุ่งชน', tell: 'เดินก่อนตี แรงขึ้น 15% ต่อช่อง (สูงสุด 45%)', beat: 'รับด้วยป้องกันหรือสวนกลับ มันจะเจ็บ 8 และไม่ได้แรงพุ่ง', line: 'guardian' } };
+  /* v98.1812 · every number that decides which fight suits which class (measured over 216 jobs × 8 kinds of fight, tools/sim in the project files) */
+  const TUNE = { open: 1.25, shell: .65, dodge: .6, adapt: .6, pack: .2, rush: .15, brace: 8, pierce: 0, slip: 1, long: 1, gPip: 9, gHit: 14, gGuard: 10, cHeal: 10, wHit: 12, rHit: 16, mHit: 7, rStab: 8 };
+  /* the stance of the first card: a Ranger's card hits harder from afar, the first blow a Rogue takes each round only grazes him */
+  const stanceHit = (st, t, src) => src === st.units[0] && src.flow?.[0] === 'ranger' && dist(src, t) >= 3 ? TUNE.long : 1;
   const MON_HABIT = { golem: 'shell', sandCrab: 'shell', soldier: 'shell', nulethSoldier: 'shell', stoneScorpion: 'shell', wolf: 'pack', frostWolf: 'pack', blightWolf: 'pack', kobold: 'pack', snowKobold: 'pack', blightBeetle: 'pack',
     bat: 'dodge', blightBat: 'dodge', gull: 'dodge', wisp: 'dodge', snowOwl: 'dodge', shadowWolf: 'dodge', bandit: 'adapt', slime: 'adapt', murk: 'adapt', rockApe: 'adapt', blightApe: 'adapt',
     webSpinner: 'venom', sporeCap: 'venom', leech: 'venom', sandCentipede: 'venom', swampCroc: 'venom', charger: 'rush', forestBear: 'rush', iceStag: 'rush', yeti: 'rush' };
@@ -495,15 +499,15 @@
   function crack(st, m) { if (!alive(m) || m.sts?.open) return; (m.sts ||= {}).open = STATUS.open.turns; (st.cracked ||= []).push(m); st.log.push(m.name + ' เสียท่า เปิดช่อง') }
   /* what the habit does to ONE hit of the player's side: { m, note, beat } · changes nothing */
   function habitHit(st, t, src, id, first) {
-    if (t.sts?.open) return { m: 1.25, note: 'เปิดช่อง ×1.25' }; const k = habitOf(st, t);
-    if (k === 'shell') return sideOf(t, src) === 'front' ? { m: .65, note: 'ตั้งรับหน้า −35%' } : { m: 1, beat: 1 };
-    if (k === 'dodge') return dist(src, t) >= 3 || t.sts?.bind || t.slowed ? { m: 1, beat: 1 } : first ? { m: .6, note: 'หลบไว −40%' } : { m: 1 };
-    if (k === 'adapt' && id && t.seen) return t.seen === id ? { m: .6, note: 'จำทาง −40%' } : SPELL_CARDS.has(id) && SPELL_CARDS.has(t.seen) ? { m: 1, beat: 1 } : { m: 1 };
+    if (t.sts?.open) return { m: TUNE.open, note: 'เปิดช่อง ×' + TUNE.open }; const k = habitOf(st, t);
+    if (k === 'shell') return sideOf(t, src) === 'front' ? { m: TUNE.shell, note: 'ตั้งรับหน้า −' + Math.round(100 - 100 * TUNE.shell) + '%' } : { m: 1, beat: 1 };
+    if (k === 'dodge') return dist(src, t) >= 3 || t.sts?.bind || t.slowed ? { m: 1, beat: 1 } : first ? { m: TUNE.dodge, note: 'หลบไว −' + Math.round(100 - 100 * TUNE.dodge) + '%' } : { m: 1 };
+    if (k === 'adapt' && id && t.seen) return t.seen === id ? { m: TUNE.adapt, note: 'จำทาง −' + Math.round(100 - 100 * TUNE.adapt) + '%' } : SPELL_CARDS.has(id) && SPELL_CARDS.has(t.seen) ? { m: 1, beat: 1 } : { m: 1 };
     return { m: 1 } }
-  const habitAtk = (st, a, t) => { const k = habitOf(st, a); if (!k || a.sts?.open) return 1; return k === 'pack' ? 1 + .2 * Math.min(2, st.units.filter(x => x !== a && alive(x) && MON_HABIT[x.kind] === 'pack' && x.side === a.side && dist(x, a) <= 2).length) : k === 'rush' && !(t.guard > 0 || t.counter) ? 1 + .15 * Math.min(3, a.ran || 0) : 1 };
+  const habitAtk = (st, a, t) => { const k = habitOf(st, a); if (!k || a.sts?.open) return 1; return k === 'pack' ? 1 + TUNE.pack * Math.min(2, st.units.filter(x => x !== a && alive(x) && MON_HABIT[x.kind] === 'pack' && x.side === a.side && dist(x, a) <= 2).length) : k === 'rush' && !(t.guard > 0 || t.counter) ? 1 + TUNE.rush * Math.min(3, a.ran || 0) : 1 };
   /* after a monster's blow has landed on t (t0 = what he had up before it) */
   function habitStruck(st, a, t, t0, r) { const k = habitOf(st, a); if (!k || a.sts?.open) return;
-    if (k === 'rush' && a.ran && (t0.guard > 0 || t0.counter)) { a.hp = Math.max(a.immortal ? 1 : 0, a.hp - 8); crack(st, a); r.notes.push('รับแรงพุ่งได้'); r.notes.braced = 8 }
+    if (k === 'rush' && a.ran && (t0.guard > 0 || t0.counter)) { a.hp = Math.max(a.immortal ? 1 : 0, a.hp - TUNE.brace); crack(st, a); r.notes.push('รับแรงพุ่งได้'); r.notes.braced = TUNE.brace }
     if (k === 'venom' && r.damage > 0 && alive(t)) { if (!t.sts?.poison) inflict(st, t, 'poison', 1, r.notes); if (t.sts?.poison) (t.stsBy ||= {}).poison = a.id } }
   /* the ground each first card reads: the step that fills gives both pips */
   const GROUND_TH = { warrior: 'ต้อนเป้าจนมุม (ข้างหลังเป้าเดินต่อไม่ได้)', ranger: 'ยิงจากที่สูงกว่าเป้า', mage: 'เป้ายืนบนไฟ น้ำแข็ง หรือพื้นเดินช้า', cleric: 'ช่วยทีมขณะยืนในที่กำบัง', rogue: 'ตีออกจากที่กำบัง', guardian: 'ยืนสูงกว่าศัตรูที่ตีมา' };
@@ -520,8 +524,9 @@
     const prey = tgt.side === 'monster' && st.units.find(u => u.track?.t === tgt && alive(u)); if (prey) raw *= 1 + prey.track.by;   /* v98.1801 · "อ่านรอย" */
     const told = tgt.side === 'monster' && st.actor?.side === 'hero' && st.units.find(u => u.word?.who.includes(st.actor.id) && alive(u)); if (told) raw *= 1 + told.word.by;   /* v98.1804 · "คำที่คนฟัง" */
     let hb = null; if (tgt.side === 'monster' && st.units[0].flow && !o?.plain) { const src = st.actor?.side === 'hero' ? st.actor : st.units[0], id = src === st.units[0] ? st.cardNow?.id : null, same = id && tgt.seenN === st.cardNow.n;
-      hb = habitHit(st, tgt, src, same ? null : id, tgt.dodgeT !== st.turns); raw *= hb.m; tgt.dodgeT = st.turns; if (id && !same) { tgt.seen = id; tgt.seenN = st.cardNow.n } }   /* v98.1804 */
-    let d = Math.max(1, Math.round(raw)), notes = []; if (hb?.note) notes.push(hb.note);
+      hb = habitHit(st, tgt, src, same ? null : id, tgt.dodgeT !== st.turns); raw *= hb.m * (id ? stanceHit(st, tgt, src) : 1); tgt.dodgeT = st.turns; if (id && !same) { tgt.seen = id; tgt.seenN = st.cardNow.n } }   /* v98.1804 */
+    const slip = tgt.slip && tgt.flow?.[0] === 'rogue' && st.actor?.side === 'monster' && TUNE.slip < 1; if (slip) { raw *= TUNE.slip; tgt.slip = 0 }
+    let d = Math.max(1, Math.round(raw)), notes = []; if (slip) notes.push('เฉียดไป −' + Math.round(100 - 100 * TUNE.slip) + '%'); if (hb?.note) notes.push(hb.note);
     if (hush) notes.push('ลังเลเพราะข่าวลือ −' + Math.round(hush * 100) + '%');
     if (told) notes.push('คำที่คนฟัง +' + Math.round(told.word.by * 100) + '%');
     if (prey) notes.push('อ่านรอย +' + Math.round(prey.track.by * 100) + '%');
@@ -531,8 +536,8 @@
     if (kind(st, tgt.u, tgt.v) === 'cover' && !o?.arc) { d = Math.max(1, Math.round(d * (1 - KINDS.cover.reduce))); notes.push('กำบัง −30%') }
     if (st.cards && tgt.sts?.sunder) { d = Math.round(d * 1.2); notes.push('เกราะแตก ×1.2') }
     const ar = armorOf(tgt) + bondArmor(st, tgt); if (st.cards && ar > 0 && d > 1 && o?.pierce) notes.push('ทะลุเกราะ'); else if (st.cards && ar > 0 && d > 1 && !tgt.sts?.sunder) { const a = Math.min(ar, d - 1); d -= a; notes.push('เกราะ −' + a) }   /* v95.00: DEF of the hero (level) and of armoured companions */
-    if (st.turn !== 'hero' && tgt === hero(st)) { tgt.took = (tgt.took || 0) + d; if (tgt.flow?.[0] === 'guardian') tgt.pips = Math.min(pipsOf(tgt), (tgt.pips || 0) + (st.actor?.side === 'monster' && lv(st, tgt.u, tgt.v) > lv(st, st.actor.u, st.actor.v) ? 2 : 1)) }   /* v98.1802 · what the guard stops counts too */
-    if (tgt.guard > 0) { const a = Math.min(tgt.guard, d); tgt.guard -= a; d -= a; notes.push('ป้องกัน −' + a) }
+    if (st.turn !== 'hero' && tgt === hero(st)) { tgt.took = (tgt.took || 0) + d; if (tgt.flow?.[0] === 'guardian' && (tgt.hitN = (tgt.hitN || 0) + 1) <= TUNE.gPip) tgt.pips = Math.min(pipsOf(tgt), (tgt.pips || 0) + (st.actor?.side === 'monster' && lv(st, tgt.u, tgt.v) > lv(st, st.actor.u, st.actor.v) ? 2 : 1)) }   /* v98.1802 · what the guard stops counts too */
+    if (tgt.guard > 0) { const k = st.actor?.side === 'monster' && habitOf(st, st.actor) === 'venom' && !st.actor.sts?.open ? 1 - TUNE.pierce : 1, a = Math.min(tgt.guard, Math.round(d * k)); tgt.guard -= a; d -= a; notes.push('ป้องกัน −' + a) }
     if (d > 0 && isLead(tgt)) { const n = bondOnce(st, 'bram'); if (n) { bondTick(st, 'bram'); d = Math.max(1, Math.round(d * (1 - n / 100))); notes.push(BOND_NAME.bram + ' −' + n + '%') } }
     tgt.hp = Math.max(tgt.immortal ? 1 : 0, tgt.hp - d); if (tgt.hp <= 0 && st.actor) tgt.felledBy = st.actor.key || st.actor.id;   /* v98.331 · u.immortal (prologue tutorials): HP never below 1 */ if (d > 0 && tgt.sts?.sleep) { delete tgt.sts.sleep; notes.push('ตื่น') }
     if (hb?.beat && st.actor?.side !== 'monster' && (!st.actor || st.actor === st.units[0])) crack(st, tgt);
@@ -1521,15 +1526,15 @@
   const flowSt = (st, o, k, out) => { if (!alive(o)) return; const got = inflict(st, o, k, 1); if (got) (out.statuses ||= []).push({ unit: o, kind: got }) };
   /* k = its strength (1 · 0.6 with a Rogue third · 0.5 for the Mage's echo) */
   const RELEASE = {
-    warrior: (st, h, t, k, out) => { for (const o of opponents(st, h).filter(x => x !== t && alive(x) && dist(x, t) === 2)) { const from = { u: o.u, v: o.v }; if (shove(st, o, t, -1)) flowPush(o, from, out, 'flowPulled') } for (const o of opponents(st, h).filter(x => alive(x) && dist(x, t) <= 1)) flowHit(st, o, 12 * k, out) },
-    ranger: (st, h, t, k, out) => { const o = opponents(st, h).filter(x => alive(x) && dist(x, h) <= 6).sort((a, b) => dist(b, h) - dist(a, h))[0]; if (o) { flowHit(st, o, 16 * k, out); flowSt(st, o, 'bind', out) } },
-    mage: (st, h, t, k, out) => { for (const o of opponents(st, h).filter(x => alive(x) && dist(x, t) <= 1)) { flowHit(st, o, 7 * k, out); flowSt(st, o, 'weak', out) } if (!(h.u === t.u && h.v === t.v) && setTile(st, t.u, t.v, 'fire', 2)) (out.tiles ||= []).push({ u: t.u, v: t.v, k: 'fire' }) },
-    cleric: (st, h, t, k, out) => { for (const u of mates(st, h, 3)) flowHeal(u, 10 * k, out) },
+    warrior: (st, h, t, k, out) => { for (const o of opponents(st, h).filter(x => x !== t && alive(x) && dist(x, t) === 2)) { const from = { u: o.u, v: o.v }; if (shove(st, o, t, -1)) flowPush(o, from, out, 'flowPulled') } for (const o of opponents(st, h).filter(x => alive(x) && dist(x, t) <= 1)) flowHit(st, o, TUNE.wHit * k, out) },
+    ranger: (st, h, t, k, out) => { const o = opponents(st, h).filter(x => alive(x) && dist(x, h) <= 6).sort((a, b) => dist(b, h) - dist(a, h))[0]; if (o) { flowHit(st, o, TUNE.rHit * k, out); flowSt(st, o, 'bind', out) } },
+    mage: (st, h, t, k, out) => { for (const o of opponents(st, h).filter(x => alive(x) && dist(x, t) <= 1)) { flowHit(st, o, TUNE.mHit * k, out); flowSt(st, o, 'weak', out) } if (!(h.u === t.u && h.v === t.v) && setTile(st, t.u, t.v, 'fire', 2)) (out.tiles ||= []).push({ u: t.u, v: t.v, k: 'fire' }) },
+    cleric: (st, h, t, k, out) => { for (const u of mates(st, h, 3)) flowHeal(u, TUNE.cHeal * k, out) },
     rogue: (st, h, t, k, out) => { const o = alive(t) ? t : opponents(st, h).filter(x => alive(x) && dist(x, h) <= 4).sort((a, b) => dist(a, h) - dist(b, h))[0];
       const spot = o && !h.tower && !h.sts?.bind && DIRS.map(([du, dv]) => ({ u: o.u + du, v: o.v + dv })).find(e => sideOf(o, e) === 'back' && free(st, e.u, e.v, h) && Math.abs(lv(st, e.u, e.v) - lv(st, o.u, o.v)) <= 1);
       if (spot && (spot.u !== h.u || spot.v !== h.v)) { out.vanish = { from: out.vanish?.from || { u: h.u, v: h.v }, to: spot }; h.u = spot.u; h.v = spot.v } if (o) h.face = faceOf(h, o);
       h.evade = 1; h.ambush = Math.max(h.ambush || 0, Math.round((1 + .4 * k) * 100) / 100); out.evade = true },
-    guardian: (st, h, t, k, out) => { if (!st.rules) for (const o of opponents(st, h)) if (alive(o) && !o.boss && dist(o, h) <= 3) flowSt(st, o, 'taunt', out); flowHit(st, t, (14 + Math.min(10, Math.floor((h.guard || 0) / 2))) * k, out); if (alive(t)) { const from = { u: t.u, v: t.v }; if (shove(st, t, h, 1)) flowPush(t, from, out) } for (const u of mates(st, h, 1)) u.guard = Math.max(0, u.guard || 0) + Math.round(10 * k); out.guard = h.guard } };
+    guardian: (st, h, t, k, out) => { if (!st.rules) for (const o of opponents(st, h)) if (alive(o) && !o.boss && dist(o, h) <= 3) flowSt(st, o, 'taunt', out); flowHit(st, t, (TUNE.gHit + Math.min(10, Math.floor((h.guard || 0) / 2))) * k, out); if (alive(t)) { const from = { u: t.u, v: t.v }; if (shove(st, t, h, 1)) flowPush(t, from, out) } for (const u of mates(st, h, 1)) u.guard = Math.max(0, u.guard || 0) + Math.round(TUNE.gGuard * k); out.guard = h.guard } };
   /* v98.1811 · the second card's move reads the FIELD too: one more thing when the ground is right (js/flat-battle.js FIELD_TH) · before: where everybody stood */
   const FIELD_TH = { warrior: 'ศัตรูที่ยืนติดสิ่งกีดขวางโดนเพิ่ม 6', ranger: 'ยืนสูงกว่าเป้า แรงเพิ่มระดับละ 4 (สูงสุด 8)', mage: 'เป้าอยู่บนไฟ น้ำแข็ง หรือพื้นเดินช้า ไฟลามอีก 4 ช่องรอบเป้า', cleric: 'เพื่อนที่ยืนในที่กำบังได้ป้องกัน +6', rogue: 'โผล่ข้างที่กำบังหรือสิ่งกีดขวาง ไฟหรือพิษล้างออกและฟื้น HP 6', guardian: 'เป้าที่ถูกผลักไม่ไปเพราะมีสิ่งกีดขวาง อ่อนแรงและเดินช้าลง' };
   const near4 = (st, x, ok) => DIRS.some(([du, dv]) => { const u = x.u + du, v = x.v + dv, b = st.bounds; return (!b || u >= b.u0 && u <= b.u1 && v >= b.v0 && v <= b.v1) && ok(kind(st, u, v)) })   /* the edge of the field is no obstacle */, walled = (st, x) => near4(st, x, k => k === 'blocked');
@@ -1585,11 +1590,11 @@
       const need = pipsOf(h), n0 = flowGain(st, h, id, out, p) | 0, n = n0 && n0 < PIPS && groundOk(st, h, p, out) ? PIPS : n0;
       if ((h.pips || 0) >= need && !r.self && out.target) { release(st, h, out.target, out, p);
         if (h.flow[2] === 'warrior' && opponents(st, h).filter(alive).length < p.foes && st.refund !== st.turns) { st.refund = st.turns; st.spent = Math.max(0, st.spent - 1); out.refund = true; st.log.push('ล้มศัตรูได้ คริสตัล +1') } }
-      else if ((h.pips || 0) < need && n) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) { out.flowFull = true; if (h.flow[0] === 'rogue' && hit1(out)) { flowHeal(h, 8, out); flowHit(st, out.target, 8, out); checkOutcome(st) } } } }
+      else if ((h.pips || 0) < need && n) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) { out.flowFull = true; if (h.flow[0] === 'rogue' && hit1(out)) { flowHeal(h, TUNE.rStab, out); flowHit(st, out.target, TUNE.rStab, out); checkOutcome(st) } } } }
     if (SPELL_CARDS.has(id)) h.lastSpell = id }
   const healSum = (st, p) => { st.healed = (st.healed || 0) + Math.max(0, teamHp(st) - p.hp) };
   /* the start of his turn: what lasted "until his next turn" ends */
-  function flowTurn(st) { const h = hero(st); h.tower = 0; h.watch = 0; st.coverFor = null; st.healed = 0; h.from0 = { u: h.u, v: h.v }; h.owed = h.took || 0; h.took = 0 }
+  function flowTurn(st) { const h = hero(st); h.tower = 0; h.watch = 0; st.coverFor = null; st.healed = 0; h.slip = 1; h.hitN = 0; h.from0 = { u: h.u, v: h.v }; h.owed = h.took || 0; h.took = 0 }
   /* after a foe's turn: the tower shoots each, the watch of a Ranger third the first two */
   function flowWatch(st, u, steps) { const h = hero(st); if (st.outcome || !alive(h) || !alive(u) || dist(u, h) > 4 || h.stun || h.sts?.sleep) return; const go = f => { const out = { hits: [], target: u }; f(out); checkOutcome(st); if (out.hits.length || out.released) steps.push({ type: 'release', unit: h, target: u, out }) };
     if (h.tower) go(out => { out.tower = true; out.hits.push({ target: u, damage: hurt(st, u, h.tower, { arc: true }).damage, notes: ['ตั้งหอ'], crit: false }); st.log.push('หอยิง ' + u.name + ' −' + out.hits[0].damage) });
@@ -1760,7 +1765,7 @@
     if (rule.aoe === 'splash' && d0 >= 1) { mult *= 1.5; notes.push('ต่ำกว่า ×1.5') }
     const W = EW(), el = cardEl(c.id, h), em = W && el ? W.mult(el, elOf(t)) : 1; if (em !== 1 && !W.isSecret(el)) notes.push(W.note(el, elOf(t)));
     mult *= sideMult(st, h, t, notes);
-    const first = bondHit(st, c.id, notes), k1 = mult * em * jobMult(h, c.id), raw = (rule.dmg + bonus + cardBonus(h, c.id)) * k1, guard = { v: t.guard || 0 }, n = rule.hits || 1, hb = h.flow ? i => habitHit(st, t, h, i ? null : c.id, !i && t.dodgeT !== st.turns) : () => ({ m: 1 }); let total = 0, last = null; { const x = hb(0); if (x.note) notes.push(x.note); if (x.beat) notes.push('แก้ทางได้') }
+    const first = bondHit(st, c.id, notes), k1 = mult * em * jobMult(h, c.id), raw = (rule.dmg + bonus + cardBonus(h, c.id)) * k1, guard = { v: t.guard || 0 }, n = rule.hits || 1, hb = h.flow ? i => { const x = habitHit(st, t, h, i ? null : c.id, !i && t.dodgeT !== st.turns); return { ...x, m: x.m * stanceHit(st, t, h) } } : () => ({ m: 1 }); let total = 0, last = null; { const x = hb(0); if (x.note) notes.push(x.note); if (x.beat) notes.push('แก้ทางได้') }
     for (let i = 0; i < n; i++) { last = soak(st, t, (raw + (i ? 0 : first * k1)) * hb(i).m, guard, rule); total += last.damage }
     if (h.flow && h.pips >= pipsOf(h)) notes.push('ปล่อยท่า' + RELEASE_TH[h.flow[1]]);   /* v98.1802 */
     if (t.straps) { total = sideOf(t, h) === 'front' ? 0 : Math.min(t.hp, n); delete t.cutSide; notes.length = 0; notes.push(total ? 'ตัดสายรัดได้ ' + total + ' เส้น' : 'ตีด้านหน้าไม่มีผล') }
@@ -1957,6 +1962,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { FIELD_TH, itemFree, itemCraft, ITEM_CRAFT, ITEM_TH, STEP_TH, itemReach, stepCost, HABIT, MON_HABIT, habitOf, habitHit, GROUND_TH, PIPS, pipsOf, FLOW_TH, RELEASE_TH, aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { TUNE, FIELD_TH, itemFree, itemCraft, ITEM_CRAFT, ITEM_TH, STEP_TH, itemReach, stepCost, HABIT, MON_HABIT, habitOf, habitHit, GROUND_TH, PIPS, pipsOf, FLOW_TH, RELEASE_TH, aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
