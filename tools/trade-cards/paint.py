@@ -10,7 +10,7 @@ exec(open(S+'paint16.py').read().split('import os,zlib')[0])   # W, H, noise, bl
 from PIL import ImageDraw,ImageEnhance
 A='assets/';F=A+'cards/frame/'
 # kind = the leather of the frame (the frame it is borrowed from), the plain ground · level = the corners of the game's rarities + as many stones at the foot (LEVEL in js/trade-ui.js is the same table)
-KIND=dict(food=('fire',(146,110,92)),cloth=('dark',(120,112,130)),ore=('water',(108,120,132)),wild=('nature',(118,126,100)),guard=('plain',(146,124,90)),cart=('plain',(146,124,90)))
+KIND=dict(food=('fire',(156,112,88)),cloth=('dark',(122,110,144)),ore=('water',(100,122,144)),wild=('nature',(116,132,92)),guard=('plain',(160,126,76)),cart=('plain',(160,126,76)))
 RANK={1:'common',2:'good',3:'rare'}
 LEVEL=dict(fish=1,salt=2,wine=2,cloth=2,fur=2,dye=3,iron=1,ore=1,crystal=3,wood=1,herbs=1,guard=1,cart0=1,wagon1=2,wagon2=3)
 G={'fish':('market-haven-fish-crates_0_1.15','food'),'salt':('scape-pal-salt-bay_0_1.6','food'),'wine':('market-palasa-wine-barrels_0_1.15','food'),
@@ -35,7 +35,7 @@ def scene(k,box):   # the plain ground and the painted goods, 750x1101; box = th
   im=goods(k);z=min(bw/im.width,bh/im.height);im=im.resize((int(im.width*z),int(im.height*z)),1);px,py=int(cx-im.width/2),int(fy-im.height-max(0,(bh-im.height)*.32))
   sub=Image.new('RGBA',(W,H),(0,0,0,0));sub.paste(im,(px,py));al=sub.getchannel('A');B=sub.copy()
   for r in(30,8,3):B.alpha_composite(sub.filter(ImageFilter.GaussianBlur(r)))
-  B.alpha_composite(sub);P=Image.new('RGB',(W,H),(90,70,56));P.paste(B,(0,0),B);P=ImageEnhance.Brightness(ImageEnhance.Color(P).enhance(.86)).enhance(1.06)
+  B.alpha_composite(sub);P=Image.new('RGB',(W,H),(90,70,56));P.paste(B,(0,0),B);P=ImageEnhance.Brightness(ImageEnhance.Color(P).enhance(1.06)).enhance(1.10)
   s=strokes((np.array(P).astype(float)*(1+.18*nz(W,H,70,sd,3))[...,None].clip(.6,1.4)).clip(0,238),[(12,34,8,0),(7,20,5,16),(4,12,3,22)],sd+1,.06,.7)
   g=np.array(P.convert('L')).astype(float);ink=((blur(g,3.2)-blur(g,1))/255*4.2-.10).clip(0,.6)
   rim=(np.array(al.filter(ImageFilter.MaxFilter(5))).astype(float)-np.array(al.filter(ImageFilter.MinFilter(5))).astype(float)).clip(0,255);rim=blur(rim,.8)/255*.8

@@ -8,7 +8,7 @@
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const FRAME = 'assets/cards/frame/', PAGE = 12;
-  const CSS = `#tradeUI .s-pic{position:absolute;left:4%;right:4%;top:3%;height:57%;background:center/cover no-repeat;filter:saturate(.74) brightness(1.06) sepia(.08);border-radius:4% 4% 0 0}
+  const CSS = `#tradeUI .s-pic{position:absolute;left:4%;right:4%;top:3%;height:57%;background:center/cover no-repeat;border-radius:4% 4% 0 0}
 #tradeUI .t-big .s-pic{height:62%}#tradeUI .s-sign{position:absolute;left:39.6%;top:48.3%;width:20.8%;aspect-ratio:1;background:center/contain no-repeat}#tradeUI .t-big .s-sign{left:40.8%;top:57.7%;width:18.4%}
 #tradeUI .s-pic[data-i]{display:grid;place-items:center;background:radial-gradient(#a98f6a,#5d4a34)}#tradeUI .s-pic i{font-style:normal;font-size:3.4em}
 #tradeUI .s-face{position:absolute;inset:0}#tradeUI .s-face>*{width:100%!important;max-width:none!important;margin:0!important}
@@ -20,7 +20,7 @@
 #tradeUI .s-blank{position:absolute;inset:0;background:url(assets/cards/paper/back.webp) center/100% 100%;filter:saturate(.35) brightness(.5);opacity:.62}#tradeUI .s-blank+b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.7em;color:#ecd6a6;text-shadow:0 1px 3px #000}
 #tradeUI .s-odds i{display:inline-block;width:25px;height:25px;margin-right:2px;background:url(assets/ui/trade/st-coin.webp) center/contain no-repeat}#tradeUI .s-odds .no{filter:grayscale(1) brightness(.42);opacity:.7}
 #tradeUI .s-paper{left:30px;top:396px;width:796px;height:352px;background:url(assets/ui/trade/st-note.webp) center/100% 100%;filter:drop-shadow(0 7px 8px #000a);color:#33231a}
-#tradeUI .s-rec{position:absolute;width:352px;height:64px;padding-left:72px;font-size:16px;line-height:1.35;white-space:nowrap}#tradeUI .s-rec .f{position:absolute;left:4px;top:0;width:58px;height:58px;border-radius:50%;background:#8b6f4d 50% 12%/128% no-repeat;box-shadow:0 0 0 2px #6b4a2b,0 2px 4px #0007;filter:saturate(.8)}#tradeUI .s-rec b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis}#tradeUI .s-rec em{font-style:normal;font-weight:700;color:#7a4a12}#tradeUI .s-rec img{width:18px;height:18px;vertical-align:-3px}`;
+#tradeUI .s-rec{position:absolute;width:352px;height:64px;padding-left:72px;font-size:16px;line-height:1.35;white-space:nowrap}#tradeUI .s-rec .f{position:absolute;left:4px;top:0;width:58px;height:58px;border-radius:50%;background:#8b6f4d 50% 12%/128% no-repeat;box-shadow:0 0 0 2px #6b4a2b,0 2px 4px #0007}#tradeUI .s-rec b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis}#tradeUI .s-rec em{font-style:normal;font-weight:700;color:#7a4a12}#tradeUI .s-rec img{width:18px;height:18px;vertical-align:-3px}`;
   let shut = null;
 
   function open(spec) {
