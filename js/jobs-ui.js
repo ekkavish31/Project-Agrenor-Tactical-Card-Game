@@ -165,8 +165,12 @@ GW:['ป้อมเดินได้','กระแทกแนวหน้า
   /* pointing at the parts of the right page explains them in numbers, in the place of the sentence */
   /* v98.1802 · what a class card does in this very slot (js/flat-battle.js FLOW_TH) */
   const flowText = (l, i, fast) => { const t = window.FlatBattle?.FLOW_TH?.[l]?.[i]; return t ? ['เติมแรง 1 ขีดเมื่อ', `แรงครบ ${fast ? 1 : 2} ขีด การ์ดโจมตีใบถัดไป: `, 'ลูกเล่น: '][i] + t + (i ? '' : ` · เต็มทันทีเมื่อ${window.FlatBattle.GROUND_TH[l]}`) : '' };
-  function explain(t) { const k = $('info')?.dataset.job; if (!k) return ''; const J = P().linesOfKey(k), li = t.closest('[data-line]');
-    if (li) { const l = lineOf(li.dataset.line), c = J.filter(x => x === l).length; const f = J.length > 1 && flowText(l, +li.dataset.slot, J[2] === 'rogue'); return f ? `${f}<small>${P().JOBS[l].tierText[c - 1]}</small>` : `${P().JOBS[l].tierText[c - 1]}<small>ความสามารถประจำคลาส ${P().JOBS[l].name} จากการ์ด ${c} ใบ</small>` }
+  /* v98.1808 · the first card's way with items, the third one's way with move cards */
+  const moreText = (l, i) => i === 1 ? '' : i ? ' · การ์ดเดินใบแรกของเทิร์น: ' + window.FlatBattle.STEP_TH[l] : ' · ' + window.FlatBattle.ITEM_TH[l] + ' (ได้แรง 1 ขีดด้วย)';
+  /* pointing at a card on the left page: what its class is worth outside a fight (the lead's cards only) */
+  function craftText(t) { const sl = t.closest('#jobsUI .j-slot'), i = sl ? [...sl.parentNode.children].indexOf(sl) : -1, k = look().now.key[i]; if (!k || who !== 'hero') return ''; const l = lineOf(k), n = P().craftPoints(null, l); return `นอกสนามรบ: ${P().CRAFT_TH[l](n)}<small>การ์ดใบที่ 1, 2, 3 นับเป็น 3, 2, 1 แต้ม · ตอนนี้ ${P().JOBS[l].name} มี ${n} แต้ม</small>` }
+  function explain(t) { const k = $('info')?.dataset.job; if (!k) return ''; const cf = craftText(t); if (cf) return cf; const J = P().linesOfKey(k), li = t.closest('[data-line]');
+    if (li) { const l = lineOf(li.dataset.line), c = J.filter(x => x === l).length; const f = J.length > 1 && flowText(l, +li.dataset.slot, J[2] === 'rogue'); return f ? `${f}${moreText(l, +li.dataset.slot)}<small>${P().JOBS[l].tierText[c - 1]}</small>` : `${P().JOBS[l].tierText[c - 1]}<small>ความสามารถประจำคลาส ${P().JOBS[l].name} จากการ์ด ${c} ใบ</small>` }
     if (t.closest('.j-ult')) { const U = window.FlatBattle?.ultInfo?.(J), r = U?.rule, base = r ? r.dmg ? 'แรง ' + r.dmg : [r.aura?.heal && 'ฟื้น HP ' + r.aura.heal, r.aura?.guard && 'ป้องกัน ' + r.aura.guard].filter(Boolean).join(' · ') : ''; return U ? `ใช้ได้ครั้งเดียวต่อการต่อสู้ · ${base}<small>${U.adds.length ? U.adds.join(' · ') : 'การ์ดใบที่ 2 และ 3 จะเพิ่มผลให้ท่านี้'}</small>` : '' }
     if (t.closest('.j-big')) { const M = P().mixOf([...new Set(J)]), own = P().ownCard(J); return M ? `การ์ดประจำอาชีพ: ${esc(window.TacticsDecks?.COMBAT[own]?.name || '')}<small>${esc(P().traitText(M).replace(' → ', ' แล้วได้ '))}</small>` : '' } return '' }
 

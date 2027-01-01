@@ -1316,17 +1316,19 @@
     if (!crystals(st)) return { ok: false, reason: 'คริสตัลหมดแล้วในเทิร์นนี้' };
     if (h.tower) return { ok: false, reason: 'ตั้งหออยู่ เดินไม่ได้จนถึงเทิร์นหน้า' };
     if (h.sts?.bind) return { ok: false, reason: '🌿 ติดเถาวัลย์ เดินไม่ได้ (เทิร์นนี้)' };
-    const def = TD.MOVE[card.id]; if (h.stamina < def.stamina) return { ok: false, reason: 'แรงไม่พอ (ต้อง ' + def.stamina + ')' };
-    spend(st, 'movement', index); st.spent++; h.stamina -= def.stamina; bondSave(st, h, def.stamina); st.mp += def.move;
+    const def = TD.MOVE[card.id]; const cost = stepCost(st, h, def); if (h.stamina < cost) return { ok: false, reason: 'แรงไม่พอ (ต้อง ' + cost + ')' };
+    spend(st, 'movement', index); st.spent++; h.stamina -= cost; bondSave(st, h, cost); st.mp += def.move;
     /* v98.1329 · move cards with a side effect */ if (def.climb) h.climb = 1; if (def.guard) h.guard = Math.max(h.guard || 0, def.guard); if (def.restore) h.stamina = Math.min(h.stMax || 100, h.stamina + def.restore); if (def.momentum) h.momentum = def.momentum;
-    st.log.push('ไพ่ ' + def.name + ' +' + def.move + ' แต้มเดิน');
-    return { ok: true, card: card.id, uid: card.uid, name: def.name, move: def.move };
+    st.log.push('ไพ่ ' + def.name + ' +' + def.move + ' แต้มเดิน'); const step = flowStep(st, h, def);
+    return { ok: true, card: card.id, uid: card.uid, name: def.name, move: def.move, step };
   }
   /* ---------- v98.496 · bag cards in battle ("การ์ดกระเป๋า": the adventurers' guild enchants a bag so each consumable becomes a card — docs/lore) ----------
      st.bag = { key: count } handed in by the page · st.itemHand = up to 3 keys drawn from it · using one costs a crystal (one item per turn) · st.itemsUsed = what to take out of the real bag afterwards */
   const ITEM = {
     mayBread: { heal: 10, restore: 20, fx: 'heal' },   /* v98.1022 · ขนมปังป้าเมย์ (4 ก้อนตอนเริ่มเกม) = กฎเดียวกับขนมปังเดินทาง */
     potion: { heal: 25, fx: 'heal' }, bigPotion: { heal: 50, fx: 'heal' }, elixir: { heal: 80, restore: 50, fx: 'heal' }, tonic: { restore: 40, fx: 'heal' }, bread: { heal: 10, restore: 20, fx: 'heal' },
+    /* v98.1808 · what the farm's kitchen makes (js/garden.js MADE, put in the bag there) is food for a fight too */
+    veg_soup: { aura: { r: 1, heal: 15 }, fx: 'heal' }, veg_omelette: { restore: 30, focus: 1.15, fx: 'heal' }, veg_cheese: { heal: 22, guard: 6, fx: 'heal' }, veg_goatcheese: { heal: 16, cure: 1, fx: 'heal' }, veg_jam: { heal: 10, move: 2, fx: 'heal' },
     mushroomSoup: { heal: 20, restore: 30, fx: 'heal' }, energyDrink: { restore: 70, fx: 'heal' }, bandage: { heal: 16, cure: 1, fx: 'heal' }, antidote: { heal: 6, cure: 1, fx: 'heal' },
     stoneSkin: { guard: 30, fx: 'shield' }, guardCharm: { guard: 20, fx: 'shield' }, smokeBomb: { evade: 1, fx: 'wind' }, whetstone: { ambush: 1.6, fx: 'arcane' },
     firebomb: { el: 'fire', range: 4, dmg: 22, fx: 'fire', status: ['burn', .6] }, iceBomb: { el: 'ice', range: 4, dmg: 18, fx: 'ice', status: ['freeze', .5] }, thunderJar: { el: 'wind', range: 4, dmg: 20, fx: 'lightning', status: ['shock', .5] },
@@ -1352,7 +1354,7 @@
     seventhPile: { call: 'sigrid', n: 3, fx: 'blunt' },   /* v98.1799 · the same from Sigrid */
     oldWoodSword: { call: 'kier', n: 3, fx: 'sword' }   /* v98.1798 · the same from Kier */
   };
-  const ITEM_NAME = { shareBrew: 'ยาหม้อแบ่งกันดื่ม', teamTonic: 'ยาล้างพิษหม้อใหญ่', rallyHorn: 'แตรปลุกใจ', groundNail: 'ตะปูยึดพื้น', guardWhistle: 'นกหวีดยาม', oldWoodSword: 'ดาบไม้เล่มเก่า', seventhPile: 'เหรียญกองที่เจ็ด', fatherArrow: 'ลูกธนูของพ่อ', huntHorn: 'เขาสัตว์เป่าเรียก', tracedSheet: 'กระดาษคัดลายแผ่นแรก', unopenedBox: 'กล่องที่ไม่เคยเปิด', everLamp: 'ตะเกียงที่ไม่ดับ', lastWrap: 'ผ้าพันแผลผืนสุดท้าย', firstPage: 'หน้าสมุดหน้าแรก', mayBread: 'ขนมปังป้าเมย์', potion: 'ยาฟื้นฟู', bigPotion: 'ยาฟื้นฟูชั้นดี', elixir: 'น้ำอมฤต', tonic: 'ชาเรี่ยวแรง', bread: 'ขนมปังเดินทาง', mushroomSoup: 'ซุปเห็ดอุ่น ๆ', energyDrink: 'น้ำผึ้งป่าเข้มข้น', bandage: 'ผ้าพันแผลสะอาด', antidote: 'ยาถอนพิษ', stoneSkin: 'ยาผิวศิลา', guardCharm: 'เครื่องรางคุ้มกัน', smokeBomb: 'ระเบิดควัน', whetstone: 'หินลับมีด', firebomb: 'ระเบิดไฟ', iceBomb: 'ระเบิดน้ำแข็ง', thunderJar: 'โถสายฟ้า', holyWater: 'น้ำมนต์', poisonDart: 'ลูกดอกพิษ', oilFlask: 'ขวดน้ำมันไฟ', flashPowder: 'ผงแสงวาบ', antiShock: 'ยาแก้ชา', antiSilence: 'ลูกอมแก้ใบ้', wakeSalt: 'เกลือปลุกสติ', echoBell: 'กระดิ่งเรียกสติ', guardBalm: 'ยาทาเกราะแข็ง', mendKit: 'ชุดเย็บแผลเดินทาง', bigStew: 'ซุปเนื้อเต็มชาม', sleepDart: 'ลูกดอกกล่อมหลับ', glueFlask: 'ขวดกาวเหนียว', hasteDust: 'ผงเร่งฝีเท้า', hookRope: 'เชือกเกี่ยวเหล็ก', bangPetard: 'ประทัดไล่สัตว์', thornCloak: 'เสื้อคลุมหนาม', emberOil: 'น้ำมันลุกไหม้', frostSalve: 'ขี้ผึ้งเยือกเย็น', venomOil: 'น้ำมันพิษ', focusTea: 'ชาตั้งสมาธิ', wardTag: 'ป้ายเครื่องรางม่านกัน', trapSpike: 'กับดักหนามพื้น', flareStone: 'หินส่องแสงวาบ' };
+  const ITEM_NAME = { veg_soup: 'ซุปผักรวม', veg_omelette: 'ไข่เจียวสมุนไพร', veg_cheese: 'ชีส', veg_goatcheese: 'ชีสนมแพะ', veg_jam: 'แยมสตรอว์เบอร์รี', shareBrew: 'ยาหม้อแบ่งกันดื่ม', teamTonic: 'ยาล้างพิษหม้อใหญ่', rallyHorn: 'แตรปลุกใจ', groundNail: 'ตะปูยึดพื้น', guardWhistle: 'นกหวีดยาม', oldWoodSword: 'ดาบไม้เล่มเก่า', seventhPile: 'เหรียญกองที่เจ็ด', fatherArrow: 'ลูกธนูของพ่อ', huntHorn: 'เขาสัตว์เป่าเรียก', tracedSheet: 'กระดาษคัดลายแผ่นแรก', unopenedBox: 'กล่องที่ไม่เคยเปิด', everLamp: 'ตะเกียงที่ไม่ดับ', lastWrap: 'ผ้าพันแผลผืนสุดท้าย', firstPage: 'หน้าสมุดหน้าแรก', mayBread: 'ขนมปังป้าเมย์', potion: 'ยาฟื้นฟู', bigPotion: 'ยาฟื้นฟูชั้นดี', elixir: 'น้ำอมฤต', tonic: 'ชาเรี่ยวแรง', bread: 'ขนมปังเดินทาง', mushroomSoup: 'ซุปเห็ดอุ่น ๆ', energyDrink: 'น้ำผึ้งป่าเข้มข้น', bandage: 'ผ้าพันแผลสะอาด', antidote: 'ยาถอนพิษ', stoneSkin: 'ยาผิวศิลา', guardCharm: 'เครื่องรางคุ้มกัน', smokeBomb: 'ระเบิดควัน', whetstone: 'หินลับมีด', firebomb: 'ระเบิดไฟ', iceBomb: 'ระเบิดน้ำแข็ง', thunderJar: 'โถสายฟ้า', holyWater: 'น้ำมนต์', poisonDart: 'ลูกดอกพิษ', oilFlask: 'ขวดน้ำมันไฟ', flashPowder: 'ผงแสงวาบ', antiShock: 'ยาแก้ชา', antiSilence: 'ลูกอมแก้ใบ้', wakeSalt: 'เกลือปลุกสติ', echoBell: 'กระดิ่งเรียกสติ', guardBalm: 'ยาทาเกราะแข็ง', mendKit: 'ชุดเย็บแผลเดินทาง', bigStew: 'ซุปเนื้อเต็มชาม', sleepDart: 'ลูกดอกกล่อมหลับ', glueFlask: 'ขวดกาวเหนียว', hasteDust: 'ผงเร่งฝีเท้า', hookRope: 'เชือกเกี่ยวเหล็ก', bangPetard: 'ประทัดไล่สัตว์', thornCloak: 'เสื้อคลุมหนาม', emberOil: 'น้ำมันลุกไหม้', frostSalve: 'ขี้ผึ้งเยือกเย็น', venomOil: 'น้ำมันพิษ', focusTea: 'ชาตั้งสมาธิ', wardTag: 'ป้ายเครื่องรางม่านกัน', trapSpike: 'กับดักหนามพื้น', flareStone: 'หินส่องแสงวาบ' };
   const itemRule = k => ITEM[k] || null;
   function itemDraw(st) {
     const bag = st.bag || {}, held = {}; for (const k of st.itemHand || []) held[k] = (held[k] || 0) + 1;
@@ -1365,20 +1367,21 @@
   function itemBlock(st, index) {
     if (!st.cards) return 'ไม่ได้เปิดโหมดไพ่'; if (st.outcome) return 'จบการต่อสู้แล้ว'; if (st.turn !== 'hero') return 'ไม่ใช่ตาคุณ';
     const k = st.itemHand?.[index], r = k && ITEM[k]; if (!r) return 'ไม่มีการ์ดใบนี้';
-    if (!crystals(st)) return 'คริสตัลหมดแล้วในเทิร์นนี้'; if (st.itemTurn) return 'ใช้ไอเทมได้ครั้งเดียวต่อเทิร์น';
+    if (!crystals(st) && hero(st).flow?.[0] !== 'rogue') return 'คริสตัลหมดแล้วในเทิร์นนี้'; if (st.itemTurn) return 'ใช้ไอเทมได้ครั้งเดียวต่อเทิร์น';
     const h = hero(st);
     if (r.heal && !r.cure && !r.restore && !r.guard && h.hp >= h.maxHp) return 'HP เต็มแล้ว';
     if (r.cure && !r.heal) { if (!h.sts) return 'ไม่มีสถานะผิดปกติให้รักษา' } else if (r.cure && r.heal && h.hp >= h.maxHp && !h.sts) return 'ไม่มีอะไรต้องรักษา';
     if (r.aura) { const T = auraUnits(st, r.aura.r); if (r.aura.heal && !T.some(u => u.hp < u.maxHp)) return 'HP เต็มกันหมดแล้ว'; if (r.aura.cure && !T.some(u => u.sts || u.stun || u.slowed)) return 'ไม่มีสถานะผิดปกติให้รักษา' }
     if (r.call && (!st.mkAlly || st.units.some(u => u.key === r.call) || !callAt(st))) return 'ตอนนี้ไม่มีที่ให้เขามายืน';
-    if (r.dmg && !itemTarget(st, r)) return 'ศัตรูอยู่นอกระยะ (' + reachOf(h, r) + ' ช่อง)';
+    if (r.dmg && !itemTarget(st, r)) return 'ศัตรูอยู่นอกระยะ (' + itemReach(h, r) + ' ช่อง)';
     return r.dmg && st.rules?.fireBlock?.(st, r, h, itemTarget(st, r)) || '';
   }
-  function itemTarget(st, r) { const h = hero(st), inR = targets(st, h, reachOf(h, r)), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
+  const itemReach = (h, r) => reachOf(h, r) + (h.flow?.[0] === 'ranger' ? 2 : 0);
+  function itemTarget(st, r) { const h = hero(st), inR = targets(st, h, itemReach(h, r)), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
   function useItem(st, index) {
     const why = itemBlock(st, index); if (why) return { ok: false, reason: why }; st.actor = hero(st);
     const k = st.itemHand[index], r = ITEM[k], h = hero(st), name = ITEM_NAME[k] || k;
-    st.itemHand.splice(index, 1); (st.itemsUsed ||= {})[k] = (st.itemsUsed[k] || 0) + 1; st.itemTurn = 1; st.spent++;
+    st.itemHand.splice(index, 1); (st.itemsUsed ||= {})[k] = (st.itemsUsed[k] || 0) + 1; st.itemTurn = 1; if (h.flow?.[0] !== 'rogue') st.spent++;
     const out = { ok: true, item: true, card: k, uid: 'item-' + k, name, fx: r.fx, self: !r.dmg, big: 1, hits: [] };
     if (!r.dmg) {
       if (r.guard) { h.guard = Math.max(h.guard, r.guard); out.guard = h.guard }
@@ -1394,15 +1397,15 @@
       if (r.call) { const u = st.mkAlly(r.call, callAt(st)); u.leaveIn = r.n; st.units.push(u); out.called = u; st.log.push(u.name + ' กลับมาช่วย ' + r.n + ' รอบ') }
       if (r.blast) { out.pushed = []; for (const o of opponents(st, h)) { if (dist(o, h) > 1 || !alive(o)) continue; const from = { u: o.u, v: o.v }, o2 = {}, sv = shove(st, o, h, 1); if (sv) out.pushed.push({ unit: o, from }); else if (sv === false) { bump(st, o, o2, 6); if (o2.bump) (out.bumps ||= []).push(o2.bump) } } }
       if (r.flare) { out.statuses = []; for (const o of opponents(st, h)) if (alive(o) && dist(o, h) <= r.flare) { const k2 = inflict(st, o, 'weak', 1); if (k2) out.statuses.push({ unit: o, kind: k2 }) } }
-      st.log.push(h.name + ' ใช้' + name + (out.heal ? ' ฟื้น ' + out.heal : '') + (out.restore ? ' แรง +' + out.restore : '') + (out.guard ? ' ป้องกัน ' + out.guard : '') + (out.cured ? ' · รักษาสถานะ' : ''));
+      st.log.push(h.name + ' ใช้' + name + (out.heal ? ' ฟื้น ' + out.heal : '') + (out.restore ? ' แรง +' + out.restore : '') + (out.guard ? ' ป้องกัน ' + out.guard : '') + (out.cured ? ' · รักษาสถานะ' : '')); flowItem(st, h, r, out);
       return out;
     }
     const t = itemTarget(st, r); heroActed(st); h.face = faceOf(h, t); out.target = t;
     const hit = (u, mult) => { const en = [], em = elMult(st, r.el, u, en), rr = hurt(st, u, r.dmg * mult * em); out.hits.push({ target: u, damage: rr.damage, notes: [...en, ...rr.notes], crit: false }); if (r.status && alive(u)) { const sk = inflict(st, u, r.status[0], r.status[1]); if (sk && u === t) out.status = { unit: u, kind: sk } } };
-    hit(t, 1); if (r.aoe) for (const o of opponents(st, h)) if (o !== t && dist(o, t) <= r.aoe) hit(o, .7);
+    hit(t, 1); if (r.aoe || r.el && h.flow?.[0] === 'mage') for (const o of opponents(st, h)) if (o !== t && dist(o, t) <= (r.aoe || 1)) hit(o, r.aoe ? .7 : .5);
     if (r.pullN && alive(t)) { const from = { u: t.u, v: t.v }; let k = 0; for (; k < r.pullN; k++) if (!shove(st, t, h, -1)) break; if (k) { out.moved = true; out.pulledFrom = from } }
     if (r.spike && alive(t) && setTile(st, t.u, t.v, 'spike', 3)) out.tiles = [{ u: t.u, v: t.v, k: 'spike' }];
-    st.log.push(h.name + ' ใช้' + name + ' −' + out.hits.reduce((a, x) => a + x.damage, 0)); checkOutcome(st); return out;
+    st.log.push(h.name + ' ใช้' + name + ' −' + out.hits.reduce((a, x) => a + x.damage, 0)); flowItem(st, h, r, out); checkOutcome(st); return out;
   }
   function cardRule(id) { return CARD[id] || null }
   /* v98.1330 · the BASIC weapon attack (โจมตีด้วยอาวุธ · ท่าโจมตีหนัก) follows the weapon in hand: bow / staff / tome reach far but hit lighter (staff / tome count as spells),
@@ -1505,7 +1508,7 @@
     ranger: ['ตีโดนจากระยะ 2 ช่องขึ้นไป (ระยะ 4 ขึ้นไปได้ 2 ขีด)', 'ยิงตัวที่ไกลที่สุดในระยะ 6 แรง 16 และตรึงไว้', 'ปล่อยแล้วถอย 2 ช่อง (ถ้าโผล่ข้างหลังจะไม่ถอย) และยิงศัตรู 2 ตัวแรกที่จบเทิร์นในระยะ 4 แรง 10'],
     mage: ['ใช้การ์ดธาตุไม่ซ้ำใบก่อน', 'ระเบิดรอบเป้า แรง 7 ทำให้อ่อนแรง และทิ้งไฟไว้บนพื้น', 'ท่าเกิดซ้ำที่ศัตรูอีกตัว แรงครึ่งหนึ่ง'],
     cleric: ['ใช้การ์ดฟื้นฟูหรือป้องกัน (ถ้าช่วยเพื่อนด้วยได้ 2 ขีด)', 'ทีมในระยะ 3 ฟื้น HP 10', 'เพื่อนที่เจ็บที่สุดฟื้น HP 8 และตีครั้งถัดไป ×1.2 (ไม่มีเพื่อนก็ได้เอง)'],
-    rogue: ['ตีจากด้านข้าง กระโจนตี เดินมา 2 ช่องขึ้นไปแล้วตี หรือใช้การ์ดซุ่มหรือหลบ (ตีจากข้างหลังได้ 2 ขีด)', 'โผล่ไปข้างหลังเป้า หลบครั้งถัดไป และตีครั้งถัดไป ×1.4', 'ปล่อยได้ตั้งแต่แรง 1 ขีด แต่ท่าแรงแค่ 60%'],
+    rogue: ['ตีจากด้านข้าง กระโจนตี เดินมา 2 ช่องขึ้นไปแล้วตี หรือใช้การ์ดซุ่มหรือหลบ (ตีจากข้างหลังได้ 2 ขีด) ตีจนแรงเต็มจะแทงซ้ำ 8 และฟื้น HP 8', 'โผล่ไปข้างหลังเป้า หลบครั้งถัดไป และตีครั้งถัดไป ×1.4', 'ปล่อยได้ตั้งแต่แรง 1 ขีด แต่ท่าแรงแค่ 60%'],
     guardian: ['โดนโจมตี (กันได้ก็นับ)', 'กระแทกแรง 14 บวกครึ่งหนึ่งของป้องกันที่มี (สูงสุด +10) ผลัก 1 ช่อง ตัวเองกับเพื่อนที่ติดกันป้องกัน +10 และยั่วยุศัตรูในระยะ 3 ให้ตีตัวเองเทิร์นถัดไป', 'ปล่อยแล้วป้องกัน +8 และสวนกลับ 1 ครั้ง'] };
   const RELEASE_TH = { warrior: 'ฟันกวาด', ranger: 'ศรตรึง', mage: 'ระเบิดเวท', cleric: 'แสงโอบทีม', rogue: 'โผล่ข้างหลัง', guardian: 'กระแทกโล่' }, RELEASE_FX = { warrior: 'sword', ranger: 'arrow', mage: 'arcane', cleric: 'heal', rogue: 'dark', guardian: 'blunt' };
   const pipsOf = h => h.flow?.[2] === 'rogue' ? 1 : PIPS;   /* how many pips make it full */
@@ -1537,6 +1540,23 @@
     st.log.push(h.name + ' ปล่อยท่า ' + RELEASE_TH[b]); checkOutcome(st) }
   const teamHp = st => st.units.reduce((a, u) => a + (u.side === 'hero' && alive(u) ? u.hp : 0), 0);
   const careOf = st => allies(st).reduce((a, u) => a + (alive(u) ? u.hp + (u.guard || 0) : 0), 0);
+  /* v98.1808 · the first class card also decides how he uses ITEMS, the third how he uses MOVE cards (the first one of a turn). Same h.flow, no button */
+  const ITEM_TH = { warrior: 'ใช้ไอเทมแล้วตีครั้งถัดไป ×1.25', ranger: 'ไอเทมขว้างไกลขึ้น 2 ช่อง และเป้าเดินช้าลงในเทิร์นถัดไป', mage: 'ไอเทมธาตุลามไปโดนศัตรูที่ติดกับเป้า แรงครึ่งหนึ่ง', cleric: 'ไอเทมฟื้นฟู ป้องกัน หรือล้างสถานะ แบ่งให้เพื่อนในระยะ 2 ครึ่งหนึ่ง', rogue: 'ใช้ไอเทมไม่เสียคริสตัล', guardian: 'ใช้ไอเทมแล้วป้องกัน +8' };
+  const STEP_TH = { warrior: 'การ์ดโจมตีใบถัดไปแรง +4', ranger: 'เดินได้เพิ่ม 1 ช่อง และปีนต่างระดับได้ 2', mage: 'การ์ดโจมตีใบถัดไปมีโอกาส 40% ทำให้ช็อก', cleric: 'ตัวเองกับเพื่อนที่ติดกันฟื้น HP 5', rogue: 'การ์ดเดินไม่เสียแรง และตีครั้งถัดไป ×1.15', guardian: 'ป้องกัน +5' };
+  const STEP_SAY = { warrior: 'แรงส่ง +4', ranger: 'เดินเพิ่ม 1', mage: 'เคลือบสายฟ้า', cleric: '', rogue: 'ซุ่ม ×1.15', guardian: 'ตั้งรับ +5' };
+  const stepFirst = (st, h) => !!h.flow?.[2] && st.stepTurn !== st.turns, stepCost = (st, h, def) => stepFirst(st, h) && h.flow[2] === 'rogue' ? 0 : def.stamina;
+  function flowStep(st, h, def) {
+    if (!stepFirst(st, h)) return null; st.stepTurn = st.turns; const l = h.flow[2], out = { line: l, text: STEP_TH[l], say: STEP_SAY[l] };
+    if (l === 'warrior') h.momentum = (h.momentum || 0) + 4; else if (l === 'ranger') { st.mp += 1; h.climb = 1 } else if (l === 'mage') h.coat ||= ['shock', .4];
+    else if (l === 'cleric') { for (const u of mates(st, h, 1)) flowHeal(u, 5, out) } else if (l === 'rogue') h.ambush = Math.max(h.ambush || 0, 1.15); else { h.guard = Math.max(0, h.guard || 0) + 5; out.guard = h.guard }
+    return out }
+  /* every item fills one pip; a Cleric first who shares it with a friend fills both */
+  function flowItem(st, h, r, out) {
+    const l = h.flow?.[0]; if (!l) return; let n = 1;
+    if (l === 'warrior') { h.ambush = Math.max(h.ambush || 0, 1.25); out.ambushed = 1.25 } else if (l === 'guardian') { h.guard = Math.max(0, h.guard || 0) + 8; out.guard = h.guard }
+    else if (l === 'ranger' && r.dmg) { const t = out.target; if (t && alive(t) && !t.boss) { t.slowed = 1; out.hobbled = t } }
+    else if (l === 'cleric' && (r.heal || r.guard || r.cure)) for (const u of mates(st, h, 2)) { if (u === h) continue; let got = false; if (r.heal && u.hp < u.maxHp) { flowHeal(u, r.heal / 2, out); got = true } if (r.guard) { u.guard = Math.max(0, u.guard || 0) + Math.round(r.guard / 2); got = true } if (r.cure && u.sts) { delete u.sts; u.slowed = 0; got = true } if (got) { n = 2; (out.shared ||= []).push(u) } }
+    const need = pipsOf(h); if ((h.pips || 0) < need) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) out.flowFull = true } }
   function flowPre(st, h, id) { const r = CARD[id], t = r && !r.self ? pickTarget(st, r) : null; return { t, side: t ? sideOf(t, h) : 'front', dist: t ? dist(h, t) : 0, came: h.from0 ? dist(h, h.from0) : 0, at: { u: h.u, v: h.v }, foes: opponents(st, h).filter(alive).length, hp: teamHp(st), care: careOf(st),
     tAt: t && { u: t.u, v: t.v }, high: t ? lv(st, h.u, h.v) - lv(st, t.u, t.v) : 0, tile: !!t && (!!tileAt(st, t.u, t.v) || kind(st, t.u, t.v) === 'slow'), cover: kind(st, h.u, h.v) === 'cover', sick: st.units.filter(u => u.side === h.side && alive(u) && u.sts?.poison).map(u => ({ u, hp: u.hp })) } }
   /* does this card fill the force of the first line? */
@@ -1546,12 +1566,13 @@
   function groundOk(st, h, p, out) { const t = out.target; switch (h.flow[0]) {
     case 'warrior': { if (!t || !p.tAt) return false; const du = p.tAt.u - h.u, dv = p.tAt.v - h.v, a = Math.abs(du) >= Math.abs(dv), u = p.tAt.u + (a ? Math.sign(du) : 0), v = p.tAt.v + (a ? 0 : Math.sign(dv)); return !free(st, u, v, t) }
     case 'ranger': return p.high > 0; case 'mage': return p.tile; default: return p.cover } }
+  const hit1 = out => out.hits.some(x => x.target === out.target && x.damage > 0);   /* v98.1808 · a Rogue first who fills his force with a blow stabs again (8) and gets his breath back (HP +8) */
   function flowAfter(st, h, id, out, p) {
     if (h.flow && !st.outcome) { const r = CARD[id];
       const need = pipsOf(h), n0 = flowGain(st, h, id, out, p) | 0, n = n0 && n0 < PIPS && groundOk(st, h, p, out) ? PIPS : n0;
       if ((h.pips || 0) >= need && !r.self && out.target) { release(st, h, out.target, out);
         if (h.flow[2] === 'warrior' && opponents(st, h).filter(alive).length < p.foes && st.refund !== st.turns) { st.refund = st.turns; st.spent = Math.max(0, st.spent - 1); out.refund = true; st.log.push('ล้มศัตรูได้ คริสตัล +1') } }
-      else if ((h.pips || 0) < need && n) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) out.flowFull = true } }
+      else if ((h.pips || 0) < need && n) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) { out.flowFull = true; if (h.flow[0] === 'rogue' && hit1(out)) { flowHeal(h, 8, out); flowHit(st, out.target, 8, out); checkOutcome(st) } } } }
     if (SPELL_CARDS.has(id)) h.lastSpell = id }
   const healSum = (st, p) => { st.healed = (st.healed || 0) + Math.max(0, teamHp(st) - p.hp) };
   /* the start of his turn: what lasted "until his next turn" ends */
@@ -1575,6 +1596,7 @@
     checkOutcome(st) }
   function habitAfter(st, h, out, p) { if (!h.flow) return;
     const hitBy = new Set([...out.hits.filter(x => x.damage > 0).map(x => x.target), ...(out.lunge ? [out.lunge.target] : [])]); if (hitBy.size > 1) for (const m of hitBy) if (habitOf(st, m) === 'pack') crack(st, m);
+    if (h.flow.includes('warrior')) { const ring = opponents(st, h).filter(m => alive(m) && dist(m, h) <= 1); if (ring.length > 1) for (const m of hitBy) if (habitOf(st, m) === 'pack') crack(st, m) }   /* v98.1808 · a Warrior in the middle of the pack */
     for (const { u, hp } of p.sick) if (u.hp > hp && u.sts?.poison) { const by = st.units.find(x => x.id === u.stsBy?.poison); delete u.sts.poison; (out.cured ||= []).push(u); st.log.push(u.name + ' พิษหาย'); if (by && habitOf(st, by) === 'venom') crack(st, by) }
     for (const m of st.cracked || []) if (alive(m)) (out.statuses ||= []).push({ unit: m, kind: 'open' }); st.cracked = null }
   function playOne(st, index) {
@@ -1922,6 +1944,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { HABIT, MON_HABIT, habitOf, habitHit, GROUND_TH, PIPS, pipsOf, FLOW_TH, RELEASE_TH, aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { ITEM_TH, STEP_TH, itemReach, stepCost, HABIT, MON_HABIT, habitOf, habitHit, GROUND_TH, PIPS, pipsOf, FLOW_TH, RELEASE_TH, aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

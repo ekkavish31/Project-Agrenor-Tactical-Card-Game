@@ -29,6 +29,7 @@
   const clampMult = m => Math.round(Math.max(MIN, Math.min(MAX, m)) * 10) / 10;
   /* chance that a customer who looks at the item buys it: ×1.0 → 85%, ×1.5 → 50%, ×2.0 → 14%, ×0.6 → 95% */
   function buyChance(ratio) { return Math.max(0.03, Math.min(0.95, 0.85 * (2.2 - ratio) / 1.2)) }
+  const sellOdds = ratio => Math.min(.95, buyChance(ratio) + (root.Progression?.craft?.('stall') || 0));   /* v98.1808 · a Rogue behind the stall */
   function likesItem(p, name) {
     if (!p?.likes || !name) return false;
     const L = String(p.likes);
@@ -89,7 +90,7 @@
         if (rival && rng() < RIVAL) continue;
         const i = full[Math.floor(rng() * full.length)], sl = sh.slots[i], info = slotInfo(sl, opt);
         const ask = priceOf(sl, opt);
-        if (rng() >= buyChance(ask / info.base)) continue;
+        if (rng() >= sellOdds(ask / info.base)) continue;
         const liked = likesItem(p, info.name), paid = Math.round(ask * (liked ? LIKE_BONUS : 1));
         g.village.coins = (g.village.coins || 0) + paid;
         sh.slots[i] = null; sh.sold++; sh.earned += paid; sh.unseen++;
@@ -124,7 +125,7 @@
     const opt = OPT(), atMarketNow = s.village.location === 'market';
     return `<div class="pshop-grid">${sh.slots.map((sl, i) => {
       if (!sl) return `<div class="pshop-slot empty"><span class="pshop-n">${i + 1}</span><p>ช่องว่าง</p>${elButton('＋ วางของ', `PlayerShopUI.choose(${i})`, !atMarketNow)}</div>`;
-      const info = slotInfo(sl, opt), price = priceOf(sl, opt), ch = Math.round(buyChance(price / info.base) * 100);
+      const info = slotInfo(sl, opt), price = priceOf(sl, opt), ch = Math.round(sellOdds(price / info.base) * 100);
       return `<div class="pshop-slot"><span class="pshop-n">${i + 1}</span><b>${escH(info.name)}</b><small>ราคาฐาน ◉ ${info.base}</small>
         <div class="pshop-price">${elButton('−', `PlayerShopUI.mult(${i},-0.1)`, sl.mult <= MIN)}<strong>◉ ${price}</strong>${elButton('＋', `PlayerShopUI.mult(${i},0.1)`, sl.mult >= MAX)}</div>
         <small>×${sl.mult.toFixed(1)} · โอกาสขาย ${ch}%</small>${elButton('เก็บคืน', `PlayerShopUI.back(${i})`, !atMarketNow)}</div>`;
