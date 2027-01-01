@@ -946,6 +946,9 @@
   /* v98.1804 · Olwen's: js/quests-olwen.js */
   const makeOlwen = root.OlwenQuests || (typeof module !== 'undefined' && module.exports ? require('./quests-olwen.js') : null), OLWEN = makeOlwen ? makeOlwen({ fl, set, at, num, say, tell, sibling, travels, story, MS, hexDist: (a, b) => hexDist(a, b), soon, close7 }) : null;
   if (OLWEN) { STEPS.push(...OLWEN.STEPS); for (const k in OLWEN.SPEAKERS) SPEAKERS[k] ||= OLWEN.SPEAKERS[k]; Object.assign(PLACES, OLWEN.PLACES); Object.assign(ASK, OLWEN.ASK) }
+  /* v98.1805 · Orla's: js/quests-orla.js */
+  const makeOrla = root.OrlaQuests || (typeof module !== 'undefined' && module.exports ? require('./quests-orla.js') : null), ORLA = makeOrla ? makeOrla({ fl, set, at, num, say, tell, sibling, travels, story, MS, hexDist: (a, b) => hexDist(a, b), soon, close7 }) : null;
+  if (ORLA) { STEPS.push(...ORLA.STEPS); for (const k in ORLA.SPEAKERS) SPEAKERS[k] ||= ORLA.SPEAKERS[k]; Object.assign(PLACES, ORLA.PLACES); Object.assign(ASK, ORLA.ASK) }
   if (RB) { STEPS.push(...RB.STEPS); for (const k in RB.SPEAKERS) SPEAKERS[k] ||= RB.SPEAKERS[k]; Object.assign(PLACES, RB.PLACES); Object.assign(ASK, RB.ASK) }
   if (SIGRID) { STEPS.push(...SIGRID.STEPS); for (const k in SIGRID.SPEAKERS) SPEAKERS[k] ||= SIGRID.SPEAKERS[k]; Object.assign(PLACES, SIGRID.PLACES); Object.assign(ASK, SIGRID.ASK) }
   if (KIER) { STEPS.push(...KIER.STEPS); Object.assign(SPEAKERS, KIER.SPEAKERS); Object.assign(PLACES, KIER.PLACES); Object.assign(ASK, KIER.ASK) }
@@ -1349,7 +1352,7 @@
   function calmNear(g, world, G, foe, hex) { if (foe !== 'forestBear' || fl(g, 'hive') !== 'share') return false; const h = locate(world, G, 'hive'); return !!h && G.dist(h, hex) <= 6 }
 
   /* ---------- reading ---------- */
-  const KEY = { 'บรัม': 'bram', 'เคียร์': 'kier', 'ซิกริด': 'sigrid', 'เรน': 'ren', 'เบิร์ก': 'berg', 'ลูน่า': 'luna', 'นาเดีย': 'nadia', 'โอลเวน': 'olwen' };
+  const KEY = { 'บรัม': 'bram', 'เคียร์': 'kier', 'ซิกริด': 'sigrid', 'เรน': 'ren', 'เบิร์ก': 'berg', 'ลูน่า': 'luna', 'นาเดีย': 'nadia', 'โอลเวน': 'olwen', 'ออร์ลา': 'orla' };
   const steps = g => { if (!MS() || !g?.village || g.village.story?.mode === 'active') return []; try { return STEPS.filter(s => s.on(g) && !g.village.bonds?.[KEY[TEAM[s.quest]]]?.gone) } catch (e) { return [] } };
   const inTown = (g, town) => steps(g).filter(s => s.person && !s.villager && !s.desk && townOf(s) === town && !(!['bramOpen', 'kierArmour'].includes(s.id) && root.BondDark?.silent(g, town)));   /* v98.1796 · Chorasa does not talk about work for three days after Bram shut its gate */
   /* asked for at a counter of the guild (js/guild-desk.js); played on the world map like a villager's step */
@@ -1368,6 +1371,7 @@
   if (LUNA) { Object.assign(TEAM, LUNA.TEAM); Object.assign(TIE, LUNA.TIE) }
   if (NADIA) { Object.assign(TEAM, NADIA.TEAM); Object.assign(TIE, NADIA.TIE) }
   if (OLWEN) { Object.assign(TEAM, OLWEN.TEAM); Object.assign(TIE, OLWEN.TIE) }
+  if (ORLA) { Object.assign(TEAM, ORLA.TEAM); Object.assign(TIE, ORLA.TIE) }
   if (RB) { Object.assign(TEAM, RB.TEAM); Object.assign(TIE, RB.TIE) }
   if (SIGRID) { Object.assign(TEAM, SIGRID.TEAM); Object.assign(TIE, SIGRID.TIE) }
   if (KIER) { Object.assign(TEAM, KIER.TEAM); Object.assign(TIE, KIER.TIE) }
@@ -1379,7 +1383,7 @@
   /* v98.1779 · every part of a companion's quest unlocks something of his (js/progression.js allyLearned): said when the part ends, whichever way it ended */
   async function play(g, step, ctx) {
     const had = root.Progression?.allyLearned?.(g) || {}, r = await step.play(g, asking(ctx)), now = root.Progression?.allyLearned?.(g) || {};
-    for (const k of Object.keys(now)) { const [who, U] = k === 'olwen' ? ['โอลเวน', OLWEN?.UNLOCK || {}] : k === 'nadia' ? ['นาเดีย', NADIA?.UNLOCK || {}] : k === 'kier' ? ['เคียร์', KIER?.UNLOCK || {}] : k === 'sigrid' ? ['ซิกริด', SIGRID?.UNLOCK || {}] : k === 'ren' ? ['เรน', RB?.UNLOCK.ren || {}] : k === 'berg' ? ['เบิร์ก', RB?.UNLOCK.berg || {}] : k === 'luna' ? ['ลูน่า', LUNA?.UNLOCK || {}] : ['บรัม', UNLOCK]; for (const id of now[k]) if (!(had[k] || []).includes(id) && U[id]) ctx.toast(who + 'ปลดล็อก' + U[id][0] + ' "' + U[id][1] + '" · ' + U[id][2]) }
+    for (const k of Object.keys(now)) { const [who, U] = k === 'orla' ? ['ออร์ลา', ORLA?.UNLOCK || {}] : k === 'olwen' ? ['โอลเวน', OLWEN?.UNLOCK || {}] : k === 'nadia' ? ['นาเดีย', NADIA?.UNLOCK || {}] : k === 'kier' ? ['เคียร์', KIER?.UNLOCK || {}] : k === 'sigrid' ? ['ซิกริด', SIGRID?.UNLOCK || {}] : k === 'ren' ? ['เรน', RB?.UNLOCK.ren || {}] : k === 'berg' ? ['เบิร์ก', RB?.UNLOCK.berg || {}] : k === 'luna' ? ['ลูน่า', LUNA?.UNLOCK || {}] : ['บรัม', UNLOCK]; for (const id of now[k]) if (!(had[k] || []).includes(id) && U[id]) ctx.toast(who + 'ปลดล็อก' + U[id][0] + ' "' + U[id][1] + '" · ' + U[id][2]) }
     return r }
 
   /* what Renald and Ivy say afterwards (they replace nothing, they join the lines of js/settlements.js) */
@@ -1429,10 +1433,10 @@
     if (fl(g, 'cartEnd')) L.push({ who: null, text: fl(g, 'cartEnd') === 'darren' ? 'รายงานฉบับยาวของดาร์เรนถูกอ่านออกเสียงที่ดีปแคร์น มีสี่ชื่ออยู่ในนั้น หญิงคนหนึ่งลุกขึ้นยืนตอนได้ยินชื่อตัวเอง' : 'ที่กองไฟของผู้แสวงบุญทางเหนือ มีคนสี่คนเล่าเรื่องถนนที่ไม่เคยมีจริงให้เด็กๆ ฟัง และไม่บอกว่าเป็นเรื่องของตัวเอง' });
     if (fl(g, 'chain')) L.push({ who: null, text: fl(g, 'chain') === 'low' ? 'ที่ป้อมทาลมีร์ โซ่ข้ามแม่น้ำขึ้นสนิมอยู่ใต้น้ำ เด็กสองฝั่งจำไม่ได้แล้วว่ามันเคยมีไว้กั้นใคร' : 'ที่ป้อมทาลมีร์ กุญแจสองดอกยังคล้องคออยู่คนละฝั่ง ทุกเช้าโซ่ขยับพร้อมกันโดยไม่ต้องมีใครตะโกนนับ' });
     if (num(fl(g, 'bram5')) === 2) L.push({ who: null, text: fl(g, 'doorLost') ? 'บรัมจำชื่อคนที่เหลือได้ทุกชื่อ เขาบอกว่าคราวนี้อย่างน้อยก็มีชื่อ' : fl(g, 'vessel') === 'told' ? 'ประตูเหนือของชอราซามีม้านั่งฝั่งนอกหนึ่งตัวกับระฆังหนึ่งใบ ใครมาถึงหลังปิดก็สั่นได้ บรัมเป็นคนตอกตะปูตัวสุดท้าย' : 'ทุกฤดูหนาวมีคนเอาฟืนไปวางนอกประตูเหนือ บางปีเป็นบรัม บางปีเป็นชายแก่ที่เดินกะเผลก' });
-    if (KIER) L.push(...KIER.epilogue(g)); if (SIGRID) L.push(...SIGRID.epilogue(g)); if (RB) L.push(...RB.epilogue(g)); if (LUNA) L.push(...LUNA.epilogue(g)); if (NADIA) L.push(...NADIA.epilogue(g)); if (OLWEN) L.push(...OLWEN.epilogue(g));
+    if (KIER) L.push(...KIER.epilogue(g)); if (SIGRID) L.push(...SIGRID.epilogue(g)); if (RB) L.push(...RB.epilogue(g)); if (LUNA) L.push(...LUNA.epilogue(g)); if (NADIA) L.push(...NADIA.epilogue(g)); if (OLWEN) L.push(...OLWEN.epilogue(g)); if (ORLA) L.push(...ORLA.epilogue(g));
     if (!b) return L;
     return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { KIER, SIGRID, RB, LUNA, NADIA, OLWEN, POST, STAND, OUTSIDE, vesselSum, WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
+  const api = { KIER, SIGRID, RB, LUNA, NADIA, OLWEN, ORLA, POST, STAND, OUTSIDE, vesselSum, WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
