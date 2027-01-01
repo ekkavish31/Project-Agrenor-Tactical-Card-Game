@@ -19,7 +19,7 @@
     /* (v92.13: the way to the world map is now an icon in the town's top-right icon row — town-ux.js) */
     return;
   }
-  const V = '98.1808';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
+  const V = '98.1811';   // v98.1453 · merged Arz living poses / held items (feature/arz-living-1448) · v98.1452 · merged rear-view (NE) attack pictures of the male lead (PR 87) · v98.1449 · restored v98.1438–1439 (2×2 boss footprint · HP bars never overlap · WebGL see-through silhouette) onto main · v98.1446 · action poses cast / victory · v98.1444 · hero stances by weapon · v98.1437 · PMM merge main 1436 · v98.1436 · §61 S3/B4 set-piece props take cells by their picture (stalls 2×2) · v98.1435 · PMM merge main 1434 · §61 S1+S2 battle cells ×1.6 (FIELD_K 2.4) · v98.1433 · §61 G1 grid off by default + path line · v98.1430 · merge: main's v98.1429 (phase-2 gear · codex) + Robustness R3/R4 (village map owns the walk keys · tab-hidden timers) + battle busy test
   const SLOW = ['mud', 'snow', 'sand', 'swamp', 'sand-coarse'], COVER = ['moss', 'clover', 'forest'], WATER = ['water', 'pond'];   /* v98.543 · new ground materials: swamp · coarse sand slow like mud · sand · forest floor covers like moss */
   const COL = { normal: null, slow: 'rgba(170,110,40,.38)', cover: 'rgba(60,170,80,.38)', blocked: 'rgba(210,60,60,.32)' };
   /* v98.139 · the ONE size multiplier of this battle map (the biome, js/map-scale.js) for hero, allies, villagers and monsters; sizes against each other = ⚖ Scale Lineup */
@@ -130,7 +130,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms / SPD()));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* raise BODY_REV when a picture of the leads or companions is redrawn under its old name: a browser or the service worker keeps the old one otherwise */
-  const BODY_REV = 'v98.1788', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
+  const BODY_REV = 'v98.1809', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
 
   /* ---------- loading (only on ?battle=1, so the plain village stays light) ---------- */
   /* all battle scripts are requested at once; async=false keeps their execution order */
@@ -911,11 +911,11 @@
   /* v98.496 · bag cards: the consumables in the bag become cards in the fight (the adventurers' guild enchants every registered adventurer's bag — docs/lore/CURRENT-ERA-CANON) */
   function bagForBattle() { if (Q.get('tut') || Q.get('noitems') === '1') return null; try { const b = window.WorldState?.game().village.bag || {}, out = {}; for (const [k, n] of Object.entries(b)) if (n > 0 && window.FlatBattle?.ITEM?.[k]) out[k] = n; return Object.keys(out).length ? out : null } catch (e) { return null } }
   let itemOpen = false;
-  const itemLine = k => { const r = FB.itemRule(k); if (!r) return ''; const o = []; if (r.dmg) o.push('พลัง ' + r.dmg + ' · ระยะ ' + (st ? FB.itemReach({ rangePlus: 0, flow: FB.hero(st).flow }, r) : r.range) + (r.aoe ? ' · ลามรอบเป้า' : '')); if (r.heal) o.push('ฟื้น HP ' + r.heal); if (r.restore) o.push('ฟื้นแรง ' + r.restore); if (r.guard) o.push('ป้องกัน ' + r.guard); if (r.cure) o.push('ล้างสถานะ'); if (r.evade) o.push('หลบครั้งถัดไป'); if (r.ambush) o.push('ตีครั้งถัดไป ×1.6'); if (r.call) o.push((({ kier: 'เคียร์', sigrid: 'ซิกริด', ren: 'เรน', berg: 'เบิร์ก', luna: 'ลูน่า' })[r.call] || 'บรัม') + 'มาช่วย ' + r.n + ' รอบ · ใช้ได้ครั้งเดียวในเกม'); if (r.status) o.push(({ burn: 'ติดไหม้', freeze: 'ตาพร่า/แช่แข็ง', shock: 'ช็อก', poison: 'ติดพิษ' })[r.status[0]] || ''); return o.join(' · ') };
+  const itemLine = k => { const r = FB.itemRule(k); if (!r) return ''; const o = []; if (r.dmg) o.push('พลัง ' + r.dmg + ' · ระยะ ' + (st ? FB.itemReach({ rangePlus: 0, flow: FB.hero(st).flow }, r, st) : r.range) + (r.aoe ? ' · ลามรอบเป้า' : '')); if (r.heal) o.push('ฟื้น HP ' + r.heal); if (r.restore) o.push('ฟื้นแรง ' + r.restore); if (r.guard) o.push('ป้องกัน ' + r.guard); if (r.cure) o.push('ล้างสถานะ'); if (r.evade) o.push('หลบครั้งถัดไป'); if (r.ambush) o.push('ตีครั้งถัดไป ×1.6'); if (r.call) o.push((({ kier: 'เคียร์', sigrid: 'ซิกริด', ren: 'เรน', berg: 'เบิร์ก', luna: 'ลูน่า' })[r.call] || 'บรัม') + 'มาช่วย ' + r.n + ' รอบ · ใช้ได้ครั้งเดียวในเกม'); if (r.status) o.push(({ burn: 'ติดไหม้', freeze: 'ตาพร่า/แช่แข็ง', shock: 'ช็อก', poison: 'ติดพิษ' })[r.status[0]] || ''); return o.join(' · ') };
   /* v98.1808 · food from the farm has no card of its own yet: a borrowed picture with its name */
   const FOOD_ART = { veg_soup: 'bigStew', veg_omelette: 'mushroomSoup', veg_cheese: 'bread', veg_goatcheese: 'bread', veg_jam: 'bread' };
   const itemFace = (k, mini) => window.CardStudio?.renderCard('c-' + k, { mini, fallbackArt: 'assets/cards/item/' + k + '.webp' }) || `<div class="fb-fallback" style="display:flex;align-items:flex-end;width:100%;height:${mini ? "100%" : "300px"};border-radius:8px;overflow:hidden;background:#2a1a0c url(assets/cards/item/${FOOD_ART[k] || k}.webp) center/cover"><b style="width:100%;padding:5px 3px;background:#1c1208d9;color:#ffe9b8;text-align:center;font-size:${mini ? 11 : 17}px">${esc(FB.ITEM_NAME[k] || k)}</b></div>`;
-  const itemClass = () => { const l = st && FB.hero(st).flow?.[0]; return l ? ' · ' + l[0].toUpperCase() + l.slice(1) + ': ' + FB.ITEM_TH[l] : '' };   /* v98.1808 · what the first class card does with items */
+  const itemClass = () => { const l = st && FB.hero(st).flow?.[0]; const n = l ? FB.ITEM_CRAFT - (st.itemN || 0) : 0; return n > 0 ? ' · ' + l[0].toUpperCase() + l.slice(1) + ': ' + FB.ITEM_TH[l] + ' (อีก ' + n + ' ชิ้นในศึกนี้)' : '' };   /* v98.1808 · what the first class card does with items */
   function itemSync() {
     let btn = document.getElementById('fbItemBtn'), tray = document.getElementById('fbItems');
     const n = st?.itemHand?.length || 0;
@@ -1329,6 +1329,7 @@
     if (u.side === 'hero' && u.hp > 0 && !u.walking && !st.outcome && ['strike', 'guard'].includes(u.pose)) {
       const t = now(); let until = t + 450; for (const e of effects) if (e.by === u || !e.by && e.start >= since) until = Math.max(until, e.start + e.duration);
       u._keep = { pose: u.pose, dir: u.dir, act: ['cast', 'heal'].includes(u._act?.kind) ? { ...u._act } : null, until: Math.min(until, t + 4500) };
+      const bk = u.pose === 'strike' && !u._keep.act && window.HeroAttacks?.backMs?.(u.key === 'sib' || u === FB.hero(st) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir); if (bk) { u._keep.ret = u._keep.until; u._keep.until += bk }   /* v98.1809 · the drawn way back to the stance */
     }
     u.pose = 'idle';
   }
@@ -1423,7 +1424,7 @@
       if (r.vanish) { fx('dark', h, h, { level: 1 }); await wait(160); await slide(h, r.vanish.from, r.vanish.to); h.dir = dirTo(h, m) }
       if (r.flowBack) await slide(h, r.flowBack.from, r.flowBack.to);
       if (r.lunge) { const L = r.lunge, o = L.target; if (L.moved) { h.pose = 'windup'; await slide(h, L.from, L.to) } h.dir = dirTo(h, o); h.pose = 'strike'; sfx('swing'); await wait(fx('sword', o, h, { level: 2 })); impact(o, 'sword', { big: true, from: h }); tally(h, o, L, o.hp <= 0); o.hitUntil = now() + 420; floatText(o, '−' + L.damage, '#ffd27a', false, true); pay(o, L.damage); await wait(240) }
-      if (r.ambushed) floatText(h, 'ซุ่ม ×' + r.ambushed, '#ffe08a', true); if (r.hobbled && r.hobbled.hp > 0) floatText(r.hobbled, 'เดินช้าลง', '#ffe08a', true); if (r.refund) floatText(h, 'CRYSTAL +1', '#9fe8ff', true); if (r.flowFull) floatText(h, 'READY', '#ffe08a', true); hudSync();   /* v98.1802 */
+      if (r.field) floatText(h, 'ได้เปรียบสนาม', '#9fe8ff', true); if (r.ambushed) floatText(h, 'ซุ่ม ×' + r.ambushed, '#ffe08a', true); if (r.hobbled && r.hobbled.hp > 0) floatText(r.hobbled, 'เดินช้าลง', '#ffe08a', true); if (r.refund) floatText(h, 'CRYSTAL +1', '#9fe8ff', true); if (r.flowFull) floatText(h, 'READY', '#ffe08a', true); hudSync();   /* v98.1802 */
       if (r.marked) floatText(r.marked.unit, '✦ MARK ×' + r.marked.n, '#ffe9a0', true);
       if (r.rooted) floatText(m, 'ROOTED', '#c8f5a0', true);
       if (r.thorns) { floatText(h, 'THORNS −' + r.thorns, '#ff9a8a', false, true); h.hitUntil = now() + 300; h.shown = h.hp; hudSync() }
@@ -2466,7 +2467,8 @@
   /* v98.1546 · NO JUMPS between poses: when the pose changes, what is left of the last lean / step runs out in ~60 ms instead of vanishing in one frame
      (the wind-up lean snapped upright the moment the blow started, the lunge snapped home when it ended) */
   function poseMotion(u, t) {
-    const m = { ...poseTarget(u, t) }, key = (u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle') + (u._rdy ? 'r' : ''), S = u._ms ||= {}, K = ['dx', 'dy', 'rot', 'sx', 'sy', 'hop']; m.hop ||= 0;   /* hop = the part of dy that is in the air: the shadow follows dy - hop */
+    const m = { ...poseTarget(u, t) }; if ((u.pose === 'windup' || u.pose === 'strike') && !u._rdy && u.hp > 0 && !u.walking && u.side !== 'monster' && window.HeroAttacks?.drawnBody?.(u.side === 'hero' && (u.key === 'sib' || u === FB.hero(st)) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir)) m.rot = 0;   /* v98.1809 · Arze: the lean skewed his proportions; the lunge is already in the pictures */
+    const key = (u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle') + (u._rdy ? 'r' : ''), S = u._ms ||= {}, K = ['dx', 'dy', 'rot', 'sx', 'sy', 'hop']; m.hop ||= 0;   /* hop = the part of dy that is in the air: the shadow follows dy - hop */
     if (OLDPOSE || u._edPose) return m;
     if (S.key !== key) { const run = S.key && t - S.last < 200; S.r = run ? Object.fromEntries(K.map(k => [k, S.m[k] - m[k]])) : null; S.at = t; S.tau = key.startsWith('strike') ? 34 : key.startsWith('idle') || key.endsWith('r') ? 95 : 60; S.key = key }
     if (S.r) { const d = Math.exp(-(t - S.at) / S.tau); if (d < .02) S.r = null; else for (const k of K) m[k] += S.r[k] * d }
@@ -2703,7 +2705,7 @@
     }
     if (stance) f = { src: stance.src, flipImage: stance.flip }; u._stance = !!stance;
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
-    let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
+    let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle, u._keep?.ret != null ? t - u._keep.ret : -1); if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
     u._drawn = u.weapon === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp')) && u.hp > 0 && !u.walking && (!!(stance && !act && !shift && heroLookOf(u) === 'female') || !!(atk && u.pose === 'windup'));   /* the string hand is at the chin in these pictures: the string goes with it, an arrow on it (tools/build-bow-drawn.py) */
     const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
     const sizeId = heroLookOf(u) === 'female' ? 'hero-female' : 'hero';   /* v98.1577 · the sibling in the team takes the size of THEIR OWN look, not the lead's */

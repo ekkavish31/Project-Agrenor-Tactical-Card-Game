@@ -241,6 +241,6 @@
   /* v98.1291 · MAIN-STORY-CANON §M: the polities of Nor'Chorthal (role names — the official names are not set yet) */
   const REALMS = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐการค้าฟาลเฟรน', autonomous: 'เขตปกครองตนเองเท็กเซีย' };
   const realmOf = id => REALMS[SETTLEMENTS[id]?.realm] || '';
-  root.Settlements = { LOCAL_ID, localId, localIds, REALMS, realmOf, LOCALS, POLICIES, policy, petition, petitionPanel, COUNCIL_PAY, COUNCIL_REP, councillor, councilWhy, joinCouncil, councilSettle, SIZE, GOODS, SETTLEMENTS, BASE, price, info, card, TRADE, CARGO_MAX, WAGON, ESCORT, cargoMax, wagonUp, escorted, hireEscort, loseCargo, swing, news, buyPrice, sellPrice, load, trade, tradePanel };
+  root.Settlements = { LOCAL_ID, localId, localIds, REALMS, realmOf, LOCALS, POLICIES, policy, petition, petitionPanel, COUNCIL_PAY, COUNCIL_REP, councillor, councilWhy, joinCouncil, councilSettle, SIZE, GOODS, SETTLEMENTS, BASE, price, info, card, TRADE, CARGO_MAX, WAGON, ESCORT, escortCost, cargoMax, wagonUp, escorted, hireEscort, loseCargo, swing, news, buyPrice, sellPrice, load, trade, tradePanel };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Settlements;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1367,21 +1367,23 @@
   function itemBlock(st, index) {
     if (!st.cards) return 'ไม่ได้เปิดโหมดไพ่'; if (st.outcome) return 'จบการต่อสู้แล้ว'; if (st.turn !== 'hero') return 'ไม่ใช่ตาคุณ';
     const k = st.itemHand?.[index], r = k && ITEM[k]; if (!r) return 'ไม่มีการ์ดใบนี้';
-    if (!crystals(st) && hero(st).flow?.[0] !== 'rogue') return 'คริสตัลหมดแล้วในเทิร์นนี้'; if (st.itemTurn) return 'ใช้ไอเทมได้ครั้งเดียวต่อเทิร์น';
+    if (!crystals(st) && !itemFree(st, hero(st))) return 'คริสตัลหมดแล้วในเทิร์นนี้'; if (st.itemTurn) return 'ใช้ไอเทมได้ครั้งเดียวต่อเทิร์น';
     const h = hero(st);
     if (r.heal && !r.cure && !r.restore && !r.guard && h.hp >= h.maxHp) return 'HP เต็มแล้ว';
     if (r.cure && !r.heal) { if (!h.sts) return 'ไม่มีสถานะผิดปกติให้รักษา' } else if (r.cure && r.heal && h.hp >= h.maxHp && !h.sts) return 'ไม่มีอะไรต้องรักษา';
     if (r.aura) { const T = auraUnits(st, r.aura.r); if (r.aura.heal && !T.some(u => u.hp < u.maxHp)) return 'HP เต็มกันหมดแล้ว'; if (r.aura.cure && !T.some(u => u.sts || u.stun || u.slowed)) return 'ไม่มีสถานะผิดปกติให้รักษา' }
     if (r.call && (!st.mkAlly || st.units.some(u => u.key === r.call) || !callAt(st))) return 'ตอนนี้ไม่มีที่ให้เขามายืน';
-    if (r.dmg && !itemTarget(st, r)) return 'ศัตรูอยู่นอกระยะ (' + itemReach(h, r) + ' ช่อง)';
+    if (r.dmg && !itemTarget(st, r)) return 'ศัตรูอยู่นอกระยะ (' + itemReach(h, r, st) + ' ช่อง)';
     return r.dmg && st.rules?.fireBlock?.(st, r, h, itemTarget(st, r)) || '';
   }
-  const itemReach = (h, r) => reachOf(h, r) + (h.flow?.[0] === 'ranger' ? 2 : 0);
-  function itemTarget(st, r) { const h = hero(st), inR = targets(st, h, itemReach(h, r)), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
+  const ITEM_CRAFT = 3, itemCraft = (st, h) => !!h.flow && (st.itemN || 0) < ITEM_CRAFT;   /* the class helps with the first three items of a fight */
+  const itemFree = (st, h) => itemCraft(st, h) && h.flow[0] === 'rogue' && !(st.turns - st.freeItem < 2);   /* v98.1811 · a Rogue's free item: every other turn */
+  const itemReach = (h, r, st) => reachOf(h, r) + (h.flow?.[0] === 'ranger' && (!st || itemCraft(st, h)) ? 2 : 0);
+  function itemTarget(st, r) { const h = hero(st), inR = targets(st, h, itemReach(h, r, st)), pick = inR.find(t => t.id === st.target); return pick || inR[0] || null }
   function useItem(st, index) {
     const why = itemBlock(st, index); if (why) return { ok: false, reason: why }; st.actor = hero(st);
     const k = st.itemHand[index], r = ITEM[k], h = hero(st), name = ITEM_NAME[k] || k;
-    st.itemHand.splice(index, 1); (st.itemsUsed ||= {})[k] = (st.itemsUsed[k] || 0) + 1; st.itemTurn = 1; if (h.flow?.[0] !== 'rogue') st.spent++;
+    st.itemHand.splice(index, 1); (st.itemsUsed ||= {})[k] = (st.itemsUsed[k] || 0) + 1; st.itemTurn = 1; if (itemFree(st, h)) st.freeItem = st.turns; else st.spent++;
     const out = { ok: true, item: true, card: k, uid: 'item-' + k, name, fx: r.fx, self: !r.dmg, big: 1, hits: [] };
     if (!r.dmg) {
       if (r.guard) { h.guard = Math.max(h.guard, r.guard); out.guard = h.guard }
@@ -1402,7 +1404,7 @@
     }
     const t = itemTarget(st, r); heroActed(st); h.face = faceOf(h, t); out.target = t;
     const hit = (u, mult) => { const en = [], em = elMult(st, r.el, u, en), rr = hurt(st, u, r.dmg * mult * em); out.hits.push({ target: u, damage: rr.damage, notes: [...en, ...rr.notes], crit: false }); if (r.status && alive(u)) { const sk = inflict(st, u, r.status[0], r.status[1]); if (sk && u === t) out.status = { unit: u, kind: sk } } };
-    hit(t, 1); if (r.aoe || r.el && h.flow?.[0] === 'mage') for (const o of opponents(st, h)) if (o !== t && dist(o, t) <= (r.aoe || 1)) hit(o, r.aoe ? .7 : .5);
+    hit(t, 1); if (r.aoe || r.el && h.flow?.[0] === 'mage' && itemCraft(st, h)) for (const o of opponents(st, h)) if (o !== t && dist(o, t) <= (r.aoe || 1)) hit(o, r.aoe ? .7 : .5);
     if (r.pullN && alive(t)) { const from = { u: t.u, v: t.v }; let k = 0; for (; k < r.pullN; k++) if (!shove(st, t, h, -1)) break; if (k) { out.moved = true; out.pulledFrom = from } }
     if (r.spike && alive(t) && setTile(st, t.u, t.v, 'spike', 3)) out.tiles = [{ u: t.u, v: t.v, k: 'spike' }];
     st.log.push(h.name + ' ใช้' + name + ' −' + out.hits.reduce((a, x) => a + x.damage, 0)); flowItem(st, h, r, out); checkOutcome(st); return out;
@@ -1528,8 +1530,19 @@
       if (spot && (spot.u !== h.u || spot.v !== h.v)) { out.vanish = { from: out.vanish?.from || { u: h.u, v: h.v }, to: spot }; h.u = spot.u; h.v = spot.v } if (o) h.face = faceOf(h, o);
       h.evade = 1; h.ambush = Math.max(h.ambush || 0, Math.round((1 + .4 * k) * 100) / 100); out.evade = true },
     guardian: (st, h, t, k, out) => { if (!st.rules) for (const o of opponents(st, h)) if (alive(o) && !o.boss && dist(o, h) <= 3) flowSt(st, o, 'taunt', out); flowHit(st, t, (14 + Math.min(10, Math.floor((h.guard || 0) / 2))) * k, out); if (alive(t)) { const from = { u: t.u, v: t.v }; if (shove(st, t, h, 1)) flowPush(t, from, out) } for (const u of mates(st, h, 1)) u.guard = Math.max(0, u.guard || 0) + Math.round(10 * k); out.guard = h.guard } };
-  function release(st, h, t, out) {
-    const [, b, c] = h.flow; h.pips = 0; out.released = { line: b, text: RELEASE_TH[b], fx: RELEASE_FX[b] }; RELEASE[b](st, h, t, c === 'rogue' ? .6 : 1, out);
+  /* v98.1811 · the second card's move reads the FIELD too: one more thing when the ground is right (js/flat-battle.js FIELD_TH) · before: where everybody stood */
+  const FIELD_TH = { warrior: 'ศัตรูที่ยืนติดสิ่งกีดขวางโดนเพิ่ม 6', ranger: 'ยืนสูงกว่าเป้า แรงเพิ่มระดับละ 4 (สูงสุด 8)', mage: 'เป้าอยู่บนไฟ น้ำแข็ง หรือพื้นเดินช้า ไฟลามอีก 4 ช่องรอบเป้า', cleric: 'เพื่อนที่ยืนในที่กำบังได้ป้องกัน +6', rogue: 'โผล่ข้างที่กำบังหรือสิ่งกีดขวาง ไฟหรือพิษล้างออกและฟื้น HP 6', guardian: 'เป้าที่ถูกผลักไม่ไปเพราะมีสิ่งกีดขวาง อ่อนแรงและเดินช้าลง' };
+  const near4 = (st, x, ok) => DIRS.some(([du, dv]) => ok(kind(st, x.u + du, x.v + dv))), walled = (st, x) => near4(st, x, k => k === 'blocked');
+  function fieldBonus(st, h, t, b, out, p) { let got = false;
+    if (b === 'warrior') { for (const o of [...new Set(out.hits.filter(x => x.notes?.[0] === 'ปล่อยท่า').map(x => x.target))]) if (alive(o) && walled(st, o)) { flowHit(st, o, 6, out); got = true } }
+    else if (b === 'ranger') { const x = [...out.hits].reverse().find(x => x.notes?.[0] === 'ปล่อยท่า'), d = x ? lv(st, h.u, h.v) - lv(st, x.target.u, x.target.v) : 0; if (d > 0 && alive(x.target)) { flowHit(st, x.target, Math.min(8, 4 * d), out); got = true } }
+    else if (b === 'mage') { if (p.tile) for (const [du, dv] of DIRS) { const u = t.u + du, v = t.v + dv; if (!st.units.some(x => x.side === h.side && alive(x) && x.u === u && x.v === v) && kind(st, u, v) !== 'blocked' && setTile(st, u, v, 'fire', 2)) { (out.tiles ||= []).push({ u, v, k: 'fire' }); got = true } } }
+    else if (b === 'cleric') { for (const u of mates(st, h, 3)) if (kind(st, u.u, u.v) === 'cover') { u.guard = Math.max(0, u.guard || 0) + 6; if (u === h) out.guard = h.guard; got = true } }
+    else if (b === 'rogue') { if (out.vanish && near4(st, h, k => k === 'blocked' || k === 'cover')) { if (h.sts) { delete h.sts.burn; delete h.sts.poison } flowHeal(h, 6, out); got = true } }
+    else if (b === 'guardian') { if (alive(t) && !t.boss && walled(st, t) && !(out.flowPushed || []).some(x => x.unit === t)) { flowSt(st, t, 'weak', out); t.slowed = 1; got = true } }
+    if (got) { out.field = b; st.log.push('ได้เปรียบจากสนาม: ' + FIELD_TH[b]) } }
+  function release(st, h, t, out, p = {}) {
+    const [, b, c] = h.flow; h.pips = 0; out.released = { line: b, text: RELEASE_TH[b], fx: RELEASE_FX[b] }; RELEASE[b](st, h, t, c === 'rogue' ? .6 : 1, out); fieldBonus(st, h, t, b, out, p);
     if (c === 'mage') { const o = opponents(st, h).filter(x => alive(x) && x !== t && dist(x, h) <= 6).sort((x, y) => dist(x, t) - dist(y, t))[0]; if (o) RELEASE[b](st, h, o, .5, out) }
     if (c === 'cleric') { const f = allies(st).filter(alive).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0] || h; if (f) { flowHeal(f, 8, out); f.ambush = Math.max(f.ambush || 0, 1.2) } }
     if (c === 'guardian') { h.counter = 1; out.counter = true; h.guard = Math.max(0, h.guard || 0) + 8; out.guard = h.guard }
@@ -1541,7 +1554,7 @@
   const teamHp = st => st.units.reduce((a, u) => a + (u.side === 'hero' && alive(u) ? u.hp : 0), 0);
   const careOf = st => allies(st).reduce((a, u) => a + (alive(u) ? u.hp + (u.guard || 0) : 0), 0);
   /* v98.1808 · the first class card also decides how he uses ITEMS, the third how he uses MOVE cards (the first one of a turn). Same h.flow, no button */
-  const ITEM_TH = { warrior: 'ใช้ไอเทมแล้วตีครั้งถัดไป ×1.25', ranger: 'ไอเทมขว้างไกลขึ้น 2 ช่อง และเป้าเดินช้าลงในเทิร์นถัดไป', mage: 'ไอเทมธาตุลามไปโดนศัตรูที่ติดกับเป้า แรงครึ่งหนึ่ง', cleric: 'ไอเทมฟื้นฟู ป้องกัน หรือล้างสถานะ แบ่งให้เพื่อนในระยะ 2 ครึ่งหนึ่ง', rogue: 'ใช้ไอเทมไม่เสียคริสตัล', guardian: 'ใช้ไอเทมแล้วป้องกัน +8' };
+  const ITEM_TH = { warrior: 'ใช้ไอเทมแล้วตีครั้งถัดไป ×1.25', ranger: 'ไอเทมขว้างไกลขึ้น 2 ช่อง และเป้าเดินช้าลงในเทิร์นถัดไป', mage: 'ไอเทมธาตุลามไปโดนศัตรูที่ติดกับเป้า แรงครึ่งหนึ่ง', cleric: 'ไอเทมฟื้นฟู ป้องกัน หรือล้างสถานะ แบ่งให้เพื่อนในระยะ 2 ครึ่งหนึ่ง', rogue: 'ใช้ไอเทมไม่เสียคริสตัล เทิร์นเว้นเทิร์น', guardian: 'ใช้ไอเทมแล้วป้องกัน +8' };
   const STEP_TH = { warrior: 'การ์ดโจมตีใบถัดไปแรง +4', ranger: 'เดินได้เพิ่ม 1 ช่อง และปีนต่างระดับได้ 2', mage: 'การ์ดโจมตีใบถัดไปมีโอกาส 40% ทำให้ช็อก', cleric: 'ตัวเองกับเพื่อนที่ติดกันฟื้น HP 5', rogue: 'การ์ดเดินไม่เสียแรง และตีครั้งถัดไป ×1.15', guardian: 'ป้องกัน +5' };
   const STEP_SAY = { warrior: 'แรงส่ง +4', ranger: 'เดินเพิ่ม 1', mage: 'เคลือบสายฟ้า', cleric: '', rogue: 'ซุ่ม ×1.15', guardian: 'ตั้งรับ +5' };
   const stepFirst = (st, h) => !!h.flow?.[2] && st.stepTurn !== st.turns, stepCost = (st, h, def) => stepFirst(st, h) && h.flow[2] === 'rogue' ? 0 : def.stamina;
@@ -1552,11 +1565,11 @@
     return out }
   /* every item fills one pip; a Cleric first who shares it with a friend fills both */
   function flowItem(st, h, r, out) {
-    const l = h.flow?.[0]; if (!l) return; let n = 1;
+    const l = h.flow?.[0]; if (!l || !itemCraft(st, h)) return; st.itemN = (st.itemN || 0) + 1; let n = 1;
     if (l === 'warrior') { h.ambush = Math.max(h.ambush || 0, 1.25); out.ambushed = 1.25 } else if (l === 'guardian') { h.guard = Math.max(0, h.guard || 0) + 8; out.guard = h.guard }
     else if (l === 'ranger' && r.dmg) { const t = out.target; if (t && alive(t) && !t.boss) { t.slowed = 1; out.hobbled = t } }
     else if (l === 'cleric' && (r.heal || r.guard || r.cure)) for (const u of mates(st, h, 2)) { if (u === h) continue; let got = false; if (r.heal && u.hp < u.maxHp) { flowHeal(u, r.heal / 2, out); got = true } if (r.guard) { u.guard = Math.max(0, u.guard || 0) + Math.round(r.guard / 2); got = true } if (r.cure && u.sts) { delete u.sts; u.slowed = 0; got = true } if (got) { n = 2; (out.shared ||= []).push(u) } }
-    const need = pipsOf(h); if ((h.pips || 0) < need) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) out.flowFull = true } }
+    const need = pipsOf(h); if (n && (h.pips || 0) < need) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) out.flowFull = true } }
   function flowPre(st, h, id) { const r = CARD[id], t = r && !r.self ? pickTarget(st, r) : null; return { t, side: t ? sideOf(t, h) : 'front', dist: t ? dist(h, t) : 0, came: h.from0 ? dist(h, h.from0) : 0, at: { u: h.u, v: h.v }, foes: opponents(st, h).filter(alive).length, hp: teamHp(st), care: careOf(st),
     tAt: t && { u: t.u, v: t.v }, high: t ? lv(st, h.u, h.v) - lv(st, t.u, t.v) : 0, tile: !!t && (!!tileAt(st, t.u, t.v) || kind(st, t.u, t.v) === 'slow'), cover: kind(st, h.u, h.v) === 'cover', sick: st.units.filter(u => u.side === h.side && alive(u) && u.sts?.poison).map(u => ({ u, hp: u.hp })) } }
   /* does this card fill the force of the first line? */
@@ -1570,7 +1583,7 @@
   function flowAfter(st, h, id, out, p) {
     if (h.flow && !st.outcome) { const r = CARD[id];
       const need = pipsOf(h), n0 = flowGain(st, h, id, out, p) | 0, n = n0 && n0 < PIPS && groundOk(st, h, p, out) ? PIPS : n0;
-      if ((h.pips || 0) >= need && !r.self && out.target) { release(st, h, out.target, out);
+      if ((h.pips || 0) >= need && !r.self && out.target) { release(st, h, out.target, out, p);
         if (h.flow[2] === 'warrior' && opponents(st, h).filter(alive).length < p.foes && st.refund !== st.turns) { st.refund = st.turns; st.spent = Math.max(0, st.spent - 1); out.refund = true; st.log.push('ล้มศัตรูได้ คริสตัล +1') } }
       else if ((h.pips || 0) < need && n) { h.pips = Math.min(need, (h.pips || 0) + n); if (h.pips >= need) { out.flowFull = true; if (h.flow[0] === 'rogue' && hit1(out)) { flowHeal(h, 8, out); flowHit(st, out.target, 8, out); checkOutcome(st) } } } }
     if (SPELL_CARDS.has(id)) h.lastSpell = id }
@@ -1944,6 +1957,6 @@
     if (r.weapon) t.push('อาวุธ: ' + r.weapon.map(w => WEAPON_TH[w] || w).join('/')); if (r.behind) t.push('ข้างหลัง'); if (r.high || r.perLevel || r.upLevel || r.perch || r.climb) t.push('ความสูง'); if (CARD_STATUS[id] || r.seed || r.slow || r.turnAway) t.push('สถานะ');
     if (r.guard || r.evade || r.evadeAfter || r.counter || r.mirror || r.guardAfter) t.push('ตั้งรับ'); if (r.heal || r.drain || r.restore || r.aura?.heal) t.push('ฟื้นฟู'); if (r.ambush || r.focus || r.aura?.amp) t.push('เสริมพลัง'); if (r.aura?.guard) t.push('ตั้งรับ');
     return t }
-  const api = { ITEM_TH, STEP_TH, itemReach, stepCost, HABIT, MON_HABIT, habitOf, habitHit, GROUND_TH, PIPS, pipsOf, FLOW_TH, RELEASE_TH, aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
+  const api = { FIELD_TH, itemFree, itemCraft, ITEM_CRAFT, ITEM_TH, STEP_TH, itemReach, stepCost, HABIT, MON_HABIT, habitOf, habitHit, GROUND_TH, PIPS, pipsOf, FLOW_TH, RELEASE_TH, aiAct, care, waySpot, foeRead, dashTo, DARK, darkOf, doorOf, ruleOf, ultInfo, setBond, BOND_NAME, look, lookOf, stepList, WEAPON_TH, trait, reachOf, wearLine, shove, bossTurn, bossPlan, leapSpot, isSpell: id => SPELL_CARDS.has(id), spellLevel, SPELL_LEVEL, ITEM_LEVEL, STAFF_SPELL, TOME_STATUS, statusP, CARD_STATUS, applyWeapon, WEAPON_BASIC, cardTags, tileAt, setTile, setSignature, applyForge, cardEl, baseRule: id => CARD_BASE[id] || null, ITEM, ITEM_NAME, itemRule, itemDraw, itemBlock, useItem: cared(useItem), free, inside, insideCell, cost, overlap, isBig, attackOptions, walkOptions, setLoan, farMove, moveSteps, movePlan, walkPlan, evoChance, evolveCheck, evolveNow, objText, OBJ_TEXT, STATUS, inflict, tickStatus, beginAllyTurn, allyHit: cared(allyHit), allyPlan, allySkillNow: cared(allySkillNow), allyAuto, endAllyTurn, allyEstimate, preview, autoPlan, autoAttack, autoWalk, sideOf, faceOf, FACE_V, queue, runCT, endTurnCT, beginHeroTurn, SPELL_CARDS, cardBonus, WEAPON_EL, CARD_EL, lv, climbOk, heightMult, gap, meleeOk, ALLY_SKILL, LEARN, learned, skillsOf, SKILL_CD, skillBlock, allySkill: cared(allySkill), setOrder, monsters, allies, opponents, alliesTurn, aiAct, pickTarget, setTarget, checkOutcome, CRIT, CRYSTALS, CRYSTAL_STAMINA, HAND, crystals, refill, crystalStamina, redrawHand, emergencyOk, playEmergency: cared(playEmergency), attackWhy, CARD, cardRule, combatBlock, playMove: cared(playMove), playCombat: cared(playCombat), hurt, KINDS, distField, create, hero, monster, actor, foe, kind, reach, pathTo, canMove, move: cared(move), targets, damageFor, attack, endTurn, monsterTurn, dist, alive };
   root.FlatBattle = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
