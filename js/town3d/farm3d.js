@@ -26,7 +26,7 @@ export function splitFarm(PLAN) {
 }
 
 export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, F, H, urlOf, walkTo, stop, isWalking, goal, groundAt, rayAt, project, uvOf, face, toast, paused }) {
-  const Gd = window.Garden, HF = window.HomeFarm, FW = Gd.FW, FN = Gd.FN;
+  const Gd = window.Garden, HF = window.HomeFarm, FT = window.FarmTools, FK = window.FarmWork, FW = Gd.FW, FN = Gd.FN;
   const [cx, cz, cols, rows, T] = F.field, [[X0, Z0], [X1, Z1]] = F.fence, GATE = { x: F.gate[0], z: F.gate[1] };
   const tileAt = i => ({ x: cx - rows * T / 2 + T * (Math.floor(i / FW) + .5), z: cz - cols * T / 2 + T * (i % FW + .5) });
   const tileOf = (x, z) => { const r = Math.floor((x - cx + rows * T / 2) / T), c = Math.floor((z - cz + cols * T / 2) / T); return r >= 0 && c >= 0 && r < rows && c < cols ? r * FW + c : -1 };
@@ -75,7 +75,16 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   // the frame round the tile / piece under the pointer, and round the next one of the tutorial
   const ringGeo = (() => { const s = new THREE.Shape(), a = T * .47, b = a - .09; s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); s.closePath(); const h = new THREE.Path(); h.moveTo(-b, -b); h.lineTo(-b, b); h.lineTo(b, b); h.lineTo(b, -b); h.closePath(); s.holes.push(h); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2) })();
   const ring = (color, opacity) => { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false })); m.renderOrder = 1; m.visible = false; m.layers.set(1); S.add(m); return m };
-  const hoverRing = ring(0xfff2c0, .75), taskRing = ring(0xffc83c, .85);
+  const hoverRing = ring(0xfff2c0, .75), reachRings = Array.from({ length: 8 }, () => ring(0xfff2c0, .4)), taskRing = ring(0xffc83c, .85);
+
+  // a line of the water channel: a low plank trough with water in it, on short legs, between two rows of tiles (Garden.layLine)
+  const lines = [], wood = new THREE.MeshStandardMaterial({ color: 0x8a5f38, roughness: .95 }), water = new THREE.MeshStandardMaterial({ color: 0x4f8ea6, roughness: .18, metalness: .1 });
+  function makeLine(k) {
+    const o = new THREE.Group(), len = cols * T + .5, x = Math.min(cx + rows * T / 2 + .1, cx - rows * T / 2 + T * (k * 2 + 1)), box = (w, h, d, px, py, pz, m = wood, r = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(px, py, pz); b.rotation.z = r; b.castShadow = b.receiveShadow = true; o.add(b) };
+    box(.3, .035, len, 0, .15, 0); box(.035, .15, len, -.16, .21, 0, wood, .14); box(.035, .15, len, .16, .21, 0, wood, -.14); box(.28, .02, len - .1, 0, .225, 0, water);
+    for (let i = 0; i <= cols; i += 2) { const z = -cols * T / 2 + i * T, j = (rnd(i + k * 13) - .5) * .06; box(.44, .05, .09, j, .11, z, wood, j); box(.07, .2, .08, -.15 + j, .05, z); box(.07, .2, .08, .15 + j, .05, z); box(.38, .03, .05, 0, .3, z + .02) }
+    o.position.set(x, 0, cz); o.name = 'farm-water-line'; S.add(o); return o;
+  }
 
   const stageOf = p => { const C = Gd.CROPS[p.crop]; return p.ripe ? 4 : p.dead ? 2 : p.g < 1 ? 1 : p.g < C.days * .6 ? 2 : 3 };
   const wantCrops = new Set();   // crop models that are on their way
@@ -91,14 +100,15 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   function draw() {
     const by = new Map(), put = (m, x, z, a, s, c) => (by.get(m) || by.set(m, []).get(m)).push([mat4(x, 0, z, a, s), c]);
     for (const p of loose) if (isLeft(p)) put(p.model, p.x, p.z, p.a, p.s);
-    const rain = Gd.rain(today()) || G.have.channel; let soilN = 0, wornN = 0;
+    let soilN = 0, wornN = 0;
     for (let i = 0; i < FN; i++) {
       const { x, z } = tileAt(i), k = G.ground[i], p = G.plots[i];
       if (DEBRIS_MODEL[k]) put(DEBRIS_MODEL[k], x + (rnd(i) - .5) * .3, z + (rnd(i + 99) - .5) * .3, rnd(i + 7) * 6.28, .92);
       else if (k === 'grass') worn.setMatrixAt(wornN++, mat4(x, .022, z, 0, 1));
-      else { bed.setMatrixAt(soilN, mat4(x, 0, z, i % 2 ? Math.PI : 0, 1)); bed.setColorAt(soilN++, p && (rain || p.w === today()) ? WET : DRY) }
+      else { bed.setMatrixAt(soilN, mat4(x, 0, z, i % 2 ? Math.PI : 0, 1)); bed.setColorAt(soilN++, (p && p.w === today() || Gd.wet(G, i, today())) ? WET : DRY) }
       if (p) { const n = 'garden-crop-' + p.crop + '-' + stageOf(p); cropModel(n); if (MODELS[n]) for (const [a, b] of p.crop === 'pumpkin' ? [[0, 0]] : [[-.45, -.45], [.45, -.45], [-.45, .45], [.45, .45]]) put(n, x + a, z + b, rnd(i * 5 + a * 3 + b) * 6.28, 1, p.dead ? DEAD : LIVE) }
     }
+    for (let k = 0; k < Gd.LINES; k++) { const on = !!G.rows?.[k]; if (on && !lines[k]) lines[k] = makeLine(k); if (lines[k]) lines[k].visible = on }
     bed.count = soilN; worn.count = wornN; for (const m of [bed, worn]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; if (m.count) m.computeBoundingSphere() }
     if (G.have.scarecrow) put('garden-scarecrow', cx, cz - .95, Math.PI / 4, 1); if (G.have.compost) put(COMPOST.model, COMPOST.x, COMPOST.z, COMPOST.rot, 1);
     // the ruins are part of the town's own meshes (same footprint as the rebuilt ones): emptied once repaired
@@ -138,43 +148,47 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   function label(t) {
     if (t.kind === 'loose') return t.p.D.verb + t.p.D.name; if (t.kind === 'pond') return 'ตกปลา'; if (t.kind === 'bin') return 'ส่งขายผลผลิต';
     if (RUINS[t.kind]) return G.have[t.kind] ? Gd.REPAIR[t.kind].name : 'ซ่อม' + Gd.REPAIR[t.kind].name;
-    const k = G.ground[t.i], p = G.plots[t.i], D = Gd.DEBRIS[k]; if (D) return D.verb + D.name; if (k === 'grass') return 'ไถดิน'; if (!p) return 'ปลูก' + (seed ? Gd.CROPS[seed].name : '');
-    const n = Gd.CROPS[p.crop].name; return p.dead ? 'ถอนต้นที่ตาย' : p.ripe ? 'เก็บ' + n : p.w !== today() && !Gd.rain(today()) ? 'รดน้ำ' + n : n;
+    const n = strokeOf(t), p = G.plots[t.i], C = p && Gd.CROPS[p.crop]; if (!n.k) return C ? C.name : ''; const c = n.tiles.length, wide = c > 1 ? ' ' + c + ' ช่อง' : '', D = Gd.DEBRIS[G.ground[t.i]];
+    return n.k === 'hoe' ? 'ไถดิน' + wide : n.k === 'seed' ? 'ปลูก' + (seed ? Gd.CROPS[seed].name : '') + wide : n.k === 'can' ? 'รดน้ำ' + (wide || C.name) : n.k === 'manure' ? 'ใส่ปุ๋ย' + (wide || C.name) : D ? (c > 1 ? 'ถาง' + wide : D.verb + D.name) : p.dead ? 'ถอนต้นที่ตาย' : 'เก็บ' + C.name + wide;
   }
-  let task = null, seed = '';
+  let task = null, seed = '', hand = 'hoe';   // what is held (js/farm-tools.js HAND)
+  // away from the hero, along the row or across it: the way a wide tool reaches
+  const dirOf = t => { const dx = t.x - H.x, dz = t.z - H.z; return Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dz) || 1] };
+  // the tutorial's watering step: the can works there on a rainy day too
+  const must = i => { const p = G.plots[i]; return story()?.farm === 'water' && p && !p.ripe && !p.dead && p.w !== today() ? 'can' : '' };
+  function strokeOf(t) { const m = must(t.i), k = m || FT.pickFor(G, t.i, hand); return { k, tiles: m ? [t.i] : FT.reach(G, t.i, k, t.dir || dirOf(t)) } }
   function go(t) {
-    if (!plot || paused()) return false; task = null; const near = Math.hypot(H.x - t.x, H.z - t.z) <= t.r + 1.35;
+    if (!plot || paused()) return false; task = null; if (t.kind === 'tile') t.dir ||= dirOf(t); const near = Math.hypot(H.x - t.x, H.z - t.z) <= t.r + 1.35;
     if (near) { stop(); work(t); return true }
     const s = standAt(t); if (!s) { toast('มีของขวางทางอยู่ ถางชิ้นที่ใกล้กว่าก่อน'); return true }
     if (walkTo(s[0], s[1])) task = { t, goal: s }; return true;
   }
   function work(t) {
     face(t.x - H.x, t.z - H.z);
-    if (t.kind === 'loose') { if (!isLeft(t.p)) return; const r = HF.clearPiece(t.p); if (r?.ok) { fell(t.p.model, t.p); sound(t.p.D.give?.[0] === 'stone' ? 'rock' : t.p.D.give?.[1] > 1 ? 'stump' : t.p.D.give ? 'branch' : 'weed'); burst(t, t.p.D.give?.[0] || 'leaf') } if (r) toast(r.text); changed(); return }
+    if (t.kind === 'loose') { if (!isLeft(t.p)) return; const r = HF.clearPiece(t.p); if (r?.ok) { take(FT.looseTool(t.p.D)); FK?.play(hand); FT.spend(FT.looseMinutes(t.p.D)); fell(t.p.model, t.p); sound(t.p.D.give?.[0] === 'stone' ? 'rock' : t.p.D.give?.[1] > 1 ? 'stump' : t.p.D.give ? 'branch' : 'weed'); burst(t, t.p.D.give?.[0] || 'leaf') } if (r) toast(r.text); changed(); return }
     if (t.kind === 'tile') return tile(t);
     if (t.kind === 'pond') { const r = HF.act(g => Gd.fish(g)); if (r) { sound('water'); burst(t, 'water'); toast(r.why || (r.k === 'koi' ? 'ได้ปลาคาร์ปทอง หายากมาก' : r.k ? 'ได้ปลาบ่อ 1 ตัว เข้าตะกร้าแล้ว' : 'ปลาไม่กินเหยื่อ ลองใหม่อีกที')) } changed(); return }
     if (t.kind === 'bin') { const c = HF.act(g => Gd.sell(g)); toast(c ? 'ส่งขายผลผลิตในตะกร้า ได้ ' + c + ' เหรียญ' : 'ตะกร้ายังว่าง เก็บผักก่อน'); changed(); return }
-    if (G.have[t.kind]) return manage(); ruin(t.kind);
+    if (G.have[t.kind]) return manage('pen'); ruin(t.kind);
   }
+  const take = k => { if (k && k !== hand) { hand = k; barHtml = '' } };
   function tile(t) {
-    const i = t.i, k = G.ground[i], p = G.plots[i], C = p && Gd.CROPS[p.crop]; let why = '', say = '', fx = 'soil', snd = 'till';
-    if (Gd.DEBRIS[k]) { why = HF.act(g => Gd.clearTile(g, i)); say = Gd.giveText(Gd.DEBRIS[k]); snd = k; fx = k === 'weed' ? 'leaf' : k === 'rock' ? 'stone' : 'wood'; if (!why) fell(DEBRIS_MODEL[k], { x: t.x, z: t.z, a: rnd(i + 7) * 6.28, s: .92 }) }
-    else if (k === 'grass') { why = HF.act(g => Gd.till(g, i)); say = 'ไถดินแล้ว พร้อมปลูก' }
-    else if (!p) { if (!seed || !Gd.canPlant(seed)) seed = freeSeed(); if (!seed) return manage(i); why = HF.act(g => Gd.plant(g, i, seed)); say = 'ปลูก' + Gd.CROPS[seed].name + 'แล้ว อย่าลืมรดน้ำ'; snd = 'plant'; if (!G.seeds[seed]) hudHtml = '' }
-    else if (p.dead) { HF.act(g => Gd.clear(g, i)); say = 'ถอนต้นที่ตายแล้ว'; snd = 'weed'; fx = 'leaf' }
-    else if (p.ripe) { const n = HF.act(g => Gd.harvest(g, i)); say = 'เก็บ' + C.name + ' ได้ ' + n + ' ผล'; snd = 'harvest'; fx = 'gold' }
-    else if (p.w !== today() && !Gd.rain(today())) { HF.act(g => Gd.water(g, i)); say = 'รดน้ำ' + C.name + 'แล้ว'; snd = 'water'; fx = 'water' }
-    else { toast(C.name + ' โตแล้ว ' + Math.floor(p.g) + '/' + C.days + ' วัน · วันนี้ได้น้ำแล้ว'); return }
-    if (!why) { sound(snd); burst(t, fx) } toast(why || say); changed();
+    const i = t.i, was = Object.fromEntries(FT.cells(i, 4, t.dir || dirOf(t)).map(j => [j, G.ground[j]])), p = G.plots[i], k = must(i) || FT.pickFor(G, i, hand);
+    if (!k) { toast(p ? Gd.CROPS[p.crop].name + ' โตแล้ว ' + Math.floor(p.g) + '/' + Gd.CROPS[p.crop].days + ' วัน · วันนี้ได้น้ำแล้ว' : 'ตรงนี้ไม่มีงานวันนี้'); return }
+    take(k); if (k === 'seed') { if (!seed || !Gd.canPlant(seed)) seed = freeSeed(); if (!seed) { hud(); return seeds(true) } }
+    const r = HF.act(g => FT.use(g, i, { tool: k, dir: t.dir || dirOf(t), seed, only: !!must(i) })); if (!r || r.why !== undefined) { if (r?.why) toast(r.why); changed(); return }
+    FK?.play(k); const w = r.what, stone = w === 'rock'; sound({ weed: 'weed', till: 'till', plant: 'plant', water: 'water', manure: 'plant', harvest: 'harvest' }[w] || w);
+    for (const j of r.tiles) { const at = { ...tileAt(j) }, m = DEBRIS_MODEL[was[j]]; if (m && Gd.DEBRIS[was[j]]) fell(m, { ...at, a: rnd(j + 7) * 6.28, s: .92 }); burst(at, { weed: 'leaf', till: 'soil', plant: 'soil', water: 'water', manure: 'soil', harvest: 'gold' }[w] || (stone ? 'stone' : 'wood'), r.tiles.length > 3 ? 7 : 12) }
+    if (k === 'seed' && !G.seeds[seed]) barHtml = ''; FT.spend(r.minutes); toast(r.say); changed();
   }
   const freeSeed = () => Object.keys(G.seeds || {}).find(k => G.seeds[k] > 0 && Gd.canPlant(k)) || '';
   function changed() { read(); stamp = ''; if (collide()) flood(); draw(); taskT = undefined; hud() }
 
   // ---- small effects: the piece falls over and sinks, chips fly
-  const falling = [], CHIPS = 90, chipGeo = new THREE.TetrahedronGeometry(.09), chips = new THREE.InstancedMesh(chipGeo, new THREE.MeshStandardMaterial({ roughness: .9 }), CHIPS), bits = [];
+  const falling = [], CHIPS = 120, chipGeo = new THREE.TetrahedronGeometry(.09), chips = new THREE.InstancedMesh(chipGeo, new THREE.MeshStandardMaterial({ roughness: .9 }), CHIPS), bits = [];
   chips.name = 'farm-chips'; chips.count = 0; chips.frustumCulled = false; S.add(chips);
   const sound = k => { try { window.Sfx?.play(SOUND[k]) } catch { } };
-  function burst(t, k) { for (let i = 0; i < 14 && bits.length < CHIPS; i++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 1.8; bits.push({ x: t.x, y: .25, z: t.z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 2 + Math.random() * 2.4, r: a, t: .8, c: new THREE.Color(CHIP[k]).multiplyScalar(.8 + Math.random() * .4) }) } }
+  function burst(t, k, n = 14) { for (let i = 0; i < n && bits.length < CHIPS; i++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 1.8; bits.push({ x: t.x, y: .25, z: t.z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 2 + Math.random() * 2.4, r: a, t: .8, c: new THREE.Color(CHIP[k]).multiplyScalar(.8 + Math.random() * .4) }) } }
   function fell(model, p) {
     const root = MODELS[model], o = new THREE.Group(), meshes = []; root.updateMatrixWorld(true);
     root.traverse(m => { if (m.isMesh) { const im = new THREE.InstancedMesh(m.geometry, m.material, 1); im.name = 'farm-falling'; im.castShadow = true; im.frustumCulled = false; meshes.push({ im, local: m.matrixWorld.clone() }); S.add(im) } });
@@ -215,31 +229,51 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
     dlg.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; dlg.close(); if (a !== 'fix') return; const why = HF.act(g => Gd.repair(g, k)), s = spots.find(s => s.kind === k); if (!why) { sound('stump'); for (const d of [-1.5, 0, 1.5]) burst({ x: s.x + d, z: s.z + d }, 'wood') } toast(why || 'ซ่อม' + R.name + 'เสร็จแล้ว · ' + R.opens); changed() };
     dlg.showModal();
   }
-  function manage(pick) {
+  function manage(page) {
     const w = window.WorldState.world(), p = HF.find(w); if (!p) return;
     const keep = () => { window.WorldState.writeWorld(w); changed() };
-    Gd.open(Gd.of(p), { title: p.name, pick, onChange: keep, onClose: keep });
+    Gd.open(Gd.of(p), { title: p.name, page, onChange: keep, onClose: keep });
   }
 
   // ---- the panel while the hero is on the farm
-  const css = document.createElement('style'); css.textContent = `#farmHud{position:fixed;left:14px;bottom:62px;z-index:22;width:236px;border:16px solid transparent;border-image:url(assets/ui/ivory-panel.webp) 12% fill / 16px / 0 stretch;color:#3e2a18;font:600 13px/1.5 VillageThai,system-ui,sans-serif;filter:drop-shadow(0 5px 8px #22150960)}
+  const css = document.createElement('style'); css.textContent = `#farmHud{position:fixed;left:14px;bottom:98px;z-index:22;width:236px;border:16px solid transparent;border-image:url(assets/ui/ivory-panel.webp) 12% fill / 16px / 0 stretch;color:#3e2a18;font:600 13px/1.5 VillageThai,system-ui,sans-serif;filter:drop-shadow(0 5px 8px #22150960)}
   #farmHud[hidden]{display:none}#farmHud h3{margin:0 0 4px;font-size:16px;color:#6a3410}#farmHud ul{list-style:none;margin:0 0 6px;padding:0}#farmHud li::before{content:'';display:inline-block;width:6px;height:6px;margin-right:7px;border:1px solid #9b722f;transform:rotate(45deg) translateY(-1px)}
-  #farmHud label{display:flex;gap:6px;align-items:center;margin:4px 0}#farmHud select{flex:1;min-width:0;font:inherit;color:inherit;background:#fff8e6;border:1px solid #ad874d;border-radius:5px;padding:5px}#farmHud button{width:100%;min-height:32px;margin-top:4px;font:inherit;color:#493019;background:linear-gradient(#fff3d6dd,#ead5aaa6);border:1px solid #ad874d;border-radius:5px;cursor:pointer}#farmHud button:hover,#farmHud button:focus-visible{background:#fff0c9;outline:2px solid #8d652a}
-  #farmHud .two{display:grid;grid-template-columns:1fr 1fr;gap:4px}#farmHud .fold{display:none}
-  @media(max-width:820px),(max-height:560px){#farmHud{left:auto;right:8px;bottom:auto;top:108px;width:200px;max-height:calc(100dvh - 116px);box-sizing:border-box;overflow:auto;z-index:40;font-size:12px;border-width:12px;border-image-width:12px}#farmHud .fold{display:block;margin:0 0 4px}#farmHud h3{display:none}#farmHud.shut{width:104px}#farmHud.shut :is(ul,label,.two,p,[data-a=book]){display:none}#farmHud button{min-height:38px}}
+  #farmHud button{width:100%;min-height:32px;margin-top:4px;font:inherit;color:#493019;background:linear-gradient(#fff3d6dd,#ead5aaa6);border:1px solid #ad874d;border-radius:5px;cursor:pointer}#farmHud button:hover,#farmHud button:focus-visible{background:#fff0c9;outline:2px solid #8d652a}
+  #farmHud .fold{display:none}
+  @media(max-width:820px),(max-height:560px){#farmHud{left:auto;right:8px;bottom:auto;top:108px;width:200px;max-height:calc(100dvh - 116px);box-sizing:border-box;overflow:auto;z-index:40;font-size:12px;border-width:12px;border-image-width:12px}#farmHud .fold{display:block;margin:0 0 4px}#farmHud h3{display:none}#farmHud.shut{width:104px}#farmHud.shut :is(ul,p,[data-a=book]){display:none}#farmHud button{min-height:38px}}
+  #farmBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:22;text-align:center;font:600 13px/1.3 VillageThai,system-ui,sans-serif;color:#fff3d2;pointer-events:none}#farmBar[hidden],#farmSeeds[hidden]{display:none}
+  #farmBar p{margin:0 auto 2px;width:max-content;max-width:90vw;padding:3px 26px 5px;border:10px solid transparent;border-image:url(assets/ui/va-btn.webp) 40 60 fill/6px 14px stretch;text-shadow:0 1px 2px #2a0806}
+  #farmBar div{display:flex;gap:2px;pointer-events:auto}#farmBar button{all:unset;position:relative;width:70px;cursor:pointer;transition:transform .12s;filter:drop-shadow(0 3px 4px #1a0f0680) saturate(.8) brightness(.9)}#farmBar button img{display:block;width:70px;height:70px}#farmBar button .crop{position:absolute;right:5px;top:33px;width:30px;height:30px;object-fit:contain}
+  #farmBar button.on{transform:translateY(-9px);filter:drop-shadow(0 0 7px #ffd978) drop-shadow(0 4px 4px #1a0f0680)}#farmBar button:hover{filter:drop-shadow(0 3px 4px #1a0f0680) brightness(1.08)}#farmBar button:focus-visible{outline:2px solid #ffe9a8;border-radius:12px}
+  #farmBar kbd{position:absolute;left:10px;top:8px;font:700 12px/1 VillageThai,system-ui;color:#6a3410}#farmBar button b{position:absolute;right:11px;top:8px;font:800 13px/1 VillageThai,system-ui;color:#6a3410}#farmBar small{display:block;font-size:12px;text-shadow:0 1px 2px #000,0 0 4px #000}
+  #farmSeeds{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:23;width:min(640px,94vw);border:26px solid transparent;border-image:url(assets/ui/va-frame.webp) 90 fill/28px stretch;color:#3e2a18;font:600 14px/1.4 VillageThai,system-ui,sans-serif;filter:drop-shadow(0 8px 14px #1a0f0690)}#farmSeeds h3{margin:0 0 6px;text-align:center;font-size:17px;color:#6a1a12}#farmSeeds div{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 12px}
+  #farmSeeds button{all:unset;display:flex;gap:8px;align-items:center;cursor:pointer;padding:5px 4px;border-bottom:1px solid #b58e5088}#farmSeeds button:hover,#farmSeeds button.on{background:#fff6d8aa}#farmSeeds button:focus-visible{outline:2px solid #8d652a}#farmSeeds button:disabled{opacity:.45;cursor:default}#farmSeeds img{width:54px;height:54px;object-fit:contain}#farmSeeds small{display:block;font-weight:400;font-size:12.5px}
   #farmDlg .row{display:flex;gap:8px;justify-content:flex-end}#farmDlg button{font:inherit;font-size:14px;min-height:38px;padding:7px 14px;border-radius:8px;border:1px solid #cbd2ac70;background:#213b2de8;color:#fff0c7;cursor:pointer}#farmDlg button.yes{background:#c79a3a;color:#2d1a08}#farmDlg button:disabled{opacity:.5}`; document.head.append(css);
   const box = document.createElement('div'); box.id = 'farmHud'; box.hidden = true; box.className = matchMedia('(max-width:820px),(max-height:560px)').matches ? 'shut' : ''; document.body.append(box); let hudHtml = '';
   function hud() {
-    const show = !!plot && inside(H.x, H.z) && !document.getElementById('storyBattle'); box.hidden = !show; if (!show) return;
+    const show = !!plot && inside(H.x, H.z) && !document.getElementById('storyBattle'); box.hidden = bar.hidden = !show; if (!show) { seeds(false); return } FK?.preload(); drawBar();
     if (!seed || !Gd.canPlant(seed)) seed = freeSeed(); const goals = HF.goals(plot), open = goals.filter(g => !g.done), c = Gd.fieldCount(G), m = window.WorldState.game().village.materials || {};
     const html = `<button class="fold" data-a="fold">งานในไร่</button><h3>${HF.NAME}</h3><ul>${open.slice(0, 3).map(g => `<li>${g.text}</li>`).join('') || '<li>ทำครบทุกอย่างแล้ว</li>'}</ul><p style="margin:0">ไม้ ${m.wood || 0} · หิน ${m.stone || 0} · ไถแล้ว ${c.soil} · ปลูก ${c.planted}</p>
-      <label>เมล็ด <select data-a="seed" aria-label="เมล็ดในมือ"><option value="">เลือกตอนปลูก</option>${Object.entries(Gd.CROPS).filter(([k]) => Gd.canPlant(k)).map(([k, C]) => `<option value="${k}" ${k === seed ? 'selected' : ''}>${C.name} ${G.seeds?.[k] > 0 ? 'มี ' + G.seeds[k] : C.seed + ' เหรียญ'}</option>`).join('')}</select></label>
-      <div class="two"><button data-a="water">รดน้ำทุกแปลง</button><button data-a="harvest">เก็บที่สุก</button></div><button data-a="book">จัดการไร่</button>`;
-    if (html !== hudHtml && !box.contains(document.activeElement?.closest?.('select'))) { hudHtml = html; box.innerHTML = html }
+      <button data-a="book">เปิดสมุดไร่</button>`;
+    if (html !== hudHtml) { hudHtml = html; box.innerHTML = html }
   }
-  box.addEventListener('change', e => { if (e.target.dataset.a === 'seed') { seed = e.target.value; e.target.blur(); hudHtml = '' } });
-  box.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (!a) return; e.target.blur();
-    if (a === 'fold') box.classList.toggle('shut'); else if (a === 'book') manage(); else if (a === 'water') { const n = HF.act(g => Gd.waterAll(g)) || 0; if (n) sound('water'); toast('รดน้ำ ' + n + ' แปลง'); changed() } else if (a === 'harvest') { const n = HF.act(g => Gd.harvestAll(g)) || 0; if (n) sound('harvest'); toast('เก็บได้ ' + n + ' ผล'); changed() } });
+  box.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (!a) return; e.target.blur(); if (a === 'fold') box.classList.toggle('shut'); else if (a === 'book') manage() });
+
+  // ---- the tools in reach at the foot of the screen: click or 1–7 · the hand changes by itself when the tile needs another one
+  const bar = document.createElement('div'); bar.id = 'farmBar'; bar.hidden = true; document.body.append(bar); const sack = document.createElement('div'); sack.id = 'farmSeeds'; sack.hidden = true; document.body.append(sack); let barHtml = '', hint = '';
+  function drawBar() {
+    const html = `<p>${hint || FT.thing(hand).name + ' · ' + FT.thing(hand).does}</p><div>${FT.HAND.map((k, n) => { const X = FT.thing(k), lv = FT.TOOLS[k] && FT.level(k), left = k === 'seed' ? seed ? G.seeds?.[seed] || 0 : '' : k === 'manure' ? G.fert || 0 : '';
+      return `<button data-k="${k}" class="${k === hand ? 'on' : ''}" aria-label="${X.name}${lv ? ' ระดับ ' + lv : ''}"><img src="${X.img}" alt="">${k === 'seed' && seed ? `<img class="crop" src="assets/crops/${seed}-4.webp" alt="">` : ''}<kbd>${n + 1}</kbd>${left !== '' ? `<b>${left}</b>` : ''}<small>${lv ? 'ระดับ ' + lv : k === 'seed' ? seed ? Gd.CROPS[seed].name : 'เมล็ด' : X.name}</small></button>` }).join('')}</div>`;
+    if (html !== barHtml) { barHtml = html; bar.innerHTML = html }
+  }
+  function seeds(on) {
+    if (sack.hidden === !on) return; sack.hidden = !on; if (!on) return; const coins = window.WorldState.game().village.coins || 0;
+    sack.innerHTML = `<h3>เมล็ดที่ปลูกได้ใน${Gd.season(today())[1]}</h3><div>${Object.entries(Gd.CROPS).filter(([k]) => Gd.canPlant(k)).map(([k, C]) => { const own = G.seeds?.[k] || 0; return `<button data-s="${k}" ${own || coins >= C.seed ? '' : 'disabled'} class="${k === seed ? 'on' : ''}"><img src="assets/crops/${k}-4.webp" alt=""><span><b>${C.name}</b><small>${own ? 'มี ' + own + ' เมล็ด' : 'เมล็ดละ ' + C.seed + ' เหรียญ'}<br>โต ${C.days} วัน · ได้ ${C.yield} · ขาย ${C.sell}${C.regrow ? '<br>เก็บซ้ำได้ทุก ' + C.regrow + ' วัน' : ''}</small></span></button>` }).join('')}</div>`;
+  }
+  function hold(k) { if (!FT.thing(k) || paused()) return; take(k); seeds(k === 'seed' && sack.hidden); window.Sfx?.play('ui-click'); hint = ''; drawBar() }
+  bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { b.blur(); hold(b.dataset.k) } });
+  sack.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; seed = b.dataset.s; hand = 'seed'; seeds(false); drawBar() });
+  addEventListener('keydown', e => { if (bar.hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select,dialog')) return; if (e.key === 'Escape' && !sack.hidden) { seeds(false); e.preventDefault(); e.stopImmediatePropagation(); return } const k = FT.HAND[+(/^Digit([1-7])$/.exec(e.code)?.[1] || 0) - 1]; if (k) { e.preventDefault(); hold(k) } }, true);
 
   // ---- pointing
   const hitBox = new THREE.Box3(), hp = new THREE.Vector3();
@@ -249,6 +283,11 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
     for (const s of spots) test(s, s.box[0], s.box[1], s.hgt * .85);
     for (const p of loose) if (isLeft(p)) test(looseT(p), p.r * .85, p.r * .85, p.hgt * .85);
     const i = tileOf(g.x, g.z); if (i >= 0) { hp.set(g.x, 0, g.z); if (hp.distanceTo(ray.origin) < bd) best = tileT(i) } return best;
+  }
+  // the tiles a stroke would reach from here, round the one under the pointer
+  function preview(t) {
+    const n = t?.kind === 'tile' ? strokeOf({ ...t, dir: dirOf(t) }) : null, rest = (n?.tiles || []).filter(j => j !== t.i); reachRings.forEach((m, k) => mark(m, rest[k] === undefined ? null : tileT(rest[k]), .1));
+    const s = t ? label(t) : '', mins = t?.kind === 'loose' ? FT.looseMinutes(t.p.D) : n?.k ? (n.tiles.some(j => G.ground[j] === 'stump') ? FT.HEAVY[FT.level('axe')] : FT.STROKE) : 0; hint = s && s + (mins ? ' · ' + mins + ' นาที' : ''); if (!bar.hidden) drawBar();
   }
   const mark = (m, t, y = .1) => { m.visible = !!t; if (t) { m.position.set(t.x, y, t.z); m.scale.setScalar(t.kind === 'tile' ? 1 : Math.max(.5, t.r / (T * .47) * 1.15)) } };
 
@@ -270,7 +309,7 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
     effects(dt);
     if (task) { const end = goal(); if (isWalking()) { if (end && Math.hypot(end[0] - task.goal[0], end[1] - task.goal[1]) > .8) task = null } else { const t = task.t; task = null; if (Math.hypot(H.x - t.x, H.z - t.z) <= t.r + 1.6) work(t) } }
     if ((slow -= dt) > 0) return; slow = .5;
-    const p = read(), now = JSON.stringify([!!p, today(), G.ground, G.plots, G.cleared, G.have]);
+    const p = read(), now = JSON.stringify([!!p, today(), G.ground, G.plots, G.cleared, G.have, G.rows]);
     if (p && inside(H.x, H.z) && !p.visited) { HF.act((g, q) => { q.visited = true }); taskT = undefined }
     if (p && day !== today()) { day = today(); for (const m of (HF.act(g => Gd.tick(g)) || []).slice(0, 3)) toast(m); return }
     const k = story()?.farm; if (p && (k === 'plant' || k === 'water') && !paused()) { const n = HF.assist(structuredClone(G), k); if (n) { HF.act(g => HF.assist(g, k)); toast('ฮิลดาให้เมล็ดสมุนไพรเพิ่ม ' + n + ' เมล็ด') } }
@@ -289,8 +328,8 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
     return out;
   }
   read(); collide(); flood(); draw();
-  const api = { home: true, GATE, inside, update, interact, animals, guide, nextTask, pick, go, manage, ruin, plot: () => plot, modal: () => dlg.open || !!document.getElementById('gdUI'),
-    click: (x, y) => { const t = pick(x, y); return t ? go(t) : false }, hover: (x, y) => { hover = x == null ? null : pick(x, y); mark(hoverRing, hover, .11); return hover ? label(hover) : '' },
+  const api = { home: true, GATE, inside, update, interact, animals, guide, nextTask, pick, go, manage, ruin, plot: () => plot, hold, hand: () => hand, seed: k => { if (k !== undefined) { seed = k; barHtml = '' } return seed }, modal: () => dlg.open || !!document.getElementById('gdUI') || !!document.getElementById('farmBook'),
+    click: (x, y) => { const t = pick(x, y); return t ? go(t) : false }, hover: (x, y) => { hover = x == null ? null : pick(x, y); mark(hoverRing, hover, .11); preview(hover); return hover ? label(hover) : '' },
     enter: () => walkTo(GATE.x, GATE.z + 1.2), tileT, looseLeft: () => loose.filter(isLeft).length,
     nearestLoose: () => { for (const p of loose.filter(isLeft).sort((a, b) => Math.hypot(a.x - H.x, a.z - H.z) - Math.hypot(b.x - H.x, b.z - H.z))) { const t = looseT(p), at = standAt(t); if (at) return { t, at } } return null } };
   return window.FarmScene = api;   // the quest code (js/story-quests.js), the menus and the tests reach the farm here
