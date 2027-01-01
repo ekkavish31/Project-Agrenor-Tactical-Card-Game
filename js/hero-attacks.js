@@ -162,5 +162,7 @@
     return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
   const backMs = (char, weapon, style, dir) => { const s = (dir === 'NE' || dir === 'NW') && owner(char) === 'male' && setFor(char, weapon, style), R = s && hasBack(s) && REELS[s.backKey]; return R && R.back ? R.back.reduce((a, b) => a + b, 0) : 0 };
-  root.HeroAttacks = { backMs, SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, REELS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };
+  /* v98.1809 · the whole body movement is drawn in the pictures: the game must not lean (shear) them on top of it */
+  const drawnBody = (char, weapon, style, dir) => { const s = setFor(char, weapon, style), male = owner(char) === 'male'; return !!(s && (dir === 'NE' || dir === 'NW' ? male && REELS[s.name + '-ne'] : (male || s.reelKey) && REELS[s.name])) };
+  root.HeroAttacks = { backMs, drawnBody, SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, REELS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };
 })(globalThis);

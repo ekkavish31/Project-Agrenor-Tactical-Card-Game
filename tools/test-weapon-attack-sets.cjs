@@ -145,6 +145,8 @@ console.log('Kier attack poses inherit approved standing scale PASS');
       const a = ctx.WeaponAnchors.get('hero-' + look, p.anchorKey, dir); assert.ok(Number.isFinite(a?.x), look + ' ' + p.anchorKey + ' ' + dir); assert.ok(ctx.OffHand.HAND[look][p.anchorKey]);
     }
   }
+  /* v98.1809 · a drawn attack is never leaned by the game, the four-picture ones still are */
+  for (const d of ['SW', 'SE', 'NE', 'NW']) { for (const w of ['sword', 'knife', 'hammer']) assert.equal(H.drawnBody('male', w, null, d), true, w + d); assert.equal(H.drawnBody('male', 'spear', null, d), d[0] === 'N', 'spear ' + d); assert.equal(H.drawnBody('female', 'sword', null, d), false); assert.equal(H.drawnBody('kier', 'knife', null, d), d[0] === 'S') }
   /* Kier and Bram: the same, their first outfit piece is painted in the pictures */
   vm.runInContext('var window = globalThis;' + fs.readFileSync(path.join(root, 'js/companion-wear-data.js'), 'utf8'), ctx);
   for (const [who, weapon] of [['kier', 'sword'], ['bram', 'hammer'], ['sigrid', 'axe']]) for (const dir of ['SW', 'SE', 'NE', 'NW']) {

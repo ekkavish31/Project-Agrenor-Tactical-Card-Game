@@ -2446,7 +2446,8 @@
   /* v98.1546 · NO JUMPS between poses: when the pose changes, what is left of the last lean / step runs out in ~60 ms instead of vanishing in one frame
      (the wind-up lean snapped upright the moment the blow started, the lunge snapped home when it ended) */
   function poseMotion(u, t) {
-    const m = { ...poseTarget(u, t) }, key = (u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle') + (u._rdy ? 'r' : ''), S = u._ms ||= {}, K = ['dx', 'dy', 'rot', 'sx', 'sy', 'hop']; m.hop ||= 0;   /* hop = the part of dy that is in the air: the shadow follows dy - hop */
+    const m = { ...poseTarget(u, t) }; if ((u.pose === 'windup' || u.pose === 'strike') && !u._rdy && u.hp > 0 && !u.walking && u.side !== 'monster' && window.HeroAttacks?.drawnBody?.(u.side === 'hero' && (u.key === 'sib' || u === FB.hero(st)) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir)) m.rot = 0;   /* v98.1809 · Arze: the lean skewed his proportions; the lunge is already in the pictures */
+    const key = (u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle') + (u._rdy ? 'r' : ''), S = u._ms ||= {}, K = ['dx', 'dy', 'rot', 'sx', 'sy', 'hop']; m.hop ||= 0;   /* hop = the part of dy that is in the air: the shadow follows dy - hop */
     if (OLDPOSE || u._edPose) return m;
     if (S.key !== key) { const run = S.key && t - S.last < 200; S.r = run ? Object.fromEntries(K.map(k => [k, S.m[k] - m[k]])) : null; S.at = t; S.tau = key.startsWith('strike') ? 34 : key.startsWith('idle') || key.endsWith('r') ? 95 : 60; S.key = key }
     if (S.r) { const d = Math.exp(-(t - S.at) / S.tau); if (d < .02) S.r = null; else for (const k of K) m[k] += S.r[k] * d }
