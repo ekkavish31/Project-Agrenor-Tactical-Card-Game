@@ -24,7 +24,7 @@ function poses() {   /* id → { view → { stand, poses: { name: [file, box] } 
     const w = walks[id]?.[d.toUpperCase()]?.frames?.map(f => [f.src]) || Array.from({ length: 12 }, (_, i) => [`${N}${id}/${d}-walk${i + 1}.webp`]); put(id, view, 'walk', w);
     for (const p of POSES) put(id, view, p, [[`${T}${id}_${d}_${p}.webp`]]);
     ROWS.forEach((row, r) => ['windup', 'strike'].forEach((p, c) => put(id, view, `${row} ${p}`, [[`${T}companion-attacks/${id}.webp`, [c + (view === 'rear' ? 2 : 0), r]]])));
-    const dir = `${T}companion-attacks/${id}/`; if (has(dir)) for (const f of fs.readdirSync(at(dir))) { const b = f.replace('.webp', ''), rear = /-ne(-|$)/.test(b); if (rear === (view === 'rear')) put(id, view, b.replace(/-(ne|sw)/, ''), [[dir + f]]) }
+    const dir = `${T}companion-attacks/${id}/`; if (has(dir)) for (const f of fs.readdirSync(at(dir)).filter(f => f.endsWith('.webp'))) { const b = f.replace('.webp', ''), rear = /-ne(-|$)/.test(b); if (rear === (view === 'rear')) put(id, view, b.replace(/-(ne|sw)/, ''), [[dir + f]]) }
   }
   const vm = require('vm'), w = { localStorage: { getItem: () => null, setItem() { } }, ASSET_MANIFEST: window.ASSET_MANIFEST, console }; w.window = w.globalThis = w; vm.createContext(w);
   for (const f of ['js/tactics-sprites.js', 'js/hero-variant.js']) vm.runInContext(fs.readFileSync(at(f), 'utf8').replace(/^const TACTICS_SPRITES/m, 'var TACTICS_SPRITES'), w);
