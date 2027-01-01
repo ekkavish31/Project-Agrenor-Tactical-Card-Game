@@ -86,7 +86,7 @@
   };
   /* town-menu value → station anchor (js/world-map.js townVisit options) */
   const ANCHOR = {
-    inn: 'at:inn', food: 'at:shop', pot: 'at:shop', trade: 'at:shop', hall: 'at:hall', rumor: 'at:board', event: 'at:board', people: 'at:people',
+    inn: 'at:inn', supply: 'at:shop', trade: 'at:shop', hall: 'at:hall', rumor: 'at:board', event: 'at:board', people: 'at:people',
     'svc:st:news': 'at:board', 'svc:st:epilogue': 'at:board', 'svc:st:collar': 'at:rest', 'svc:st:collarTalk': 'at:rest', 'svc:st:feed': 'at:rest',
     'svc:mine': 'at:mine', 'svc:st:pit': 'at:mine', 'svc:st:finale': 'at:mine',
     'svc:st:camp': 'at:camp', 'svc:st:front': 'at:wall', 'svc:st:faith': 'at:faith', 'svc:st:army': 'at:depot', 'svc:st:trail': 'at:gate',

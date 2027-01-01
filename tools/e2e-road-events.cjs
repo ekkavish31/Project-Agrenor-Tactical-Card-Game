@@ -10,6 +10,15 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
   await new Promise(r => server.listen(0, r)); const BASE = 'http://localhost:' + server.address().port + '/';
   const { chromium } = require('playwright'), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 800 } }), er = [];
   p.on('pageerror', e => er.push(e.message));
+  /* v98.1824 · a town on the map page alone (no story steps waiting at the gate): food and potions, then the trade goods */
+  const town = (async () => {
+    const q = await b.newPage({ viewport: { width: 1280, height: 720 } }); q.on('pageerror', e => er.push(e.message)); const up = s => q.waitForSelector(s, { timeout: 40000 });
+    await q.goto(BASE + 'world-map.html', { waitUntil: 'domcontentloaded' }); await q.waitForFunction(() => window.WMRoad && window.WorldMap?.state()); await q.waitForTimeout(2500);
+    q.evaluate(() => { WorldMap.state().gold = 300; return WMRoad.town('brookmere') }).catch(() => { }); await up('.wm-modal button'); await q.evaluate(() => [...document.querySelectorAll('.wm-modal button')].find(b => /เสบียงและยา/.test(b.innerText)).click()); await up('#tradeUI [data-a=pay]');
+    const r = await q.evaluate(() => { const S = WorldMap.state(), a = [S.gold, S.food], f = +document.querySelector('#tradeUI .num').textContent, who = document.querySelector('#tradeUI .t-say').innerText; document.querySelector('#tradeUI [data-a=pay]').click(); return { ok: S.gold === a[0] - f && S.food === a[1] + 4, who } });
+    ok(r.ok && /โอดริก/.test(r.who), 'a town: its own merchant sells four food for the price shown');
+    await q.evaluate(() => document.querySelector('#tradeUI .t-cats [data-t="1"]').click()); await up('#tradeUI .t-note'); ok(true, 'a town: the other sign opens the trade goods'); await q.evaluate(() => document.querySelector('#tradeUI [data-a=close]').click()); await up('.wm-modal button'); ok(await q.evaluate(() => !document.querySelector('#tradeUI')), 'closing it goes back to the town'); await q.close();
+  })(); town.catch(() => { });
   try {
     await p.goto(BASE + 'index.html?skipTitle=1'); await p.waitForTimeout(10000);
     await p.evaluate(() => { s.village.story = Object.assign(s.village.story || {}, { mode: 'done', closed: false }); save() });
@@ -31,9 +40,14 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else fail++; conso
     const camp = await run(`WMRoad.encounter('camp')`);
     ok(camp.r === true && !camp.modal && /พักแรมปลอดภัย/.test(camp.say), 'a safe camp stops the walk and tells how to camp there (no window): ' + JSON.stringify(camp).slice(0, 200));
     W.evaluate(() => WMRoad.encounter('merchant')); await p.waitForTimeout(600);
-    const mer = await W.evaluate(() => /พ่อค้าเร่/.test(document.querySelector('.wm-modal')?.innerText || ''));
-    ok(mer, 'the merchant (buying = a real choice) keeps its window');
-    await W.evaluate(() => [...document.querySelectorAll('.wm-modal button')].pop()?.click());
+    const mer = await W.evaluate(() => /พ่อค้าเร่/.test(document.querySelector('#tradeUI .t-say')?.innerText || ''));
+    ok(mer, 'the merchant (buying = a real choice) stands at a stall with cards');
+    await W.evaluate(() => document.querySelector('#tradeUI .t-x')?.click());
+    /* v98.1824 · buying on the road and in town on the stall (js/shop-stall.js) */
+    const press = q => W.evaluate(q => { const e = document.querySelector('#tradeUI ' + q); if (!e || e.disabled) throw Error('no button ' + q); e.click() }, q), have = () => W.evaluate(() => { const S = WorldMap.state(); return [S.gold, S.food, S.potions, S.day, !!document.querySelector('#tradeUI')] }), wait = () => p.waitForTimeout(500);
+    await W.evaluate(() => { WorldMap.state().gold = 300; WMRoad.encounter('merchant') }); await wait(); let h = await have(); await press('[data-n="1"]'); await press('[data-a=pay]'); let j = await have(); ok(j[0] === h[0] - 36 && j[1] === h[1] + 4, 'the merchant: two lots of food for 36'); await press('.t-x'); await wait();
+    W.evaluate(() => WMRoad.stop('hamlet')); await wait(); h = await have(); await press('[data-k=rest]'); await press('[data-a=pay]'); await wait(); j = await have(); ok(j[0] === h[0] - 8 && j[4], 'the caravan camp: a night costs 8 and the table is still there in the morning'); await press('.t-x'); await wait();
+    await town;
     ok(!er.length, 'no page errors' + (er.length ? ': ' + er.slice(0, 2).join(' | ') : ''));
   } catch (e) { ok(false, 'crashed: ' + e.message) } finally { await b.close(); server.close() }
   console.log(pass + ' ok · ' + fail + ' fail'); process.exit(fail ? 1 : 0);
