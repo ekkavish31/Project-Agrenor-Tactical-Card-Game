@@ -99,7 +99,7 @@
     if (id === 'register') return register();
     if (id === 'contracts') return openContracts();
     if (id === 'bounty') return openBounty();
-    if (id === 'cards') { if (root.CardSources?.renderShop) return root.CardSources.renderShop(greet('appraiser', STAFF.appraiser.lines[1])); toast('ตู้การ์ดยังไม่เปิด') }
+    if (id === 'cards') { if (root.CardSources?.renderShop) return root.CardSources.renderShop('guild'); toast('ตู้การ์ดยังไม่เปิด') }
   }
   /* the station list the main page shows for location 'guild' (js/station-actions.js) */
   const actions = () => [

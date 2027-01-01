@@ -100,12 +100,12 @@ const until = async (f, s) => { for (let i = 0; i < s * 2; i++) { try { const v 
     ok(await p.evaluate(() => PlacePeople.actors().find(a => a.p.id === 'vera')?.spot.tag === 'work'), 'I7 she is behind the counter');
     ok(await p.evaluate(() => PlacePeople.actors().every(a => a.spot && !blocked(a.u, a.v))), 'I7 everybody has a free place');
     const read = () => p.evaluate(() => { const S = VillageLife.save(); return { gold: S.gold, potions: S.potions || 0, food: S.food || 0, fine: S.law?.fernvale?.fine || 0 } }), a = await read();
-    await p.evaluate(() => use(0, 'store')); ok(await p.evaluate(() => document.querySelectorAll('.lu-win .lu-li').length === 3), 'I7 the counter: the shop window with three goods');
-    await p.evaluate(() => document.querySelector('.lu-win .go').click()); const c = await read(); ok(c.potions === a.potions + 1 && c.gold < a.gold, 'I7 a potion is bought · ' + JSON.stringify([a, c]));
-    await p.keyboard.press('Escape'); ok(await p.evaluate(() => !document.querySelector('.lu-shade')), 'I7 Esc closes the shop window');
+    await p.evaluate(() => use(0, 'store')); ok(await p.evaluate(() => document.querySelectorAll('#tradeUI .it[data-k]').length === 3), 'I7 the counter: the shop window with three goods');
+    await p.evaluate(() => document.querySelector('#tradeUI [data-a=pay]').click()); const c = await read(); ok(c.potions === a.potions + 1 && c.gold < a.gold, 'I7 a potion is bought · ' + JSON.stringify([a, c]));
+    await p.keyboard.press('Escape'); ok(await p.evaluate(() => !document.querySelector('#tradeUI')), 'I7 Esc closes the shop window');
     await p.evaluate(() => { Math.random = () => .01; use(1, 'steal') }); const d = await read(); ok(d.potions === c.potions + 1 && d.gold === c.gold, 'I7 a theft nobody sees');
     await p.evaluate(() => { Math.random = () => .99; use(1, 'steal') }); ok(await p.evaluate(() => !!document.querySelector('#lawUI [data-a="run"]')), 'I7 caught: pay, cells or run');
-    await p.evaluate(() => document.querySelector('#lawUI [data-a="run"]').click()); await p.waitForTimeout(300); await p.evaluate(() => use(0, 'store')); ok(await p.evaluate(() => !document.querySelector('.lu-shade') && !Law.clean(VillageLife.save(), 'fernvale')), 'I7 with a case open the shop sells nothing');
+    await p.evaluate(() => document.querySelector('#lawUI [data-a="run"]').click()); await p.waitForTimeout(300); await p.evaluate(() => use(0, 'store')); ok(await p.evaluate(() => !document.querySelector('#tradeUI') && !Law.clean(VillageLife.save(), 'fernvale')), 'I7 with a case open the shop sells nothing');
     await p.evaluate(() => use(0, 'keeper')); ok(await p.evaluate(() => /เวร่า/.test(document.querySelector('.in-dlg h2')?.textContent || '')), 'I7 her window opens');
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.keyboard.press('Escape'); await p.waitForTimeout(1500); await p.screenshot({ path: SHOTS + '/shop-2d.jpg', type: 'jpeg', quality: 88 }) }
     ok(!p.er.length, 'I7 no page error ' + p.er.slice(0, 2));

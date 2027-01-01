@@ -109,26 +109,6 @@ html.lu-hud body :is(#inHud,#wmHud) button:not(.ghost):not(:disabled){background
 .lu-marks button:is(:hover,:focus-visible){filter:brightness(1.15);outline:0}
 .lu-marks.tight button,.lu-marks.tight button[aria-current]{width:60px;padding:0 12px}.lu-marks.tight span{display:none}
 
-/* ---------- list + detail (shops) ---------- */
-.lu-two{zoom:min(1,var(--hud-u,1));display:grid;grid-template-columns:1fr 1fr;gap:56px;position:relative;min-height:min(560px,60vh);font:16px/1.35 AgThai,VillageThai,system-ui,sans-serif;color:var(--lu-ink)}
-.lu-two::before{content:'';position:absolute;left:50%;top:-18px;bottom:-6px;width:60px;margin-left:-30px;pointer-events:none;background:linear-gradient(90deg,#7a4a1c00,#7a4a1c40 46%,#4a260c70 50%,#7a4a1c40 54%,#7a4a1c00)}
-.lu-list{display:flex;flex-direction:column;gap:4px;min-width:0}
-html body button.lu-li{display:flex;align-items:center;gap:13px;width:100%;padding:9px 13px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--lu-ink);font:inherit;text-align:left;cursor:pointer}
-html body button.lu-li:hover{background:#fff3cf99}html body button.lu-li[aria-pressed=true]{background:#f3d58a;box-shadow:inset 0 0 0 2px #b98a3c}html body button.lu-li:focus-visible{outline:2px solid #7a3b1d;outline-offset:1px}
-.lu-li img{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none}.lu-li span{flex:1;min-width:0}.lu-li b{display:block;font-size:17px;font-weight:700}.lu-li small{display:block;font-size:15px;color:var(--lu-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lu-pr{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.lu-det{display:flex;flex-direction:column;gap:15px;min-width:0}.lu-det>img{width:100%;height:clamp(150px,25vh,230px);object-fit:cover;border-radius:9px;box-shadow:0 0 0 2px #7a4a22,0 0 0 4px #d9ae5b,0 6px 10px #0006}
-.lu-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}.lu-row h3{margin:0;font-size:26px;color:var(--lu-ink)}.lu-row small{font-size:16px;color:var(--lu-soft)}.lu-det p{margin:0;font-size:18px}
-.lu-qty{padding:10px 16px;border-radius:10px;background:#fff8e266;box-shadow:inset 0 0 0 1.5px #b98a3c66}.lu-qty div{display:flex;align-items:center;gap:14px}.lu-qty output{min-width:1.6em;text-align:center;font-weight:700;font-size:24px}
-html body button.lu-b{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--lu-paper) center/200px;box-shadow:inset 0 0 0 2px #a8713a,inset 0 -4px 0 #c79a5277,0 3px 5px #0004;color:var(--lu-ink);font:700 18px AgThai,VillageThai,system-ui,sans-serif;cursor:pointer}
-html body button.lu-b.go{align-self:flex-end;min-width:210px;min-height:48px;margin-top:auto;background:var(--lu-gold);box-shadow:var(--lu-gold-edge)}html body button.lu-b:disabled{opacity:.45;cursor:default}html body button.lu-b:hover:not(:disabled){filter:brightness(1.06)}html body button.lu-b:focus-visible{outline:2px solid #7a3b1d;outline-offset:2px}
-.lu-note{margin:0;padding:8px 14px;border-radius:9px;background:#b3281f1c;box-shadow:inset 0 0 0 1.5px #b3281f66;font-size:15px}
-.lu-shade{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0e0905b8;backdrop-filter:blur(5px)}
-.lu-win{box-sizing:border-box;width:min(1230px,94vw);max-height:92vh;overflow:auto;padding:0 6px 4px}
-.lu-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding:0 6px 10px;border-bottom:2px solid #b98a3c88;font:16px AgThai,VillageThai,system-ui,sans-serif}.lu-head>img{width:44px;height:44px}.lu-head h2{flex:1;margin:0;font-size:27px;color:var(--lu-ink)}.lu-head .lu-pr{font-size:20px}
-html body button.lu-x{width:44px;height:44px;padding:0;border:0;background:url('../assets/ui/close-x.webp') center/40px no-repeat;box-shadow:none;cursor:pointer}
-html body #panel:has(.lu-two) .panelhead h2::before{background-image:url('../assets/icons/menu/v2-market.webp')}html body #panel:has(.lu-two):not(:has(.card-book)):not(.unified-editor){width:min(1230px,94vw)}
-
 /* ---------- town map: the picture, and the list of places beside it ---------- */
 html body #townMap .tm-box{width:min(1460px,95vw);padding:0 4px 4px}
 html body #townMap .tm-head{padding:0 6px 10px;margin-bottom:16px;border-bottom:2px solid #b98a3c88}html body #townMap .tm-head b{font-size:26px;color:var(--lu-ink)}html body #townMap .tm-head small{font-size:14px}

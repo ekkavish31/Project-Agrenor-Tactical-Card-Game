@@ -67,7 +67,7 @@
 #tradeUI .t-back{position:absolute;inset:0;transform:rotateY(180deg);background:url(assets/cards/paper/back.webp) center/100% 100%}#tradeUI .flip .t-turn{animation:tu-flip .6s cubic-bezier(.25,.75,.3,1)}
 #tradeUI .ti{left:186px;top:0;font-size:25px;line-height:1.3;font-weight:700;color:#f3ddab;white-space:nowrap}#tradeUI .lab{font-size:16px;line-height:1.3;color:#d9c199;white-space:nowrap}#tradeUI .num{font-size:34px;font-weight:700;line-height:1;color:#f6dfa8}
 #tradeUI .tx{left:186px;width:430px;font-size:16.5px;line-height:1.4;color:#e6d2ab}
-#tradeUI .pile{bottom:auto}#tradeUI .pile img{position:absolute;bottom:0;width:40px;display:block;filter:drop-shadow(2px 3px 2px #0009)}#tradeUI .gl{position:absolute;width:34px;height:34px;margin:0 0 -17px -10px;background:url(assets/ui/trade/st-glint.webp) center/contain;pointer-events:none;opacity:0;animation:tu-glint 3.9s ease-in-out infinite}#tradeUI .pile img.nw{animation:tu-land .3s backwards}
+#tradeUI .pile{bottom:auto}#tradeUI .pile img{position:absolute;bottom:0;width:40px;display:block;filter:drop-shadow(2px 3px 2px #0009)}#tradeUI .gl{position:absolute;width:34px;height:34px;margin:0 0 -17px -10px;background:url(assets/ui/trade/st-glint.webp) center/contain;pointer-events:none;opacity:0;animation:tu-glint 3.9s ease-in-out infinite}#tradeUI .bag{position:absolute;bottom:-2px;background:center/100% 100%;filter:drop-shadow(2px 3px 2px #0009)}#tradeUI .bag100{background-image:url(assets/ui/trade/st-bag100.webp)}#tradeUI .bag500{background-image:url(assets/ui/trade/st-bag500.webp)}#tradeUI .bag1000{background-image:url(assets/ui/trade/st-bag1000.webp)}#tradeUI .bag5000{background-image:url(assets/ui/trade/st-bag5000.webp)}#tradeUI .chest{background-image:url(assets/ui/trade/st-chest.webp)}#tradeUI .bag b{position:absolute;left:-10%;right:-10%;top:47%;text-align:center;line-height:1;white-space:nowrap;color:#ffe9ae;text-shadow:0 1px 2px #2a1204,0 0 4px #2a1204,0 0 4px #2a1204}#tradeUI .chest b{top:70%}#tradeUI .bag.chest em{left:98%}#tradeUI .bag small{font-size:.75em}#tradeUI .bag em{position:absolute;left:84%;top:0;font-style:normal;font-weight:700;font-size:1.1em;color:#f6dfa8;text-shadow:0 1px 2px #000,0 0 4px #1a0c06}#tradeUI .pile .nw{animation:tu-land .3s backwards}
 #tradeUI .t-b{text-align:center;font-weight:700;font-size:18px;line-height:1.1;display:grid;place-items:center;color:#ecd7ab;background:url(assets/ui/trade/st-btn.webp) center/100% 100%;text-shadow:0 1px 2px #000;filter:drop-shadow(0 4px 4px #0009);transition:transform .1s,filter .15s}
 #tradeUI .t-b.h{background-image:url(assets/ui/trade/st-btn-hot.webp);color:#2c1a0d;text-shadow:0 1px 0 #f0dcae70}
 #tradeUI .t-b.s{background-image:url(assets/ui/trade/st-key.webp);font-size:17px}
@@ -95,6 +95,21 @@
   const calm = () => root.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
   const towns = n => n.replace(/^(หมู่บ้าน|นครหลวง|นคร|ท่าเรือ|ด่าน|ป้อม)/, '');
   let shut = null;
+  /* money on the table (Arze 1 Jan 2027): loose coins under 100, then a bag of 100 · 500 · 1,000 · 5,000 and from 10,000 a chest. More than four pieces: one of each kind with its number. Above `was` = new, it drops in */
+  const PURSE = [[10000, 'chest', 82, 80], [5000, 'bag5000', 82, 80], [1000, 'bag1000', 72, 78], [500, 'bag500', 68, 73], [100, 'bag100', 64, 69]];
+  const pile = (v, w, was = 1e9) => {
+    const P = [], t = []; let r = v, sum = 0; for (const [u, k, pw, ph] of PURSE) { const c = Math.floor(r / u); if (c) P.push({ u, k, pw, ph, c }); r %= u } for (let q = r; q > 0; q -= 10) t.push(Math.min(10, q));
+    const each = P.reduce((a, p) => a + p.c, 0) <= 4, L = each ? P.flatMap(p => Array.from({ length: p.c }, () => ({ ...p, c: 1 }))) : P, full = L.reduce((a, p) => a + p.pw + (p.c > 1 ? 16 : 0), 0), fitTo = tail => Math.min(1, (w - tail) / Math.max(1, full)); let z = fitTo(t.length ? 48 + (t.length - 1) * 6 : 0); if (v >= 1000 && z < .8 && t.length) { t.length = 0; z = fitTo(0) }   /* no room: the change under 100 is left to the number beside it */
+    let x = 0, g = ''; const glow = (x, y, q) => `<i class="gl" style="left:${x.toFixed(1)}px;bottom:${y}px;animation-delay:${-q * 1.3 - .4}s"></i>`;
+    const bags = L.map((p, i) => { const x0 = x, nw = (sum += p.u * p.c) > was; x += (p.pw + (p.c > 1 ? 16 : 0)) * z; if (i < 3) g += glow(x0 + p.pw * z * .55, p.k === 'chest' ? 34 * z : 8, i);
+      return `<span class="bag ${p.k} ${nw ? 'nw' : ''}" style="left:${x0.toFixed(1)}px;width:${(p.pw * z).toFixed(1)}px;height:${(p.ph * z).toFixed(1)}px;font-size:${(17 * Math.max(z, .72)).toFixed(1)}px"><b>${p.u.toLocaleString('en-US')}<small>G</small></b>${p.c > 1 ? `<em>×${p.c}</em>` : ''}</span>` }).join('');
+    const st = Math.max(0, Math.min(37, (w - x - 44) / Math.max(1, t.length - 1))), k = Math.min(3, Math.ceil(t.length / 2)); if (L.length) x += 4;
+    return bags + t.map((c, i) => `<img alt="" class="${sum + i * 10 + c > was ? 'nw' : ''}" src="${DIR}st-c${c}.webp" style="left:${(x + i * st).toFixed(1)}px">`).join('') + g + [0, 1, 2].slice(0, k).map(q => { const i = Math.floor((q + .5) * t.length / k); return glow(x + i * st + [4, 20, 10][q], 16 + t[i] * 4.5, q) }).join('');
+  };
+  /* the picture beside our own money grows with it */
+  const wealth = v => DIR + 'st-' + (PURSE.find(p => v >= p[0])?.[1] || 'coin') + '.webp';
+  const b = (cls, a, x, y, w, h, t, off) => `<button class="a t-b ${cls}" ${a} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${off ? 'disabled' : ''}>${t}</button>`;
+  const style = () => { if (!document.getElementById('tradeCss')) { const e = document.createElement('style'); e.id = 'tradeCss'; e.textContent = CSS; document.head.append(e) } };
 
   /* the person behind the stall: name, role, picture for a mood */
   function person(id) {
@@ -108,7 +123,7 @@
     shut?.();
     return new Promise(res => {
       const ST = root.Settlements, TB = root.TradeBook, T = ST?.SETTLEMENTS[id]; if (!T || !TB) return res();
-      if (!document.getElementById('tradeCss')) { const e = document.createElement('style'); e.id = 'tradeCss'; e.textContent = CSS; document.head.append(e) }
+      style();
       const back = document.activeElement, box = document.createElement('div'), $ = s => box.querySelector('.t-' + s), P = person(id), L = SAY[P.tone], who = P.name.replace(/\p{M}/gu, '').length <= 7 ? esc(P.name) : 'ทางนั้น';
       const have = k => S.cargo?.[k] || 0, gold = () => S.gold || 0, room = () => ST.cargoMax(S) - ST.load(S), next = () => ST.WAGON[S.wagon || 0], mine = () => ORDER.filter(have);
       const fee = () => ST.escortCost?.() ?? Math.round(ST.ESCORT.cost * (1 - (root.Progression?.craft?.('guard') || 0)));
@@ -125,8 +140,6 @@
       const art = k => k === 'wagon' ? CARTS[Math.min((S.wagon || 0) + 1, 2)] : k;
       const card = (k, w, o = {}) => { const name = o.name ?? nameOf(k);
         return `<span class="t-card" style="--w:${w}px;--im:url(${new URL(DIR + (o.art || art(k)) + (o.full ? '' : '-s') + '.webp', document.baseURI).href})"><span class="pa"></span>${o.tag && T.cheap.includes(k) ? '<span class="tg lo"><b>ถูก</b></span>' : o.tag && T.dear.includes(k) ? '<span class="tg hi"><b>แพง</b></span>' : ''}${num('own', o.own && '×' + o.own)}${num('pr', o.price)}<span class="nm"><span${long(name, o.full ? 10 : 9)}>${name}</span></span></span>` };
-      /* coins in towers of ten; towers from `was` on are new and drop in */
-      const pile = (v, w, was = 1e9) => { const t = []; for (let r = v; r > 0; r -= 10) t.push(Math.min(10, r)); const st = Math.min(37, (w - 40) / Math.max(1, t.length - 1)); return t.map((c, i) => `<img alt="" class="${i * 10 + c > was ? 'nw' : ''}" src="${DIR}st-c${c}.webp" style="left:${(i * st).toFixed(1)}px">`).join('') + [0, 1, 2].slice(0, Math.min(3, Math.ceil(t.length / 2))).map(q => { const i = Math.floor((q + .5) * t.length / Math.min(3, Math.ceil(t.length / 2))); return `<i class="gl" style="left:${(i * st + [4, 20, 10][q]).toFixed(1)}px;bottom:${16 + t[i] * 4.5}px;animation-delay:${-q * 1.3 - .4}s"></i>` }).join('') };
       const best = k => Object.keys(root.TradeRoads?.town || {}).filter(t => t !== id && TB.open(S, t)).map(t => ({ t, ...TB.known(S, t, k) })).map(x => ({ ...x, g: x.v - price(k, 'buy') })).sort((a, b) => b.g - a.g)[0];
 
       box.id = 'tradeUI'; box.dataset.keyOwner = 1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'ตลาดสินค้า ' + T.name);
@@ -141,7 +154,6 @@
         return keys.map((k, i) => { const g = k === 'guard', v = g ? fee() : price(k, s), on = k === pick && (g || s === side), b = big && best(k);
           return `<button class="it ${on ? 'on' : ''}" data-k="${k}" data-s="${s}" aria-pressed="${on}" aria-label="${nameOf(k)} ราคา ${v}" style="left:${34 + (big ? i * 195 : i % 6 * 131)}px;top:${big ? 420 : 414 + Math.floor(i / 6) * 171}px;--i:${i}">${card(k, big ? 168 : 108, { tag: !g, price: v, own: g ? 0 : have(k) })}${big ? `<p>${s === 'buy' ? `ขายคืนที่นี่ได้ ${price(k, 'sell')}` : `ทุนชิ้นละ ${Math.round(TB.unitCost(S, k))}`}<br>${b && (s === 'buy' ? b.g > 0 : b.v > v) ? `${b.sure ? 'ไป' : 'เล่ากันว่า '}${esc(towns(ST.SETTLEMENTS[b.t].name))} <b>ได้ ${b.v}</b>` : 'ที่อื่นไม่คุ้มกว่านี้'}</p>` : ''}</button>` }).join('');
       }
-      const b = (cls, a, x, y, w, h, t, off) => `<button class="a t-b ${cls}" ${a} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${off ? 'disabled' : ''}>${t}</button>`;
       function cloth(flip, was) {
         const k = pick, face = (o) => `<div class="a t-big ${flip ? 'flip' : ''}"><div class="t-turn">${card(k, 168, { full: 1, ...o })}<i class="t-back"></i></div></div>`;
         if (k === 'guard') return face({ price: fee() }) + `<div class="a ti">คนคุ้มกัน</div><div class="a tx" style="top:44px">ร่วมทางไปกับเกวียน ${ST.ESCORT.days} วัน ถ้าแพ้หรือหนีระหว่างทาง จะเสียสินค้าน้อยลง<br><b>${ridden() ? (S.escortUntil || 0) >= day() ? 'มีคนคุ้มกันถึงวันที่ ' + S.escortUntil : 'มีทหารร่วมทางคุ้มกันอยู่' : 'ตอนนี้ยังไม่มีคนคุ้มกัน'}</b></div>` + b('h', 'data-a="hire"', 186, 206, 300, 60, hired() ? 'จ้างไว้แล้ว' : `จ้าง ${ST.ESCORT.days} วัน ${fee()} เหรียญ`, hired() || gold() < fee());
@@ -179,7 +191,7 @@ ${top.length ? top.map((x, i) => `<button class="a trip ${x.t === dest && x.k ==
         const M = mine(), step = Math.min(92, 960 / Math.max(1, M.length)), up = next();
         $('load').innerHTML = `<button class="it ${pick === 'wagon' ? 'on' : ''}" data-k="wagon" aria-label="${up ? 'เกวียนของเรา ดูเกวียนที่ใหญ่ขึ้น' : 'เกวียนของเรา'}" style="left:36px;top:777px">${card('cart', 78, { art: CARTS[S.wagon || 0], name: S.wagon ? ST.WAGON[S.wagon - 1][1] : 'รถเข็น' })}</button>` + M.map((k, i) => `<button class="it ${k === pick && side === 'sell' ? 'on' : ''} ${fresh === k ? 'nw' : ''}" data-k="${k}" data-s="sell" aria-label="ของเรา ${ST.GOODS[k]} ${have(k)} ชิ้น ขายได้ชิ้นละ ${price(k, 'sell')}" style="left:${262 + i * step}px;top:777px">${card(k, 78, { own: have(k), price: price(k, 'sell') })}</button>`).join(''); fresh = '';
         $('room').innerHTML = `ของเรา<span>${ST.load(S)} / ${ST.cargoMax(S)} ชิ้น</span><span>${ridden() ? 'มีคนคุ้มกัน' : ''}</span>`;
-        $('purse').innerHTML = `<i class="t-coin"><i class="gl" style="left:16px;bottom:28px"></i></i>${gold()}`;
+        $('purse').innerHTML = `<i class="t-coin" style="background-image:url(${wealth(gold())})"><i class="gl" style="left:16px;bottom:28px"></i></i>${gold()}`;
         const note = root.Progression?.craftNote?.('sell', 'cargo', 'keep', 'guard') || ''; $('class').innerHTML = `<span>${esc(note)}</span>`; const e = $('class').firstChild; if (e.offsetWidth > 780) e.style.fontSize = Math.max(11, 16 * 780 / e.offsetWidth) + 'px';
         const nb = $('book'); nb.classList.toggle('on', book); if (book) { nb.innerHTML = notebook(); if (shown) nb.firstChild.style.animation = 'none' } else nb.innerHTML = ''; shown = book;
         if (keep || book) { const scope = book ? nb : box; (scope.querySelector(keep && !keep.includes('book') ? keep + ':not(:disabled)' : 'button:not([tabindex="-1"])') || box.querySelector(book ? '.t-book button' : '[data-a="pay"]:not(:disabled),.t-x'))?.focus({ preventScroll: true }) }
@@ -239,5 +251,5 @@ ${top.length ? top.map((x, i) => `<button class="a trip ${x.t === dest && x.k ==
       for (const m of ['happy', 'worry', 'angry']) new Image().src = P.src(m);
     });
   }
-  root.TradeUI = { open, close: () => shut?.(), WHO, SAY };
+  root.TradeUI = { open, close: () => shut?.(), WHO, SAY, kit: { style, pile, wealth, button: b, person, calm } };   /* kit: js/shop-stall.js builds the other counters from the same pieces */
 })(window);
