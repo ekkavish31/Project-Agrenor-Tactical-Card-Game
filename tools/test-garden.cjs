@@ -42,7 +42,10 @@ G.have.scarecrow = false; let lost = 0; for (let t = 0; t < 60; t++) { G.plots[4
 const coins = g.village.coins; G.basket = { carrot: 2, pumpkin: 1 }; eq(Gd.cook(G), 6, 'carrots 2 + pumpkin 4 rations'); eq(g.village.materials.food, 6);
 G.basket = { pumpkin: 2 }; eq(Gd.sell(G), 68); eq(g.village.coins, coins + 68);
 /* upgrades */
-ok(/ถาง/.test(Gd.upgrade(G, 'size')), 'no more bought plots: you clear the land'); eq(Gd.upgrade(G, 'channel'), ''); G.last = g.day; G.plots[5] = { crop: 'herb', g: 0, dry: 0, w: 0, fert: false, perfect: true }; g.day++; Gd.tick(G); eq(G.plots[5].g, 1, 'the water channel waters every day');
+ok(/ถาง/.test(Gd.upgrade(G, 'size')), 'no more bought plots: you clear the land'); /* v98.1817 · the channel is laid line by line: it waters the rows beside it and no others */
+g.village.materials.wood = 20; while (Gd.rain(g.day)) g.day++; G.last = g.day; const herb = () => ({ crop: 'herb', g: 0, dry: 0, w: 0, fert: false, perfect: true }); G.have.scarecrow = true; G.plots[5] = herb(); G.plots[45] = herb(); eq(Gd.layLine(G, 0), ''); eq(g.village.materials.wood, 20 - Gd.LINE.wood); ok(/วางไว้แล้ว/.test(Gd.layLine(G, 0))); ok(/ไม่ได้/.test(Gd.layLine(G, 9)));
+eq(Gd.status(G).thirsty, 1, 'only the plot away from the line wants water'); g.day++; Gd.tick(G); eq(G.plots[5].g, 1, 'a line waters its rows every day'); eq(G.plots[45].g, 0, 'the other rows stay dry'); G.plots[45] = null;
+{ const o = { id: 'chan', garden: { ground: Array(Gd.FN).fill('soil'), plots: Array(Gd.FN).fill(null).map((_, i) => i === 3 || i === 62 ? herb() : null), last: g.day, basket: {}, have: { channel: true }, fert: 0, compostDay: 1 } }, O = Gd.of(o); eq(O.rows.join(), '1,0,0,1', 'an old channel becomes the lines its crops stand on'); ok(!('channel' in O.have)); eq(Gd.of(o).rows.join(), '1,0,0,1') }
 eq(Gd.upgrade(G, 'compost'), ''); G.fert = 0; G.last = g.day; g.day += 4; Gd.tick(G); ok(G.fert >= 1, 'compost makes fertiliser');
 /* raiders trample about half the crops on open land */
 const WG = Gd.of(wild.plot); for (let i = 0; i < 6; i++) WG.plots[i] = { crop: 'herb', g: 1, dry: 0, w: 0, fert: false, perfect: true }; let k = 0; const trod = Gd.trample(WG, () => (k++ % 2) / 2); eq(trod, 3, 'half trampled');

@@ -64,7 +64,7 @@
       for (const [u, v] of [[1, 15], [3, 15], [6, 15], [9, 15], [12, 15], [20, 15], [21, 10], [21, 6], [1, 5], [13, 2], [8, 1], [11, 1]]) it('tree', u, v, 1, 1, { h: 0 });
       if (G?.have.scarecrow) it('scarecrow', 13, 10, 1, 1, { h: 0 });
       if (G?.have.compost) it('compost', 1, 12);
-      if (G?.have.channel) it('trough', 3, 6, 10, 1, { h: 4, walk: true });
+      if (G?.rows?.some(Boolean)) it('trough', 3, 6, 10, 1, { h: 4, walk: true });
         } else if (KIND === 'inn') {
       Object.assign(R, { W: 13, D: 11, door: 8, floor: 'wood', wall: 'timber' });
       it('counter', 2, 2, 6, 1, { h: 30 }); it('barrel-rack', 8, 1, 2, 1); it('mead-cask', 12, 6); it('wine-rack', 12, 4); it('lute-stand', 12, 2); it('drum-stool', 10, 3); it('game-table', 1, 8, 2, 1);
@@ -348,7 +348,7 @@
   function drawFarmItem(i, t) {
     const c = P(i.u + .5, i.v + .5), G = farmG(), today = window.WorldState?.game?.()?.day || 1;
     if (i.k === 'ftile') {   /* ground of a field tile: overgrown grass, cleared grass, tilled soil (dark when wet) */
-      const k = G?.ground?.[i.idx] || 'grass', p = G?.plots[i.idx], wet = p && (p.w === today || window.Garden?.rain(today) || G?.have.channel);
+      const k = G?.ground?.[i.idx] || 'grass', p = G?.plots[i.idx], wet = k === 'soil' && G && (p?.w === today || window.Garden?.wet(G, i.idx, today));
       const col = k === 'soil' ? (wet ? '#4a3220' : '#7a5634') : k === 'grass' ? ((i.u + i.v) % 2 ? '#7aa64e' : '#82ad55') : ((i.u + i.v) % 2 ? '#5f8a3a' : '#668f40');
       if (k !== 'soil' && texPattern('floor-grass')) g.globalAlpha = .38;   /* cleared / overgrown grass lets the painted grass show through */
       poly([P(i.u, i.v), P(i.u + 1, i.v), P(i.u + 1, i.v + 1), P(i.u, i.v + 1)], col); g.globalAlpha = 1;
@@ -362,7 +362,7 @@
       if (k === 'branch') { g.strokeStyle = '#6a4a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(c.x - 12, y - 2); g.lineTo(c.x + 10, y - 6); g.moveTo(c.x - 2, y - 4); g.lineTo(c.x + 2, y - 11); g.stroke(); return }
       if (k === 'rock') { g.fillStyle = '#8a8680'; g.beginPath(); g.ellipse(c.x, y - 6, 13, 9, 0, 0, 7); g.fill(); g.fillStyle = '#a8a49c'; g.beginPath(); g.ellipse(c.x - 3, y - 10, 6, 4, 0, 0, 7); g.fill(); return }
       if (k === 'stump') { g.fillStyle = '#6a4424'; g.fillRect(c.x - 10, y - 14, 20, 12); g.fillStyle = '#b08a5a'; g.beginPath(); g.ellipse(c.x, y - 14, 10, 5, 0, 0, 7); g.fill(); g.strokeStyle = '#8a6a3a'; g.beginPath(); g.ellipse(c.x, y - 14, 5, 2.5, 0, 0, 7); g.stroke(); return }
-      if (!p) return; const C = window.Garden.CROPS[p.crop], wet = p.w === today || window.Garden.rain(today) || G?.have.channel;
+      if (!p) return; const C = window.Garden.CROPS[p.crop], wet = p.w === today || window.Garden.wet(G, i.idx, today);
       if (p.dead) { g.strokeStyle = '#7a5a2a'; g.lineWidth = 2; for (const dx of [-8, 0, 8]) { g.beginPath(); g.moveTo(c.x + dx, y); g.lineTo(c.x + dx + 4, y - 10); g.stroke() } return }
       { const f0 = Math.min(1, p.g / C.days), st = p.ripe ? 4 : f0 < .25 ? 1 : f0 < .6 ? 2 : 3; if (cropPic(p.crop, st, c.x, y)) { if (!wet) { g.font = '10px AgThai,system-ui,"Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.fillStyle = '#9ad'; g.fillText('💧', c.x + 14, y - 16) } return } }
       const f = Math.min(1, p.g / C.days), sway = Math.sin(t * .002 + i.idx) * 1.5, col = CROP_COL[p.crop] || '#5a9a3a';
@@ -708,9 +708,9 @@
     const c = CLK.read(), icon = daylight() > .5 ? '☀' : '🌙';
     const here = [...people.values()].filter(a => !a.leaving);
     const html = `<h1>${esc(NAME)}</h1><div class="sub">ทีม ${S.party.length}/${L.MAX_ACTIVE}${S.bench.length ? ' (+' + S.bench.length + ')' : ''}</div>
-      <div>${KIND === 'healer' ? '<button id="inWard">🏥 ห้องผู้ป่วย</button>' : ''}${KIND === 'inn' ? '<button id="inParty">👥 จัดทีม</button><button id="inRoom">🛏 เช่าห้อง 10💰</button>' : ''}${KIND === 'home' ? '<button id="inSleep">🛏 นอนพัก</button>' : ''}${KIND === 'farm' ? (() => { const G = farmG(), b = G ? window.Garden.badge(G) : ''; const Gd = window.Garden, c = G ? Gd.fieldCount(G) : null; return '<div style="font-size:12px;margin:2px 0">🌱 เมล็ดในมือ <select id="fmSeed"><option value="">— เลือกตอนปลูก —</option>' + Object.entries(Gd.CROPS).filter(([k]) => Gd.canPlant(k)).map(([k, C]) => `<option value="${k}" ${k === seedPick ? 'selected' : ''}>${C.icon} ${C.name} ${C.seed}💰</option>`).join('') + '</select></div>' + (c ? `<div style="font-size:12px">แปลงไถแล้ว ${c.soil} · ปลูก ${c.planted} · ต้องถาง ${c.debris}</div>` : '') + '<button id="fmOpen">🌾 จัดการไร่' + b + '</button><button id="fmWater">💧 รดน้ำทุกแปลง</button><button id="fmHarvest">🧺 เก็บทุกแปลงที่สุก</button>' })() : ''}${services()}<button id="inOut" class="ghost">🚪 ออกไปข้างนอก</button></div>
+      <div>${KIND === 'healer' ? '<button id="inWard">🏥 ห้องผู้ป่วย</button>' : ''}${KIND === 'inn' ? '<button id="inParty">👥 จัดทีม</button><button id="inRoom">🛏 เช่าห้อง 10💰</button>' : ''}${KIND === 'home' ? '<button id="inSleep">🛏 นอนพัก</button>' : ''}${KIND === 'farm' ? (() => { const G = farmG(), b = G ? window.Garden.badge(G) : ''; const Gd = window.Garden, c = G ? Gd.fieldCount(G) : null; return '<div style="font-size:12px;margin:2px 0">🌱 เมล็ดในมือ <select id="fmSeed"><option value="">— เลือกตอนปลูก —</option>' + Object.entries(Gd.CROPS).filter(([k]) => Gd.canPlant(k)).map(([k, C]) => `<option value="${k}" ${k === seedPick ? 'selected' : ''}>${C.icon} ${C.name} ${C.seed}💰</option>`).join('') + '</select></div>' + (c ? `<div style="font-size:12px">แปลงไถแล้ว ${c.soil} · ปลูก ${c.planted} · ต้องถาง ${c.debris}</div>` : '') + '<button id="fmOpen">🌾 สมุดไร่' + b + '</button>' })() : ''}${services()}<button id="inOut" class="ghost">🚪 ออกไปข้างนอก</button></div>
       <div class="who">${here.length ? here.map(a => `<div data-id="${a.id}"><span>${a.p.recruit && !L.inParty(S, a.id) ? '★ ' : ''}${esc(a.p.name)}</span><small>${esc(a.p.benched ? 'พักกับทีม' : fill(a.p.role))}</small></div>`).join('') : '<small style="color:#bba57f">ไม่มีใครอยู่ตอนนี้</small>'}</div>
-      <div style="margin-top:6px;font-size:11px;color:#9a8a6a">${KIND === 'farm' ? 'คลิกช่องในไร่ = ถาง → ไถ → ปลูก → รดน้ำ → เก็บ · กระท่อม = จัดการไร่ · กล่องส่งขาย = ขายของในตะกร้า · คอก = ลูบหัวสัตว์ · บ่อน้ำ = ตกปลา · ประตูซ้าย = ออก' : 'คลิกพื้น = เดิน · คลิกคน = คุย · ★ = ชวนเข้าทีมได้ · ประตูซ้าย = ออก'}</div>`;
+      <div style="margin-top:6px;font-size:11px;color:#9a8a6a">${KIND === 'farm' ? 'คลิกช่องในไร่ = ถาง → ไถ → ปลูก → รดน้ำ → เก็บ · กระท่อม = สมุดไร่ · กล่องส่งขาย = ขายของในตะกร้า · คอก = ลูบหัวสัตว์ · บ่อน้ำ = ตกปลา · ประตูซ้าย = ออก' : 'คลิกพื้น = เดิน · คลิกคน = คุย · ★ = ชวนเข้าทีมได้ · ประตูซ้าย = ออก'}</div>`;
     if (html === hud._html) return; hud._html = html; hud.innerHTML = html;   // only rebuild when something changed (keeps clicks reliable)
     hud.querySelector('#inOut').onclick = () => walkTo(DOOR, leave);
     window.InteriorUI = { leave: () => walkTo(DOOR, leave) };   /* v98.1185 · the top HUD's 'กลับหมู่บ้าน' icon (js/place-hud.js) */
@@ -718,8 +718,6 @@
     if (KIND === 'farm') {
       hud.querySelector('#fmOpen').onclick = () => openFarm();
       hud.querySelector('#fmSeed').onchange = e => { seedPick = e.target.value; hud._html = '' };
-      hud.querySelector('#fmWater').onclick = () => toast('💧 รดน้ำ ' + (farmDo(G => window.Garden.waterAll(G)) || 0) + ' แปลง');
-      hud.querySelector('#fmHarvest').onclick = () => toast('🧺 เก็บได้ ' + (farmDo(G => window.Garden.harvestAll(G)) || 0) + ' ผล');
     }
     hud.querySelector('#inParty') && (hud.querySelector('#inParty').onclick = partyPanel);
     hud.querySelector('#inRoom') && (hud.querySelector('#inRoom').onclick = () => rest(10));
@@ -739,16 +737,10 @@
   function farmDo(fn) { const S0 = L.save(), fp = farmPlot(S0); if (!fp || !window.Garden) return null; const G = window.Garden.of(fp), r = fn(G, S0); L.writeSave(S0); farmCache = null; hud._html = ''; hudSync(); return r }
   let seedPick = '';   /* the seed in hand (HUD); clicking tilled soil plants it */
   function fieldAction(i) {
-    const today = window.WorldState?.game?.()?.day || 1;
-    const msg = farmDo(G => { const Gd = window.Garden, k = G.ground[i], p = G.plots[i];
-      if (Gd.DEBRIS[k]) { const D = Gd.DEBRIS[k], w = Gd.clearTile(G, i); return w || (D.verb + D.name + 'แล้ว' + (D.give ? ' · ได้' + (D.give[0] === 'wood' ? 'ไม้ ' : 'หิน ') + D.give[1] : '') + ' · เหนื่อย +' + D.fat) }
-      if (k === 'grass') return Gd.till(G, i) || '⛏ ไถดินแล้ว พร้อมปลูก';
-      if (!p) { if (seedPick && Gd.CROPS[seedPick]) return Gd.plant(G, i, seedPick) || Gd.CROPS[seedPick].icon + ' ปลูก' + Gd.CROPS[seedPick].name + 'แล้ว อย่าลืมรดน้ำ'; return 'seed' }
-      if (p.dead) { Gd.clear(G, i); return '🥀 ถอนต้นที่ตายแล้ว' }
-      if (p.ripe) return '🧺 เก็บ' + Gd.CROPS[p.crop].name + ' ได้ ' + Gd.harvest(G, i) + ' ผล';
-      if (p.w !== today) { Gd.water(G, i); return '💧 รดน้ำ' + Gd.CROPS[p.crop].name + 'แล้ว' }
-      return '🌿 ' + Gd.CROPS[p.crop].name + ' โตแล้ว ' + Math.floor(p.g) + '/' + Gd.CROPS[p.crop].days + ' วัน · วันนี้รดน้ำแล้ว' });
-    if (msg === 'seed') return openFarm(i); if (msg) toast(msg);
+    /* v98.1817 · the same strokes, reach and minutes as on the home farm (js/farm-tools.js): the right tool comes to the hand by itself */
+    const FT = window.FarmTools, it = R.items.find(x => x.k === 'ftile' && x.idx === i), du = it ? it.u + .5 - hero.vu : 1, dv = it ? it.v + .5 - hero.vv : 0, dir = Math.abs(dv) > Math.abs(du) ? [Math.sign(dv) || 1, 0] : [0, Math.sign(du) || 1];
+    const r = farmDo(G => { const q = FT.use(G, i, { seed: seedPick, dir }); if (q.why === null && G.plots[i]) { const p = G.plots[i], C = window.Garden.CROPS[p.crop]; q.why = C.name + ' โตแล้ว ' + Math.floor(p.g) + '/' + C.days + ' วัน · วันนี้ได้น้ำแล้ว' } return q }); if (!r) return;
+    if (r.why !== undefined) { if (r.why) toast(r.why); return } FT.spend(r.minutes); hud._html = ''; hudSync(); toast(r.say);
   }
   if (KIND === 'farm') window.FarmScene = { go: (u, v) => walkTo({ u, v }), cell: (u, v) => screen(u + .5, v + .5), act: i => fieldAction(i), ship: () => shipAll(), pen: () => penAction(), seed: k => { seedPick = k }, screenOf: i => { const it = R.items.find(x => x.k === 'ftile' && x.idx === i); return it && screen(it.u + .5, it.v + .5) } };   /* for tests and tools */
   /* v98.295 · the ward of the healer (js/injury.js): who is wounded, put a heavily wounded one in a bed (paid by the day), take them home, visit */
@@ -756,13 +748,13 @@
   function cabinMenu() {
     close(); modalOpen = true; const bg = document.createElement('div'); bg.className = 'in-dlg-bg';
     bg.innerHTML = `<div class="in-dlg" style="grid-template-columns:1fr"><div><h2>🏠 กระท่อม</h2><p>เครื่องมือแขวนอยู่ข้างผนัง สมุดจดงานไร่วางบนโต๊ะ และเตียงไม้เล็ก ๆ ตรงมุมห้อง</p>
-      <div class="acts"><button data-a="book">🌾 จัดการไร่</button><button data-a="sleep">🛏 นอนพักถึงเช้า</button><button class="ghost" data-a="x">ออก</button></div></div></div>`;
+      <div class="acts"><button data-a="book">🌾 สมุดไร่</button><button data-a="sleep">🛏 นอนพักถึงเช้า</button><button class="ghost" data-a="x">ออก</button></div></div></div>`;
     document.body.append(bg); dlg = bg;
     bg.onclick = e => { const b = e.target.closest('[data-a]'); if (e.target === bg || b?.dataset.a === 'x') return close(); if (!b) return; close(); if (b.dataset.a === 'book') openFarm(); else rest(0) };
   }
   function castLine() { const r = farmDo(G => window.Garden.fish(G)); if (!r) return; toast(r.why || (r.k === 'koi' ? '🐠 ได้ปลาคาร์ปทอง! หายากมาก' : r.k ? '🐟 ได้ปลาบ่อ 1 ตัว · เข้าตะกร้าแล้ว' : '🎣 ปลาไม่กินเหยื่อ ลองใหม่อีกที')) }
   function shipAll() { const c = farmDo(G => window.Garden.sell(G)); toast(c ? '📦 ส่งขายผลผลิตในตะกร้า ได้ ' + c + ' 💰' : '📦 ตะกร้ายังว่าง · เก็บผักหรือผลผลิตจากคอกก่อน') }
-  function penAction() { const n = farmDo(G => G.animals.length ? window.Garden.patAll(G) : -1); toast(n < 0 ? '🐾 คอกยังว่าง · ซื้อสัตว์ได้ที่ 🌾 จัดการไร่' : n ? '🤚 ลูบหัวสัตว์ ' + n + ' ตัว ดูอารมณ์ดีขึ้น' : '🐾 วันนี้ลูบหัวครบทุกตัวแล้ว') }
+  function penAction() { const n = farmDo(G => G.animals.length ? window.Garden.patAll(G) : -1); toast(n < 0 ? '🐾 คอกยังว่าง · ซื้อสัตว์ได้ในสมุดไร่' : n ? '🤚 ลูบหัวสัตว์ ' + n + ' ตัว ดูอารมณ์ดีขึ้น' : '🐾 วันนี้ลูบหัวครบทุกตัวแล้ว') }
   function openFarm(pick) {
     const S0 = L.save(), fp = farmPlot(S0); if (!fp || !window.Garden) return; const G = window.Garden.of(fp), size0 = G.plots.length, barn0 = !!G.have.barn, have0 = JSON.stringify(G.have);
     modalOpen = true;
@@ -785,7 +777,7 @@
   addEventListener('keydown', e => { if (e.key === 'Escape') { close(); document.querySelector('.in-party')?.remove(); modalOpen = false } });
 
   /* ---------- start ---------- */
-  if (KIND === 'farm') { const msgs = farmDo(G => window.Garden.tick(G)) || []; for (const m of msgs.slice(0, 3)) toast(m); window.Tips?.once('farm', 'ไร่ของเรา', ['คลิกช่องในทุ่ง: ถางหิน ตอไม้ กิ่งไม้ และวัชพืช แล้วไถดิน', 'เลือก 🌱 เมล็ดในมือ แล้วคลิกดินที่ไถแล้วเพื่อปลูก · รดน้ำทุกวัน (ฝนตกรดให้เอง)', 'กระท่อม = จัดการไร่และนอนพัก · กล่องส่งขาย = ขายของในตะกร้า · บ่อน้ำ = ตกปลา', 'ถางและไถทำให้เหนื่อย ถ้าเหนื่อยมากต้องพักก่อน'], 'assets/icons/menu/village.webp') }   /* v97.82 · the days you were away · v97.89 the first-time tip */
+  if (KIND === 'farm') { const msgs = farmDo(G => window.Garden.tick(G)) || []; for (const m of msgs.slice(0, 3)) toast(m); window.Tips?.once('farm', 'ไร่ของเรา', ['คลิกช่องในทุ่ง: ถางหิน ตอไม้ กิ่งไม้ และวัชพืช แล้วไถดิน', 'เลือก 🌱 เมล็ดในมือ แล้วคลิกดินที่ไถแล้วเพื่อปลูก · รดน้ำทุกวัน (ฝนตกรดให้เอง)', 'กระท่อม = สมุดไร่และนอนพัก · กล่องส่งขาย = ขายของในตะกร้า · บ่อน้ำ = ตกปลา', 'งานแต่ละครั้งใช้เวลาราว 5 นาทีในเกม อัปเกรดเครื่องมือที่โรงตีเหล็กแล้วทำได้กว้างขึ้น ถ้าดึกแล้วพักก่อน'], 'assets/icons/menu/village.webp') }   /* v97.82 · the days you were away · v97.89 the first-time tip */
   resize(); syncPeople(true); hudSync(); requestAnimationFrame(frame);
   if (KIND === 'square') toast('ลานกลางหมู่บ้านเป็นที่โล่ง — กลับออกไปข้างนอกได้เลย');
   /* v98.16 · joystick / keyboard walking and the one-button action (js/touch-controls.js) */
