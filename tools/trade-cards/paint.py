@@ -1,100 +1,76 @@
-"""v98.1813 · paints the goods cards of the market (assets/ui/trade): old printed paper cards, a quiet wash behind the goods, ink lines, worn foil.
-  python3 tools/trade-cards/paint.py <source> <renders> <out> <card… | seals | coin | label | tray>      (run from the repo, with assets/)
+"""v98.1813 · paints the goods cards of the market (assets/ui/trade): the game's own card frames (leather + raised gold, assets/cards/frame), a plain ground, the goods seen from the front.
+  python3 tools/trade-cards/paint.py <source> <renders> <out> <card… | orbs | tags | tray>      (run from the repo, with assets/)
   source  = the class cards' brush (project files, job-cards-2026-12-31/source: paint16.py)
-  renders = what render.cjs and glyphs.cjs wrote, plus iron.png = the ingots cut out of assets/item-iron.webp (corners: IRON)
-Then shrink the cards to 560x822 webp.
-Arze, 1 Jan 2027: no stained glass behind the goods, no bright colours, it must feel like a real paper card and not like code; kind and level must be seen at once."""
-import sys,zlib,math,os
+  renders = what render.cjs (G: name_turn_height) and glyphs.cjs wrote
+Each card comes in two sizes, like CardFace: <card>.webp (750x1101) and <card>-s.webp (432x632, small frame).
+Arze, 1 Jan 2027: no stained glass behind the goods, no bright ground; frame and symbols like the other cards of the game; nothing tilted; kind and level must be seen at once."""
+import sys,zlib
 S,R,OUT=[x.rstrip('/')+'/' for x in sys.argv[1:4]]
-IRON=[(171,372),(218,263),(370,238),(682,358),(712,448),(803,488),(846,632),(632,688),(578,664),(578,674),(345,730),(62,528),(104,410),(196,396)]
 exec(open(S+'paint16.py').read().split('import os,zlib')[0])   # W, H, noise, blur, strokes
 from PIL import ImageDraw,ImageEnhance
-A='assets/';H=1101
-# kind = the wash and the wax · level = the foil: 1 copper · 2 silver · 3 gold (LEVEL in js/trade-ui.js is the same table)
-WASH=dict(food=(176,112,88),cloth=(142,122,152),ore=(112,134,152),wild=(134,148,104),guard=(176,150,98),cart=(176,150,98))
-WAX=dict(food=(140,48,38),cloth=(98,70,124),ore=(58,88,122),wild=(78,106,58),guard=(150,108,42),cart=(150,108,42),count=(128,40,32))
-FOIL={1:[(74,34,20),(172,98,62),(244,190,154)],2:[(62,66,74),(150,156,164),(246,247,246)],3:[(92,58,14),(196,146,52),(255,234,166)]}
+A='assets/';F=A+'cards/frame/'
+# kind = the leather of the frame (the element it is borrowed from), the plain ground, the glass of the orb · level = the corners of the game's rarities + as many stones at the foot (LEVEL in js/trade-ui.js is the same table)
+KIND=dict(food=('fire',(146,110,92),(150,38,22)),cloth=('dark',(120,112,130),(92,56,150)),ore=('water',(108,120,132),(36,84,160)),wild=('nature',(118,126,100),(52,112,40)),guard=('plain',(146,124,90),(150,98,26)),cart=('plain',(146,124,90),(150,98,26)))
+RANK={1:'common',2:'good',3:'rare'}
 LEVEL=dict(fish=1,salt=2,wine=2,cloth=2,fur=2,dye=3,iron=1,ore=1,crystal=3,wood=1,herbs=1,guard=1,cart0=1,wagon1=2,wagon2=3)
-G={'fish':(R+'market-haven-fish-crates_15.png','food'),'salt':(R+'scape-pal-salt-bay_12.png','food'),'wine':(R+'market-palasa-wine-barrels_18.png','food'),
-'cloth':(R+'market-nirasa-bales_15.png','cloth'),'fur':(R+'market-nulasa-fur-frame_12.png','cloth'),'dye':(R+'shop-brookmere-cloth-rack_12.png','cloth'),
-'iron':(R+'iron.png','ore'),'ore':(R+'kit-ore-cart_-25.png','ore'),'crystal':(R+'scape-crystals_0.png','ore'),'wood':(R+'street-woodpile_15.png','wild'),'herbs':(A+'interior/herb-drying-rack.webp','wild'),
-'guard':(R+'forge-weapons_10.png','guard'),'cart0':(R+'market-nirasa-hand-cart_-35.png','cart'),'wagon1':(R+'street-cart_-35.png','cart'),'wagon2':(R+'trade-caravan-wagon_-35.png','cart')}
+G={'fish':('market-haven-fish-crates_0_1.15','food'),'salt':('scape-pal-salt-bay_0_1.6','food'),'wine':('market-palasa-wine-barrels_0_1.15','food'),
+'cloth':('market-nirasa-bales_0_1.15','cloth'),'fur':('market-nulasa-fur-frame_0_1.15','cloth'),'dye':('shop-brookmere-cloth-rack_0_1.15','cloth'),
+'iron':('ingots_0_1.9','ore'),'ore':('kit-ore-cart_0_1.15','ore'),'crystal':('scape-crystals_0_1.15','ore'),'wood':('street-woodpile_0_1.15','wild'),'herbs':('','wild'),
+'guard':('forge-weapons_0_1.15','guard'),'cart0':('market-nirasa-hand-cart_0_1.15','cart'),'wagon1':('street-cart_0_1.15','cart'),'wagon2':('trade-caravan-wagon_0_1.15','cart')}
 im8=lambda a:Image.fromarray(np.asarray(a).clip(0,255).astype('uint8'))
 def nz(w,h,s,seed,oct=3):
   global W,H;o=(W,H);W,H=w,h;r=noise(s,seed,oct);W,H=o;return r
 def shape(w,h,f,rough,seed):   # a drawn mask whose edge is not straight
   m=Image.new('L',(w*2,h*2),0);f(ImageDraw.Draw(m));m=np.array(m.resize((w,h),1)).astype(float)
   return ((blur(m,4)/255-.5)*9+.5+nz(w,h,26,seed,4)*rough).clip(0,1)
-def light(h,k=1.):   # light from the upper left on a height field
-  gy,gx=np.gradient(h);return -(gx+gy)*k
-def grain(w,h,seed):   # the game's own ivory paper, as a factor round 1
-  t=Image.open(A+'ui/ivory-panel.webp').convert('L').crop((120,120,1130,1130)).resize((max(w,h),)*2,1);t=np.array(t).astype(float)[:h,:w];t=t-blur(t,40);r=np.random.default_rng(seed)
-  return 1+t/255*1.6+blur(r.random((h,w))*255,.7)/255*.16-.08+nz(w,h,5,seed+3,2)*.07
-def foil(o,m,lv,seed):   # worn metal leaf pressed into the paper
-  h,w=m.shape;m=m*(1-.85*(nz(w,h,9,seed,3)>.235));t=(.5+nz(w,h,70,seed+1,2)*1.5+light(blur(m*255,1.6),.016)).clip(0,1)[...,None];a,b,c=[np.array(x,float) for x in FOIL[lv]]
-  col=np.where(t<.5,a+(b-a)*t*2,b+(c-b)*(t-.5)*2);e=(1-.35*np.roll(blur(m*255,2)/255,(2,1),(0,1))*(1-m))[...,None];return o*e*(1-m[...,None])+col*m[...,None]
-def card(k):
-  f,c=G[k];sd=zlib.crc32(k.encode())%9973;y,x=np.mgrid[0:H,0:W]
-  # paper: worn outline, old edges, a stain, a soft bend
-  A0=shape(W,H,lambda d:d.rounded_rectangle([14,14,W*2-14,H*2-14],50,fill=255),1.5,sd);edge=blur(A0*255,26)/255
-  p=np.array([233,218,184.])*np.ones((H,W,1));p*=(1-.30*(1-edge.clip(.45,1))*1.6)[...,None];p*=(1+nz(W,H,240,sd+1,3)*.13)[...,None]
-  ring=np.hypot(x-(560 if sd%2 else 190),y-(960 if sd%3 else 130));p*=(1-.05*np.exp(-((ring-92)/7)**2)*(nz(W,H,60,sd+2,2)>-.1))[...,None]
-  # the picture field: a wash that is thin in the middle and gathers at the edge
-  q=shape(W,H,lambda d:d.rounded_rectangle([104,104,W*2-104,1610],26,fill=255),2.2,sd+4);e=blur(q*255,34)/255
-  t=(.60-.34*((e-.5)*2).clip(0,1)+nz(W,H,150,sd+5,5)*.55+.20*np.exp(-((e-.53)/.05)**2)+.16*(y/800.)).clip(.12,.95)*q
-  wash=np.array(WASH[c],float)/255;p*=(1-t[...,None])+t[...,None]*wash**1.25
-  # the goods: brush strokes, quieter colours, ink on the edges
-  im=Image.open(f).convert('RGBA');a=np.array(im)[...,3];im.putalpha(im8(np.where(a>200,a,0)));im=im.crop(im8((a>200)*255).getbbox())
-  z=min(575/im.width,545/im.height);im=im.resize((int(im.width*z),int(im.height*z)),1);px,py=375-im.width//2,430-im.height//2
-  al=Image.new('L',(W,H),0);al.paste(im.getchannel('A'),(px,py));sub=Image.new('RGBA',(W,H),(0,0,0,0));sub.paste(im,(px,py));B=sub.copy()
+def goods(k):
+  if k!='herbs':im=Image.open(R+G[k][0]+'.png').convert('RGBA')
+  else:   # the painted rack hangs on a slope: shear it until its bars are level
+    im=Image.open(A+'interior/herb-drying-rack.webp').convert('RGBA');e=Image.new('RGBA',(im.width,int(im.height*1.5)));e.paste(im,(0,int(im.height*.35)));im=e.transform(e.size,Image.AFFINE,(1,0,0,.206,1,-.206*im.width/2),3)
+  if k=='iron':r,g,b,a=im.split();im=Image.merge('RGBA',(r.point(lambda v:v*.86),g.point(lambda v:v*.98),b.point(lambda v:min(255,v*1.16)),a))
+  a=np.array(im)[...,3];im.putalpha(im8(np.where(a>200,a,0)));return im.crop(im8((a>200)*255).getbbox())
+def scene(k,box):   # the plain ground and the painted goods, 750x1101; box = the room for the goods: middle x, foot y, width, height
+  c=np.array(KIND[G[k][1]][1],float);sd=zlib.crc32(k.encode())%9973;y,x=np.mgrid[0:H,0:W];cx,fy,bw,bh=box
+  o=c*(1.26-.62*(np.hypot((x-cx)/480,(y-fy+bh*.55)/560)**1.6).clip(0,1)+nz(W,H,170,sd+5,4)*.20+nz(W,H,26,sd+6,2)*.05)[...,None]
+  im=goods(k);z=min(bw/im.width,bh/im.height);im=im.resize((int(im.width*z),int(im.height*z)),1);px,py=int(cx-im.width/2),int(fy-im.height-max(0,(bh-im.height)*.32))
+  sub=Image.new('RGBA',(W,H),(0,0,0,0));sub.paste(im,(px,py));al=sub.getchannel('A');B=sub.copy()
   for r in(30,8,3):B.alpha_composite(sub.filter(ImageFilter.GaussianBlur(r)))
-  B.alpha_composite(sub);P=Image.new('RGB',(W,H),(120,95,75));P.paste(B,(0,0),B);P=ImageEnhance.Contrast(ImageEnhance.Color(P).enhance(.78)).enhance(.95)
-  s=strokes(np.array(P).astype(float)*(1+.22*nz(W,H,70,sd,3))[...,None].clip(.6,1.4),[(12,34,8,0),(7,20,5,16),(4,12,3,22)],sd+1,.06,.7)
-  s=s*.86+np.array([233,214,178.])*.14                                          # the paper shines through
-  g=np.array(P.convert('L')).astype(float);ink=((blur(g,3.2)-blur(g,1))/255*5.2-.10).clip(0,.75)
-  aa=np.array(al).astype(float);rim=(np.array(al.filter(ImageFilter.MaxFilter(5))).astype(float)-np.array(al.filter(ImageFilter.MinFilter(5))).astype(float)).clip(0,255);rim=blur(rim,.8)/255*(.62+nz(W,H,24,sd+7,3)*1.3).clip(.15,.95)
-  sh=Image.new('L',(W,H),0);ImageDraw.Draw(sh).ellipse([375-im.width*.5,py+im.height*.87,375+im.width*.54,py+im.height*1.06],fill=255);sh=np.array(sh.filter(ImageFilter.GaussianBlur(11))).astype(float)/255*(.8+nz(W,H,30,sd+8,3)*.9).clip(0,1)
-  p*=1-(sh*.52)[...,None]*np.array([.75,.9,1.])
-  w=(blur(aa,.8)/255)[...,None];p=p*(1-w)+s*w;I=np.maximum(ink*(aa/255),rim)[...,None];p=p*(1-I)+np.array([62,38,26.])*I
-  # foil: a line round the picture, one or more stones at the foot · ink: a fine line inside the card's edge
-  lv=LEVEL[k];dr=Image.new('L',(W*2,H*2),0);d=ImageDraw.Draw(dr);d.rounded_rectangle([86,86,W*2-86,1628],34,outline=255,width=26)
-  n=0 if k=='guard' else lv
-  for i in range(n):
-    X,Y,Z=(375+(i-(n-1)/2)*98)*2,1028*2,76;d.polygon([(X,Y-Z),(X+Z*.86,Y),(X,Y+Z),(X-Z*.86,Y)],fill=255)
-  if n:
-    for m in(-1,1):X=375+m*(n*49+24);d.polygon([(X*2,1028*2-6),((X+m*(200-n*28))*2,1028*2-1),((X+m*(200-n*28))*2,1028*2+1),(X*2,1028*2+6)],fill=255)
-  m=np.array(dr.resize((W,H),1)).astype(float)/255;p=foil(p,m,lv,sd+11)
-  if n:   # the stones are cut: two lit sides, two dark ones
-    for i in range(n):
-      X=375+(i-(n-1)/2)*98;u=np.abs(x-X)/32.7+np.abs(y-1028)/38.;f2=np.where(y<1028,1.13,.84)*np.where(x<X,1.07,.9);p*=np.where(u<1,f2,1)[...,None]
-      p*=np.where(np.abs(u-1)<.09,.55,1)[...,None]
-  p*=grain(W,H,sd)[...,None];spk=(nz(W,H,3,sd+13,1)>.43)&(nz(W,H,40,sd+14,2)>.04);p=np.where((spk&(q>.5))[...,None],p*.55+np.array([233,218,184.])*.45,p)
-  p*=(1+.05*np.cos((x*.9+y*.45)/W*3.1+sd))[...,None]                            # the bend
-  hi=light(blur(A0*255,1.6),.0055);p*=(1+hi.clip(-.34,.30))[...,None]           # thickness of the paper
-  Q=im8(p).convert('RGBA');Q.putalpha(im8(blur(A0*255,.6)));Q.save(f'{OUT}{k}.png')
-  if k in('wood','salt','dye'):   # the stones alone, for the text beside the big card
-    mk=Image.new('L',(W,H),0);d=ImageDraw.Draw(mk)
-    for i in range(n):X=375+(i-(n-1)/2)*98;d.polygon([(X,988),(X+35,1028),(X,1068),(X-35,1028)],fill=255)
-    Q.putalpha(mk);Q=Q.crop((int(375-n*49),986,int(375+n*49),1070));Q.resize((n*49,42),1).save(f'{OUT}gems{n}.webp',quality=92,method=6)
-def seals():
-  N=240;y,x=np.mgrid[0:N,0:N]
-  for k,c in WAX.items():
-    sd=zlib.crc32(k.encode())%997;an=np.arctan2(y-120,x-120);r=np.hypot(x-120,y-120);R0=99+nz(N,N,60,sd,2)*26+4*np.sin(an*3+sd)+3*np.sin(an*5+2*sd)
-    m=((R0-r)/1.6).clip(0,1);hg=np.minimum((R0-r).clip(0,26)/26,1)**.5*30-9*(1/(1+np.exp((r-74)/2.2)))+nz(N,N,22,sd+1,3)*5
-    if k!='count':hg+=np.pad(blur(np.array(Image.open(f'{R}glyph-{k}.png').convert('L').resize((150,150),1)).astype(float),1.3),45)/255*11
-    gy,gx=np.gradient(blur((hg*4+60).clip(0,255),1.1)/4);L=(-(gx+gy)*.42);o=np.array(c,float)*(1+L.clip(-.55,.75)+nz(N,N,40,sd+2,3)*.18)[...,None]+255*((L-.42).clip(0,1)*.55)[...,None]
-    if k!='count':
-      gl=np.pad(np.array(Image.open(f'{R}glyph-{k}.png').convert('L').resize((150,150),1)).astype(float),45)/255;o=o*(1-.42*gl[...,None])+np.array([240,214,170.])*.42*gl[...,None]
-    o=(o*.8+o.mean(-1,keepdims=True)*.2)*.86
-    Q=im8(o).convert('RGBA');Q.putalpha(im8(m*255));Q.resize((120,120),1).save(f'{OUT}seal-{k}.webp',quality=92,method=6)
-def coin():   # a struck gold coin, worn in the middle, room for a number
-  N=240;y,x=np.mgrid[0:N,0:N];r=np.hypot(x-120,y-120);R0=110+nz(N,N,50,4,2)*5;m=((R0-r)/1.5).clip(0,1);an=np.arctan2(y-120,x-120)
-  hg=9*((R0-r)/9).clip(0,1)-7*(1/(1+np.exp((r-90)/1.6)))+3.2*np.exp(-((r-98)/3.)**2)*(np.cos(an*44)>.1)+nz(N,N,14,6,3)*3.2
-  gy,gx=np.gradient(blur((hg*8+80).clip(0,255),1.)/8);L=-(gx+gy)*.55+nz(N,N,60,7,3)*.3;o=np.array([206,162,82.])*(1+L.clip(-.6,.6))[...,None]+np.array([255,240,200.])*((L-.3).clip(0,1)*.5)[...,None];o=o*(1-.38*(nz(N,N,18,9,4)>.2)*(r>86))[...,None]
-  Q=im8(o).convert('RGBA');Q.putalpha(im8(m*255));Q.resize((120,120),1).save(OUT+'coin.webp',quality=92,method=6)
-def scrap():   # a torn paper label for short words
-  w,h=300,120;a=shape(w,h,lambda d:d.rectangle([18,18,w*2-18,h*2-18],fill=255),2.6,5);e=blur(a*255,9)/255;p=np.array([240,228,198.])*(1-.22*(1-e))[...,None]*grain(w,h,3)[...,None]*(1+light(blur(a*255,1.5),.005).clip(-.3,.3))[...,None]
-  Q=im8(p).convert('RGBA');Q.putalpha(im8(a*255));Q.resize((200,80),1).save(OUT+'label.webp',quality=92,method=6)
+  B.alpha_composite(sub);P=Image.new('RGB',(W,H),(90,70,56));P.paste(B,(0,0),B);P=ImageEnhance.Brightness(ImageEnhance.Color(P).enhance(.86)).enhance(1.06)
+  s=strokes((np.array(P).astype(float)*(1+.18*nz(W,H,70,sd,3))[...,None].clip(.6,1.4)).clip(0,238),[(12,34,8,0),(7,20,5,16),(4,12,3,22)],sd+1,.06,.7)
+  g=np.array(P.convert('L')).astype(float);ink=((blur(g,3.2)-blur(g,1))/255*4.2-.10).clip(0,.6)
+  rim=(np.array(al.filter(ImageFilter.MaxFilter(5))).astype(float)-np.array(al.filter(ImageFilter.MinFilter(5))).astype(float)).clip(0,255);rim=blur(rim,.8)/255*.8
+  sh=Image.new('L',(W,H),0);ImageDraw.Draw(sh).ellipse([cx-im.width*.56,py+im.height*.90,cx+im.width*.56,py+im.height*1.07],fill=255);o*=1-(np.array(sh.filter(ImageFilter.GaussianBlur(13))).astype(float)/255*.62)[...,None]
+  aa=np.array(al).astype(float);w=(blur(aa,.8)/255)[...,None];o=o*(1-w)+s*w;I=np.maximum(ink*(aa/255),rim)[...,None];return im8(o*(1-I)+np.array([40,24,18.])*I)
+def stones(n):   # the corner sign of the rarity, n times
+  c=Image.open(f'{F}rank-{RANK[n]}.webp').convert('RGBA').crop((0,0,110,110));c=c.crop(c.getbbox());s=max(c.size);q=Image.new('RGBA',(s,s));q.paste(c,((s-c.width)//2,(s-c.height)//2));q=q.resize((88,88),1)
+  o=Image.new('RGBA',(n*96,88));[o.alpha_composite(q,(i*96+4,0)) for i in range(n)];return o
+def card(k):
+  q=G[k][1];el=KIND[q][0];lv=LEVEL[k];orb=Image.open(OUT+f'orb-{q}.webp').convert('RGBA');g=stones(lv)
+  for small in(0,1):
+    w,h=(432,632) if small else (750,1101);fr=Image.open(F+('mini-' if small else '')+el+'.webp').convert('RGBA').resize((w,h),1)
+    sc=scene(k,(375,535,600,440) if small else (375,590,590,455)).resize((w,h),1)
+    m=Image.new('L',(w*2,h*2),0);ImageDraw.Draw(m).rounded_rectangle([w*.05,h*.035,w*1.95,h*1.97],w*.07,fill=255);o=Image.new('RGBA',(w,h));o.paste(sc,(0,0),m.resize((w,h),1));o.alpha_composite(fr)
+    if not small:o.alpha_composite(Image.open(f'{F}rank-{RANK[lv]}.webp').convert('RGBA').resize((w,h),1))
+    a,t,b=(.385,.476,.23) if small else (.376,.557,.248);d=int(w*b);o.alpha_composite(orb.resize((d,d),1),(int(w*a),int(h*t)))
+    if k!='guard':z=(w*.14 if small else w*.095)/88;e=g.resize((int(g.width*z),int(88*z)),1);o.alpha_composite(e,((w-e.width)//2,int(h*(.815 if small else .775))))
+    o.save(f'{OUT}{k}{"-s" if small else ""}.webp',quality=88,method=5)
+def orbs():   # the gold claws and the glass of the element orbs (assets/cards/elements/light.webp) with the sign of a kind in it
+  L=Image.open(A+'cards/elements/light.webp').convert('RGBA');a=np.array(L).astype(float);y,x=np.mgrid[0:256,0:256];r=np.hypot(x-128,y-128);R0=84
+  for k,(el,_,c) in KIND.items():
+    c=np.array(c,float);t=(r/R0).clip(0,1);g=c*(1.55-1.15*t**2.2)[...,None]*(1+nz(256,256,46,zlib.crc32(k.encode())%99,4)[...,None]*.9)
+    g+=np.array([255,240,215.])*(.55*np.exp(-(((x-102)/30)**2+((y-82)/15)**2)))[...,None]+c*(.9*np.exp(-((r-72)/7)**2)*(((y-128)/60).clip(0,1)))[...,None]
+    gl=np.zeros((256,256));G0=np.array(Image.open(f'{R}glyph-{k}.png').convert('L').resize((136,136),1)).astype(float);gl[60:196,60:196]=G0;hal=blur(gl,9)/255;g=g*(1-.30*hal[...,None])+(c*1.5+60)*(hal*.55)[...,None];g=g*(1-gl[...,None]/255)+np.array([255,244,214.])*(gl/255)[...,None]
+    gold=(a[...,3]>150)&((np.abs(y-128)>62)&(np.abs(x-128)<44))&(a[...,0]-a[...,2]>20);gm=blur(gold*255.,1)/255;gm=gm*(a[...,3]/255)
+    rg=(1-np.abs(r-R0)/4.5).clip(0,1);ring=np.array([236,186,92.])*(.55+.6*((x+y<250)*.6+.3*(r<R0)))[...,None]
+    m=((R0-r)/1.5).clip(0,1);o=g*(1-rg[...,None])+ring*rg[...,None];al=np.maximum(m,rg.clip(0,1));o=o*(1-gm[...,None])+a[...,:3]*gm[...,None];al=np.maximum(al,gm)
+    q=im8(o).convert('RGBA');q.putalpha(im8(al*255));q.save(f'{OUT}orb-{k}.webp',quality=92,method=6)
+  for n in RANK:e=stones(n);e.resize((e.width//2,44),1).save(f'{OUT}gems{n}.webp',quality=92,method=6)
+def tags():   # a leather tag with a raised gold edge, for the words cheap and dear
+  for n,c in(('lo',(38,82,34)),('hi',(122,34,20))):
+    w,h=300,110;P=lambda i:[(x*2,y*2) for x,y in[(26+i,10+i),(w-26-i,10+i),(w-8-i*1.4,h/2),(w-26-i,h-10-i),(26+i,h-10-i),(8+i*1.4,h/2)]]
+    f=lambda i:np.array((lambda m:(ImageDraw.Draw(m).polygon(P(i),fill=255),m.resize((w,h),1))[1])(Image.new('L',(w*2,h*2),0))).astype(float)/255
+    out,inn=f(0),f(7);y,x=np.mgrid[0:h,0:w];o=np.array(c,float)*(1.12-.5*y/h+nz(w,h,7,4,2)*.5)[...,None];gd=out-inn;hg=blur(gd*255,1.5);gy,gx=np.gradient(hg);li=-(gx+gy)/255*3
+    o=o*(1-gd[...,None])+np.array([222,172,84.])*(1+li.clip(-.5,.5))[...,None]*gd[...,None];q=im8(o).convert('RGBA');q.putalpha(im8(out*255));q.resize((200,73),1).save(f'{OUT}tag-{n}.webp',quality=92,method=6)
 def tray():   # the floor of the cart: old boards between two beams
   w,h=1164,380;t=np.array(Image.open(A+'interior/tex-floor-wood-dark.webp').convert('RGB').resize((1164,1164),1)).astype(float)[:h];y,x=np.mgrid[0:h,0:w]
   b=nz(w,h,8,1,1)*0;o=np.zeros((h,w,3));r=np.random.default_rng(4);bh=h/4
@@ -106,4 +82,4 @@ def tray():   # the floor of the cart: old boards between two beams
       q=np.hypot(xx-X,yy-(y0+y1)/2);o[y0:y1]*=np.where(q<7,.42+.35*(xx-X+yy-(y0+y1)/2<-3),1-.28*np.exp(-(q/12)**2))[...,None]
   e=np.minimum(np.minimum(x,w-1-x),np.minimum(y,h-1-y));o*=(1-.55*np.exp(-e/26.))[...,None];o*=(1+nz(w,h,120,9,4)*.3)[...,None]
   a=shape(w,h,lambda d:d.rounded_rectangle([6,6,w*2-6,h*2-6],30,fill=255),1.2,8);Q=im8(o).convert('RGBA');Q.putalpha(im8(a*255));Q.save(OUT+'tray.webp',quality=86,method=6)
-for k in sys.argv[4:]:{'seals':seals,'coin':coin,'label':scrap,'tray':tray}.get(k,lambda:card(k))()
+for k in sys.argv[4:]:{'orbs':orbs,'tags':tags,'tray':tray}.get(k,lambda:card(k))()
