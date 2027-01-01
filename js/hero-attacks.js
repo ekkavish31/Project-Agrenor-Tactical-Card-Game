@@ -32,10 +32,12 @@
     SETS[char] = Object.fromEntries(names.map(name => [name, { srcs: sequence(base, name) }]));
   }
   // Companion expansions share the master's timing, with their own picture and grip keys.
-  for (const who of ['kier', 'mil']) for (const name of ['thrust', 'slash2']) {
+  const expansions = { kier: ['thrust', 'slash2'], mil: ['thrust', 'slash2'], orla: ['thrust2'] };
+  for (const [who, names] of Object.entries(expansions)) for (const name of names) {
     const set = SETS[who][name] ||= {}, r = REELS[name];
     set.reelKey = name + '-r';
-    set.srcs = Array.from({ length: r.wind + r.strike + r.follow.length }, (_, i) =>
+    set.frontGrip = !!SETS.male[name].frontGrip;
+    set.srcs = Array.from({ length: r.wind + r.strike + r.follow.length + (r.back?.length || 0) }, (_, i) =>
       `assets/tactics/companion-attacks/${who}/${set.reelKey}${i + 1}.webp`);
   }
   const heroine = 'assets/characters/hero-female/attack/';
@@ -100,7 +102,8 @@
   const hasBack = set => !set.checkBack || set.backSrcs.map(probe).every(Boolean);
   const backFiles = () => Object.values(SETS.male).filter(s => s.checkBack)
     .flatMap(s => [...s.backSrcs, ...(s.frontGrip ? s.srcs : [])].flatMap(f => [f, gripOf(f)]))
-    .concat(SETS.male.slash.backSrcs, Object.values(SETS.female).flatMap(s => s.backSrcs));
+    .concat(SETS.male.slash.backSrcs, Object.values(SETS.female).flatMap(s => s.backSrcs),
+      Object.keys(expansions).flatMap(who => Object.values(SETS[who]).filter(s => s.frontGrip).flatMap(s => s.srcs.flatMap(f => [f, gripOf(f)]))));
   const owner = char => char.startsWith('hero-') ? char.slice(5) : char;
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
   const SET_OF_WEAPON = { spear: 'thrust2', staff: 'thrust2', hammer: 'slash2', log: 'slash2', axe: 'slash2', bow: 'bowdraw', tome: 'read' };
@@ -163,7 +166,12 @@
     const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
     return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  const backMs = (char, weapon, style, dir) => { const s = owner(char) === 'male' && setFor(char, weapon, style), rear = dir === 'NE' || dir === 'NW', R = s && (rear ? hasBack(s) && REELS[s.backKey] : REELS[s.name]); return R && R.back ? R.back.reduce((a, b) => a + b, 0) : 0 };
+  const backMs = (char, weapon, style, dir) => {
+    const s = setFor(char, weapon, style), rear = dir === 'NE' || dir === 'NW';
+    if (!s || (owner(char) !== 'male' && (rear || !s.reelKey))) return 0;
+    const r = rear ? s.backSrcs && hasBack(s) && REELS[s.backKey] : REELS[s.name];
+    return r?.back?.reduce((a, b) => a + b, 0) || 0;
+  };
   /* v98.1809 · the whole body movement is drawn in the pictures: the game must not lean (shear) them on top of it */
   const drawnBody = (char, weapon, style, dir) => { const s = setFor(char, weapon, style), male = owner(char) === 'male'; return !!(s && (dir === 'NE' || dir === 'NW' ? male && REELS[s.name + '-ne'] : (male || s.reelKey) && REELS[s.name])) };
   root.HeroAttacks = { backMs, drawnBody, SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, REELS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };

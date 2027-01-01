@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6749 ไฟล์ (596.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6769 ไฟล์ (597.3 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -21,7 +21,7 @@
 | 👥 ชาวบ้าน / NPC | 557 | 11.2 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.7 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 623 | 96.6 MB | `assets/enemies` 623 | 582 | 0 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1413 | 31.4 MB | `assets/tactics` 1412 · `assets/generated-village` 1 | 401 | 6 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1433 | 32.1 MB | `assets/tactics` 1432 · `assets/generated-village` 1 | 421 | 10 |
 | 🃏 การ์ด | 524 | 68.8 MB | `assets/cards` 522 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 414 | 2 |
 | 🎛 UI · ไอคอน · เมนู | 471 | 37.9 MB | `assets/ui` 278 · `assets/icons` 151 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
@@ -71,7 +71,7 @@
 - มอนสเตอร์ (หน้า/หลัง) — 241
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
-- ท่าต่อสู้ · อาวุธในมือ — 1089
+- ท่าต่อสู้ · อาวุธในมือ — 1109
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
 - ของฟาร์มและไอคอน (atlas) — 1
 
@@ -143,6 +143,7 @@
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/3d/agrenor-atlas-v1/glow.png`, `assets/village-town/r18d-review/r18-atlas/glow.png`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_ne_idle.webp`, `assets/village-town/npc/bram/ne-stand.webp`
 - 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/bram_nw_idle.webp`, `assets/village-town/npc/bram/nw-stand.webp`
+- 0.1 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/companion-attacks/orla/thrust2-r1.webp`, `assets/tactics/companion-attacks/orla/thrust2-r10.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_sw_idle.webp`, `assets/village-town/npc/luna/sw-stand.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/luna_se_idle.webp`, `assets/village-town/npc/luna/se-stand.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/sw-walk1.webp`, `assets/village-town/npc/bram/sw-walk9.webp`
@@ -161,4 +162,3 @@
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/companion-attacks/sigrid/slash-ne-1.webp`, `assets/tactics/companion-attacks/sigrid/slash-ne-2.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/companion-attacks/luna/slash-1.webp`, `assets/tactics/companion-attacks/luna/slash-2.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/action-chest.webp`, `assets/icons/menu/treasure.webp`
-- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/favicon.webp`, `assets/icons/menu/map.webp`

@@ -2837,7 +2837,7 @@
   const wornBar = (g, u, p, y, h) => bar(g, p, y - h * (window.JobLook?.rise?.(u._worn) || 0), u.shown / u.maxHp, '#7fc8a0');
   function drawCompanionAttack(g, u, t, p, pose) {
     const weapon = u.weapon || ALLYW[u.key], profile = profOf(u);
-    const selected = window.HeroAttacks?.pick(u.key, weapon, pose, actState(u, t).e, profile, u.dir, null, u.atkStyle);
+    const selected = window.HeroAttacks?.pick(u.key, weapon, pose, actState(u, t).e, profile, u.dir, null, u.atkStyle, u._keep?.ret != null ? t - u._keep.ret : -1);
     if (selected) {
       u._drawn = pose === 'windup' && canDraw(u, weapon);
       const picture = im(selected.src), A = sprites(), artK = u._artK = window.CharScaleAdjust?.frameFactor?.(selected.src) || 1;   /* v98.1577 · like the lead: the set is drawn at the standing figure's size, the weapon keeps its length */
@@ -2854,6 +2854,7 @@
       const melt = poseMelt(u, t, worn, !!selected.flip); if (melt) { g.save(); g.globalAlpha *= melt.k; if (melt.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) } g.drawImage(melt.i, left, -size * (.9375 + footOffset(melt.i)), size, size); g.restore() }
       g.save(); if (selected.flip) { g.translate(size + 2 * left, 0); g.scale(-1, 1) }
       g.drawImage(worn, left, top, size, size); g.restore(); window.JobLook?.over?.(g, worn, left, top, size, t, !!selected.flip);
+      if (selected.grip && aw.an.layer !== 'over') window.HeroStances?.drawOver(g, { grip: im(selected.grip), anchor: aw.an, flip: !!selected.flip }, aw.wi, aw.Wd, size, left, top);
       if (aw.an.layer === 'over') { window.WeaponAnchors.draw(g, aw.wi, aw.Wd, aw.an, size, left, top); if (weapon !== 'tome') window.WeaponAnchors.fistDraw(g, picture, !!selected.flip, u._drawn ? aw.an : { ...aw.an, f: weapon === 'bow' ? null : aw.an.f }, size, left, top) }
       if (pose === 'strike') pushTip(g, u, t, aw, size, left, top);
       g.restore();

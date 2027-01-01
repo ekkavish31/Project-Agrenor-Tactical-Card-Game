@@ -116128,6 +116128,396 @@
    "poseTag": "mil/slash2/sw"
   },
   {
+   "id": "weapon-orla-thrust2-sw-reel-1",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r1.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 1,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 1",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-1-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r1-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 1,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-2",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 2,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 2",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-2-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r2-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 2,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-3",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 3,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 3",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-3-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r3-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 3,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-4",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 4,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 4",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-4-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r4-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 4,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-5",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 5,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 5",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-5-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r5-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 5,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-6",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 6,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 6",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-6-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r6-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 6,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-7",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 7,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 7",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-7-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r7-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 7,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-8",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 8,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 8",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-8-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r8-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 8,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-9",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 9,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 9",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-9-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r9-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 9,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-10",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r10.webp",
+   "category": "allies",
+   "status": "final",
+   "transparent": true,
+   "size": [
+    384,
+    384
+   ],
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 10,
+   "pivot": [
+    0.5,
+    0.9375
+   ],
+   "subject": "orla thrust2 reel 10",
+   "studioOwner": {
+    "id": "orla"
+   },
+   "artRevision": "v98.1824",
+   "poseTag": "orla/thrust2/sw"
+  },
+  {
+   "id": "weapon-orla-thrust2-sw-reel-10-grip",
+   "file": "assets/tactics/companion-attacks/orla/thrust2-r10-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 10,
+   "note": "ชั้นจุดจับอาวุธส่วนที่อยู่หน้าตัว"
+  },
+  {
    "id": "weapon-mil-thrust-sw-1",
    "file": "assets/tactics/companion-attacks/mil/thrust-1.webp",
    "category": "allies",
