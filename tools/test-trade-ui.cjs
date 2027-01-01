@@ -5,4 +5,10 @@ for (const k of [...Object.keys(S.TRADE), 'guard', 'cart0', ...S.WAGON.map((w, i
 for (const f of ['place-interior.html', 'village-place.html', 'world-map.html']) { const t = fs.readFileSync(path.join(root, f), 'utf8'), a = t.indexOf('js/settlements.js'), b = t.indexOf('js/trade-ui.js'); assert.ok(a > 0 && b > a, f + ' must load js/trade-ui.js after js/settlements.js'); n++ }
 for (const d of fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js') && f !== 'settlements.js')) { if (!/Settlements\.tradePanel|ST\.tradePanel/.test(fs.readFileSync(path.join(root, 'js', d), 'utf8'))) continue;
   for (const f of fs.readdirSync(root).filter(f => f.endsWith('.html'))) { const t = fs.readFileSync(path.join(root, f), 'utf8'); if (t.includes('js/' + d)) { assert.ok(t.includes('js/trade-ui.js'), f + ' opens the market (' + d + ') without its window'); n++ } } }
+/* every good stands in a column of its kind and has a level; the painter's table says the same as the window's */
+{ const ui = fs.readFileSync(path.join(root, 'js/trade-ui.js'), 'utf8'), py = fs.readFileSync(path.join(root, 'tools/trade-cards/paint.py'), 'utf8');
+  const obj = (src, re) => Object.fromEntries([...src.match(re)[1].matchAll(/(\w+)\s*[:=]\s*'?(\w+)'?/g)].map(m => [m[1], m[2]]));
+  const L = obj(ui, /LEVEL = \{(.*?)\}/), P = obj(py, /LEVEL=dict\((.*?)\)/), K = obj(ui, /KIND_OF = \{(.*?)\}/), stall = ui.match(/STALL = (\[\[.*?\]\]);/)[1]; delete P.guard;
+  assert.deepEqual(L, P, 'levels differ between js/trade-ui.js and tools/trade-cards/paint.py'); n++;
+  for (const k of Object.keys(S.TRADE)) { assert.ok(L[k] && K[k] && stall.includes("'" + k + "'"), k + ' has no kind, level or place in the stall'); n++ } }
 console.log('trade ui: ' + n + ' checks passed');

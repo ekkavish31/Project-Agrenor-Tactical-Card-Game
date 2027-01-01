@@ -10,8 +10,16 @@ exec(open(S+'paint16.py').read().split('import os,zlib')[0])
 from PIL import ImageDraw,ImageEnhance
 C={'fire':'#6b2a2a','fusion':'#39456b','ice':'#27536a','light':'#73572c','nature':'#2d5a41','rogue':'#3a4050','dark':'#48386b'}
 A='assets/'
-G={'fish':(R+'market-haven-fish-crates_15.png','ice'),'salt':(R+'scape-pal-salt-bay_12.png','ice'),'cloth':(R+'market-nirasa-bales_15.png','light'),'iron':(R+'iron.png','fusion'),'fur':(R+'market-nulasa-fur-frame_12.png','fire'),'ore':(R+'kit-ore-cart_-25.png','rogue'),'herbs':(A+'interior/herb-drying-rack.webp','nature'),'wood':(R+'street-woodpile_15.png','light'),'dye':(R+'shop-brookmere-cloth-rack_12.png','dark'),'crystal':(R+'scape-crystals_0.png','dark'),'wine':(R+'market-palasa-wine-barrels_18.png','fire'),
-'cart0':(R+'market-nirasa-hand-cart_-35.png','light'),'wagon1':(R+'street-cart_-35.png','light'),'wagon2':(R+'trade-caravan-wagon_-35.png','nature'),'guard':(R+'forge-weapons_10.png','ice')}
+G={'fish':(R+'market-haven-fish-crates_15.png','fire'),'salt':(R+'scape-pal-salt-bay_12.png','fire'),'cloth':(R+'market-nirasa-bales_15.png','dark'),'iron':(R+'iron.png','fusion'),'fur':(R+'market-nulasa-fur-frame_12.png','dark'),'ore':(R+'kit-ore-cart_-25.png','fusion'),'herbs':(A+'interior/herb-drying-rack.webp','nature'),'wood':(R+'street-woodpile_15.png','nature'),'dye':(R+'shop-brookmere-cloth-rack_12.png','dark'),'crystal':(R+'scape-crystals_0.png','fusion'),'wine':(R+'market-palasa-wine-barrels_18.png','fire'),
+'cart0':(R+'market-nirasa-hand-cart_-35.png','light'),'wagon1':(R+'street-cart_-35.png','light'),'wagon2':(R+'trade-caravan-wagon_-35.png','light'),'guard':(R+'forge-weapons_10.png','light')}
+# the metal of the frame = the level: 1 copper · 2 silver · 3 gold (as Novice, Veteran, Master) · the colour of the card = the kind (KIND in js/trade-ui.js, LEVEL there is the same table)
+LEVEL=dict(fish=1,salt=2,wine=2,cloth=2,fur=2,dye=3,iron=1,ore=1,crystal=3,wood=1,herbs=1,guard=1,cart0=1,wagon1=2,wagon2=3)
+def metal(im,lv):
+  if lv==3:return im
+  a=np.array(im).astype(float);g=a[...,:3].max(2);warm=(a[...,0]>a[...,2]*1.25)&(a[...,0]>=a[...,1]*.98);m=blur(np.where(warm,((g-88)/60).clip(0,1),0)*255,.5)[...,None]/255
+  t=(g/255)[...,None];ramp=np.array([[58,24,14],[168,84,46],[255,190,148]],float) if lv==1 else np.array([[44,50,64],[140,152,172],[250,253,255]],float)
+  c=np.where(t<.55,ramp[0]+(ramp[1]-ramp[0])*(t/.55),ramp[1]+(ramp[2]-ramp[1])*((t-.55)/.45).clip(0,1));a[...,:3]=a[...,:3]*(1-m)+c*m
+  return Image.fromarray(a.clip(0,255).astype('uint8'),'RGBA')
 CX,CY=375,440
 for k in sys.argv[4:]:
   f,c=G[k];sd=zlib.crc32(k.encode())%9973
@@ -36,5 +44,5 @@ for k in sys.argv[4:]:
   sh=Image.new('L',(W,H),0);ImageDraw.Draw(sh).ellipse([CX-im.width*.55,pos[1]+im.height*.86,CX+im.width*.55,pos[1]+im.height*1.07],fill=190);o*=(1-np.array(sh.filter(ImageFilter.GaussianBlur(14)))/255.)[...,None]
   w=(blur(aa,.8)/255)[...,None];o=o*(1-w)+s*w
   big=np.array(al.filter(ImageFilter.MaxFilter(5))).astype(float)-np.array(al.filter(ImageFilter.MinFilter(3))).astype(float);o=gold(o,blur(big.clip(0,255),.6),sd+9,'oil') if 1 else o
-  Q=Image.new('RGBA',(W,1101),(20,12,30,255));Q.paste(Image.fromarray(o.clip(0,255).astype('uint8')),(0,0));Q.alpha_composite(Image.open(S+f'jf/{c}.webp').convert('RGBA'))
+  Q=Image.new('RGBA',(W,1101),(20,12,30,255));Q.paste(Image.fromarray(o.clip(0,255).astype('uint8')),(0,0));Q.alpha_composite(metal(Image.open(S+f'jf/{c}.webp').convert('RGBA'),LEVEL[k]))
   Q.putalpha(Image.open(S+'fr-alpha.png'));Q.save(f'{OUT}{k}.png')
