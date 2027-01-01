@@ -893,6 +893,8 @@
   }
   /* click a chip of the queue: the camera goes to that fighter, a small detail card opens, a grey crystal turns over its head and its cells for the NEXT turn are shown; click again / Esc / ✕ to close */
   function setInspect(u) { inspectU = (!u || u === inspectU || u.hp <= 0) ? null : u; camBack(); held = !!inspectU; cam.set = true; refresh(); queueSync() }
+  /* v98.1804 · how this monster fights, and what beats it (HABIT in js/flat-battle.js) */
+  const habitHtml = u => { const H = FB.HABIT[FB.habitOf(st, u)]; return H ? `<div class="hab"><b>${esc(H.name)}</b><span>${esc(H.tell)}</span><span class="beat">แก้ทาง: ${esc(H.beat)}</span>${u.sts?.open ? '<span class="now">เปิดช่องอยู่ โดนตีแรงขึ้น 25%</span>' : ''}</div>` : '' };
   function inspectSync() {
     let d = document.getElementById('fbInspect');
     const U = hoverU && hoverU.hp > 0 ? hoverU : inspectU;
@@ -902,7 +904,7 @@
     if (!d) { d = document.createElement('div'); d.id = 'fbInspect'; document.body.append(d) }
     d.className = foe ? 'foe' : 'ally';
     d.innerHTML = `<button class="x" aria-label="ปิด" title="ปิด (Esc)"></button><div class="top"><span class="fc" style="background-image:url('${f.src}');background-position:${f.pos};background-size:${f.size}"></span><div><b>${esc(u.name)}</b><small>${E ? E.icon + ' ' : ''}${u.level ? 'Lv.' + u.level : ''}</small><div class="bar"><i style="width:${pct}%;background:${foe ? '#e2705f' : '#6fd18a'}"></i></div><small>${Math.round(u.shown ?? u.hp)}/${u.maxHp} HP</small></div></div>
-      <div class="st"><span>เดิน <b>${u.move || '-'}</b></span><span>ระยะ <b>${u.range ?? '-'}</b></span><span>โจมตี <b>${u.atk ?? '-'}</b></span><span>ป้องกัน <b>${(u.def ?? u.armor) || 0}</b></span></div>${foe ? `<small class="iq">${esc(IQ2[u.iq | 0] || '')}</small>` : ''}<small class="nx">${U === inspectU ? 'ช่องที่เดินได้ตาต่อไปแสดงบนสนาม' : (U === pickU ? 'เลือกอยู่ (คริสตัลเทาเหนือหัว)' : 'ชี้อยู่ · คลิกเพื่อเลือก')}</small>`;
+      <div class="st"><span>เดิน <b>${u.move || '-'}</b></span><span>ระยะ <b>${u.range ?? '-'}</b></span><span>โจมตี <b>${u.atk ?? '-'}</b></span><span>ป้องกัน <b>${(u.def ?? u.armor) || 0}</b></span></div>${foe ? `<small class="iq">${esc(IQ2[u.iq | 0] || '')}</small>` : ''}${habitHtml(u)}<small class="nx">${U === inspectU ? 'ช่องที่เดินได้ตาต่อไปแสดงบนสนาม' : (U === pickU ? 'เลือกอยู่ (คริสตัลเทาเหนือหัว)' : 'ชี้อยู่ · คลิกเพื่อเลือก')}</small>`;
     d.querySelector('.x').hidden = U !== inspectU; d.querySelector('.x').onclick = () => setInspect(null);
   }
   /* v98.496 · bag cards: the consumables in the bag become cards in the fight (the adventurers' guild enchants every registered adventurer's bag — docs/lore/CURRENT-ERA-CANON) */
@@ -1239,6 +1241,7 @@
       await arenaVisible;
       while (document.getElementById('fbScenePanel')) await wait(100);
       busy = false;
+      if (FB.monsters(st).some(m => FB.habitOf(st, m))) window.Tips?.once('b_habit', 'นิสัยศัตรู', ['ศัตรูแต่ละชนิดสู้คนละแบบ ชี้ที่ตัวมันเพื่ออ่านนิสัยและวิธีแก้ทาง', 'แก้ถูกทางแล้วมันจะเปิดช่อง โดนตีแรงขึ้น 25% จนถึงเทิร์นของมัน']);   /* v98.1804 */
     }
     walks = []; pend = null; lookU = null; camBack();
     if (first && CINE && Q.get('warm') !== '1' && !st.introDone) { st.introDone = true; busy = true; hudSync(); try { if (window.FieldR19?.grand && LIVE()?.sweep) { bars(true); try { await LIVE().sweep(window.FieldR19.auto ? 2000 : 4200) } finally { bars(false) } } await battleIntro() } finally { busy = false } }
@@ -1393,7 +1396,7 @@
       for (const x of hits) (x.target || m).shown = (x.target || m).hp + owe(x.target || m); h.shown = h.hp + (r.thorns || 0); reveal(h); for (const x of r.ultHeal || []) { floatText(x.unit, '+' + x.n, '#7fe08a'); x.unit.shown = x.unit.hp } hudSync(); if (r.guard) floatText(h, 'GUARD ' + r.guard, '#9cc8ff', true);
       if (r.moved) { const from = { u: m.vu - .5, v: m.vv - .5 }; shake(6, 200); await walkAnim(m, [from, { u: m.u, v: m.v }], 5, r.bump ? 'bump' : r.fall ? 'fall' : true) }
       if (r.status) floatText(r.status.unit, (FB.STATUS[r.status.kind]?.icon || '') + ' ' + (FB.STATUS[r.status.kind]?.name || ''), '#ffe08a', true);
-      for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
+      for (const u of r.cured || []) floatText(u, 'พิษหาย', '#7fe08a', true); for (const x of r.statuses || []) floatText(x.unit, (FB.STATUS[x.kind]?.icon || '') + ' ' + (FB.STATUS[x.kind]?.name || ''), '#ffe08a', true);
       if (r.bump) { shake(11, 320); fx('fallDust', bu); floatText(bu, 'ชน −' + r.bump.damage, '#ffb08a', false, true); floatText(bu, '💫 สตันท์', '#ffe08a', true); pay(bu, r.bump.damage) }   /* v98.1166 · pushed into an obstacle */
       if (r.fall) { shake(12, 380); fx('fallDust', m); floatText(m, 'FALL −' + r.fall.damage, '#ffb08a', false, true); pay(m, r.fall.damage) }
       /* v98.1321 · the new card effects (rounds B–E): who else got moved / hit, and the hero's own repositioning */
@@ -1494,6 +1497,7 @@
       floatText(t, s.damage ? '−' + s.damage : 'BLOCKED', s.damage ? (isMon ? '#ff9a8a' : '#ffe0a0') : '#9cc8ff', false, s.damage >= 12, { crit: s.crit }); floatNotes(t, late ? s.notes.filter(x => !/^(ผลักตก|กระเด็นชน)/.test(x)) : s.notes);
       for (const x of s.swept || []) { const o = x.target, ox = hpAfter(o, S); tally(a, o, x, ox <= 0); fx(fxk, o, a, { ...fxo, level: 2 }); impact(o, fxk, { from: a, kill: ox <= 0 && wins }); o.hitUntil = now() + 420; floatText(o, x.damage ? '−' + x.damage : 'MISS', '#ffe0a0', false, true); o.shown = ox; if (ox <= 0) o.deadAt = now() + 380; else o.pose = 'hit'; reveal(o, S) } if (s.swept) floatText(a, 'หมาป่าตัวสุดท้าย', '#cfe6ff', true);   /* v98.1799 */
       if (s.notes.took) { const k = s.notes.took, w = k.unit; fx('parry', w, a, { level: 2 }); w.pose = 'guard'; w.hitUntil = now() + 420; w.shown = Math.max(0, w.shown - k.damage); reveal(w, S); floatText(w, '−' + k.damage, '#ff9a8a', false, true); if (w.hp <= 0) floatText(w, 'DOWN', '#ff8a7a', true) }   /* v98.1779 */
+      if (s.notes.braced) { a.hitUntil = now() + 420; fx('parry', a, t, { level: 2 }); floatText(a, '−' + s.notes.braced, '#ffd27a', false, true); floatText(a, '🎯 เปิดช่อง', '#ffe08a', true); if (hpA <= 0) a.deadAt = now() + 380 }   /* v98.1804 · the charge met a raised guard */
       if (down && t.side === 'hero' && !isHero) floatText(t, 'DOWN', '#ff8a7a', true);
       t.shown = lose; reveal(t, S); if (s.knock?.bump && CV) CV.units.get(t).stun = 0; revealGround(S); a.shown = hpA + (s.counter || 0); if (down && CV && S) CV.outcome = S.outcome; hudSync();
       await wait(full ? Math.max(300, Math.min(900, (ts?.duration || 500) - (ts?.impactMs ?? 160))) : 260);
