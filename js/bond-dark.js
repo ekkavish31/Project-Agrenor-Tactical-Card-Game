@@ -1,4 +1,4 @@
-/* v98.1796 · BOND DARK — what happens to a companion who was pushed too far (js/bond.js due). Ren and Berg: v98.1801. Luna: v98.1802. Bram's table approved 31 Dec 2026 (https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC)
+/* v98.1796 · BOND DARK — what happens to a companion who was pushed too far (js/bond.js due). Ren and Berg: v98.1801. Luna: v98.1802. Nadia: v98.1803. Bram's table approved 31 Dec 2026 (https://claude.ai/artifact/D8W8MVRJpEZwtRAok7JjsC)
      break  −7 "คืนที่ประตูปิด": the fight closedGate (js/set-pieces.js sc.rescue) decides. All three in and the lead beside him = he opens it himself, back to −3 (once in a game).
             Otherwise he lays the shield down: let him go (he leaves the guard whistle) or ask him to stay (−8). His dark move used in this fight = forced = −8.
      shut   −9: he shut the gate of Chorasa on his own. Its people do not talk about work for three days. If he was never made up with: open it yourself (lakenhold) → −3.
@@ -263,7 +263,57 @@
       await ctx.scene('โต๊ะที่มีตะเกียงดี', [tell('ที่นอนของลูน่าว่าง หมึกทุกขวดหายไป เหลือกระดาษแผ่นหนึ่งที่เขียนเร็วจนอ่านแทบไม่ออก'), tell('"เขามีหน้าที่เหลือทั้งหมดอยู่ใต้เหมือง มีโต๊ะ มีตะเกียงดี ๆ ด้วย ข้าต้องรู้ว่ามันจบยังไง"'), say('sib', 'เธอไม่ได้ถูกจับไปใช่ไหม'), tell('รอยเท้าบนถนนไปดีปแคร์นมีคู่เดียว ก้าวยาวและสม่ำเสมอ เหมือนคนที่รีบไปอ่านหนังสือต่อ')]);
       leave(g, ctx.S, 'lost', LN); ctx.toast('ลูน่าไปทำงานให้คอร์วินใต้เหมือง และจะไม่กลับมาอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้'); ctx.log?.('ลูน่าไปทำงานให้คอร์วินใต้เหมือง'); return 'done' } }
   };
-  const PEOPLE = { luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
+  /* ---------- v98.1803 · NADIA (approved table 31 Dec 2026): −7 she is gone with the camp's things; follow her unseen, then give the knife back · −9 our road is sold to Graven · −10 gone with half the gold. Hers is a walk, not a fight ----------
+     PIER: she goes a cell a step and stops on every fourth to look back. Seen three times, or left more than six cells behind = she is gone. */
+  const ND = 'nadia', NT = 'รอยเท้าที่ท่าเรือ';
+  const PIER = ['#############', '#...........#', '#..#.....#..#', '#...........#', '.............', '#...........#', '#..#.....#..#', '#...........#', '#############'];
+  const TRAIL = [[3, 4], [4, 4], [5, 4], [5, 5], [5, 6], [6, 6], [7, 6], [8, 6], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [9, 1], [10, 1], [11, 2], [11, 3]], HIDES = [[1, 4], [2, 3], [2, 5], [4, 3], [4, 5], [5, 7], [6, 5], [7, 7], [7, 5], [7, 3], [7, 1], [9, 3], [9, 5], [10, 2]], TURN = 4;
+  const ndLooks = n => n % TURN === 0, ndAt = n => TRAIL[Math.min(TRAIL.length - 1, n - Math.floor(n / TURN))], ndHid = p => HIDES.some(s => s[0] === p.c && s[1] === p.r);
+  const ndFar = (a, b) => { const q = p => ({ x: p.c - (p.r - (p.r & 1)) / 2, z: p.r }), A = q(a), C = q(b); return Math.max(Math.abs(A.x - C.x), Math.abs(A.z - C.z), Math.abs(A.x + A.z - C.x - C.z)) };
+  function pier(ctx) {
+    let n = 0, seen = 0, met = false;
+    return ctx.area({ title: 'ท่าเรือที่ยังมืด', sub: 'ตามรอยนาเดียไปโดยไม่ให้เธอเห็น ห่างไม่เกิน 6 ช่อง · ทุกก้าวที่สี่เธอหันมามอง ตอนนั้นต้องยืนหลังถัง 🛢️', biome: 'mine', seed: 7846, dang: 0, foes: [], map: PIER, lit: true, pace: .01, start: { c: 0, r: 4 }, status: () => met ? ' · เธอหยุดแล้ว' : ` · อีก ${TURN - n % TURN} ก้าวเธอจะหัน · ถูกเห็น ${seen}/3`, spots: [],
+      onStep(pos, live) {
+        if (met) return null; n++; const q = ndAt(n), she = { c: q[0], r: q[1] };
+        live.drop('she'); HIDES.forEach((s, i) => { if (s[0] !== she.c || s[1] !== she.r) live.put('h' + i, s[0], s[1], { icon: '🛢️', name: '' }) });
+        if (ndFar(she, pos) > 6) return 'finish:lost';
+        if (ndLooks(n) && !ndHid(pos)) { seen++; if (seen >= 3) return 'finish:lost'; ctx.say(seen === 1 ? 'เธอหยุด เอียงหัว แล้วเดินต่อ <b>ช้าลงนิดหนึ่ง</b>' : 'เธอหันมาตรง ๆ แล้วเงาของเธอก็หายไปครู่หนึ่ง <b>อย่าให้เห็นอีก</b>', 4500) }
+        if (q === TRAIL[TRAIL.length - 1]) { met = true; ctx.say('เธอนั่งลงที่ปลายท่า หันหลังให้คุณ มีดของเธอปักอยู่บนเสาข้างทาง <b>เธอลืมมันไว้ หรือตั้งใจ</b>', 6500);
+          live.add({ id: 'knife', c: 10, r: 4, icon: '🗡️', name: 'หยิบมีดไปคืนเธอ', run: async () => 'finish:back' }); live.add({ id: 'grab', c: 11, r: 2, icon: '✋', name: 'เข้าไปคว้าแขนเธอไว้', run: async () => 'finish:grab' }); return null }
+        live.put('she', she.c, she.r, ndLooks(n) ? { icon: '👁️', name: 'เธอหันมามอง' } : { icon: '👣', name: (n + 1) % TURN === 0 ? 'ฝีเท้าช้าลง' : 'นาเดีย' }); return null } });
+  }
+  async function nadiaPart(g, ctx) {
+    await ctx.scene(NT, [say(ND, 'ข้าไปได้ทุกที่ เจ้ารู้ใช่ไหม ไม่มีประตูไหนกั้นข้าอยู่หรอก'), tell('ถุงของค่ายวางอยู่ข้างเธอครบทุกใบ เธอไม่ได้เปิดสักใบ')]);
+    let v = null; while (!v) v = await ctx.choose('รอยเท้าที่ท่าเรือ', 'เรือลำแรกจะออกตอนฟ้าสาง นาเดียมองเรือ แล้วมองคุณ', [{ label: 'ไปเถอะ นาเดีย', value: 'go', desc: 'เธอจะออกจากทีมไปด้วยดี และไม่กลับมาร่วมทางอีก' }, { label: 'กลับไปกับข้า ข้ายังต้องการเจ้า', value: 'stay', desc: 'เธอจะอยู่ แต่ความสัมพันธ์จะเป็น −8 และซ่อมด้วยการคุยหรือของขวัญไม่ได้แล้ว' }], { who: ND, must: true });
+    if (v === 'stay') { await ctx.scene(NT, [say(ND, 'ต้องการข้า … หรือต้องการมีดข้า'), tell('เธอลุกขึ้นก่อนที่คุณจะตอบ แล้วเดินนำกลับค่ายโดยไม่หันมามองเลย ทั้งที่เธอหันมามองเสมอ')]); B().put(ND, -8); rec(g, ND).uses = 0; ctx.toast('นาเดียยังอยู่ในทีม · ▼ ความสัมพันธ์ −8 · ท่าฝั่งมืดแรงเต็มที่ แต่เธออาจไม่ทำตามคำสั่งอื่น'); return 'done' }
+    await ctx.scene(NT, [tell('เธอหยิบกล่องไม้ใบเล็กออกมาจากใต้เสื้อคลุม แล้ววางบนมือคุณ'), say(ND, 'อย่าเปิดนะ ถ้าวันไหนแย่จริง ๆ ค่อยเปิด แล้วข้าจะรู้ … ได้ครั้งเดียว'), tell('เรือออกจากท่าโดยไม่มีใครเห็นเธอขึ้นไป บนดาดฟ้ามีผู้โดยสารเกินมาหนึ่งคน')]);
+    leave(g, ctx.S, 'left', ND); B().put(ND, 0); ctx.goods('unopenedBox', 1); ctx.toast('นาเดียออกจากทีมไปด้วยดี · ได้กล่องที่ไม่เคยเปิด ใช้ในศึกเพื่อเรียกเธอมาช่วย 3 รอบ ได้ครั้งเดียว'); ctx.log?.('นาเดียออกจากทีมไปด้วยดี ทิ้งกล่องที่ไม่เคยเปิดไว้ให้'); return 'done';
+  }
+  const NADIA = {
+    break: { id: 'nadiaBreak', quest: NT, goal: NT, location: 'camp', async play(g, ctx) {
+      const b = rec(g, ND); if (b.made) return nadiaPart(g, ctx);
+      await ctx.scene(NT, [tell('ตื่นมากลางดึก กองไฟยังอุ่น แต่ถุงเสบียง ถุงเงิน และที่นอนของนาเดียว่างเปล่า'), say('sib', 'เธอเอาไปหมดเลย … ไม่ใช่สิ เธอไม่เคยทิ้งรอยเท้า แล้วนี่รอยอะไร'), tell('รอยเท้าเล็ก ๆ คู่เดียวทอดไปทางท่าเรือ ชัดเหมือนมีคนอยากให้ตาม')]);
+      for (;;) {
+        const v = await pier(ctx);
+        if (v === 'back') {
+          await ctx.scene(NT, [tell('คุณวางมีดลงข้างตัวเธอ ด้ามหันไปทางเธอ แล้วนั่งลงห่างออกมาหนึ่งช่วงแขน'), say(ND, 'เจ้าไม่จับข้าหรือ'), say('hero', 'เจ้าลืมของ'), tell('เธอมองมีดอยู่นาน น้ำขึ้นมาถึงเสาต้นที่สอง'), say(ND, 'ข้าไม่เคยลืมของ … ข้าแค่อยากรู้ว่าถ้ามีคนตามมา เขาจะตามมาทำไม'), tell('ทั้งสองคนแบกถุงกลับค่ายก่อนฟ้าสาง ไม่มีของหายไปสักชิ้น')]);
+          b.made = 1; b.uses = 0; B().put(ND, -3); ctx.toast('ปรับความเข้าใจกับนาเดียแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done';
+        }
+        if (v === 'grab') { await ctx.scene(NT, [tell('มือคุณคว้าได้แต่ชายเสื้อคลุม เธอยืนอยู่ข้างหลังคุณแล้ว'), say(ND, 'ก็นั่นไง … ตามมาจับ')]); return nadiaPart(g, ctx) }
+        if (v === 'lost') { await ctx.scene(NT, [tell('รอยเท้าขาดไปดื้อ ๆ กลางลานหิน คุณยืนฟังเสียงน้ำอยู่คนเดียวจนเกือบฟ้าสาง'), say(ND, 'เสียงดังขนาดนั้น คนตายยังตื่น'), tell('เธอนั่งอยู่บนกองเชือกข้างหลังคุณ ไม่รู้ว่านานเท่าไรแล้ว')]); return nadiaPart(g, ctx) }
+        let w = null; while (!w) w = await ctx.choose('รอยเท้าที่ท่าเรือ', 'รอยเท้ายังใหม่อยู่ ถ้ารอถึงเช้าน้ำจะลบมันหมด', [{ label: 'ตามรอยเท้าไปอีกครั้ง', value: 'again', desc: 'ลองใหม่ได้ ไม่เสียอะไร' }], { who: 'sib', must: true });
+      } } },
+    shut: { id: 'nadiaSold', quest: 'ข่าวที่มีคนซื้อ', goal: 'นาเดียขายข่าวของเรา', location: 'camp', async play(g, ctx) {
+      const b = rec(g, ND); b.shut = 1; b.shutDay = +g.day || 0;
+      await ctx.scene('ข่าวที่มีคนซื้อ', [tell('คนของเกรเวนรออยู่ที่ทางแยกก่อนเรา พวกเขารู้แม้แต่ว่าใครนอนหลับยาก'), say('sib', 'มีแค่คนในค่ายที่รู้เรื่องนั้น'), say(ND, 'ข้าขายไปสามข่าว ข่าวที่สี่ข้าเก็บไว้ อยากรู้ไหมว่าเรื่องอะไร'), tell('ตอนถามเธอไม่ได้ยิ้ม ถ้าคุณสั่งให้เธอทำตามวิธีของเธออีกสามศึก เธอจะไม่อยู่กับทีมแล้ว')]);
+      ctx.toast('คนชอราซาจะไม่คุยเรื่องงานกับเรา 3 วัน'); return 'done' } },
+    lost: { id: 'nadiaLost', quest: 'นาเดียจากไป', goal: 'นาเดียจากไป', location: 'camp', async play(g, ctx) {
+      const have = Math.max(0, Math.round(+ctx.S?.gold || 0)), took = Math.floor(have / 2);
+      await ctx.scene('ที่นอนที่ไม่มีรอยยับ', [tell('ที่นอนของนาเดียเรียบเหมือนไม่เคยมีใครนอน ไม่มีรอยเท้า ไม่มีเสียงหมาเห่า'), tell(took ? 'ถุงเงินยังวางอยู่ที่เดิม แต่เบาลงครึ่งหนึ่งพอดี เธอนับแบ่งให้เท่ากันทุกเหรียญ' : 'ถุงเงินที่ว่างอยู่แล้วถูกพับไว้เรียบร้อย'), say('sib', 'เธอแบ่งครึ่ง … คนขโมยเขาไม่แบ่งกันหรอกนะ'), tell('ไม่มีใครในหุบเคยเห็นเธออีก หรือถ้าเห็น ก็ไม่รู้ว่าเห็น')]);
+      if (took) ctx.S.gold = have - took;
+      leave(g, ctx.S, 'lost', ND); ctx.toast(`นาเดียหายไปพร้อมเงินครึ่งหนึ่งของทีม${took ? ' (−' + took + ')' : ''} และจะไม่กลับมาอีก · คลาสที่ทีมเปิดไว้แล้วยังใช้ได้`); ctx.log?.('นาเดียหายไปพร้อมเงินครึ่งหนึ่งของทีม'); return 'done' } }
+  };
+  const PEOPLE = { nadia: { events: NADIA, town: 'lakenhold' }, luna: { events: LUNA, town: 'lakenhold' }, ren: { events: REN, town: 'thornwatch' }, berg: { events: BERG, town: 'thornwatch' }, bram: { events: EVENTS, town: TOWN }, kier: { events: KIER, town: 'deepcairn' }, sigrid: { events: SIGRID, town: 'lakenhold' } };
   /* the event that waits for the next camp or town, or null */
   function due(g) {
     if (!B() || !g?.village || g.village.story?.mode === 'active') return null;
@@ -285,6 +335,6 @@
       const b = rec(g); b.made = 1; b.shut = 0; b.uses = 0; delete b.shutDay; B().put(WHO, -3); ctx.toast('ปรับความเข้าใจกับบรัมแล้ว · ความสัมพันธ์กลับมาที่ −3'); return 'done' } };
   /* the people of a town who do not talk about work now */
   const silent = (g, town) => Object.entries(PEOPLE).some(([who, P]) => { const b = g?.village?.bonds?.[who]; return town === P.town && !!b && b.shutDay != null && (+g.day || 0) < b.shutDay + SHUT_DAYS });
-  root.BondDark = { due, EVENTS, PEOPLE, openStep, silent, gone, leave };
+  root.BondDark = { due, EVENTS, PEOPLE, PIER, TRAIL, HIDES, ndLooks, ndAt, ndHid, openStep, silent, gone, leave };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.BondDark;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
