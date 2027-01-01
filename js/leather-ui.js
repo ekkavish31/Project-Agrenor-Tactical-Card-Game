@@ -39,7 +39,7 @@
   const quiet = () => { const e = doc.getElementById('status'); if (!e) return; let t = 0; const wake = () => { e.classList.remove('lu-quiet'); clearTimeout(t); t = setTimeout(() => e.classList.add('lu-quiet'), 6000) }; wake(); new MutationObserver(wake).observe(e, { childList: true, characterData: true, subtree: true }) };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', quiet, { once: true }); else quiet();
   /* a full window inside a town frame (map · menu · shop) hides the quest plate, which lies on the game page above the frame */
-  const cover = () => { try { if (root.parent === root) return; const host = root.parent.document.body; host.classList.toggle('lu-cover', !!doc.querySelector('#townMap,#cuMenu,.lu-shade')) } catch (e) { } };
+  const cover = () => { try { if (root.parent === root) return; const host = root.parent.document.body; host.classList.toggle('lu-cover', !!doc.querySelector('#townMap,#cuMenu,.lu-shade,#tradeUI')) } catch (e) { } };
   const watch = () => new MutationObserver(cover).observe(doc.body, { childList: true });
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', watch, { once: true }); else watch();
   root.addEventListener('pagehide', () => { try { if (root.parent !== root) root.parent.document.body.classList.remove('lu-cover') } catch (e) { } });
