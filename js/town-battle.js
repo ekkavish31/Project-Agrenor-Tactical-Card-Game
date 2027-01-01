@@ -520,7 +520,7 @@
     const ks = Object.keys(u.sts || {}); if (u.stun) ks.push(u.stunBy || 'freeze'); if (u.slowed) ks.push('shock');
     const prev = stSeen.get(u); stSeen.set(u, new Set(ks)); if (!prev) return;
     const tn = performance.now();
-    for (const k of ks) if (!prev.has(k) && !(tn - (stLast[k] || 0) < 350)) { stLast[k] = tn; window.Sfx?.recording?.('assets/audio/sfx/vfx/s-' + k + '.mp3', SPD(), .9) }
+    for (const k of ks) if (!prev.has(k) && !(tn - (stLast[k] || 0) < 350)) { stLast[k] = tn; window.Sfx?.recording?.('assets/audio/sfx/vfx/s-' + ({ open: 'weak', taunt: 'silence' }[k] || k) + '.mp3', SPD(), .9) }
   }   /* v98.1241 · kind → game time until which its WebGL recording is playing (the catalog element sound stays quiet) */
   function hitSound(fx, o = {}) { if (!((recMute[fx] || 0) > now())) sfx(SFXK[fx] || 'sword', o.big ? .85 : .6); if (o.crit || o.kill) { sfx('critical', .8); sfx('hammer', .55) } else if (o.big) sfx('hammer', .35) }
   function shake(px, ms) { if (!CINE || window.BattlePolish?.shake === false) return; kick.shake = Math.max(kick.shake, px); kick.shakeT = performance.now(); kick.shakeDur = ms }
