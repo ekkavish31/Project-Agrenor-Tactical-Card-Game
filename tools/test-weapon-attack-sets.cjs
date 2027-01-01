@@ -8,6 +8,8 @@ for (const file of ['attack-profiles.js', 'hero-attacks.js', 'weapon-anchors.js'
   vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8'), context);
 }
 const { HeroAttacks: attacks, WeaponAnchors: anchors, AttackProfiles: profiles } = context;
+context.Image = class { set src(v) { this.onload?.() } };
+for (let i = 0; i < 20; i++) for (const set of Object.values(attacks.SETS.male)) attacks.hasBack(set);   // the pictures arrive one by one
 for (const [char, weapon, name] of [
   ['female','bow','bowdraw'], ['female','tome','read'], ['female','hammer','slash2'],
   ['female', 'sword', 'slash'], ['female', 'spear', 'thrust2'],
@@ -29,7 +31,7 @@ for (const [char, weapon, name] of [
     /* v98.1700 · the wind-up is held on the picture with the weapon farthest back; held on picture 1, picture 2 opens the strike */
     const one = ['bowdraw', 'read'].includes(name), hold = attacks.holdOf(char, name, dir), held = attacks.pick(char, weapon, 'windup', 5000, profile, dir), blow = attacks.pick(char, weapon, 'strike', profile.strikeMs * .5, profile, dir);
     assert.equal(held.n, one ? 1 : hold); assert.equal(blow.n, one ? 1 : start.reel ? start.reel.part && attacks.REELS[start.keyBase].wind + 1 + Math.floor(attacks.REELS[start.keyBase].strike / 2) : 3);
-    assert.equal(impact.n, one ? 1 : hold === 1 ? 2 : 3);
+    assert.equal(impact.n, one ? 1 : start.reel ? hold + 1 : hold === 1 ? 2 : 3);
     assert.ok(fs.existsSync(path.join(root, impact.src)), impact.src);
     assert.ok(anchors.get(owner, impact.anchorKey, dir), owner + ' ' + impact.anchorKey + ' ' + dir);
   }
@@ -44,6 +46,13 @@ assert.equal(attacks.setFor('bram', 'bow'), null);
 assert.match(attacks.frameInfo('mil', 'slash2:1', 'SW').src, /mil\/slash2-r1\.webp$/);
 assert.equal(attacks.frameInfo('mil', 'slash2:1', 'NE'), null);
 assert.equal(attacks.frameInfo('mil', 'thrust:5', 'NW'), null);
+// v98.1809 · the male lead's rear thrust and two-hand blow are DRAWN back to the stance: the held picture is the last one of the blow, the way back plays only after the hold
+for (const [weapon, last, all] of [['knife', 8, 12], ['hammer', 10, 15]]) {
+  const p = profiles.get(profiles.kindOf(weapon)), ms = attacks.backMs('male', weapon, undefined, 'NE'), at = ret => attacks.pick('male', weapon, 'strike', 9000, p, 'NE', undefined, undefined, ret);
+  for (const s of attacks.setFor('male', weapon).backSrcs) for (const f of [s, s.replace('.webp', '-grip.webp')]) assert.ok(fs.existsSync(path.join(root, f)), f);
+  assert.ok(ms > 200 && ms < 400); assert.equal(at(-1).n, last); assert.equal(at(0).n, last + 1); assert.equal(at(ms).n, all); assert.ok(anchors.get('hero-male', at(ms).anchorKey, 'NW'));
+  assert.equal(attacks.backMs('male', weapon, undefined, 'SW'), 0);
+}
 // v98.1720 · seen from behind these play their own rear pictures, and Orla's healing has both of hers in both views
 for (const [char, weapon] of [['bram', 'hammer'], ['kier', 'sword'], ['luna', 'staff'], ['mil', 'knife'], ['sigrid', 'axe'], ['nadia', 'knife'], ['olwen', 'staff'], ['orla', 'staff']])
   assert.match(attacks.pick(char, weapon, 'strike', 5000, profiles.get(profiles.kindOf(weapon)), 'NW').src, /-ne-4\.webp$/);

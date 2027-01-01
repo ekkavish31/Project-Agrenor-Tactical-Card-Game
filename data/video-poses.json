@@ -175,19 +175,43 @@
     }
    ],
    "sha1": "2ac2a2a933dc872b3ca50d3c92c5efc8c420f1a4"
-  }
- ],
- "notYet": [
+  },
   {
    "id": "male/thrust/ne",
-   "label": "แทงมือเดียว NE",
-   "now": "thrust-ne-1..4"
+   "character": "hero-male",
+   "label": "แทงมือเดียว NE (NW กลับด้าน)",
+   "view": "NE",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-thrust-ne.mp4",
+   "version": "v98.1809",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/thrust-ne-r{n}.webp",
+     "count": 12
+    }
+   ],
+   "note": "The last pictures are the way back to the ready stance (REELS back). Each has a -grip.webp.",
+   "sha1": "27b73daa46cfd7a64390ab8b40e3114025471984"
   },
   {
    "id": "male/slash2/ne",
-   "label": "ฟันสองมือ NE",
-   "now": "slash2-ne-1..4"
-  },
+   "character": "hero-male",
+   "label": "ฟันสองมือ NE (NW กลับด้าน)",
+   "view": "NE",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-slash2-ne.mp4",
+   "version": "v98.1809",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/slash2-ne-r{n}.webp",
+     "count": 15
+    }
+   ],
+   "note": "The last pictures are the way back to the ready stance (REELS back). Each has a -grip.webp.",
+   "sha1": "40f9386ed080fdfda339bff403d9af9fe449453a"
+  }
+ ],
+ "notYet": [
   {
    "id": "male/thrust2/sw",
    "label": "แทงสองมือ SW",

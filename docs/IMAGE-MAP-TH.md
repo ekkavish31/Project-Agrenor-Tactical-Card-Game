@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6298 ไฟล์ (492.5 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6593 ไฟล์ (582.7 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,20 +17,20 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 495 | 40.5 MB | `assets/portraits` 492 · `assets/generated-village` 3 | 127 | 4 |
-| 🧑‍🎤 ตัวเอก | 1112 | 34.5 MB | `assets/tactics` 752 · `assets/characters` 348 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1069 | 6 |
+| 🧑‍🎤 ตัวเอก | 1335 | 100.3 MB | `assets/tactics` 752 · `assets/characters` 571 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1107 | 5 |
 | 👥 ชาวบ้าน / NPC | 557 | 11.2 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.7 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 623 | 96.6 MB | `assets/enemies` 623 | 582 | 0 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1370 | 28.7 MB | `assets/tactics` 1369 · `assets/generated-village` 1 | 361 | 6 |
-| 🃏 การ์ด | 514 | 68.7 MB | `assets/cards` 512 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 414 | 2 |
-| 🎛 UI · ไอคอน · เมนู | 357 | 19.9 MB | `assets/ui` 177 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1410 | 31.3 MB | `assets/tactics` 1409 · `assets/generated-village` 1 | 401 | 6 |
+| 🃏 การ์ด | 524 | 68.8 MB | `assets/cards` 522 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 414 | 2 |
+| 🎛 UI · ไอคอน · เมนู | 367 | 34.6 MB | `assets/ui` 187 · `assets/icons` 138 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
 | 🏠 ภายในอาคาร | 121 | 4.1 MB | `assets/interior` 121 | 0 | 0 |
 | ⛰ ภูมิประเทศ · แผนที่โลก | 80 | 7.4 MB | `assets/terrain` 39 · `assets/world` 37 · `assets/v03` 3 · `data/world-r20` 1 | 13 | 0 |
 | 🌲 ฉากสนามรบ | 18 | 8.7 MB | `assets/scenes` 15 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 18 | 0 |
 | ✨ เอฟเฟกต์ | 95 | 21.0 MB | `assets/fx` 95 | 8 | 0 |
 | 🎒 ไอเทม · อาวุธ · พืชผล | 88 | 7.2 MB | `assets/crops` 36 · `assets/weapons` 35 · `assets/action-chest.webp` 1 · `assets/action-deck.webp` 1 | 33 | 1 |
-| 📖 เปิดเรื่อง · อินโทร · ฉาก | 216 | 87.1 MB | `assets/scenes` 171 · `assets/new-game-prologue` 17 · `assets/intro` 15 · `assets/generated-village` 13 | 84 | 0 |
+| 📖 เปิดเรื่อง · อินโทร · ฉาก | 228 | 94.1 MB | `assets/scenes` 183 · `assets/new-game-prologue` 17 · `assets/intro` 15 · `assets/generated-village` 13 | 84 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 18 | 7.7 MB | `docs/img` 6 · `docs/asset-fit` 3 · `art-production/bram` 2 · `art-production/facing-arrows-4.png` 1 | 0 | 0 |
 
@@ -43,7 +43,7 @@
 
 ### 🧑‍🎤 ตัวเอก
 - ท่าตัวเอกที่นำเข้าจากสตูดิโอ — 752
-- ลุคตัวเอก (ชาย/หญิง) — 316
+- ลุคตัวเอก (ชาย/หญิง) — 539
 - assets/characters — 32
 - ท่ามือรองตัวเอกหญิง (ต้นฉบับ · ภาพที่เกมใช้อยู่ใน characters/hero-female/stance/) — 8
 - ตัวเอก (เดิม) — 2
@@ -71,13 +71,13 @@
 - มอนสเตอร์ (หน้า/หลัง) — 241
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
-- ท่าต่อสู้ · อาวุธในมือ — 1046
+- ท่าต่อสู้ · อาวุธในมือ — 1086
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
 - ของฟาร์มและไอคอน (atlas) — 1
 
 ### 🃏 การ์ด
+- การ์ด item — 157
 - กรอบ · การ์ดทั่วไป — 148
-- การ์ด item — 147
 - การ์ด skills — 133
 - ภาพการ์ดยูนิต — 61
 - การ์ด event — 12
@@ -86,7 +86,7 @@
 - การ์ด src — 1
 
 ### 🎛 UI · ไอคอน · เมนู
-- UI — 177
+- UI — 187
 - ไอคอน — 138
 - เคอร์เซอร์เกม — 37
 - UI / เคอร์เซอร์ — 5
@@ -121,7 +121,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 📖 เปิดเรื่อง · อินโทร · ฉาก
-- ฉากหลังบทสนทนาตามสถานที่ — 171
+- ฉากหลังบทสนทนาตามสถานที่ — 183
 - เปิดเรื่อง · อินโทร — 32
 - ฉากสนทนาหมู่บ้าน — 13
 
