@@ -1,4 +1,4 @@
-/* v98.1819 · the counters that share the merchant's stall (js/shop-stall.js): materials, cards, selling gear (index.html) and the item store (place-interior.html).
+/* v98.1821 · the counters that share the merchant's stall (js/shop-stall.js): materials, cards, selling gear (index.html) and the item store (place-interior.html).
    node tools/dev-server.cjs --port 8765 &   then   node tools/e2e-shop-stall.cjs   (about 25 s) */
 const { chromium } = require('playwright'); const BASE = process.env.BASE || 'http://localhost:8765/'; let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) bad++; console.log((c ? '✓ ' : '✗ ') + m) };

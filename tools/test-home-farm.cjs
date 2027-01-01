@@ -5,7 +5,7 @@ let world = { estates: [{ id: 'e1', at: 'town:fernvale', name: 'เฟิร์�
 const g = { day: 5, village: { coins: 10, materials: {} } };
 globalThis.WorldState = { game: () => g, world: () => structuredClone(world), writeWorld: w => { world = structuredClone(w) }, commit() { } };
 globalThis.Settlements = { SETTLEMENTS: { fernvale: { land: 15, farmland: true, size: 'village', name: 'เฟิร์นเวล' } } };
-const Gd = require('../js/garden.js'), E = require('../js/estates.js'), H = require('../js/home-farm.js');
+const Gd = (require('../js/garden.js'), require('../js/farm-animals.js'), globalThis.Garden), E = require('../js/estates.js'), H = require('../js/home-farm.js');
 const plot = () => H.read(), ground = () => plot().garden.ground;
 
 assert.equal(H.grant(), true); assert.equal(H.grant(), false); assert.equal(world.estates.length, 2); assert.equal(world.estates[0].id, 'home');

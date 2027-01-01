@@ -9,7 +9,7 @@
      Day / night follows the game clock (lamps, smoke, water, cloth: js/town3d/fx3d.js). Phase 2 (NPCs, companions, quest ◆, cutscenes) is not here yet. Other towns and battles stay on the 2D page.
      Query: ?seed= · ?q=low (half texture, no shadows) · standalone (not in the game frame) it runs on the local save. -->
 <link rel="stylesheet" href="css/hud-art.css">
-<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1654"><link rel="stylesheet" href="css/leather-ui.css?v=v98.1819"><script src="js/bench-probe.js?v=v98.1606"></script><script src="js/fight-cover.js?v=v98.1656"></script><script src="js/frame-size.js?v=v98.1652"></script><script src="js/leather-ui.js?v=v98.1819"></script>
+<link rel="stylesheet" href="css/ivory-ui.css?v=v98.1654"><link rel="stylesheet" href="css/leather-ui.css?v=v98.1821"><script src="js/bench-probe.js?v=v98.1606"></script><script src="js/fight-cover.js?v=v98.1656"></script><script src="js/frame-size.js?v=v98.1652"></script><script src="js/leather-ui.js?v=v98.1821"></script>
 <link rel="stylesheet" href="css/town-status.css?v=v98.1575"><script src="js/town-status.js?v=v98.1575"></script>
 <link rel="stylesheet" href="css/thai-font.css?v=v98.1646">
 <style>
@@ -73,7 +73,7 @@ if(!Only3D.webgl())addEventListener('DOMContentLoaded',function(){Only3D.fail(Er
 <script src="js/asset-catalog-3d.js?v=v98.1663"></script>
 <script src="js/vendor/three-glb.js"></script>
 <!-- the home farm: rules (garden), the plot of the save (home-farm) · drawn by js/town3d/farm3d.js -->
-<script src="js/farm-crew.js?v=98.296"></script><script src="js/garden.js?v=v98.1815"></script><script src="js/farm-tools.js?v=v98.1817"></script><script src="js/farm-book.js?v=v98.1817"></script><script src="js/farm-work.js?v=v98.1817"></script><script src="js/home-farm.js?v=v98.1550"></script>
+<script src="js/farm-crew.js?v=98.296"></script><script src="js/garden.js?v=v98.1820"></script><script src="js/farm-animals.js?v=v98.1820"></script><script src="js/farm-tools.js?v=v98.1817"></script><script src="js/farm-book.js?v=v98.1820"></script><script src="js/farm-work.js?v=v98.1820"></script><script src="js/home-farm.js?v=v98.1820"></script>
 <script src="js/dev-window.js?v=v98.1701"></script><script src="js/town-hud.js?v=v98.1575"></script>
 <script src="js/console-ui.js?v=v98.1550"></script>
 <script type="module">
@@ -568,7 +568,7 @@ SH.bind({ H, viewFace, viewVec, toScreen, ground: W.ground, groundAt, hit: (x, z
   enter: id => { const P = placeById(id); if (!P) return; if (Math.hypot(P.stand[0] - H.x, P.stand[1] - H.z) < 2.6) askEntry(P); else goPlace(P) } });
 const ACT = makeActors(THREE, S, { aura: true, layer: 1 }); R.domElement.addEventListener('webglcontextrestored', () => ACT.forget());
 if (FARM0) FARM = makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil: dressed.soil, F: FARM0, H, urlOf, walkTo, stop, isWalking: () => path.length > 0, goal: () => path.length ? pt(path[path.length - 1]) : null, groundAt,
-  rayAt: (x, y) => { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), C); return ray.ray }, project, uvOf, toast: t => window.Toast?.show(t, { ms: 1900 }),
+  rayAt: (x, y) => { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), C); return ray.ray }, project, uvOf, toScreen, toast: t => window.Toast?.show(t, { ms: 1900 }),
   face: (dx, dz) => { if (Math.hypot(dx, dz) > .05) heroFaces(dx, dz) }, paused: () => busy() || talking() });
 window.Interactables?.add(() => FARM && !busy() ? FARM.interact() : []);
 // what can be used now: the 2D page's one list (villagers · doors · quest things), read by the big button, E / Space, bump and the hover tip
@@ -778,6 +778,7 @@ function frame(t) {
   if (live) ACT.draw(actors(t, dt), { k: scale * zoom, ppu, feet: feetOf, toward: TOWARD, pull: PULL, sharp: Math.max(2, PR * 1.5), native: 384 / (CharSize.VILLAGE_HERO_PX * VillageAssetEdit.charScale('hero')), onScreen: onScreen, sun: sunLight(), right: RIGHT });
   LENS?.clock?.go('shadow'); SHADOW?.update(H.x, H.z, sunDir); LENS?.clock?.go(null, 1); SKY?.update(t / 1000, dt);
   if (SHOTQ.length) { FAR?.near(); runShots(); camera() } else FAR?.update(C, MACRO ? VH / 2 / ppu / Math.tan(Math.PI / 12) : 300, QT.step.far, { front: DEEP && LENS ? LENS.u.front.value : undefined, least: QT.step.least, tol: QT.step.tol, ppm: ppu * PR * (LENS?.scale || 1), blur: DEEP && LENS ? LENS.u.back.value.toArray() : null });
+  FARM?.edge(R, C);   // v98.1818 · the white edge round what the pointer is on (js/town3d/edge3d.js)
   if (LENS) LENS.render(S, C, ppu * PR, nightShow); else R.render(S, C);
   if (drawn >= WARM && !document.hidden && QT?.fresh && !navigator.webdriver) trial();
   overlay(t);
