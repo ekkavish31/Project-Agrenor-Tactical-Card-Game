@@ -1853,7 +1853,7 @@
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
   try { if (/[?&]labscene=1/.test(root.location?.search || '')) { const o = JSON.parse(root.sessionStorage.getItem('agrenor-lab-scene') || 'null'); if (o && Array.isArray(o.map)) SCENES.__lab = o } } catch (e) { }
-  /* v98.1819 · a walking page of a quest (js/walk-stage.js) */
+  /* v98.1822 · a walking page of a quest (js/walk-stage.js) */
   try { if (/[?&]scene=__walk/.test(root.location?.search || '')) { const o = JSON.parse(root.sessionStorage.getItem('agrenor-walk-stage') || 'null'); if (o && Array.isArray(o.map)) SCENES.__walk = o } } catch (e) { }
 
   /* ---------- ข้อมูลช่อง ---------- */

@@ -1,4 +1,4 @@
-/* v98.1819 · หน้าเดินในเควสเป็นฉาก 3D (user, 1 ม.ค. 2027: "ถ้าสำคัญมากๆ ควรทำให้สวยงามนะ")
+/* v98.1822 · หน้าเดินในเควสเป็นฉาก 3D (user, 1 ม.ค. 2027: "ถ้าสำคัญมากๆ ควรทำให้สวยงามนะ")
    กติกาของแต่ละเควสไม่เปลี่ยน: แผนที่ 13×9 จุดที่เดินเข้าไป ของที่ขยับทุกก้าว ยังเป็นของ areaExplore (js/world-map.js) ไฟล์นี้บอกแค่ว่าแต่ละที่หน้าตาเป็นอย่างไร
      WalkStage.scene(o, cells, spots, pos) → ฉากของ SetPieces id __walk (ส่งผ่าน sessionStorage ให้ battle-field.html?scene=__walk&walk=@stage)
      WalkStage.look(spot)                  → { m: [[โมเดล, ขนาด]] } ของ 3D ที่ตั้งอยู่ | { ally } สหายตัวจริง | { folk } ชาวบ้าน | { pic } สัตว์และยาม | { mark } รอยบนพื้น | {}
@@ -42,7 +42,7 @@
   }
 
   /* ---------- แผนที่เดิม → ฉาก ---------- */
-  /* v98.1819 · what fills the closed cells of a room (inside-r18) */
+  /* v98.1822 · what fills the closed cells of a room (inside-r18) */
   const FILL = [[/ห้องเอกสาร|ปีกตะวันออก/, [['inside-guild-bookcase', .74], ['inside-guild-bookcase', .74], ['inside-guild-scrolls', .8]]], [/โถงพิพิธภัณฑ์/, [['inside-guild-statue', .8], ['inside-guild-armor', .9], ['inside-temple-urn', .9], ['inside-guild-trophy', .8]]], [/ในวิหาร|ห้องพักในวิหาร/, [['inside-temple-pew', .7], ['inside-temple-candelabra', .9]]], [/ห้องของลูน่า/, [['inside-guild-bookcase', .7], ['inside-inn-bags', .8], ['inside-home-mira-table', .7]]], [/./, [['inside-crate-stack', .7], ['inside-shop-shelf-a', .7], ['inside-sack-pile', .7]]]];
   const INDOOR = { '📚': [['inside-guild-bookcase', .74]], '📒': [['inside-healer-desk', .74]], '🧾': [['inside-healer-desk', .74]], '🖋️': [['inside-healer-desk', .74]], '✉': [['inside-healer-desk', .74]], '📜': [['inside-guild-scrolls', .8]], '🛏️': [['inside-home-bed', .72]], '🧥': [['inside-inn-coats', .8]], '🪑': [['inside-guild-bench', .8]], '🕯️': [['inside-temple-candelabra', .9]], '🏮': [['inside-temple-candelabra', .9]], '🔆': [['inside-temple-candelabra', .9]], '🧪': [['inside-healer-brew', .7]], '🔥': [['inside-temple-brazier', .9]], '📦': [['inside-crate-stack', .7]] };
   const CLUTTER = { town: 'krzyF', harbour: 'krk', camp: 'kzr' };

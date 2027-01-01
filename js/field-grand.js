@@ -16,7 +16,7 @@ export const LOOKS = {
   ice: { haze: [9, 66, .90], low: '#cfdcea', high: '#6f9ccd', sun: [[-.78, .26, -.46], '#fff1da', .4], clouds: .6, cloud: '#ffffff' },
   coast: { haze: [14, 90, .90], low: '#dbe3d8', high: '#5a9ccc', sun: [[-.90, .20, -.30], '#ffe9b8', .5], clouds: .7, cloud: '#fffaf0', moss: .2 },
   ash: { haze: [7, 58, .90], low: '#8d7168', high: '#4c4450', sun: [[-.70, .12, -.70], '#ff8a4a', .40], clouds: .9, cloud: '#75625f', moss: .1 },
-  house: { haze: [.1, 1.5, 1], low: '#120d0a', high: '#0b0806', sun: [[-.7, .5, -.5], '#6a5a80', 0], clouds: 0, cloud: '#120d0a', moss: 0 },   /* v98.1819 · inside a building: nothing but dark beyond the walls */
+  house: { haze: [.1, 1.5, 1], low: '#120d0a', high: '#0b0806', sun: [[-.7, .5, -.5], '#6a5a80', 0], clouds: 0, cloud: '#120d0a', moss: 0 },   /* v98.1822 · inside a building: nothing but dark beyond the walls */
   cave: { haze: [6, 44, .94], low: '#1d1620', high: '#08060b', sun: [[-.7, .5, -.5], '#6a5a80', .12], clouds: 0, cloud: '#1a141c', moss: .25 },
   town: { haze: [12, 80, .90], low: '#d5d8c0', high: '#6398c6', sun: [[-.78, .32, -.44], '#ffeab8', .42], clouds: .7, cloud: '#fff9ea', moss: .8 }
 };

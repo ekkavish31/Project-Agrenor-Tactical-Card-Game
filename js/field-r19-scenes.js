@@ -100,7 +100,7 @@
     if (poi === 'patch') T.path = (u, v) => { const R = root.FieldR; return (u + R) % 3 !== 2 && Math.abs(u) < R && Math.abs(v) < R };
     return { ...T, id: 'wild-' + biome + (poi ? '-' + poi : ''), poi };
   }
-  /* v98.1819 · the walking pages of the quests (js/walk-stage.js): a land, its light and what is beyond; the things come with the scene */
+  /* v98.1822 · the walking pages of the quests (js/walk-stage.js): a land, its light and what is beyond; the things come with the scene */
   const WARM = { land: 'mine', light: 'mine', grand: 'house', cliff: 'ashlar', path: () => false }, STAGE = {
     wood: { ...WILD.forest }, hills: { ...WILD.hills }, snow: { ...WILD.snow }, swamp: { ...WILD.swamp }, coast: { ...WILD.sand }, mine: { land: 'mine', light: 'mine', far: 'cave', pillar: 'mine', path: () => true },
     town: { land: 'town', far: 'houses', paved: () => true }, harbour: { land: 'town', far: 'houses', paved: () => true }, camp: { land: 'hills', far: 'pines', path: () => true },
@@ -114,7 +114,7 @@
   if (id !== 'goatStreet') T.grand ||= T.light === 'mine' || T.far === 'cave' ? 'cave' : { houses: 'town', meadow: 'vale', forest: 'wood', swamp: 'wood', snow: 'ice', pines: 'crags' }[T.far] || { sand: 'coast', ash: 'ash', stone: 'canyon' }[T.land];
   root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };
   let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* what js/town-battle.js waits for before it lifts the cover */
-  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1819';
+  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1822';
   addEventListener('DOMContentLoaded', () => { if (!O3.webgl()) { A.failed = 'webgl'; O3.fail(Error('WebGL 2')); return } add('js/vendor/three-glb.js' + v).then(() => add('js/field-r19.js' + v, true)).catch(e => { A.failed = 'script'; O3.fail(Object.assign(Error('js/field-r19.js'), { name: 'Load3DError', status: 0 })) }) });
   O3.watch({ done: () => A.ready || !!A.failed });   /* 24 Dec 2026 (user): the fight waits for its 3D place however slow the line is */
 })(window);

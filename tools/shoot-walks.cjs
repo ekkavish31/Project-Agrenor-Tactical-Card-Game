@@ -1,4 +1,4 @@
-/* v98.1819 · node tools/shoot-walks.cjs — opens every walking page of the quests as the real 3D place (js/walk-stage.js) and keeps a picture of each: SP=<dir> · DPR=2 · ONLY=<part of a title> · PART=0/4 (one of four processes) · LIST=1 only lists them · slow: the ground is drawn without a graphics card */
+/* v98.1822 · node tools/shoot-walks.cjs — opens every walking page of the quests as the real 3D place (js/walk-stage.js) and keeps a picture of each: SP=<dir> · DPR=2 · ONLY=<part of a title> · PART=0/4 (one of four processes) · LIST=1 only lists them · slow: the ground is drawn without a graphics card */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), { ONLY, LIST } = process.env, SP = process.env.SP || '/tmp/walks', [PI, PN] = (process.env.PART || '0/1').split('/').map(Number);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };

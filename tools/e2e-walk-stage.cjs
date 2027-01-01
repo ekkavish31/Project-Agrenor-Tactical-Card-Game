@@ -1,4 +1,4 @@
-/* v98.1819 · node tools/e2e-walk-stage.cjs — a quest's walking page as a real 3D place (js/walk-stage.js, js/stage-walk.js): the page's own rules, played through the 3D picture · SP=<dir> keeps pictures */
+/* v98.1822 · node tools/e2e-walk-stage.cjs — a quest's walking page as a real 3D place (js/walk-stage.js, js/stage-walk.js): the page's own rules, played through the 3D picture · SP=<dir> keeps pictures */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), SP = process.env.SP; let n = 0, bad = 0; const ok = (c, m) => { if (c) n++; else bad++; console.log((c ? '✓ ' : '✗ ') + m) };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };

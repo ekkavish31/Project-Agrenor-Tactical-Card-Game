@@ -1,4 +1,4 @@
-/* v98.1819 · เดินในฉาก 3D ของเควส (battle-field.html?scene=__walk&walk=@stage) — ใช้ช่อง DungeonWalk เดียวกับ js/dungeon-walk.js
+/* v98.1822 · เดินในฉาก 3D ของเควส (battle-field.html?scene=__walk&walk=@stage) — ใช้ช่อง DungeonWalk เดียวกับ js/dungeon-walk.js
    หน้านี้ไม่ตัดสินอะไรเอง: แผนที่ ใครขยับไปไหน และเดินเข้าไปแล้วเกิดอะไร อยู่ที่ areaExplore ของหน้าที่ครอบอยู่ ซึ่งวาง W.host = { state() → { pos, spots, seen, walking }, go(c, r), key(k) } */
 (function (root) {
   'use strict';

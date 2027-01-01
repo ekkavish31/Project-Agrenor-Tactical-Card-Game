@@ -46,25 +46,24 @@
     return sh;
   }
   const CHIP_PRICE = 90;
-  let seller = '';   /* v98.1697 · the seller's face and greeting (js/guild-desk.js); redrawing after a purchase keeps it */
-  function renderShop(greet) {
-    if (typeof greet === 'string') seller = greet;
-    if (typeof villageDialog !== 'function') return;
+  /* post 'guild' = Oswin's card case at the guild (js/guild-desk.js), otherwise Vera's stall at the market · the window is js/shop-stall.js */
+  function renderShop(post) {
+    if (!root.ShopStall || typeof villageDialog !== 'function') return;
     const sh = offers(), v = V(), CF = root.CardForge;
     if (legacy() && !CF) { villageDialog('ร้านการ์ด', '<p>เซฟนี้ใช้การ์ดได้ทุกใบอยู่แล้ว (เซฟจากก่อนมีระบบคอลเลกชัน) จึงไม่มีอะไรต้องซื้อ</p>'); return }
-    const rows = sh.list.map((k, i) => { const t = TIER[tierOf(k)], sold = sh.sold.includes(k) || owned(k), html = root.CardStudio?.renderCard?.((parse(k).group === 'movement' ? 'm-' : 'a-') + parse(k).id, { mini: true }) || '';
-      return `<article class="cs-offer ${sold ? 'sold' : ''}"><div class="cs-card">${html || `<div class="ck-plain">${esc(nameOf(k))}</div>`}</div><h3>${esc(nameOf(k))}</h3><p class="muted small">${esc(t.label)}</p>
-        <button type="button" data-buy="${i}" ${sold || (v.coins || 0) < t.price ? 'disabled' : ''}>${sold ? 'ซื้อแล้ว' : '◉ ' + t.price}</button></article>` }).join('');
-    const dupT = sh.dup ? TIER[tierOf(sh.dup)] : null, chipK = sh.chip && CF ? CF.MODS[sh.chip] : null;
-    const extra = CF ? `<h3>เสริมการ์ด <small class="muted">เปลี่ยนทุกวัน</small></h3><div class="cs-offers">
-      ${dupT ? `<article class="cs-offer ${sh.dupSold ? 'sold' : ''}"><div class="cs-card">${root.CardStudio?.renderCard?.('a-' + parse(sh.dup).id, { mini: true }) || `<div class="ck-plain">${esc(nameOf(sh.dup))}</div>`}</div><h3>${esc(nameOf(sh.dup))} <small>ใบซ้ำ</small></h3><p class="muted small">ใช้รวมเป็นดาว ★</p><button type="button" data-dup="1" ${sh.dupSold || (v.coins || 0) < dupT.price ? 'disabled' : ''}>${sh.dupSold ? 'ซื้อแล้ว' : '◉ ' + dupT.price}</button></article>` : ''}
-      ${chipK ? `<article class="cs-offer ${sh.chipSold ? 'sold' : ''}"><div class="cs-card"><div class="ck-plain" style="font-size:42px">${chipK.icon}</div></div><h3>ชิป ${esc(chipK.name)}</h3><p class="muted small">${esc(chipK.desc)}</p><button type="button" data-chip="1" ${sh.chipSold || (v.coins || 0) < CHIP_PRICE ? 'disabled' : ''}>${sh.chipSold ? 'ซื้อแล้ว' : '◉ ' + CHIP_PRICE}</button></article>` : ''}</div>` : '';
-    villageDialog('ร้านการ์ด · วันที่ ' + (G().day || 1), `${seller}<p>◉ ${v.coins || 0} เหรียญ · การ์ดเปลี่ยนทุกวัน ${legacy() ? '' : 'มีแต่ใบที่ยังไม่มีในคอลเลกชัน'}</p>${legacy() ? '' : `<div class="cs-offers">${rows || '<p>มีการ์ดครบทุกใบในร้านแล้ว</p>'}</div>`}${extra}
-      <p class="muted small">ได้การ์ดเพิ่มอีกทาง: ล้มบอสบนแผนที่โลก · เรียนท่ากับซิกริด ซิสเตอร์ออร์ลา หรือโอลเวน</p>`);
-    document.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => { const c = parse(sh.dup), t = TIER[tierOf(sh.dup)]; if ((v.coins || 0) < t.price) return toast('เงินไม่พอ · ต้องใช้ ' + t.price + ' 💰'); v.coins -= t.price; CF.giveCopy(c.id, 1); sh.dupSold = true; toast('ได้ใบซ้ำ ' + esc(nameOf(sh.dup)) + ' · รวมเป็นดาวได้ที่ จัดสำรับ → ★ เสริม', 'good'); doSave(); doRender(); renderShop() });
-    document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { if ((v.coins || 0) < CHIP_PRICE) return toast('เงินไม่พอ · ต้องใช้ ' + CHIP_PRICE + ' 💰'); v.coins -= CHIP_PRICE; const u = (v.cardUp ||= {}); u.chips ||= {}; u.cards ||= {}; u.dust ||= 0; u.chips[sh.chip] = (u.chips[sh.chip] || 0) + 1; sh.chipSold = true; toast('ได้ชิป ' + esc(CF.MODS[sh.chip].name), 'good'); doSave(); doRender(); renderShop() });
-    document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const k = sh.list[+b.dataset.buy], t = TIER[tierOf(k)];
-      if (buy(k, t.price, { kicker: 'ร้านการ์ด', title: nameOf(k), text: 'เพิ่มเข้าคอลเลกชันแล้ว · จัดสำรับได้ที่บ้าน' })) { sh.sold.push(k); doSave(); try { document.querySelector('dialog[open]')?.close() } catch (e) { } } });
+    const face = id => mini => root.CardStudio?.renderCard?.(id, mini ? { mini: true } : {}) || '', sid = k => (parse(k).group === 'movement' ? 'm-' : 'a-') + parse(k).id, text = k => { const c = root.CardStudio?.cardById?.(sid(k)); return [k[0] === 'm' ? (c?.main?.value || '') + ' ' + (c?.main?.label || '') : c?.main?.label, ...(c?.effects || [])].filter(Boolean).join(' · ') };
+    const spend = n => { if ((v.coins || 0) < n) { toast('เงินไม่พอ · ต้องใช้ ' + n + ' 💰'); return false } v.coins -= n; return true }, done = () => { doSave(); doRender(); return 1 };
+    const chipK = sh.chip && CF ? CF.MODS[sh.chip] : null, guild = post === 'guild', st = guild && root.GuildDesk?.STAFF.appraiser;
+    const goods = () => [...(legacy() ? [] : sh.list.map(k => { const t = TIER[tierOf(k)]; return { id: k, name: nameOf(k), face: face(sid(k)), short: t.label, text: text(k), price: t.price, one: true, off: sh.sold.includes(k) || owned(k) ? 'ซื้อแล้ว' : '' } })),
+      ...(sh.dup && CF ? [{ id: 'dup', name: nameOf(sh.dup) + ' ใบซ้ำ', face: face(sid(sh.dup)), short: 'ใบซ้ำ ใช้รวมดาว', text: 'มีใบนี้แล้ว ซื้อเพิ่มไว้รวมเป็นดาวที่หน้าจัดสำรับ', price: TIER[tierOf(sh.dup)].price, one: true, off: sh.dupSold ? 'ซื้อแล้ว' : '' }] : []),
+      ...(chipK ? [{ id: 'chip', name: 'ชิป ' + chipK.name, icon: chipK.icon, short: 'ชิปเสริมการ์ด', text: chipK.desc + ' ติดกับการ์ดที่หน้าจัดสำรับ', price: CHIP_PRICE, one: true, off: sh.chipSold ? 'ซื้อแล้ว' : '' }] : [])];
+    root.ShopStall.open({ title: 'ร้านการ์ด', coins: () => v.coins || 0, goods, empty: 'มีการ์ดครบทุกใบในร้านแล้ว', note: 'การ์ดเปลี่ยนทุกวัน ได้เพิ่มจากบอสบนแผนที่โลก หรือเรียนท่ากับซิกริด ซิสเตอร์ออร์ลา และโอลเวน',
+      who: st ? { name: st.name, role: st.title, src: () => root.LocalFaces?.face(st.vendor)?.src } : root.ShopStall.VERA, hello: st ? st.lines[1] : 'การ์ดวันนี้มีเท่านี้ พรุ่งนี้เปลี่ยนชุดใหม่ ชอบใบไหนอย่ารอ',
+      say: { pick: g => st ? 'ดูลายวงจรให้ดี ' + g.name + ' ใบนี้ของแท้' : g.name + 'หรือ ตาแหลมนี่', bought: st ? 'ใส่สมุดผนึกไว้ อย่าให้ยับล่ะ' : 'ขอบใจ ของดีต้องอยู่กับคนดูเป็น' }, tabs: !guild && typeof marketTabs === 'function' ? marketTabs('cards') : [],
+      buy: id => {
+        if (id === 'dup') { if (sh.dupSold || !spend(TIER[tierOf(sh.dup)].price)) return 0; CF.giveCopy(parse(sh.dup).id, 1); sh.dupSold = true; toast('ได้ใบซ้ำ ' + esc(nameOf(sh.dup)) + ' · รวมเป็นดาวได้ที่ จัดสำรับ → ★ เสริม', 'good'); return done() }
+        if (id === 'chip') { if (sh.chipSold || !spend(CHIP_PRICE)) return 0; const u = (v.cardUp ||= {}); u.chips ||= {}; u.cards ||= {}; u.dust ||= 0; u.chips[sh.chip] = (u.chips[sh.chip] || 0) + 1; sh.chipSold = true; toast('ได้ชิป ' + esc(chipK.name), 'good'); return done() }
+        if (sh.sold.includes(id) || owned(id) || !buy(id, TIER[tierOf(id)].price, { kicker: 'ร้านการ์ด', title: nameOf(id), text: 'เพิ่มเข้าคอลเลกชันแล้ว · จัดสำรับได้ที่บ้าน' })) return 0; sh.sold.push(id); doSave(); return 1 } });
   }
 
   /* ---------- 2 · boss drop (called from the world map) ---------- */

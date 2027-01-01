@@ -23,11 +23,13 @@
     male: { name: 'thrust2', front: ['thrust2-r', [[2, 620]]], back: ['thrust2-ne-r', [[3, 620]]] },
     female: { name: 'slash', front: ['slash-', [[3, 620]]], back: ['slash-ne-', [[4, 620]]] }
   };
-  const KIND = { hoe: SWING, axe: SWING, hammer: SWING, sickle: CUT, can: POUR, seed: CUT, manure: CUT }, HIT = { hoe: 290, axe: 290, hammer: 290, sickle: 210, can: 120, seed: 190, manure: 190 };
+  /* v98.1818 · beside an animal: down on his heels (the village crouch, both leads have it) */
+  const VM = { male: 'assets/characters/hero-male/village/', female: 'assets/characters/hero-female/village/' }, PET = { male: { name: 'crouch', front: ['crouch-sw', [['', 950]]], back: ['crouch-ne', [['', 950]]] } }; PET.female = PET.male;
+  const KIND = { pet: PET, hoe: SWING, axe: SWING, hammer: SWING, sickle: CUT, can: POUR, seed: CUT, manure: CUT }, HIT = { pet: 300, hoe: 290, axe: 290, hammer: 290, sickle: 210, can: 120, seed: 190, manure: 190 };
   const pics = new Map(), pic = src => { let i = pics.get(src); if (!i && typeof Image !== 'undefined') { i = new Image(); i.src = src; pics.set(src, i) } return i };
-  const look = () => root.HeroVariant?.get?.() === 'female' ? 'female' : 'male', srcOf = (who, [name], n) => (who === 'male' ? M : F) + name + n + '.webp';
+  const look = () => root.HeroVariant?.get?.() === 'female' ? 'female' : 'male', srcOf = (who, [name], n) => (n === '' ? VM[who] : who === 'male' ? M : F) + name + n + '.webp';
   let cur = null, warmed = '';
-  function preload() { const who = look(); if (warmed === who) return; warmed = who; for (const d of Object.values(HELD)) pic(d.src); for (const S of [SWING, CUT, POUR]) for (const side of ['front', 'back']) for (const [n] of S[who][side][1]) (root.TownArt?.image || pic)(srcOf(who, S[who][side], n)) }
+  function preload() { const who = look(); if (warmed === who) return; warmed = who; for (const d of Object.values(HELD)) pic(d.src); for (const S of [SWING, CUT, POUR, PET]) for (const side of ['front', 'back']) for (const [n] of S[who][side][1]) (root.TownArt?.image || pic)(srcOf(who, S[who][side], n)) }
   function play(kind, now = performance.now()) { if (!KIND[kind]) return 0; preload(); cur = { kind, t0: now }; return HIT[kind] }
   const busy = (now = performance.now()) => !!cur && now - cur.t0 < 420;
   /* the picture of this moment for a lead who faces d (8 ways) · null = no stroke going on */
