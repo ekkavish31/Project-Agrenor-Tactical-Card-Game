@@ -46,8 +46,8 @@ assert.equal(attacks.setFor('bram', 'bow'), null);
 assert.match(attacks.frameInfo('mil', 'slash2:1', 'SW').src, /mil\/slash2-r1\.webp$/);
 assert.equal(attacks.frameInfo('mil', 'slash2:1', 'NE'), null);
 assert.equal(attacks.frameInfo('mil', 'thrust:5', 'NW'), null);
-// v98.1809 · the male lead's rear thrust and two-hand blow are DRAWN back to the stance: the held picture is the last one of the blow, the way back plays only after the hold
-for (const [weapon, last, all] of [['knife', 8, 12], ['hammer', 10, 15]]) {
+// v98.1809 · the male lead's rear thrusts and two-hand blow are DRAWN back to the stance: the held picture is the last one of the blow, the way back plays only after the hold
+for (const [weapon, last, all] of [['knife', 8, 12], ['hammer', 10, 15], ['spear', 8, 13]]) {
   const p = profiles.get(profiles.kindOf(weapon)), ms = attacks.backMs('male', weapon, undefined, 'NE'), at = ret => attacks.pick('male', weapon, 'strike', 9000, p, 'NE', undefined, undefined, ret);
   for (const s of attacks.setFor('male', weapon).backSrcs) for (const f of [s, s.replace('.webp', '-grip.webp')]) assert.ok(fs.existsSync(path.join(root, f)), f);
   assert.ok(ms > 200 && ms < 400); assert.equal(at(-1).n, last); assert.equal(at(0).n, last + 1); assert.equal(at(ms).n, all); assert.ok(anchors.get('hero-male', at(ms).anchorKey, 'NW'));

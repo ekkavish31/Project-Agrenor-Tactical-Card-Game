@@ -209,6 +209,23 @@
    ],
    "note": "The last pictures are the way back to the ready stance (REELS back). Each has a -grip.webp.",
    "sha1": "40f9386ed080fdfda339bff403d9af9fe449453a"
+  },
+  {
+   "id": "male/thrust2/ne",
+   "character": "hero-male",
+   "label": "แทงสองมือ NE (NW กลับด้าน)",
+   "view": "NE",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-thrust2-ne.mp4",
+   "version": "v98.1809",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/thrust2-ne-r{n}.webp",
+     "count": 13
+    }
+   ],
+   "note": "The last pictures are the way back to the ready stance (REELS back). Each has a -grip.webp.",
+   "sha1": "fabcd4e50a7cb9d10ebca072f30867a198c594be"
   }
  ],
  "notYet": [
@@ -216,11 +233,6 @@
    "id": "male/thrust2/sw",
    "label": "แทงสองมือ SW",
    "now": "thrust2-1..4"
-  },
-  {
-   "id": "male/thrust2/ne",
-   "label": "แทงสองมือ NE",
-   "now": "thrust2-ne-1..4"
   }
  ]
 }

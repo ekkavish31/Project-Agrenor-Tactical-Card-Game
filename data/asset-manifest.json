@@ -121702,116 +121702,381 @@
    "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
   },
   {
-   "id": "hero-male-attack-thrust2-ne-1",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-1.webp",
-   "category": "anim-hero-male",
+   "id": "male-thrust2-ne-reel-1",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r1.webp",
+   "category": "allies",
    "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "back view (NE), two-handed lunge, frame 1 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 1 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-thrust2.ne",
+   "pose": "thrust2",
+   "frame": 1
+  },
+  {
+   "id": "male-thrust2-ne-reel-2",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 2
+  },
+  {
+   "id": "male-thrust2-ne-reel-3",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 3
+  },
+  {
+   "id": "male-thrust2-ne-reel-4",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 4
+  },
+  {
+   "id": "male-thrust2-ne-reel-5",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 5
+  },
+  {
+   "id": "male-thrust2-ne-reel-6",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 6
+  },
+  {
+   "id": "male-thrust2-ne-reel-7",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 7
+  },
+  {
+   "id": "male-thrust2-ne-reel-8",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 8
+  },
+  {
+   "id": "male-thrust2-ne-reel-9",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 9
+  },
+  {
+   "id": "male-thrust2-ne-reel-10",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r10.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 10
+  },
+  {
+   "id": "male-thrust2-ne-reel-11",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r11.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 11
+  },
+  {
+   "id": "male-thrust2-ne-reel-12",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r12.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 12
+  },
+  {
+   "id": "male-thrust2-ne-reel-13",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r13.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 13
+  },
+  {
+   "id": "male-thrust2-ne-reel-1-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r1-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
    "frame": 1,
-   "frames": 4
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
   },
   {
-   "id": "hero-male-attack-thrust2-ne-2",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-2.webp",
-   "category": "anim-hero-male",
+   "id": "male-thrust2-ne-reel-2-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r2-grip.webp",
+   "category": "allies",
    "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "back view (NE), two-handed lunge, frame 2 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 2 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-thrust2.ne",
+   "pose": "thrust2",
    "frame": 2,
-   "frames": 4
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
   },
   {
-   "id": "hero-male-attack-thrust2-ne-3",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-3.webp",
-   "category": "anim-hero-male",
+   "id": "male-thrust2-ne-reel-3-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r3-grip.webp",
+   "category": "allies",
    "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "back view (NE), two-handed lunge, frame 3 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 3 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-thrust2.ne",
+   "pose": "thrust2",
    "frame": 3,
-   "frames": 4
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
   },
   {
-   "id": "hero-male-attack-thrust2-ne-4",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-4.webp",
-   "category": "anim-hero-male",
+   "id": "male-thrust2-ne-reel-4-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r4-grip.webp",
+   "category": "allies",
    "status": "final",
    "size": [
     384,
     384
    ],
    "transparent": true,
-   "subject": "back view (NE), two-handed lunge, frame 4 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: back view (NE), two-handed lunge, frame 4 of 4 matching the SW thrust2 set, held item painted flat purple (#8A2BE2) as a grip guide, no real weapon drawn. Background: perfectly flat pure green (#00FF00), no shadow on the background, no gradient — it will be removed.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง)",
-   "note": "ท่าโจมตีมุมหลัง (NE) · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
    "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male",
-   "clip": "hero-male.attack-thrust2.ne",
+   "pose": "thrust2",
    "frame": 4,
-   "frames": 4
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-5-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r5-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 5,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-6-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r6-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 6,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-7-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r7-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 7,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-8-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r8-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 8,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-9-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r9-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 9,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-10-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r10-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 10,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-11-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r11-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 11,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-12-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r12-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 12,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-ne-reel-13-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-ne-r13-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "NE",
+   "pose": "thrust2",
+   "frame": 13,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
   },
   {
    "id": "hero-male-attack-bowdraw-ne",
@@ -123201,106 +123466,6 @@
    "pose": "attack-strike",
    "animPlan": "hero-male",
    "animKey": "attack-strike.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-thrust2-ne-1-grip",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-1-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-thrust2-ne-1: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-1: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-1: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-thrust2-ne-2-grip",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-2-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-thrust2-ne-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-2: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-2: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-thrust2-ne-3-grip",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-3-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-thrust2-ne-3: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-3: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-3: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2.grip",
-   "studioOwner": {
-    "id": "hero",
-    "name": "ตัวหลัก · Hero",
-    "group": "characters"
-   },
-   "variant": "male"
-  },
-  {
-   "id": "hero-male-attack-thrust2-ne-4-grip",
-   "file": "assets/characters/hero-male/attack/thrust2-ne-4-grip.webp",
-   "category": "anim-hero-male",
-   "status": "final",
-   "size": [
-    384,
-    384
-   ],
-   "transparent": true,
-   "subject": "grip guide mask for hero-male-attack-thrust2-ne-4: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position",
-   "prompt": "Same chibi/SD anime adventurer boy as the reference image (brown messy hair, amber eyes, white shirt, brown vest, green cape), full body, clean cel-shaded game sprite, consistent proportions and scale with the reference, feet at the bottom centre, nothing cropped. Subject: grip guide mask for hero-male-attack-thrust2-ne-4: only the purple held-item area of that picture, flat purple (#8A2BE2) on transparent, same size and position.",
-   "usedIn": "สนามรบ · แทงหนัก (หันหลัง) · ชั้นม่วงจุดจับของ",
-   "note": "ท่าโจมตีมุมหลัง (NE) · ชั้นม่วง (mask จุดจับอาวุธ) ของ hero-male-attack-thrust2-ne-4: สีม่วงทึบตรงที่ของในมืออยู่ ที่เหลือโปร่งใส (เกมใช้แค่ความทึบ) ขนาด/ตำแหน่งเดียวกับภาพหลัก · เกมใช้แล้ว ใส่ไฟล์ได้เลย (ไม่มีไฟล์ = ใช้ท่าเดิม)",
-   "view": "NE",
-   "pose": "attack-thrust2",
-   "animPlan": "hero-male",
-   "animKey": "attack-thrust2.grip",
    "studioOwner": {
     "id": "hero",
     "name": "ตัวหลัก · Hero",

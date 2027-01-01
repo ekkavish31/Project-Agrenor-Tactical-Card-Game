@@ -12,7 +12,8 @@
     slash: { wind: 1, strike: 2, follow: [70, 70, 75, 80, 90] }, 'slash-ne': { wind: 2, strike: 2, follow: [65, 70, 75, 80, 90] },
     thrust: { wind: 2, strike: 2, follow: [60, 65, 70, 75, 80, 90] }, slash2: { wind: 2, strike: 3, follow: [70, 75, 80, 85, 90] },
     /* v98.1809 · back = ms of each picture on the way BACK to the ready stance: played once the held blow is let go (js/town-battle.js settle), so the fighter does not jump into his stance */
-    'thrust-ne': { wind: 3, strike: 2, follow: [70, 80, 90], back: [55, 55, 55, 65] }, 'slash2-ne': { wind: 5, strike: 3, follow: [75, 90], back: [60, 55, 55, 60, 65] }
+    'thrust-ne': { wind: 3, strike: 2, follow: [70, 80, 90], back: [55, 55, 55, 65] }, 'slash2-ne': { wind: 5, strike: 3, follow: [75, 90], back: [60, 55, 55, 60, 65] },
+    'thrust2-ne': { wind: 3, strike: 2, follow: [75, 85, 90], back: [55, 55, 55, 60, 65] }
   };
   const reelFiles = (name, n) => Array.from({ length: n }, (_, i) => `${BASE}${name}-r${i + 1}.webp`);
   const SETS = {
@@ -53,7 +54,7 @@
   SETS.bram.read = { srcs: castFrames('sw'), backSrcs: castFrames('ne') };
   /* v98.1448 · the male lead's own REAR-VIEW (NE) attack pictures: NE plays them, NW = the same picture mirrored; each has a -grip.webp (the weapon's place, purple)
      so the part of the weapon in front of the body is drawn over it. A picture that is not there (or not loaded yet) → the old front picture mirrored, as before. */
-  for (const name of ['thrust', 'slash2', 'thrust2']) Object.assign(SETS.male[name], { backSrcs: name === 'thrust2' ? sequence(BASE, name + '-ne') : reelFiles(name + '-ne', name === 'thrust' ? 12 : 15), backKey: name + '-ne', checkBack: true });
+  for (const name of ['thrust', 'slash2', 'thrust2']) Object.assign(SETS.male[name], { backSrcs: reelFiles(name + '-ne', { thrust: 12, slash2: 15, thrust2: 13 }[name]), backKey: name + '-ne', checkBack: true });
   Object.assign(SETS.male.slash, { backSrcs: reelFiles('slash-ne', 9), backKey: 'slash-ne' });   /* the whole weapon lies behind the body in these: no purple guide */
   for (const name of ['bowdraw', 'read']) Object.assign(SETS.male[name], { backSrcs: [BASE + name + '-ne.webp'], backKey: name + '-ne', checkBack: true });
   /* v98.1689 · the two archers of the team draw the bow like the leads: one picture, front and rear */
@@ -61,7 +62,7 @@
   /* v98.1700 · the picture the wind-up is HELD on = the one with the weapon farthest back. In the sets below that is picture 1 (picture 2 is the blow already on its way down or out,
      so the fighter stood charging with the weapon in front); picture 2 then opens the strike. In every other set picture 1 leads into picture 2, as drawn. front = SW / SE, back = NE / NW. */
   const HOLD1 = {
-    male: { thrust2: 'both' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
+    male: { thrust2: 'front' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
     kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { slash: 'both', thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
     sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
