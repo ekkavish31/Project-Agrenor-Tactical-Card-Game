@@ -49,7 +49,7 @@
       $('items').innerHTML = shelf(); $('cloth').innerHTML = cloth(flip, was);
       const own = spec.sell ? [] : G.filter(g => g.own > 0 && !g.one); $('load').innerHTML = own.map((g, i) => `<span class="it" style="left:${150 + i * 92}px;top:777px">${card({ ...g, price: 0 }, 78)}</span>`).join('');
       $('room').innerHTML = own.length ? 'ของเรา<span>ที่มีอยู่แล้ว</span>' : ''; $('class').textContent = spec.note || '';
-      $('purse').innerHTML = `<i class="t-coin"><i class="gl" style="left:16px;bottom:28px"></i></i>${spec.coins()}`;
+      $('purse').innerHTML = `<i class="t-coin" style="background-image:url(${K.wealth(spec.coins())})"><i class="gl" style="left:16px;bottom:28px"></i></i>${spec.coins()}`;
       try { root.CardFace?.fit?.(box) } catch (e) { }
       if (keep) (box.querySelector(keep + ':not(:disabled)') || box.querySelector('[data-a="pay"]:not(:disabled),.it[data-k]') || $('x')).focus({ preventScroll: true });
     }

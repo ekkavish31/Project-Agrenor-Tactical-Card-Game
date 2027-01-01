@@ -122,7 +122,7 @@ def stall(ks):   # the 3D stall (stall.cjs writes to <renders>/stall) gone over 
   for f in ks:
     im=Image.open(f'{R}stall/{f}.png').convert('RGBA');big=f in('front','back');z=1 if big else 1.0;W,H=im.size;al=im.getchannel('A');B=Image.new('RGBA',im.size,(0,0,0,0))
     for r in(14,5,2):B.alpha_composite(im.filter(ImageFilter.GaussianBlur(r)))
-    B.alpha_composite(im);a=np.array(B.convert('RGB')).astype(float);g=a.mean(2,keepdims=True);gold=f=='coin' or f[1:].isdigit();a=g+(a-g)*(1.08 if gold else .72 if big else .78);a=a if gold else a*np.array([.98,1.0,1.06]);a=255*(a.clip(0,255)/255)**(.88 if f!='back' else 1.02)
+    B.alpha_composite(im);a=np.array(B.convert('RGB')).astype(float);g=a.mean(2,keepdims=True);gold=f in('coin','chest') or f[:3]=='bag' or f[1:].isdigit();a=g+(a-g)*(1.08 if gold else .72 if big else .78);a=a if gold else a*np.array([.98,1.0,1.06]);a=255*(a.clip(0,255)/255)**(.88 if f!='back' else 1.02)
     if big:s=strokes(a.clip(0,238),[(9,30,7,0),(5,18,4,12),(3,10,2,16)],len(f),.05,.6);a=a*.35+s*.65
     l=a.mean(2);ink=((blur(l,2.6)-blur(l,.8))/255*3.2-.08).clip(0,.45)[...,None];a=a*(1-ink)+np.array([34,22,16.])*ink
     if f=='candle-on':
