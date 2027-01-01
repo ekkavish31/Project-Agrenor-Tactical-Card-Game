@@ -213,29 +213,8 @@
     if (n > 0) { n = Math.min(n, cargoMax(S) - load(S), Math.floor((S.gold || 0) / buyPrice(id, k))); if (n <= 0) return 0; const c = n * buyPrice(id, k); S.gold -= c; S.cargo[k] = (S.cargo[k] || 0) + n; if (n >= 5) root.Factions?.add('merchants', 1, 'ซื้อ' + GOODS[k] + 'ที่' + SETTLEMENTS[id].name); return -c }
     n = Math.min(-n, S.cargo[k] || 0); if (n <= 0) return 0; const g = n * sellPrice(id, k); S.gold += g; S.traded = (S.traded || 0) + n; S.cargo[k] -= n; if (!S.cargo[k]) delete S.cargo[k]; if (n >= 5) root.Factions?.add('merchants', 1, 'ขาย' + GOODS[k] + 'ที่' + SETTLEMENTS[id].name); return g;
   }
-  /* the market panel (one overlay, used by the world map's towns and Fernvale's market) — resolves when closed */
-  function tradePanel(id, S, onChange) {
-    return new Promise(res => {
-      const T = SETTLEMENTS[id]; if (!T) return res(); document.getElementById('stTrade')?.remove();
-      const d = document.createElement('div'); d.id = 'stTrade';
-      d.style.cssText = 'position:fixed;inset:0;z-index:2100;display:grid;place-items:center;background:#05080dcc;font-family:VillageThai,"Noto Sans Thai",system-ui,sans-serif';
-      const draw = () => {
-        const rows = Object.keys(TRADE).map(k => { const have = S.cargo?.[k] || 0, tag = T.cheap.includes(k) ? '<span style="color:#3a7a2a">⬇ ถูก</span>' : T.dear.includes(k) ? '<span style="color:#a0442a">⬆ แพง</span>' : '';
-          return `<tr><td>${GOODS[k]} ${tag}</td><td style="text-align:right">${buyPrice(id, k)}</td><td style="text-align:right">${sellPrice(id, k)}</td><td style="text-align:center">${have}</td>
-            <td><button data-k="${k}" data-n="1">ซื้อ 1</button><button data-k="${k}" data-n="5">ซื้อ 5</button><button data-k="${k}" data-n="-1" ${have ? '' : 'disabled'}>ขาย 1</button><button data-k="${k}" data-n="-99" ${have ? '' : 'disabled'}>ขายหมด</button></td></tr>` }).join('');
-        d.innerHTML = `<div style="width:min(760px,96vw);max-height:92vh;overflow:auto;padding:16px 18px;border-radius:16px;background:linear-gradient(#f3e6c6,#e2cfa2);color:#3a2a14;box-shadow:0 24px 60px #000c">
-          <button data-x style="float:right;background:none;border:0;font-size:20px;cursor:pointer">✕</button><h2 style="margin:0 0 4px;font:800 22px AgThai,Georgia,'Noto Sans Thai',serif"><img src="assets/icons/menu/trade.webp" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">ตลาดสินค้า · ${T.name}</h2>
-          <p style="margin:0 0 10px;font-size:13px;color:#6a5030">ซื้อของที่เมืองนี้ผลิตเอง แล้วไปขายเมืองที่ขาดแคลน · ขายได้ 80% ของราคาท้องถิ่น · 💰 ${S.gold} · เกวียน ${load(S)}/${cargoMax(S)}${escorted(S) ? ' · 🛡 มีคนคุ้มกันถึงวันที่ ' + S.escortUntil : ''}</p>${news(id) ? `<p style="margin:0 0 8px;font-size:13px;color:#7a3a10">${news(id)}</p>` : ''}
-          <div style="margin:0 0 8px">${WAGON[S.wagon || 0] ? `<button data-w style="margin:2px;padding:5px 10px;border-radius:8px;border:1px solid #7a4b06;background:#e8d29a;font:600 12.5px inherit;font-family:inherit;cursor:pointer">🛒 ซื้อ${WAGON[S.wagon || 0][1]} (จุ ${WAGON[S.wagon || 0][2]}) ${WAGON[S.wagon || 0][0]}💰</button>` : ''}<button data-e style="margin:2px;padding:5px 10px;border-radius:8px;border:1px solid #7a4b06;background:#e8d29a;font:600 12.5px inherit;font-family:inherit;cursor:pointer">🛡 จ้างคุ้มกัน ${ESCORT.days} วัน ${ESCORT.cost}💰</button></div>
-          <table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr style="text-align:left;color:#7a6040"><th>สินค้า</th><th style="text-align:right">ซื้อ</th><th style="text-align:right">ขาย</th><th>มี</th><th></th></tr>${rows}</table></div>`;
-        d.querySelectorAll('button[data-k]').forEach(b => { b.style.cssText = 'margin:2px;padding:4px 8px;border-radius:7px;border:1px solid #7a4b06;background:linear-gradient(#f0c560,#c9902e);color:#2a1a06;font:600 12px inherit;font-family:inherit;cursor:pointer'; if (b.disabled) b.style.opacity = .45 });
-      };
-      draw(); d.dataset.keyOwner = 1; document.body.append(d);   /* v98.1429 · the village / place walk keys stop while it is up (joyBusy) */
-      const close = () => { removeEventListener('keydown', key, true); d.remove(); res() }, key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } };
-      addEventListener('keydown', key, true);
-      d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) return close(); if (e.target.closest('[data-w]')) { if (wagonUp(S)) { onChange?.(0); draw() } return } if (e.target.closest('[data-e]')) { if (hireEscort(S)) { onChange?.(0); draw() } return } const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return; const g = trade(id, S, b.dataset.k, +b.dataset.n); if (g) { onChange?.(g); draw() } };
-    });
-  }
+  /* the market window (used by the world map's towns and Fernvale's market) — resolves when closed · v98.1810 · drawn by js/trade-ui.js */
+  const tradePanel = (id, S, onChange) => root.TradeUI ? root.TradeUI.open(id, S, onChange) : Promise.resolve();
   /* v98.1291 · MAIN-STORY-CANON §M: the polities of Nor'Chorthal (role names — the official names are not set yet) */
   const REALMS = { aldren: 'ราชอาณาจักรทาลชอร์', frostmere: 'ราชอาณาจักรนูเลท', westPlains: 'รัฐโนลูท', lakeState: 'รัฐเนียร์ทาล', riverConf: 'สมาพันธ์อูราทาล', saltHaven: 'นครรัฐการค้าฟาลเฟรน', autonomous: 'เขตปกครองตนเองเท็กเซีย' };
   const realmOf = id => REALMS[SETTLEMENTS[id]?.realm] || '';
