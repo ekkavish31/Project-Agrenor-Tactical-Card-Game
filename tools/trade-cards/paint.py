@@ -1,4 +1,4 @@
-"""v98.1810 · paints the goods cards of the market (assets/ui/trade) in the look of the class cards: oil strokes, gold lines, the class cards' frames.
+"""v98.1810 · paints the goods cards of the market (assets/ui/trade) in the look of the class cards: oil strokes on the goods, a plain ground, the class cards' frames.
   python3 tools/trade-cards/paint.py <source> <renders> <out> <card…>
   source  = the class cards' own tools (project files, job-cards-2026-12-31/source: paint16.py, jf/*.webp, fr-alpha.png)
   renders = what render.cjs wrote, plus iron.png = the ingots cut out of assets/item-iron.webp (corners: IRON)
@@ -8,22 +8,16 @@ S,R,OUT=[x.rstrip('/')+'/' for x in sys.argv[1:4]]
 IRON=[(171,372),(218,263),(370,238),(682,358),(712,448),(803,488),(846,632),(632,688),(578,664),(578,674),(345,730),(62,528),(104,410),(196,396)]
 exec(open(S+'paint16.py').read().split('import os,zlib')[0])
 from PIL import ImageDraw,ImageEnhance
-C={'fire':['#6a1520','#96231f','#c04a28','#451019'],'fusion':['#28306e','#3a4a94','#5f78bd','#191c48'],'ice':['#0f3d55','#1d6382','#3f93b0','#0a2737'],'light':['#8a5a18','#b07c26','#d0a248','#5a3a12'],'nature':['#12492f','#1f6b3a','#4f9440','#0c3022'],'rogue':['#1d2130','#333a52','#515a77','#10121b'],'dark':['#2f1a5c','#46278a','#6b46b8','#1b0f3a']}
+C={'fire':'#6b2a2a','fusion':'#39456b','ice':'#27536a','light':'#73572c','nature':'#2d5a41','rogue':'#3a4050','dark':'#48386b'}
 A='assets/'
 G={'fish':(R+'market-haven-fish-crates_15.png','ice'),'salt':(R+'scape-pal-salt-bay_12.png','ice'),'cloth':(R+'market-nirasa-bales_15.png','light'),'iron':(R+'iron.png','fusion'),'fur':(R+'market-nulasa-fur-frame_12.png','fire'),'ore':(R+'kit-ore-cart_-25.png','rogue'),'herbs':(A+'interior/herb-drying-rack.webp','nature'),'wood':(R+'street-woodpile_15.png','light'),'dye':(R+'shop-brookmere-cloth-rack_12.png','dark'),'crystal':(R+'scape-crystals_0.png','dark'),'wine':(R+'market-palasa-wine-barrels_18.png','fire'),
 'cart0':(R+'market-nirasa-hand-cart_-35.png','light'),'wagon1':(R+'street-cart_-35.png','light'),'wagon2':(R+'trade-caravan-wagon_-35.png','nature'),'guard':(R+'forge-weapons_10.png','ice')}
 CX,CY=375,440
 for k in sys.argv[4:]:
-  f,c=G[k];sd=zlib.crc32(k.encode())%9973;X=2
-  bg=Image.new('RGB',(W*X,H*X));d=ImageDraw.Draw(bg);ln=Image.new('L',(W*X,H*X),0);e=ImageDraw.Draw(ln);n=20
-  pt=lambda r,a:((CX+r*math.cos(a))*X,(CY+r*math.sin(a))*X)
-  for i in range(n):
-    a,b=i*2*math.pi/n-math.pi/2,(i+1)*2*math.pi/n-math.pi/2;m=170 if i%2 else 215
-    d.polygon([pt(0,a),pt(m,a),pt(m,b),pt(0,b)],fill=C[c][[3,0][i%2]]);d.polygon([pt(m,a),pt(1100,a),pt(1100,b),pt(m,b)],fill=C[c][[0,1,0,2][i%4]])
-    e.line([pt(40,a),pt(1100,a)],fill=255,width=5);e.line([pt(m,a),pt(m,b)],fill=255,width=5)
-  for r in(232,300):e.ellipse([(CX-r)*X,(CY-r)*X,(CX+r)*X,(CY+r)*X],outline=120,width=4)
-  p=np.array(bg.resize((W,H),1)).astype(float);l=np.array(ln.resize((W,H),1)).astype(float)
-  o=gold(oil(p,l,sd),l,sd+5,'oil')
+  f,c=G[k];sd=zlib.crc32(k.encode())%9973
+  # a plain ground: one quiet colour, a little lighter behind the goods (Arze 1 Jan 2027: no stained glass, it hurts the eyes)
+  rgb=np.array([int(C[c][i:i+2],16) for i in (1,3,5)],float);y,x=np.mgrid[0:H,0:W];d=(np.hypot(x-CX,y-CY)/620).clip(0,1)[...,None]
+  o=rgb*(1.12-.62*d**1.3)*(1+.05*noise(160,sd,2))[...,None]
   im=Image.open(f).convert('RGBA');a=np.array(im)[...,3]; 
   # 3D pictures carry a soft black shadow: take the solid part as the subject
   solid=Image.fromarray(((a>200)*255).astype('uint8'));bx=solid.getbbox();im.putalpha(Image.fromarray(np.where(a>200,a,0).astype('uint8')));im=im.crop(bx)
