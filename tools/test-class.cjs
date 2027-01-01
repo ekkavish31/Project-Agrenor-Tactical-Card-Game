@@ -1,4 +1,4 @@
-/* v98.1817 · the seals of the classes: js/quests-class.js (the yard, walked step by step), the closing rule of js/progression.js, the five trials of js/set-pieces.js — node tools/test-class.cjs */
+/* v98.1818 · the seals of the classes: js/quests-class.js (the yard, walked step by step), the closing rule of js/progression.js, the five trials of js/set-pieces.js — node tools/test-class.cjs */
 'use strict';
 const path = require('path'), J = f => path.join(__dirname, '../js', f); let n = 0, bad = 0; const ok = (c, m) => { c ? n++ : (bad++, console.log('✗', m)) };
 globalThis.window = globalThis; const mem = {}; globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => delete mem[k] };

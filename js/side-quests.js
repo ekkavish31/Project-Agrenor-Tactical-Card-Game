@@ -958,7 +958,7 @@
   if (RB) { STEPS.push(...RB.STEPS); for (const k in RB.SPEAKERS) SPEAKERS[k] ||= RB.SPEAKERS[k]; Object.assign(PLACES, RB.PLACES); Object.assign(ASK, RB.ASK) }
   if (SIGRID) { STEPS.push(...SIGRID.STEPS); for (const k in SIGRID.SPEAKERS) SPEAKERS[k] ||= SIGRID.SPEAKERS[k]; Object.assign(PLACES, SIGRID.PLACES); Object.assign(ASK, SIGRID.ASK) }
   if (KIER) { STEPS.push(...KIER.STEPS); Object.assign(SPEAKERS, KIER.SPEAKERS); Object.assign(PLACES, KIER.PLACES); Object.assign(ASK, KIER.ASK) }
-  /* v98.1817 · the seals of the classes: js/quests-class.js */
+  /* v98.1818 · the seals of the classes: js/quests-class.js */
   const makeClass = root.ClassQuests || (typeof module !== 'undefined' && module.exports ? require('./quests-class.js') : null), CLASSQ = makeClass ? makeClass({ fl, set, at, num, say, tell, sibling, travels, HOME, guardian: () => STEPS.find(s => s.id === 'guardSeal') }) : null;
   if (CLASSQ) { STEPS.push(...CLASSQ.STEPS); Object.assign(SPEAKERS, CLASSQ.SPEAKERS) }
   const greetOf = g => { const n = (fl(g, 'wood') === 'living' ? 1 : 0) + (fl(g, 'boss') === 'fell' ? 1 : 0); return ['open', 'asked', 'closed'][n] };

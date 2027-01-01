@@ -1393,7 +1393,7 @@
      A small hex field (13 × 9) drawn from the hex's land: the way in on the left, the lair / treasure room on the far right, a few things on
      the way (foes, a chest, an old tablet, a spring) under a short fog. Each step is 15 minutes. Resolves 'win' (boss beaten), 'done' (prize
      taken) or 'left'. */
-  /* v98.1817 · o.walk = a place of js/dungeons.js that is really walked in, in 3D (battle-field.html?walk=, js/dungeon-walk.js): whoever is walked up to is the answer, run() of the spot with that id says what it means */
+  /* v98.1818 · o.walk = a place of js/dungeons.js that is really walked in, in 3D (battle-field.html?walk=, js/dungeon-walk.js): whoever is walked up to is the answer, run() of the spot with that id says what it means */
   async function walkPlace(o) {
     const P = Dungeons.get(o.walk), room = P.rooms[0], box = document.createElement('div'); box.className = 'wm-area wm-walk'; busy = true;
     const party = S.party.filter(p => p.hp > 0).map(p => [p.key, p.hp, p.max, 'charge', p.level || 1, 1].join(':')).join(','), fr = document.createElement('iframe'); fr.title = P.name;

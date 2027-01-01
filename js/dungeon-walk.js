@@ -12,7 +12,7 @@
   const R = D.RULES, SPEED = 3.4, GAP = .95, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const W = root.DungeonWalk = { on: true, walking: false, boss: ROOM.lair?.boss || null, room: ROOM, run: RUN };
   let A = null, st = null, foes = [], g = null, me = null, team = [], trail = [], way = [], goal = null, steps = 0, foot = 0, at = null, told = 0, eyes = [], hud = null, left = false;
-  const CALM = !!P.calm, folk = CALM ? ROOM.people.filter(p => p.id in RUN.people) : [], LINES = CALM ? ROOM.people : [];   /* v98.1817 · a place that is only walked in */
+  const CALM = !!P.calm, folk = CALM ? ROOM.people.filter(p => p.id in RUN.people) : [], LINES = CALM ? ROOM.people : [];   /* v98.1818 · a place that is only walked in */
   W.people = () => folk; let near1 = null; const eye = { hp: 1, vu: 0, vv: 0 }, gaze = () => { eye.vu = me.vu * .5 - .5; eye.vv = me.vv * .5 - .5 };   /* the whole yard stays in the picture */
   const keys = new Set(), left3 = () => RUN.done.includes(I), key = (k, c) => k + ':' + c;
 
