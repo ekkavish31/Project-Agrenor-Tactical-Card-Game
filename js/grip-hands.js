@@ -6,10 +6,9 @@
 (function (root) {
   'use strict';
   const ELBOW = {
-    'hero-male': { guard: [-100, -30], 'stance:heavy': [75, 60], 'stance:long': [65, 75], 'slash:1': [-90], 'slash:2': [-25], 'slash:3': [140], 'slash:4': [140], 'slash:5': [140], 'slash:6': [140], 'slash:7': [140], 'slash:8': [140],
+    'hero-male': { guard: [-100, -30], 'stance:heavy': [75, 60], 'slash:1': [-90], 'slash:2': [-25], 'slash:3': [140], 'slash:4': [140], 'slash:5': [140], 'slash:6': [140], 'slash:7': [140], 'slash:8': [140],
       'thrust:1': [134], 'thrust:2': [202], 'thrust:3': [5], 'thrust:4': [5], 'thrust:5': [5], 'thrust:6': [5], 'thrust:7': [5], 'thrust:8': [5], 'thrust:9': [5], 'thrust:10': [5],
-      'slash2:1': [-50, -95], 'slash2:2': [-70, -110], 'slash2:3': [-20, -25], 'slash2:4': [-8, -10], 'slash2:5': [45, 50], 'slash2:6': [45, 50], 'slash2:7': [45, 50], 'slash2:8': [45, 50], 'slash2:9': [45, 50], 'slash2:10': [45, 50],
-      'thrust2:1': [135, 60], 'thrust2:2': [40, 75], 'thrust2:3': [30, 40], 'thrust2:4': [150, 60] },
+      'slash2:1': [-50, -95], 'slash2:2': [-70, -110], 'slash2:3': [-20, -25], 'slash2:4': [-8, -10], 'slash2:5': [45, 50], 'slash2:6': [45, 50], 'slash2:7': [45, 50], 'slash2:8': [45, 50], 'slash2:9': [45, 50], 'slash2:10': [45, 50] },   /* v98.1814 · his spear stance and two-hand thrust: the fists are drawn closed round the shaft (front hand palm up, rear palm down), no painted hands over them */
     'hero-female': { guard: [-100, -30], 'stance:heavy': [-100, 25], 'stance:long': [-20, 80], 'slash:1': [-115], 'slash:2': [-35], 'slash:3': [45], 'slash:4': [50], 'slash:5': [50], 'slash:6': [50], 'slash:7': [50], 'thrust:1': [60], 'thrust:2': [-20], 'thrust:3': [0], 'thrust:4': [20],
       'slash2:1': [-50, -85], 'slash2:2': [0, 20], 'slash2:3': [55, 40], 'slash2:4': [80, 80], 'thrust2:1': [45, 80], 'thrust2:2': [5, 90], 'thrust2:3': [5, 115], 'thrust2:4': [20, 60] },
     bram: { guard: [-60, 215], 'slash2:1': [200, 'own'], 'slash2:2': ['own', 'own'], 'slash2:3': ['own', 'own'], 'slash2:4': ['own', 'own'], 'slash2:5': ['own', 'own'], 'slash2:6': ['own', 'own'], 'slash2:7': ['own', 'own'] },

@@ -161,7 +161,7 @@
   const stat = (g, k) => Math.max(0, ch(g).stats?.[k] || 0);
   /* ---------- v97.18 · jobs (docs/TODO.md "อาชีพและอาวุธ"): any weapon in any job · a job changes stats, gives one passive and teaches
      its cards (kept when you change job). The look comes from the same hero picture: outfit colour (hue/sat/light of the
-     green cloak), an aura and an emblem. Base jobs open when the prologue is over; every line (seal: true) opens for the whole team with the seal of its trial (v98.1814 · js/quests-class.js, guardian: js/side-quests.js); the class someone was born to needs none. ---------- */
+     green cloak), an aura and an emblem. Base jobs open when the prologue is over; every line (seal: true) opens for the whole team with the seal of its trial (v98.1815 · js/quests-class.js, guardian: js/side-quests.js); the class someone was born to needs none. ---------- */
   /* v98.1715 · job names are English (user, 27 Dec 2026: the Thai ones were long and looked dated); descriptions stay Thai, and a Thai sentence puts a space round the name */
   const JOBS = {
     adventurer: { name: 'Adventurer', icon: '✦', col: '#8a9a6a', desc: 'ยังไม่เลือกทาง · ทุกอย่างสมดุล', passive: 'ไม่มี', mods: {}, look: null, cards: [] },

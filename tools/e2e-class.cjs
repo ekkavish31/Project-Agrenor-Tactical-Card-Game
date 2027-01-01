@@ -1,4 +1,4 @@
-/* v98.1814 · node tools/e2e-class.cjs — part 1 of the class quests in the real pages: ONLY=<scene> (fields) | rogue (walks the bag home unseen) | wrong (the wrong element) | temple · SP=<dir> keeps pictures · LOOK=1 draws the real 3D ground (slow). The yard from Frida's counter: tools/e2e-side-quests-team.cjs seal */
+/* v98.1815 · node tools/e2e-class.cjs — part 1 of the class quests in the real pages: ONLY=<scene> (fields) | rogue (walks the bag home unseen) | wrong (the wrong element) | temple · SP=<dir> keeps pictures · LOOK=1 draws the real 3D ground (slow). The yard from Frida's counter: tools/e2e-side-quests-team.cjs seal */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), ONLY = process.env.ONLY, SP = process.env.SP, LOOK = process.env.LOOK;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };

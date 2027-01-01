@@ -121702,6 +121702,296 @@
    "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
   },
   {
+   "id": "male-thrust2-reel-1",
+   "file": "assets/characters/hero-male/attack/thrust2-r1.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 1
+  },
+  {
+   "id": "male-thrust2-reel-2",
+   "file": "assets/characters/hero-male/attack/thrust2-r2.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 2
+  },
+  {
+   "id": "male-thrust2-reel-3",
+   "file": "assets/characters/hero-male/attack/thrust2-r3.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 3
+  },
+  {
+   "id": "male-thrust2-reel-4",
+   "file": "assets/characters/hero-male/attack/thrust2-r4.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 4
+  },
+  {
+   "id": "male-thrust2-reel-5",
+   "file": "assets/characters/hero-male/attack/thrust2-r5.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 5
+  },
+  {
+   "id": "male-thrust2-reel-6",
+   "file": "assets/characters/hero-male/attack/thrust2-r6.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 6
+  },
+  {
+   "id": "male-thrust2-reel-7",
+   "file": "assets/characters/hero-male/attack/thrust2-r7.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 7
+  },
+  {
+   "id": "male-thrust2-reel-8",
+   "file": "assets/characters/hero-male/attack/thrust2-r8.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 8
+  },
+  {
+   "id": "male-thrust2-reel-9",
+   "file": "assets/characters/hero-male/attack/thrust2-r9.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 9
+  },
+  {
+   "id": "male-thrust2-reel-10",
+   "file": "assets/characters/hero-male/attack/thrust2-r10.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 10
+  },
+  {
+   "id": "male-thrust2-reel-1-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r1-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 1,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-2-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r2-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 2,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-3-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r3-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 3,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-4-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r4-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 4,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-5-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r5-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 5,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-6-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r6-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 6,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-7-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r7-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 7,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-8-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r8-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 8,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-9-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r9-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 9,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
+   "id": "male-thrust2-reel-10-grip",
+   "file": "assets/characters/hero-male/attack/thrust2-r10-grip.webp",
+   "category": "allies",
+   "status": "final",
+   "size": [
+    384,
+    384
+   ],
+   "transparent": true,
+   "view": "SW",
+   "pose": "thrust2",
+   "frame": 10,
+   "note": "ชั้นจุดจับอาวุธ: ส่วนของอาวุธที่อยู่หน้าตัว"
+  },
+  {
    "id": "male-thrust2-ne-reel-1",
    "file": "assets/characters/hero-male/attack/thrust2-ne-r1.webp",
    "category": "allies",
@@ -147430,24 +147720,54 @@
       "createdAt": "2026-11-30T02:22:37.000Z",
       "frames": [
        {
-        "assetId": "studio-hero-sw-thrust2-seed-1",
-        "src": "assets/characters/hero-male/attack/thrust2-1.webp",
-        "ms": 90
-       },
-       {
-        "assetId": "studio-hero-sw-thrust2-seed-2",
-        "src": "assets/characters/hero-male/attack/thrust2-2.webp",
+        "assetId": "male-thrust2-reel-1",
+        "src": "assets/characters/hero-male/attack/thrust2-r1.webp",
         "ms": 120
        },
        {
-        "assetId": "studio-hero-sw-thrust2-seed-3",
-        "src": "assets/characters/hero-male/attack/thrust2-3.webp",
+        "assetId": "male-thrust2-reel-2",
+        "src": "assets/characters/hero-male/attack/thrust2-r2.webp",
+        "ms": 120
+       },
+       {
+        "assetId": "male-thrust2-reel-3",
+        "src": "assets/characters/hero-male/attack/thrust2-r3.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust2-reel-4",
+        "src": "assets/characters/hero-male/attack/thrust2-r4.webp",
+        "ms": 70
+       },
+       {
+        "assetId": "male-thrust2-reel-5",
+        "src": "assets/characters/hero-male/attack/thrust2-r5.webp",
         "ms": 90
        },
        {
-        "assetId": "studio-hero-sw-thrust2-seed-4",
-        "src": "assets/characters/hero-male/attack/thrust2-4.webp",
-        "ms": 180
+        "assetId": "male-thrust2-reel-6",
+        "src": "assets/characters/hero-male/attack/thrust2-r6.webp",
+        "ms": 110
+       },
+       {
+        "assetId": "male-thrust2-reel-7",
+        "src": "assets/characters/hero-male/attack/thrust2-r7.webp",
+        "ms": 65
+       },
+       {
+        "assetId": "male-thrust2-reel-8",
+        "src": "assets/characters/hero-male/attack/thrust2-r8.webp",
+        "ms": 60
+       },
+       {
+        "assetId": "male-thrust2-reel-9",
+        "src": "assets/characters/hero-male/attack/thrust2-r9.webp",
+        "ms": 60
+       },
+       {
+        "assetId": "male-thrust2-reel-10",
+        "src": "assets/characters/hero-male/attack/thrust2-r10.webp",
+        "ms": 70
        }
       ]
      }

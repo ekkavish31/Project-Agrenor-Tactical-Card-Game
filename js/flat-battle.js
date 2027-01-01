@@ -467,7 +467,7 @@
   }
   const weakMult = u => u.sts?.seal ? .5 : u.sts?.weak ? .75 : 1;
   function hurt(st, tgt, raw, o) {
-    { const no = tgt.side === 'monster' && st.rules?.noHarm?.(st, tgt, st.blowEl); if (no) return { damage: 0, notes: [no] } }   /* v98.1814 · the trials of the classes: a dummy of another element, a guard nobody has to fell */
+    { const no = tgt.side === 'monster' && st.rules?.noHarm?.(st, tgt, st.blowEl); if (no) return { damage: 0, notes: [no] } }   /* v98.1815 · the trials of the classes: a dummy of another element, a guard nobody has to fell */
     if (tgt.straps) { const cut = tgt.cutSide && tgt.cutSide !== 'front' && tgt.hp > 0 ? 1 : 0; delete tgt.cutSide; tgt.hp -= cut; return { damage: cut, notes: [cut ? tgt.hp > 0 ? 'สายรัดขาด เหลืออีก ' + tgt.hp + ' เส้น' : 'เกราะหลุดแล้ว' : 'เกราะด้านหน้ากันไว้ ต้องตีจากข้างหรือหลัง'] } }
     /* v98.1779 · "ประตูไม่ปิด": whoever stands beside the companion who holds the door is not hit, he takes it, less 30 % · notes.took = who took it (the screen shows it on him) */
     { const g = tgt.side === 'hero' && !o?.took && st.units.find(u => u !== tgt && u.side === 'hero' && u.shelter && alive(u) && dist(u, tgt) <= 1);

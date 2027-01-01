@@ -1777,7 +1777,7 @@
     intro: [{ who: null, text: 'ไม่มีใครมาช่วย เพราะไม่มีใครเคยได้อ่านหน้านั้น มิลปิดสมุด เสียบปากกาไว้บนหูของคุณ แล้วชักดาบออกมาทั้งสองเล่ม' }, { who: 'mil', text: 'ข้าขายหน้านั้นไปแล้ว วันนี้ข้าจะเขียนใหม่ ด้วยอย่างอื่น' }] };
 
   /* ===================================================================================================
-     v98.1814 · the trials of five classes (js/quests-class.js, approved 1 Jan 2027). The lead is alone (solo) and is lent the weapon and the cards of the class (lend), so that the trial shows how the class plays; nothing is lost.
+     v98.1815 · the trials of five classes (js/quests-class.js, approved 1 Jan 2027). The lead is alone (solo) and is lent the weapon and the cards of the class (lend), so that the trial shows how the class plays; nothing is lost.
      Warrior sc.dash (fell the leader in time) · Ranger sc.runners (nobody may stand beside you) · Mage sc.suit (only the right element counts) · Cleric sc.keep with rounds (the hurt one lives) · Rogue sc.eyes (behind the guards, take it, out)
      =================================================================================================== */
   const MOVES = { step: 2, walk: 7, run: 3 }, lendOf = (weapon, combat, movement = MOVES) => ({ weapon, deck: { movement, combat } });
@@ -2135,12 +2135,12 @@
     /* v98.1799 · a hurt man who stays where he is (sc.keep) */
     const keepOf = st => st.keep = st.keep || { hp: sc.keep.hp }, guarded = st => st.units.some(x => x.side === 'hero' && api.alive(x) && (x.key === sc.keep.by || x.id === 'hero') && beside(x, sc.keep.at));
     function keepTurn(st, r, steps) {
-      if (sc.keep.rounds && r > 1) { const S = sc.keep, N = keepOf(st), hu = st.units.find(u => u.id === 'hero'); N.hp = Math.max(0, N.hp - S.bleed); st.log.push(S.name + 'เสียเลือด −' + S.bleed) ; if (N.hp <= 0) { st.outcome = 'lose'; steps.push({ type: 'say', unit: hu, text: S.words.fell, big: true }); return } }   /* v98.1814 · the trial of the Cleric */
+      if (sc.keep.rounds && r > 1) { const S = sc.keep, N = keepOf(st), hu = st.units.find(u => u.id === 'hero'); N.hp = Math.max(0, N.hp - S.bleed); st.log.push(S.name + 'เสียเลือด −' + S.bleed) ; if (N.hp <= 0) { st.outcome = 'lose'; steps.push({ type: 'say', unit: hu, text: S.words.fell, big: true }); return } }   /* v98.1815 · the trial of the Cleric */
       const S = sc.keep, N = keepOf(st), W = S.words || {}; if (r < 2 || N.hp <= 0) return; const foes = st.units.filter(x => x.side === 'monster' && api.alive(x) && beside(x, S.at)), safe = guarded(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero');
       if (!foes.length) return; const d = foes.length * Math.round(S.hit * (safe ? .5 : 1)); N.hp = Math.max(0, N.hp - d); if (S.rounds && !N.hp) st.outcome = 'lose'; st.log.push(S.name + ' −' + d + (safe ? ' (มีคนบัง)' : ''));
       steps.push(N.hp > 0 ? { type: 'say', unit: foes[0], text: S.name + ' −' + d + ' · เหลือ ' + N.hp } : { type: 'say', unit: hu, text: W.fell || S.name + 'ล้มลง', big: true });
     }
-    /* ---------- v98.1814 · the trials of the classes ---------- */
+    /* ---------- v98.1815 · the trials of the classes ---------- */
     /* a healing card played beside the hurt one helps both */
     const tend = (st, rule) => { const S = sc.keep, N = keepOf(st), h = (rule?.heal || 0) + (rule?.aura?.heal || 0), hu = st.units.find(u => u.id === 'hero'); if (!h || !beside(hu, S.at) || N.hp <= 0) return; const d = Math.min(S.hp - N.hp, h); N.hp += d; st.log.push(S.name + ' +' + d) };
     /* what a guard sees: the cells straight before him, one wider on each side from the second on; walls and crates hide what is behind them */
@@ -2215,7 +2215,7 @@
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
       busy: (st, u) => !!(sc.ward?.ill && u?.key === sc.ward.by || sc.marks && u?.key && (u.key === sc.marks.keep || u.key === sc.marks.by && marksOf(st).held) || sc.aim && u?.key === sc.aim.who && !u.control || sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.beat && u?.key === sc.beat.by || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
       /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
-      /* v98.1814 · a blow that does nothing, and why ('' = it counts) · look: only asked, nobody struck yet */
+      /* v98.1815 · a blow that does nothing, and why ('' = it counts) · look: only asked, nobody struck yet */
       noHarm(st, tgt, el, look) { if (sc.suit) { const W = root.ElementWheel || (typeof require === 'function' ? require('./elements.js') : null); return W && el && W.mult(el, tgt.el) >= 1.3 ? '' : 'ผิดธาตุ ไม่เข้าเลย' } if (sc.eyes && sc.eyes.turn[tgt.sceneId]) { if (!look) { spotted(st, 'ยามตะโกนเรียกเพื่อน'); eyesOf(st).news = 'ยามตะโกนเรียกเพื่อน นับว่าเห็นคุณหนึ่งครั้ง' } return 'ห้ามทำร้ายยาม เขาจะเห็นคุณทันที' } return '' },
       eyes: st => sc.eyes ? { now: eyesAt(st, st.round || 1), next: eyesAt(st, (st.round || 1) + 1) } : null,
       setup(st) { if (sc.dash) for (const u of st.units) if (u.sceneId === sc.dash.who) u.leader = true; if (sc.eyes) turnGuards(st); if (sc.ward?.ill) { const she = keyed(st, sc.ward.by); if (she) she.control = false } if (sc.beat) { const he = keyed(st, sc.beat.by); if (he) he.control = false; st.obj = { ...st.obj, cells: sc.beat.gaps.map(g => g.stand) } } if (sc.marks) { const she = marker(st); if (she && sc.marks.then) she.aside = 1; if (she?.control && (sc.marks.keep || sc.marks.held)) { she.control = false; if (sc.marks.held) she.tied = 1 } markCells(st) } for (const c of sc.snares || []) (st.tiles ||= {})[c.u + ',' + c.v] = { k: 'snare', t: 99, dmg: 10, pass: 0 } },
