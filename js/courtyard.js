@@ -322,6 +322,22 @@ function Garden(scene,img,background){
        ctx.lineWidth=weight*.58;ctx.strokeStyle='#c29159';ctx.stroke();ctx.restore();
      }
    }
+   if(group==='gulls'){
+     // Register the six painted wing poses at the breast. Hold the level wings between beats.
+     const f=((t+a.offset)%a.period)/a.duration;
+     if(f>=1)continue;
+     const u=flip?1-f:f,arc=Math.PI*u,beat=(t+a.offset)*a.rate;
+     const frames=[0,1,2,3,4,3,2,5];
+     const gliding=beat%4.6>=3;
+     const pose=gliding?2:frames[Math.floor(beat*8)%8];
+     x+=u*a.span;
+     y-=amp*sin(arc)+4*sin(arc*3)+(gliding?0:1.25*sin(beat*2*Math.PI));
+     angle=(flip?-1:1)*(-6*cos(arc)+1.4*sin(4*arc));
+     ctx.save();ctx.translate(x,y);ctx.rotate(angle*rad);ctx.scale(flip?-1:1,1);
+     ctx.globalAlpha=alpha*Math.min(1,f*8,(1-f)*8);
+     ctx.drawImage(img[a.frames[pose]],-px*w,-py*h,w,h);
+     ctx.restore();continue;
+   }
    if(group==='current'){
      const f=(t/a.period+a.phase*.381966)%1;
      alpha*=sin(f*Math.PI)**2;
@@ -372,6 +388,17 @@ function Garden(scene,img,background){
    if(group==='tips'){
      // Only the loose heads move. Each origin is fixed to its own twine.
      angle+=amp*(.77*breeze(t-.21,x)+.22*sin(3.9*t+phase));
+   }
+   if(group==='balance'){
+     // The eye at the top of the beam stays on the hook. Each dish hangs from its moving end.
+     const [cx,cy]=a.pivot;
+     const phi=5.4*sin(2.3*t)*(.76+.24*cos(.69*t))+.65*breeze(t,cx);
+     if(a.asset==='brass')angle+=phi;
+     else{
+       const dx=x-cx,dy=y-cy,r=phi*rad;
+       x=cx+dx*cos(r)-dy*sin(r);y=cy+dx*sin(r)+dy*cos(r);
+       angle+=amp*(.68*breeze(t-.14,x)+.28*sin(3.6*t+phase))-.23*phi;
+     }
    }
    if(group==='scales'){
      // Rotate the beam about the knife edge, then hang each pan from its moving hook.
