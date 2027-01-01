@@ -1,5 +1,5 @@
 """v98.1813 · paints the goods cards of the market (assets/ui/trade): the game's own card frames (leather + raised gold, assets/cards/frame), a plain ground, the goods seen from the front.
-  python3 tools/trade-cards/paint.py <source> <renders> <out> <card… | signs | tags | tray>      (run from the repo, with assets/)
+  python3 tools/trade-cards/paint.py <source> <renders> <out> <card… | signs | tags | stall [name…]>      (run from the repo, with assets/)
   source  = the class cards' brush (project files, job-cards-2026-12-31/source: paint16.py)
   renders = what render.cjs (G: name_turn_height) and glyphs.cjs wrote
 Each card comes in two sizes, like CardFace: <card>.webp (750x1101) and <card>-s.webp (432x632, small frame).
@@ -79,4 +79,55 @@ def tray():   # the floor of the cart: old boards between two beams
       q=np.hypot(xx-X,yy-(y0+y1)/2);o[y0:y1]*=np.where(q<7,.42+.35*(xx-X+yy-(y0+y1)/2<-3),1-.28*np.exp(-(q/12)**2))[...,None]
   e=np.minimum(np.minimum(x,w-1-x),np.minimum(y,h-1-y));o*=(1-.55*np.exp(-e/26.))[...,None];o*=(1+nz(w,h,120,9,4)*.3)[...,None]
   a=shape(w,h,lambda d:d.rounded_rectangle([6,6,w*2-6,h*2-6],30,fill=255),1.2,8);Q=im8(o).convert('RGBA');Q.putalpha(im8(a*255));Q.save(OUT+'tray.webp',quality=86,method=6)
-for k in sys.argv[4:]:{'signs':signs,'tags':tags,'tray':tray}.get(k,lambda:card(k))()
+def tmap():   # the trade map of the notebook, from the real land (roads.cjs <renders>/land.json)
+  D=json.load(open(R+'land.json'));bx,by,bw,bh=D['BOX'];w,h=1184,1040;rows=D['rows'];R0,C0=len(rows),len(rows[0]);y,x=np.mgrid[0:h,0:w].astype(float)
+  wx=x+nz(w,h,26,2,3)*26;wy=y+nz(w,h,26,7,3)*26;r=by+wy/h*bh;ri=np.rint(r).astype(int).clip(0,R0-1);c=bx+wx/w*bw-.5*(ri&1);ci=np.rint(c).astype(int).clip(0,C0-1)
+  B=[[v.rstrip('+~') for v in l] for l in rows];names=sorted({v for l in B for v in l});I=np.array([[names.index(v) for v in l] for l in B])[ri,ci]
+  col=dict(grass=(206,196,146),forest=(160,166,112),hills=(198,178,128),mountain=(172,156,132),water=(142,160,158),swamp=(158,160,122),snow=(222,220,210),sand=(222,202,150),ash=(150,138,128),stone=(184,172,148),highland=(188,172,136),volcano=(150,110,92))
+  T=np.array([col[n] for n in names],float)[I];wa=(I==names.index('water')).astype(float);P=np.array([224,206,164.])
+  o=np.stack([blur(T[...,i],7) for i in range(3)],-1);o=o*.78+P*.22;sm=blur(wa*255,2)/255;o=np.where((sm>.5)[...,None],np.array([136,156,156.])*(.92+.25*blur(wa*255,26)[...,None]/255),o);o*=(1+nz(w,h,110,3,4)*.22)[...,None]
+  ed=np.exp(-((sm-.5)/.16)**2);o=o*(1-.75*ed[...,None])+np.array([84,62,44.])*.75*ed[...,None]
+  for k in(14,26):e=np.exp(-((blur(wa*255,k)/255-.86)/.02)**2)*(sm>.5);o=o*(1-.18*e[...,None])
+  im=im8(o);d=ImageDraw.Draw(im,'RGBA');P2=lambda c,r:((c+.5*(r&1)-bx)/bw*w,(r-by)/bh*h);rg=np.random.default_rng(5)
+  riv=lambda s:'~' in s;road=lambda s:'+' in s
+  def link(f,colr,wd):
+    for rr in range(int(by)-1,int(by+bh)+2):
+      for cc in range(int(bx)-1,int(bx+bw)+2):
+        if not(0<=rr<R0 and 0<=cc<C0 and f(rows[rr][cc])):continue
+        o_=rr&1
+        for dc,dr in((1,0),(o_,1),(o_-1,1)):
+          a,b=rr+dr,cc+dc
+          if 0<=a<R0 and 0<=b<C0 and f(rows[a][b]):d.line([P2(cc,rr),P2(b,a)],fill=colr,width=wd)
+  link(riv,(112,136,140,210),4);link(road,(112,74,44,190),4)
+  for rr in range(int(by),int(by+bh)+1):
+    for cc in range(int(bx),int(bx+bw)+1):
+      if not(0<=rr<R0 and 0<=cc<C0):continue
+      b=B[rr][cc];v=rows[rr][cc];X,Y=P2(cc,rr);X+=rg.uniform(-4,4);Y+=rg.uniform(-3,3)
+      if '+' in v:continue
+      if b in('mountain','volcano') and (cc+rr*2)%3==0:
+        s=rg.uniform(13,19);d.polygon([(X-s,Y+s*.7),(X,Y-s),(X+s,Y+s*.7)],fill=(196,180,152,255));d.polygon([(X,Y-s),(X+s,Y+s*.7),(X+s*.15,Y+s*.7)],fill=(128,108,88,255));d.line([(X-s,Y+s*.7),(X,Y-s),(X+s,Y+s*.7)],fill=(76,54,38,255),width=2)
+      elif b=='forest' and (cc*2+rr)%3==0:
+        s=rg.uniform(6,9);d.ellipse([X-s,Y-s*1.5,X+s,Y+s*.5],fill=(122,134,82,255),outline=(74,76,44,255));d.line([(X,Y+s*.5),(X,Y+s*1.1)],fill=(74,56,38,255),width=2)
+      elif b in('hills','highland') and (cc+rr)%4==0:s=rg.uniform(8,12);d.arc([X-s,Y-s*.6,X+s,Y+s],190,350,fill=(110,84,56,220),width=2)
+  a=np.array(im).astype(float)*(1+nz(w,h,4,9,2)*.10)[...,None];M=shape(w,h,lambda dd:dd.rectangle([14,14,w*2-14,h*2-14],fill=255),3,6);e=blur(M*255,26)/255;a*=(1-.55*(1-e.clip(.5,1)))[...,None];q=im8(a).convert('RGBA');q.putalpha(im8(M*255));q.save(OUT+'st-map.webp',quality=88)
+def note():   # the scrap of paper the merchant's words are written on
+  w,h=1080,260;m=shape(w,h,lambda d:d.polygon([(20,26),(700,14),(1500,24),(2140,16),(2146,300),(2136,500),(1300,506),(600,498),(16,506),(24,260)],fill=255),2.6,17);t=np.array(Image.open(A+'ui/paper-ivory.webp').convert('RGB').resize((w,w),1)).astype(float)[:h]
+  e=blur(m*255,22)/255;l=blur(m*255,2)/255;gy,gx=np.gradient(l);o=t*np.array([.86,.82,.76])*(1+nz(w,h,150,3,4)*.16)[...,None]*(1-.55*(1-e.clip(.5,1))*1.3)[...,None]*(1-(gx+gy)*1.6).clip(.7,1.2)[...,None]
+  q=im8(o).convert('RGBA');q.putalpha(im8(m*255));q.save(OUT+'st-note.webp',quality=88)
+def stall(ks):   # the 3D stall (stall.cjs writes to <renders>/stall) gone over with the brush, muted
+  global W,H
+  for f in ks:
+    im=Image.open(f'{R}stall/{f}.png').convert('RGBA');big=f in('front','back');z=1 if big else 1.0;W,H=im.size;al=im.getchannel('A');B=Image.new('RGBA',im.size,(0,0,0,0))
+    for r in(14,5,2):B.alpha_composite(im.filter(ImageFilter.GaussianBlur(r)))
+    B.alpha_composite(im);a=np.array(B.convert('RGB')).astype(float);g=a.mean(2,keepdims=True);a=g+(a-g)*(.72 if big else .78);a=a*np.array([.98,1.0,1.06]);a=255*(a/255)**(.88 if f!='back' else 1.02)
+    if big:s=strokes(a.clip(0,238),[(9,30,7,0),(5,18,4,12),(3,10,2,16)],len(f),.05,.6);a=a*.35+s*.65
+    l=a.mean(2);ink=((blur(l,2.6)-blur(l,.8))/255*3.2-.08).clip(0,.45)[...,None];a=a*(1-ink)+np.array([34,22,16.])*ink
+    if f=='candle-on':
+      y,x=np.mgrid[0:H,0:W];m=np.array(al).astype(float)/255;cy,cx=np.argwhere(m>.5)[:,0].min(),W/2;t=(y-(cy-14))/20.;fl=np.exp(-((x-cx)/(5.5*(1-.35*t.clip(-1,1).__neg__())))**2-t**2*(1+.9*(t<0)*0));gl=np.exp(-np.hypot(x-cx,y-cy+12)**2/420.)*.5;A_=np.maximum(m,np.maximum(fl,gl));c=np.array([255,176,88.])*(1-fl[...,None])+np.array([255,238,190.])*fl[...,None];w=np.maximum(fl,gl*(1-m))[...,None];a=a*(1-w)+c*w;al=im8(A_*255)
+    q=im8(a).convert('RGBA')
+    if f!='back':q.putalpha(al)
+    else:k=Image.new('RGBA',im.size,(24,16,12,255));k.paste(q,(0,0));q=k
+    q.save(f'{OUT}st-{f}.webp',quality=88,method=5)
+if sys.argv[4]=='stall':import json;stall(sys.argv[5:] or note() or tmap() or sorted(f[:-4] for f in __import__('os').listdir(R+'stall')))
+else:
+  for k in sys.argv[4:]:{'signs':signs,'tags':tags,'tray':tray}.get(k,lambda:card(k))()
