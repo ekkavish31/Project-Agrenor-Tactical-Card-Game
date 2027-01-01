@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6769 ไฟล์ (597.3 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6873 ไฟล์ (601.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -21,7 +21,7 @@
 | 👥 ชาวบ้าน / NPC | 557 | 11.2 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.7 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 623 | 96.6 MB | `assets/enemies` 623 | 582 | 0 |
-| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1433 | 32.1 MB | `assets/tactics` 1432 · `assets/generated-village` 1 | 421 | 10 |
+| ⚔ ท่าต่อสู้ในสนาม (tactics) | 1537 | 35.7 MB | `assets/tactics` 1536 · `assets/generated-village` 1 | 525 | 10 |
 | 🃏 การ์ด | 524 | 68.8 MB | `assets/cards` 522 · `assets/camp.webp` 1 · `assets/forge.webp` 1 | 414 | 2 |
 | 🎛 UI · ไอคอน · เมนู | 471 | 37.9 MB | `assets/ui` 278 · `assets/icons` 151 · `assets/cursor` 37 · `assets/cursor-fantasy-active.png` 1 | 110 | 3 |
 | 🏘 หมู่บ้าน · อาคาร · ของตกแต่ง | 251 | 37.6 MB | `assets/village-town` 247 · `assets/objects` 4 | 3 | 2 |
@@ -71,7 +71,7 @@
 - มอนสเตอร์ (หน้า/หลัง) — 241
 
 ### ⚔ ท่าต่อสู้ในสนาม (tactics)
-- ท่าต่อสู้ · อาวุธในมือ — 1109
+- ท่าต่อสู้ · อาวุธในมือ — 1213
 - ท่าที่นำเข้าจากสตูดิโอ (idle/walk/ท่า) — 323
 - ของฟาร์มและไอคอน (atlas) — 1
 

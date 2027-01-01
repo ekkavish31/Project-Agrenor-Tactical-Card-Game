@@ -81,7 +81,63 @@
   const dirOf = who => who === 'male' ? BASE : who === 'female' ? heroine : `assets/tactics/companion-attacks/${who}/`;
   for (const [name, G] of Object.entries(GROUPS)) for (const who of G.who) Object.assign(SETS[who][name], { mid: [5, 6, 7].map(i => `${dirOf(who)}${name}-${i}.webp`), ...(SETS[who][name].backSrcs && { backMid: [5, 6, 7].map(i => `${dirOf(who)}${name}-ne-${i}.webp`) }) });
   const groupOf = name => GROUPS[name.replace(/-ne$/, '')] || GROUPS.slash;
-  function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (!set?.mid || set.reelKey || (owner(char) === 'male' && reelOf(set.name))) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
+  // Each timeline indexes its own body pictures. A repeated pose can still have a different blade angle.
+  // Keep the original numbered slots for ready poses, scale adjustments, clothing and the editor.
+  function slashTrack(who, name, view, order, fresh = false) {
+    const set = SETS[who][name] ||= {}, rear = view === 'NE', key = name + (rear ? '-ne' : '');
+    const list = rear ? 'backSrcs' : 'srcs';
+    if (fresh) set[list] = sequence(dirOf(who) + 'slash-study/', key);
+    if (rear) set.backKey = key;
+    const pics = set[list].concat((rear ? set.backMid : set.mid) || []);
+    (set.tracks ||= {})[view] = order.map((id, i) => ({
+      src: pics[id - 1], anchorKey: key + '-r:' + (i + 1), bodyKey: key + ':' + id, back: rear
+    }));
+  }
+  slashTrack('female', 'slash', 'SW', [1,2,3,5,6,7,7,4]);
+  slashTrack('female', 'slash', 'NE', [1,2,3,5,5,6,7,7,4]);
+  slashTrack('female', 'slash2', 'SW', [1,1,2,2,3,3,4,4,4,4]);
+  slashTrack('female', 'slash2', 'NE', [1,1,1,1,1,1,2,3,3,4,4,4,4,4,2]);
+  slashTrack('kier', 'slash', 'SW', [1,2,3,5,6,7,7,4]);
+  slashTrack('kier', 'slash', 'NE', [1,2,3,5,5,6,7,7,4]);
+  slashTrack('kier', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  slashTrack('bram', 'slash', 'SW', [1,2,3,5,6,7,7,4]);
+  slashTrack('bram', 'slash', 'NE', [1,2,3,5,5,6,7,7,4]);
+  slashTrack('bram', 'slash2', 'SW', [1,2,2,3,3,5,6,7,7,4]);
+  slashTrack('bram', 'slash2', 'NE', [1,1,2,2,2,2,3,3,5,6,7,4,4,4,1]);
+  slashTrack('mil', 'slash', 'SW', [1,2,3,3,4,4,4,4]);
+  slashTrack('mil', 'slash', 'NE', [1,1,3,2,4,4,4,4,4], true);
+  slashTrack('mil', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  slashTrack('luna', 'slash', 'SW', [1,2,3,5,6,7,7,4]);
+  slashTrack('luna', 'slash', 'NE', [1,1,3,2,4,4,4,4,4], true);
+  slashTrack('luna', 'slash2', 'SW', [1,1,3,4,2,2,2,2,2,2], true);
+  slashTrack('luna', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  slashTrack('sigrid', 'slash', 'SW', [1,2,3,5,6,7,7,4]);
+  slashTrack('sigrid', 'slash', 'NE', [1,2,3,5,5,6,7,7,4]);
+  slashTrack('sigrid', 'slash2', 'SW', [1,2,2,3,3,5,6,7,7,4]);
+  slashTrack('sigrid', 'slash2', 'NE', [1,1,2,2,2,2,3,3,5,6,7,4,4,4,1]);
+  slashTrack('nadia', 'slash', 'SW', [1,3,2,2,4,4,4,4], true);
+  slashTrack('nadia', 'slash', 'NE', [1,1,3,2,4,4,4,4,4], true);
+  slashTrack('nadia', 'slash2', 'SW', [1,1,3,4,2,2,2,2,2,2], true);
+  slashTrack('nadia', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  slashTrack('orla', 'slash', 'SW', [1,3,2,2,4,4,4,4], true);
+  slashTrack('orla', 'slash', 'NE', [1,1,3,2,4,4,4,4,4], true);
+  slashTrack('orla', 'slash2', 'SW', [1,1,3,4,2,2,2,2,2,2], true);
+  slashTrack('orla', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  slashTrack('olwen', 'slash', 'SW', [1,3,2,2,4,4,4,4], true);
+  slashTrack('olwen', 'slash', 'NE', [1,1,3,2,4,4,4,4,4], true);
+  slashTrack('olwen', 'slash2', 'SW', [1,1,3,4,2,2,2,2,2,2], true);
+  slashTrack('olwen', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  slashTrack('ren', 'slash', 'SW', [1,3,2,2,4,4,4,4], true);
+  slashTrack('ren', 'slash', 'NE', [1,1,3,2,4,4,4,4,4], true);
+  slashTrack('ren', 'slash2', 'SW', [1,1,3,4,2,2,2,2,2,2], true);
+  slashTrack('ren', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  slashTrack('berg', 'slash', 'SW', [1,3,2,2,4,4,4,4], true);
+  slashTrack('berg', 'slash', 'NE', [1,1,3,2,4,4,4,4,4], true);
+  slashTrack('berg', 'slash2', 'SW', [1,1,3,4,2,2,2,2,2,2], true);
+  slashTrack('berg', 'slash2', 'NE', [3,3,1,1,1,1,4,2,2,2,2,2,3,3,3], true);
+  const trackFor = (set, dir) => set?.tracks?.[dir === 'NE' || dir === 'NW' ? 'NE' : 'SW'];
+  const reflected = dir => dir === 'SE' || dir === 'NW';
+  function followOf(char, weapon, style, dir) { const set = setFor(char, weapon, style); if (trackFor(set, dir) || !set?.mid || set.reelKey || (owner(char) === 'male' && reelOf(set.name))) return null; const G = groupOf(set.name); return G.still.includes(owner(char) + ':' + (dir === 'NE' || dir === 'NW' ? 'back' : 'front')) ? null : G.follow }
   const midFiles = () => Object.values(SETS).flatMap(sets => Object.values(sets).flatMap(s => [...(s.mid || []), ...(s.backMid || [])]));
   function midAt(set, frames, past) {   /* past = ms since the blow landed */
     const MID = groupOf(set.name);
@@ -89,7 +145,7 @@
     let e = past - MID.after, i = 0; while (i < list.length && e >= MID.ms[i]) e -= MID.ms[i++]; if (i >= list.length) return null;
     return { ...f, src: list[i], grip: f.back ? frames[3].grip : null, n: 5 + i };
   }
-  const holdOf = (char, name, dir) => { if (SETS[owner(char)]?.[name]?.reelKey && dir !== 'NE' && dir !== 'NW') return REELS[name].wind; if (owner(char) === 'male' && (dir === 'NE' || dir === 'NW') && REELS[name + '-ne']) return REELS[name + '-ne'].wind; const h = HOLD1[owner(char)]?.[name]; return h === 'both' || h === (dir === 'NE' || dir === 'NW' ? 'back' : 'front') ? 1 : 2 };
+  const holdOf = (char, name, dir) => { const track = trackFor(SETS[owner(char)]?.[name], dir); if (track) return REELS[track[0].back ? name + "-ne" : name].wind; if (SETS[owner(char)]?.[name]?.reelKey && dir !== 'NE' && dir !== 'NW') return REELS[name].wind; if (owner(char) === 'male' && (dir === 'NE' || dir === 'NW') && REELS[name + '-ne']) return REELS[name + '-ne'].wind; const h = HOLD1[owner(char)]?.[name]; return h === 'both' || h === (dir === 'NE' || dir === 'NW' ? 'back' : 'front') ? 1 : 2 };
   const LEAD_IN = .35;   /* share of the strike time picture 2 is shown when the wind-up was held on picture 1 */
   const gripOf = src => src.replace(/\.webp$/, '-grip.webp');
   const backState = new Map();   // src → true (loaded) / false (missing or loading)
@@ -117,10 +173,12 @@
     const set = SETS[owner(char)]?.[name];
     return set ? { name, ...set } : null;
   }
-  function frameInfo(char, pose, dir) {
+  function frameInfo(char, pose, dir, ready = false) {
     const match = /^(slash2|slash|thrust2|thrust|read):(\d+)$/.exec(pose);
     const name = match ? match[1] : pose, index = match ? Number(match[2]) - 1 : 0;
     const set = SETS[owner(char)]?.[name];
+    const track = trackFor(set, dir);
+    if (track && !ready) return track[index] ? { ...track[index], flip: reflected(dir) } : null;
     if (set?.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return !set.backSrcs[index] ? null : { src: set.backSrcs[index], flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(set.backSrcs[index]) : null, anchorKey: set.backKey ? (set.backSrcs.length === 1 ? set.backKey : set.backKey + ':' + (index + 1)) : null };
     const src = set?.srcs[index];
     if (set?.reelKey && (dir === 'NE' || dir === 'NW')) return null;
@@ -151,14 +209,23 @@
     if (!['windup', 'strike'].includes(pose)) return null;
     const set = setFor(char, weapon, style);
     if (!set || !profile) return null;
+    const track = trackFor(set, dir);
+    // Ignore the stock four-picture lists from the old manifest. An explicit studio sequence wins.
+    const custom = dirTable?.[set.name + 'Frames'];
+    const override = track && custom?.length >= 4 && custom.some(f => !set.srcs.includes(f.src) && !set.backSrcs.includes(f.src));
+    if (track && !override && ['SW','SE','NE','NW'].includes(dir)) {
+      const keyBase = track[0].back ? set.backKey : set.name, spec = REELS[keyBase];
+      const reel = reelAt(spec, track.length, pose, elapsed, profile, ret);
+      return { ...track[reel.n - 1], n: reel.n, reel, hold: spec.wind, name: set.name, keyBase, flip: reflected(dir) };
+    }
     const frames = framesOf(set, char, dirTable, dir);
     if (!frames) return null;
     const reel = (owner(char) === 'male' || set.reelKey) && /-r\d+\.webp$/.test(frames[0].src) && reelOf(frames[0].back ? set.backKey : set.name);
     if (reel) { const k = frames[0].back ? set.backKey : set.name, r = reelAt(reel, frames.length, pose, elapsed, profile, ret), f = frames[r.n - 1]; return { ...f, n: r.n, hold: reel.wind, reel: r, name: set.name, keyBase: k, anchorKey: (frames[0].back ? k : set.reelKey || k) + ':' + r.n } }
-    const hold = holdOf(char, set.name, dir);
+    const hold = track && override ? 2 : holdOf(char, set.name, dir);
     const n = frames.length === 1 ? 1 : pose === 'windup' ? (hold === 1 || elapsed < profile.windMs * .45 ? 1 : 2)
       : hold === 1 && elapsed < profile.strikeMs * LEAD_IN ? 2 : (elapsed < profile.strikeMs + profile.hold * .5 ? 3 : 4);
-    if (pose === 'strike' && frames.length === 4 && set.mid) {
+    if (pose === 'strike' && frames.length === 4 && set.mid && !override) {
       const m = midAt(set, frames, elapsed - profile.strikeMs),
         k = frames[2].back && set.backKey ? set.backKey : set.name;
       if (m) return { ...m, hold, name: set.name, keyBase: k, anchorKey: k + ':' + m.n };
@@ -168,11 +235,11 @@
   }
   const backMs = (char, weapon, style, dir) => {
     const s = setFor(char, weapon, style), rear = dir === 'NE' || dir === 'NW';
-    if (!s || (owner(char) !== 'male' && (rear || !s.reelKey))) return 0;
+    if (!s || (!trackFor(s, dir) && owner(char) !== 'male' && (rear || !s.reelKey))) return 0;
     const r = rear ? s.backSrcs && hasBack(s) && REELS[s.backKey] : REELS[s.name];
     return r?.back?.reduce((a, b) => a + b, 0) || 0;
   };
   /* v98.1809 · the whole body movement is drawn in the pictures: the game must not lean (shear) them on top of it */
-  const drawnBody = (char, weapon, style, dir) => { const s = setFor(char, weapon, style), male = owner(char) === 'male'; return !!(s && (dir === 'NE' || dir === 'NW' ? male && REELS[s.name + '-ne'] : (male || s.reelKey) && REELS[s.name])) };
+  const drawnBody = (char, weapon, style, dir) => { const s = setFor(char, weapon, style), male = owner(char) === 'male'; return !!trackFor(s, dir) || !!(s && (dir === 'NE' || dir === 'NW' ? male && REELS[s.name + '-ne'] : (male || s.reelKey) && REELS[s.name])) };
   root.HeroAttacks = { backMs, drawnBody, SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, REELS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };
 })(globalThis);
