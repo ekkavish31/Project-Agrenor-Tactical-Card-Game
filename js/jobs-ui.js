@@ -166,7 +166,7 @@ GW:['ป้อมเดินได้','กระแทกแนวหน้า
   /* v98.1802 · what a class card does in this very slot (js/flat-battle.js FLOW_TH) */
   const flowText = (l, i, fast) => { const t = window.FlatBattle?.FLOW_TH?.[l]?.[i]; return t ? ['เติมแรง 1 ขีดเมื่อ', `แรงครบ ${fast ? 1 : 2} ขีด การ์ดโจมตีใบถัดไป: `, 'ลูกเล่น: '][i] + t + (i ? '' : ` · เต็มทันทีเมื่อ${window.FlatBattle.GROUND_TH[l]}`) : '' };
   /* v98.1808 · the first card's way with items, the third one's way with move cards */
-  const moreText = (l, i) => i === 1 ? ' · สนาม: ' + window.FlatBattle.FIELD_TH[l] : i ? ' · การ์ดเดินใบแรกของเทิร์น: ' + window.FlatBattle.STEP_TH[l] : ' · ' + window.FlatBattle.ITEM_TH[l] + ' (ได้แรง 1 ขีดด้วย · 3 ชิ้นแรกของศึก)';
+  const moreText = (l, i) => i === 1 ? ' · สนาม: ' + window.FlatBattle.FIELD_TH[l] : i ? ' · การ์ดเดินใบแรกของเทิร์น: ' + window.FlatBattle.STEP_TH[l] : ' · ท่าทีประจำใบแรก: ' + window.FlatBattle.STANCE_TH[l] + (x => x ? ' · ' + x : '')(window.FlatBattle.mixText($('info')?.dataset.job || '')) + ' · ' + window.FlatBattle.ITEM_TH[l] + ' (ได้แรง 1 ขีดด้วย · 3 ชิ้นแรกของศึก)';
   /* pointing at a card on the left page: what its class is worth outside a fight (the lead's cards only) */
   function craftText(t) { const sl = t.closest('#jobsUI .j-slot'), i = sl ? [...sl.parentNode.children].indexOf(sl) : -1, k = look().now.key[i]; if (!k || who !== 'hero') return ''; const l = lineOf(k), n = P().craftPoints(null, l); return `นอกสนามรบ: ${P().CRAFT_TH[l](n)}<small>การ์ดใบที่ 1, 2, 3 นับเป็น 3, 2, 1 แต้ม · ตอนนี้ ${P().JOBS[l].name} มี ${n} แต้ม</small>` }
   function explain(t) { const k = $('info')?.dataset.job; if (!k) return ''; const cf = craftText(t); if (cf) return cf; const J = P().linesOfKey(k), li = t.closest('[data-line]');

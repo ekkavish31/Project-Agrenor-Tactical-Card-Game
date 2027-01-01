@@ -21,7 +21,7 @@
     letters1:'willowshore-fish-stall', nets0:'willowshore-net-yard', nets3:'willowshore-fish-stall',
     light1:'willowshore-old-pier',
     divers0:'lake-gate', divers1:'lake-wharf', divers2:'lake-gate',
-    fort0:'wall', fort3:'wall', run0:'garrison', run3:'garrison', warm0:'crystal', warm2:'crystal',
+    fort0:'wall', front0:'garrison', front1:'wall', fort3:'wall', run0:'garrison', run3:'garrison', warm0:'crystal', warm2:'crystal',
     ore0:'mine-mouth', ore2:'mine-mouth', cart0:'mine-yard', cart1:'mine-yard',
     winch0:'winch-day', winch1:'bridge', winch2:'winch-night',
     red0:'saw', red3:'saw', redNew:'saw', red2:'red-cloth', redOld:'red-cloth',

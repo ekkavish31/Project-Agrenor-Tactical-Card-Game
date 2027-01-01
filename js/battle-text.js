@@ -23,7 +23,7 @@
   const SIDE = ink('<g fill="#54235f"><circle cx="48" cy="22" r="13"/><path d="M29 84V60a19 19 0 0 1 38 0v24z"/><path d="M4 36l18 18L4 72zM92 36L74 54l18 18z"/></g>');
   const HIGH = ink('<g fill="#1d6b52"><path d="M6 88V70h26V54h26V38h32v50z"/><path d="M28 6l20 22H36v18H20V28H8z"/></g>'), LOW = ink('<g fill="#8a4a12"><path d="M90 88V70H64V54H38V38H6v50z"/><path d="M68 46L48 24h12V6h16v18h12z"/></g>');
   const SIGNS = [[/^(ด้านหลัง|ข้างหลัง) /, CARD_SYM('behind'), 1], [/^ด้านข้าง /, SIDE, 1], [/^(ที่สูง|ขึ้นสูง) /, HIGH, 1], [/^ต่ำกว่า /, LOW, 1], [/^กำบัง /, CARD_SYM('def'), 1], [/^(กระโจนจากที่สูง|ระดับเดียวกัน) /, CARD_SYM('leap'), 1], [/^(ต่อยอด|แรงส่ง) /, CARD_SYM('evade'), 1], [/^ดูดเลือด /, CARD_SYM('heal'), 1],
-    [/^ป้องกัน −/, ICON('guard')], [/^เกราะ(แตก)? /, ICON('armor')], [/^เสริมพลัง /, ICON('attack-up')], [/^ตรา ×/, ICON('aim')], [/^(ไม้เท้า|สมาธิ) /, PACK('magic')], [/^ซุ่ม /, PACK('eye')], [/^เปิดช่อง /, ICON('aim')], [/^ตั้งรับหน้า /, CARD_SYM('def'), 1], [/^หลบไว /, CARD_SYM('evade'), 1], [/^จำทาง /, PACK('eye')]];
+    [/^ป้องกัน −/, ICON('guard')], [/^เกราะ(แตก)? /, ICON('armor')], [/^เสริมพลัง /, ICON('attack-up')], [/^ตรา ×/, ICON('aim')], [/^(ไม้เท้า|สมาธิ) /, PACK('magic')], [/^ซุ่ม /, PACK('eye')], [/^เปิดช่อง /, ICON('aim')], [/^ตั้งรับหน้า /, CARD_SYM('def'), 1], [/^หลบไว /, CARD_SYM('evade'), 1], [/^เฉียดไป /, CARD_SYM('evade'), 1], [/^จำทาง /, PACK('eye')]];
   const ELS = ['fire', 'water', 'light', 'dark', 'wind', 'ice', 'earth', 'nature', 'chaos'], elPic = name => { const W = root.ElementWheel; return 'assets/cards/elements/' + (ELS.find(id => W?.info(id)?.k === name) || 'fusion') + '.webp' };
   /* 'ด้านข้าง ×1.1' → { pic, seal, txt: '×1.1', down } · null = not a number note */
   function sym(raw) {

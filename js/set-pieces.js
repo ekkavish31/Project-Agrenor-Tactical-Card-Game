@@ -395,6 +395,24 @@
       'เชิงเทินสองข้างสูงสองระดับ ขึ้นได้ทางบันไดด้านหลังเท่านั้น ยิงหรือตีลงได้แรงขึ้น'
     ]
   };
+  /* v98.1813 · the war job at the pass (js/war-front.js): the same slope, the gap three cells wide is the only way in on foot for most; the sally port in the east lets a team out to their flank — and a soldier in.
+     hold: 2 = a foe has to stand in the gap two whole rounds before the line is lost · brace: the lead with guard up beside that foe starts the count again · habits: the soldiers keep their habit (front shield) though the scene has rules */
+  const wallGap = {
+    id: 'wallGap', name: 'ช่องกำแพงเหนือ', R: 7, biome: 'hills', noFlee: true, obj: { type: 'defend', turns: 6, hold: 2, brace: true, habits: true, cells: [{ u: 0, v: 1 }, { u: -1, v: 1 }, { u: 1, v: 1 }], leash: 5, text: 'กันช่องกำแพง (ช่องสีทอง) ไว้ 6 รอบ อย่าให้ศัตรูยืนในช่องครบ 2 รอบ' },
+    map: wallFront.map,
+    hero: { u: 0, v: 2 }, allies: [{ u: -1, v: 2 }, { u: 1, v: 2 }, { u: 0, v: 3 }],
+    enemies: [
+      { id: 'n1', kind: 'nulethSoldier', u: -2, v: -5, hp: 1.5, ct: 20 },
+      { id: 'n2', kind: 'nulethSoldier', u: 1, v: -5, hp: 1.5, ct: 22 }
+    ],
+    waves: { everyRounds: 2, first: 2, count: 2, mouths: [{ u: -3, v: -6 }, { u: 2, v: -5 }], kind: 'nulethSoldier', per: [1, 1], cap: 8, capBy: 'wave', as: { hpMul: 1.5 } },
+    waveHint: 'เสียงแตรดังมาจากหุบเขา ทหารนูเลทกำลังมาอีกระลอก', waveLog: 'ทหารนูเลทลงมาจากหุบเขา', waveSay: 'ทหารนูเลทมาเพิ่ม!',
+    hints: [
+      'กันช่องกำแพงไว้ 6 รอบ ศัตรูมา 3 ระลอก ถ้ามีใครเข้ามายืนในช่อง ต้องล้มหรือผลักมันออกก่อนครบ 2 รอบ ถ้าตัวเอกตั้งป้องกันยืนติดมันไว้ เวลาจะเริ่มนับใหม่',
+      'ทหารนูเลทยกโล่รับด้านหน้า ตีข้างหรือหลังแรงกว่า · ประตูเล็กฝั่งตะวันออกออกไปตีขนาบได้ แต่ระวังช่องว่างไม่มีคนเฝ้า',
+      'เชิงเทินสองข้างสูงสองระดับ ขึ้นได้ทางบันไดด้านหลัง ยิงลงมาได้แรงขึ้น'
+    ]
+  };
   /* ===================================================================================================
      v98.1362 · TODO §42 B5 — the last two fights that still ran on the village page (village-town.html?battle=1) now have FIXED fields on battle-field.html, like every other fight:
        • festivalRaid = the festival night raid of the prologue (bandits + wolves on the village square) — the same square as goatStreet, different fight (not "imm": the hero can fall; may retreat)
@@ -1776,7 +1794,7 @@
   const milPenAlone = { ...milPen, id: 'milPenAlone', waves: { kind: 'soldier', first: 3, everyRounds: 2, per: 1, cap: 5, count: 2, mouths: [{ u: -1, v: -5 }, { u: 1, v: -5 }], as: { name: 'ผู้คุมขบวน', hpMul: .6, atkMul: .8 } }, waveHint: 'มีเสียงล้อเกวียนอีกคันดังมาจากหลังโค้ง', waveSay: 'คนคุมมาเพิ่ม!', waveLog: 'ผู้คุมจากเกวียนคันหลังวิ่งมาสมทบ',
     intro: [{ who: null, text: 'ไม่มีใครมาช่วย เพราะไม่มีใครเคยได้อ่านหน้านั้น มิลปิดสมุด เสียบปากกาไว้บนหูของคุณ แล้วชักดาบออกมาทั้งสองเล่ม' }, { who: 'mil', text: 'ข้าขายหน้านั้นไปแล้ว วันนี้ข้าจะเขียนใหม่ ด้วยอย่างอื่น' }] };
 
-  const SCENES = { milRoad, milFold, milHunters, milPen, milPenAlone, orlaBed, orlaNight, orlaPost, orlaPostIll, olwenForge, olwenWild, olwenRoad, olwenRoadShaky, nadiaQuay, nadiaRope, nadiaRopeLate, lunaRuin, lunaPage, lunaVault, lunaVaultHeld, renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  const SCENES = { milRoad, milFold, milHunters, milPen, milPenAlone, orlaBed, orlaNight, orlaPost, orlaPostIll, olwenForge, olwenWild, olwenRoad, olwenRoadShaky, nadiaQuay, nadiaRope, nadiaRopeLate, lunaRuin, lunaPage, lunaVault, lunaVaultHeld, renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, wallGap, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
