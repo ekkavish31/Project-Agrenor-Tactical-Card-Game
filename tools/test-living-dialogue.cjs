@@ -219,7 +219,11 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
   assert.equal(await page.locator('.cs-layers').count(),0);await finish();
   await page.evaluate(async bg=>{const a=document.querySelector('.cs-bg');const pending=LivingDialogue.show(a,bg);LivingDialogue.stop();await pending},B.IMG[moving[0]]);
   assert.equal(await page.locator('.cs-layers').count(),0);
-  await page.route('**/garden.webp',route=>route.abort());
+  // Decoded sprites can bypass the network within the original document. Test a cold load.
+  await page.reload();
+  const blocked=new Set();
+  const abortImage=route=>{blocked.add(new URL(route.request().url()).pathname.slice(1));return route.abort()};
+  await page.route('**/garden.webp',abortImage);
   for(const key of painted){
    await play(key);
    await page.waitForSelector('.cs-bg[data-src="'+B.IMG[key]+'"]',{state:'attached'});
@@ -227,11 +231,13 @@ console.log('PASS artwork',keys.length,'paintings,',moving.length,'layered');
    assert.equal(await page.locator('.cs-layers').count(),0);
    await finish();
   }
-  await page.route('**/*-branch.webp',route=>route.abort());
+  for(const key of painted)assert.ok(blocked.has(LivingDialogue.profile(B.IMG[key]).atlas),key);
+  await page.route('**/*-branch.webp',abortImage);
   await play('fernvale-square');
   await page.waitForSelector('.cs-bg[data-src$="fernvale-square.webp"]',{state:'attached'});
   await page.evaluate(async bg=>LivingDialogue.show(document.querySelector('.cs-bg'),bg),B.IMG['fernvale-square']);
   assert.equal(await page.locator('.cs-layers').count(),0);await finish();
+  assert.ok(blocked.has(LivingDialogue.profile(B.IMG['fernvale-square']).files[0]));
   assert.deepEqual(errors,[]);console.log('PASS reduced, live map, interrupted load, missing sprite and cleanup');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
