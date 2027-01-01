@@ -48,9 +48,10 @@
   }
   function payRent(S, id) { const p = list(S).find(x => x.id === id), r = p && rentOf(p); if (!r || (S.gold || 0) < r) return false; S.gold -= r; p.paidTo = Math.max(p.paidTo, S.day || 1) + 7; return true }
   function fence(S, id) { const p = list(S).find(x => x.id === id); if (!p || townOf(p.at) || p.fence >= 2) return false; const c = FENCE_COST[p.fence]; if ((S.gold || 0) < c) return false; S.gold -= c; p.fence++; return true }
-  function hireGuard(S, id) { const p = list(S).find(x => x.id === id); if (!p || townOf(p.at) || (S.gold || 0) < GUARD.cost) return false; S.gold -= GUARD.cost; p.guardTo = Math.max(p.guardTo || 0, S.day || 1) + GUARD.days; return true }
+  function hireGuard(S, id) { const p = list(S).find(x => x.id === id); if (!p || townOf(p.at) || (S.gold || 0) < guardCost()) return false; S.gold -= guardCost(); p.guardTo = Math.max(p.guardTo || 0, S.day || 1) + GUARD.days; return true }
   function abandon(S, id) { S.estates = list(S).filter(x => x.id !== id || x.own) }
   /* bring a plot up to today: production, rent, raids — returns what happened (strings) */
+  const calm = () => 1 - (root.Progression?.craft?.('raid') || 0), guardCost = () => Math.round(GUARD.cost * (1 - (root.Progression?.craft?.('guard') || 0)));   /* v98.1808 · a Guardian's land is raided less, his guards ask less */
   function tick(S, p) {
     const today = S.day || 1, out = [];
     if (p.last >= today) return out;
@@ -59,7 +60,7 @@
       if (p.kind === 'shop') p.gold = Math.min(SHOP_DAY[sizeOf(p)] * 7, p.gold + SHOP_DAY[sizeOf(p)]);
       if (p.kind === 'farm' && (!p.own || p.garden?.have?.barn)) p.food = Math.min(14, p.food + 2);
       const guarded = (p.guardTo || 0) >= p.last + d + 1;   /* v97.57 · a hired guard keeps most raiders away */
-      if (!townOf(p.at) && p.kind && r() < RAID * (1 - .4 * p.fence) * (guarded ? .35 : 1)) {
+      if (!townOf(p.at) && p.kind && r() < RAID * (1 - .4 * p.fence) * (guarded ? .35 : 1) * calm()) {
         const lost = [p.gold ? p.gold + '💰' : '', p.food ? p.food + ' เสบียง' : ''].filter(Boolean).join(' และ ');
         p.gold = 0; p.food = 0; p.hp = Math.max(0, p.hp - 35);
         const trod = p.garden && root.Garden ? root.Garden.trample(p.garden, r) : 0;   /* v97.77 */
@@ -76,7 +77,7 @@
   function tickAll(S) { return list(S).slice().flatMap(p => tick(S, p)) }
   function collect(S, id) { const p = list(S).find(x => x.id === id); if (!p) return null; const g = p.gold, f = p.food; S.gold = (S.gold || 0) + g; S.food = (S.food || 0) + f; p.gold = 0; p.food = 0; return { gold: g, food: f } }
   /* raiders on the spot when you arrive at your plot out in the wild (rolled once per visit day) */
-  function raidNow(S, p) { if (townOf(p.at) || !p.kind || p.raidDay === S.day) return false; p.raidDay = S.day; return Math.random() < RAID * 1.5 * ((p.guardTo || 0) >= S.day ? .35 : 1) * (1 - .4 * p.fence) }
+  function raidNow(S, p) { if (townOf(p.at) || !p.kind || p.raidDay === S.day) return false; p.raidDay = S.day; return Math.random() < RAID * 1.5 * ((p.guardTo || 0) >= S.day ? .35 : 1) * (1 - .4 * p.fence) * calm() }
   /* the panel: everything you own here, and what you can do. resolves with an action for the caller ('sleep') or null */
   function panel(S, where, label, onChange) {
     return new Promise(res => {
@@ -90,13 +91,14 @@
             ${p.kind === 'shop' ? `<div style="font-size:13px">เงินในร้าน ${p.gold} 💰 (วันละ ${SHOP_DAY[sizeOf(p)]})</div>` : ''}${p.kind === 'farm' ? `<div style="font-size:13px">เสบียงในยุ้ง ${p.food} ห่อ (${p.own && !p.garden?.have?.barn ? 'ซ่อมโรงนาแล้วจะได้วันละ 2' : 'วันละ 2'})</div>${root.Garden ? btn('enter:' + p.id, '🚪 เข้าไร่' + root.Garden.badge(root.Garden.of(p))) + btn('garden:' + p.id, '🌾 จัดการไร่') : ''}` : ''}
             <div>${p.kind ? '' : Object.entries(KINDS).map(([k, K]) => { const no = k === 'farm' ? farmWhy(p.at) : ''; return btn('build:' + p.id + ':' + k, K.icon + ' สร้าง' + K.name + ' ' + K.cost + '💰' + (no ? ' (ไม่มีที่ทำไร่)' : ''), S.gold < K.cost || !!no) }).join('')}
             ${p.kind === 'house' ? btn('sleep:' + p.id, '🛏 นอนพัก (ฟรี)') : ''}${p.gold || p.food ? btn('collect:' + p.id, '📦 เก็บของ') : ''}
-            ${!town && p.kind ? btn('guard:' + p.id, (p.guardTo || 0) >= (S.day || 1) ? '🛡 มียามถึงวันที่ ' + p.guardTo + ' · ต่อ 7 วัน ' + GUARD.cost + '💰' : '🛡 จ้างยามเฝ้า 7 วัน ' + GUARD.cost + '💰', S.gold < GUARD.cost) : ''}${p.own ? '' : town ? btn('rent:' + p.id, '💰 จ่ายค่าเช่าอีก 7 วัน ' + rent + '💰', S.gold < rent) : p.fence < 2 ? btn('fence:' + p.id, '🪵 สร้างรั้วระดับ ' + (p.fence + 1) + ' ' + FENCE_COST[p.fence] + '💰', S.gold < FENCE_COST[p.fence]) : ''}
+            ${!town && p.kind ? btn('guard:' + p.id, (p.guardTo || 0) >= (S.day || 1) ? '🛡 มียามถึงวันที่ ' + p.guardTo + ' · ต่อ 7 วัน ' + guardCost() + '💰' : '🛡 จ้างยามเฝ้า 7 วัน ' + guardCost() + '💰', S.gold < guardCost()) : ''}${p.own ? '' : town ? btn('rent:' + p.id, '💰 จ่ายค่าเช่าอีก 7 วัน ' + rent + '💰', S.gold < rent) : p.fence < 2 ? btn('fence:' + p.id, '🪵 สร้างรั้วระดับ ' + (p.fence + 1) + ' ' + FENCE_COST[p.fence] + '💰', S.gold < FENCE_COST[p.fence]) : ''}
             ${p.own ? '' : btn('drop:' + p.id, '✕ ทิ้งที่ดิน')}</div>
             ${p.kind ? `<small style="color:#7a6040">${esc(KINDS[p.kind].desc)}</small>` : ''}</div>` }).join('');
         d.innerHTML = `<div style="width:min(640px,96vw);max-height:92vh;overflow:auto;padding:16px 18px;border-radius:16px;background:linear-gradient(#f3e6c6,#e2cfa2);color:#3a2a14;box-shadow:0 24px 60px #000c">
           <button data-x style="float:right;background:none;border:0;font-size:20px;cursor:pointer">✕</button><h2 style="margin:0 0 4px;font:800 22px AgThai,Georgia,'Noto Sans Thai',serif">🏡 ที่ดิน · ${esc(label)}</h2>
           <p style="margin:0 0 6px;font-size:13px;color:#6a5030">${town ? 'เช่าที่ในเมือง สัปดาห์ละ ' + rent + ' 💰 · ค้างเกินสองสัปดาห์ เมืองยึดคืน · ปลอดภัยจากการบุก' : 'จับจองฟรี ไม่มีค่าเช่า · แต่สัตว์ร้ายและโจรป่าบุกได้ทุกวัน สร้างรั้วลดโอกาส'} · มีที่ดิน ${counted(S)}/${MAX_PLOTS} แปลง · 💰 ${S.gold}</p>
           ${note ? `<p style="margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff9;font-size:13px">${note}</p>` : ''}
+          ${town ? '' : (n => n && `<p style="margin:0 0 6px;font-size:13px;color:#3a5a2a">${n}</p>`)(root.Progression?.craftNote?.('raid', 'guard') || '')}
           ${rows || '<p style="font-size:13px">ยังไม่มีที่ดินที่นี่</p>'}
           <div>${btn('claim', town ? '📜 เช่าที่ดินแปลงใหม่ ' + rent + '💰' : '🚩 จับจองที่ดินตรงนี้', counted(S) >= MAX_PLOTS || (town && S.gold < rent) || (!town && mine.length > 0))}</div></div>`;   /* open land: one plot per tile */
       };

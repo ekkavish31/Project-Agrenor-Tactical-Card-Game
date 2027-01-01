@@ -85,7 +85,7 @@
       const q = quality(r.bed), v = g.village || (g.village = {});
       if ((v.coins || 0) >= q.cost) v.coins -= q.cost; else { r.bed = null; paid = false; out.push({ id, why: 'unpaid' }) }
     }
-    const bonus = (r.visitBonus || 0) + (o.bonus || 0), q = r.bed ? quality(r.bed).q : 1;
+    const bonus = (r.visitBonus || 0) + (o.bonus || 0) + (root.Progression?.craft?.('mend', g) || 0), q = r.bed ? quality(r.bed).q : 1;
     for (const p of Object.keys(r.parts)) {
       const w = r.parts[p]; w.days = (w.days || 0) + 1;
       if (w.lv === 'heavy' && !r.bed) continue;               /* a heavy wound only mends in a hospital bed */
