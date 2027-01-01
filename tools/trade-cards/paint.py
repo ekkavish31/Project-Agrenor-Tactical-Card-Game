@@ -114,12 +114,15 @@ def note():   # the scrap of paper the merchant's words are written on
   w,h=1080,260;m=shape(w,h,lambda d:d.polygon([(20,26),(700,14),(1500,24),(2140,16),(2146,300),(2136,500),(1300,506),(600,498),(16,506),(24,260)],fill=255),2.6,17);t=np.array(Image.open(A+'ui/paper-ivory.webp').convert('RGB').resize((w,w),1)).astype(float)[:h]
   e=blur(m*255,22)/255;l=blur(m*255,2)/255;gy,gx=np.gradient(l);o=t*np.array([.86,.82,.76])*(1+nz(w,h,150,3,4)*.16)[...,None]*(1-.55*(1-e.clip(.5,1))*1.3)[...,None]*(1-(gx+gy)*1.6).clip(.7,1.2)[...,None]
   q=im8(o).convert('RGBA');q.putalpha(im8(m*255));q.save(OUT+'st-note.webp',quality=88)
+def glint():   # the flash that runs over the gold
+  n=96;y,x=np.mgrid[0:n,0:n]-(n-1)/2;a=np.exp(-np.abs(x)/2.2-np.abs(y)/15)+np.exp(-np.abs(y)/2.2-np.abs(x)/15)+1.1*np.exp(-(x*x+y*y)/40)+.25*np.exp(-(x*x+y*y)/300);a=(a*np.clip((n/2-np.hypot(x,y))/12,0,1)).clip(0,1)
+  im8(np.stack([a*0+255,214+40*a,140+110*a,a*255],-1)).save(OUT+'st-glint.webp',quality=92)
 def stall(ks):   # the 3D stall (stall.cjs writes to <renders>/stall) gone over with the brush, muted
   global W,H
   for f in ks:
     im=Image.open(f'{R}stall/{f}.png').convert('RGBA');big=f in('front','back');z=1 if big else 1.0;W,H=im.size;al=im.getchannel('A');B=Image.new('RGBA',im.size,(0,0,0,0))
     for r in(14,5,2):B.alpha_composite(im.filter(ImageFilter.GaussianBlur(r)))
-    B.alpha_composite(im);a=np.array(B.convert('RGB')).astype(float);g=a.mean(2,keepdims=True);a=g+(a-g)*(.72 if big else .78);a=a*np.array([.98,1.0,1.06]);a=255*(a/255)**(.88 if f!='back' else 1.02)
+    B.alpha_composite(im);a=np.array(B.convert('RGB')).astype(float);g=a.mean(2,keepdims=True);gold=f=='coin' or f[1:].isdigit();a=g+(a-g)*(1.08 if gold else .72 if big else .78);a=a if gold else a*np.array([.98,1.0,1.06]);a=255*(a.clip(0,255)/255)**(.88 if f!='back' else 1.02)
     if big:s=strokes(a.clip(0,238),[(9,30,7,0),(5,18,4,12),(3,10,2,16)],len(f),.05,.6);a=a*.35+s*.65
     l=a.mean(2);ink=((blur(l,2.6)-blur(l,.8))/255*3.2-.08).clip(0,.45)[...,None];a=a*(1-ink)+np.array([34,22,16.])*ink
     if f=='candle-on':
@@ -128,6 +131,6 @@ def stall(ks):   # the 3D stall (stall.cjs writes to <renders>/stall) gone over 
     if f!='back':q.putalpha(al)
     else:k=Image.new('RGBA',im.size,(24,16,12,255));k.paste(q,(0,0));q=k
     q.save(f'{OUT}st-{f}.webp',quality=88,method=5)
-if sys.argv[4]=='stall':import json;stall(sys.argv[5:] or note() or tmap() or sorted(f[:-4] for f in __import__('os').listdir(R+'stall')))
+if sys.argv[4]=='stall':import json;stall(sys.argv[5:] or note() or glint() or tmap() or sorted(f[:-4] for f in __import__('os').listdir(R+'stall')))
 else:
   for k in sys.argv[4:]:{'signs':signs,'tags':tags,'tray':tray}.get(k,lambda:card(k))()
