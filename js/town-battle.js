@@ -144,7 +144,7 @@
     for (const sets of Object.values(window.HeroAttacks?.SETS || {})) for (const set of Object.values(sets)) set.srcs.forEach(im);
     window.HeroAttacks?.backFiles().forEach(im); window.HeroAttacks?.midFiles().forEach(im);
     for (const pose of ['windup','strike']) im('assets/characters/hero-female/attack/'+pose+'-ne.webp');
-    window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); PARTY.forEach(q => window.JobLook?.preloadAlly(q.key, HPRO.allyClass?.[q.key]?.tier ?? JobLook.tierOf(q.level))); window.BattleText?.preload();
+    window.HeroStances?.preload(); window.OffHand?.preload(); window.JobLook?.preload(HPRO.look, window.HeroVariant?.get?.()); PARTY.forEach(q => window.JobLook?.preloadAlly(q.key, HPRO.allyClass?.[q.key]?.tier ?? JobLook.tierOf(q.level), HPRO.allyClass?.[q.key]?.lines)); window.BattleText?.preload();
     for (const { key } of PARTY) { for (const set of Object.values(window.HeroAttacks?.SETS[key] || {})) set.backSrcs?.forEach(im); if (HEALERS.has(key)) for (const d of ['sw', 'ne']) for (const n of [1, 2]) im(healSrc(key, d, n)) }   /* v98.1720 */
     for (const { key } of PARTY) if (window.CompanionAttacks?.has(key)) im(window.CompanionAttacks.files(key));
     for (const { key } of PARTY) if (window.WeaponAnchors?.get(key, 'victory', 'SW')) { im(cheerSrc(key)); im(cheerSrc(key, true)) }
@@ -2712,7 +2712,8 @@
     const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
     const sizeId = heroLookOf(u) === 'female' ? 'hero-female' : 'hero';   /* v98.1577 · the sibling in the team takes the size of THEIR OWN look, not the lead's */
     const size = artK * UNIT * CharSize.DRAW.hero * MAPK * (window.CharScaleAdjust?.factor('battle', sizeId, window.CHARACTER_SCALE_ADJUST) || 1) * (window.CharScaleAdjust?.poseFactor(sizeId, u.hp <= 0 ? 'down' : u.walking ? 'walk' : atk ? atk.name : u.pose, window.CHARACTER_SCALE_ADJUST, u.dir) || 1), left = p.x - size * A.anchor[0], top = p.y - size * (A.anchor[1] - (window.CharScaleAdjust?.footShift?.(f.src) || 0));   /* v98.1207 · the attack sets take the size set for THEIR pose in 📐 เรียงท่า (fallback: the strike's size) */
-    let i = jobPic(im(f.src), f.src, u.look); if (i) u._lastPic = i; else i = u._lastPic || null; const dressed = i;   /* a frame that has not arrived yet shows the last one instead of nothing */
+    const idleLook = u.key === 'sib' && u.lines?.length === 1 && !u.walking && u.hp > 0 ? { standingId: u.lines[0] } : null;
+    let i = jobPic(im(f.src), f.src, u.look || idleLook); if (i) u._lastPic = i; else i = u._lastPic || null; const dressed = i;   /* a frame that has not arrived yet shows the last one instead of nothing */
     let ox = 0; if (u.pose === 'hit') ox = Math.sin(t * .07) * 3;
     const live = stance && i && window.ArzLiving?.frame(i,stance.src,t);
     const pm = poseMotion(u,t);
@@ -2832,7 +2833,7 @@
   /* a bow of its own recipe is drawn only when it has a picture with the string pulled */
   const canDraw = (u, wk) => wk === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp'));
   /* v98.1730 · companions wear the pieces of their own job too (more from level 4, the Expert symbol from 7) · shadow, fists and grips keep reading the plain picture */
-  const allyWear = (u, img, src) => u._worn = window.JobLook?.ally && u.hp > 0 ? JobLook.ally(img, src || img.src, u.key, u.tier ?? JobLook.tierOf(u.level || 1)) : img;
+  const allyWear = (u, img, src) => u._worn = window.JobLook?.ally && u.hp > 0 ? JobLook.ally(img, src || img.src, u.key, u.tier ?? JobLook.tierOf(u.level || 1), '', u.walking ? null : u.lines) : img;
   const footOffset = pic => window.JobLook?.footOffset?.(pic) || 0;
   const wornBar = (g, u, p, y, h) => bar(g, p, y - h * (window.JobLook?.rise?.(u._worn) || 0), u.shown / u.maxHp, '#7fc8a0');
   function drawCompanionAttack(g, u, t, p, pose) {

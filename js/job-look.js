@@ -47,19 +47,31 @@
     ['assets/tactics/imported/idle-ne-mwfkzbt2-dmar/frame-01.webp', 'ne'],
     ['assets/tactics/imported/idle-nw-mwfkzbt2-dmar/frame-01.webp', 'nw']
   ]);
-  const standingFile = (id, view) => file('assets/characters/hero-male/class-equipment/fit-07/' + id + '-' + view + '.webp');
-  function standing(src, L) {
+  const costumes = new Set(['bram', 'kier', 'berg', 'ren', 'mil', 'sigrid']);
+  const bodies = new Map([...standingViews.keys()].map(key => [key, 'hero-male']));
+  for (const dir of ['sw', 'se', 'ne', 'nw']) {
+    const key = 'assets/tactics/imported/idle-' + dir + (dir[0] === 's' ? '-mwflx0mt-37a0' : '-mwfm3ei2-6j5a') + '/frame-01.webp';
+    standingViews.set(key, dir);
+    bodies.set(key, 'hero-female');
+    for (const who of costumes) {
+      const path = who === 'ren' || who === 'sigrid' ? 'assets/village-town/npc/' + who + '/' + dir + '-stand.webp' : 'assets/tactics/' + who + '_' + dir + '_idle.webp';
+      standingViews.set(path, dir);
+      bodies.set(path, who);
+    }
+  }
+  const standingFile = (who, id, view) => file('assets/characters/' + who + '/class-equipment/fit-07/' + id + '-' + view + '.webp?v=fit07-v24');
+  function standing(src, L, allyKey) {
     const id = L?.lines ? (L.lines.length === 1 && L.lines[0]) : L?.standingId;
     if (!id || !ORDER.includes(id)) return null;
-    const dir = standingViews.get(pictureKey(src));
-    if (!dir) return null;
+    const key = pictureKey(src), dir = standingViews.get(key), who = bodies.get(key);
+    if (!dir || (allyKey ? who !== allyKey : costumes.has(who))) return null;
     const view = dir[0] === 's' ? 'sw' : 'ne';
-    return { id, dir, view, image: standingFile(id, view) };
+    return { who, id, dir, view, image: standingFile(who, id, view) };
   }
-  function standingPic({ id, dir, view, image }, L) {
+  function standingPic({ who, id, dir, view, image }, L) {
     const symbol = L.lines && expert(L);
     if (!symbol && dir === view) return image;
-    const key = 'fit07|' + id + '|' + dir + '|' + !!symbol;
+    const key = 'fit07|' + who + '|' + id + '|' + dir + '|' + !!symbol;
     if (wornPics.has(key)) return wornPics.get(key);
     const c = canvas(S, S), x = c.getContext('2d');
     if (dir !== view) { x.translate(S, 0); x.scale(-1, 1) }
@@ -90,8 +102,9 @@
   const sheets = (L, lead, e) => [e ? capeOf(e) : file(DIR + (lead ? 'female-' : 'male-') + 'cape.webp'), ...linesOf(L).map(k => file(DIR + (lead ? 'female-' : 'male-') + k + '.webp'))];
   function preload(L, look) {
     if (!L?.lines?.length) return;
-    if (look !== 'female' && L.lines.length === 1 && ORDER.includes(L.lines[0])) {
-      standingFile(L.lines[0], 'sw'); standingFile(L.lines[0], 'ne');
+    if (L.lines.length === 1 && ORDER.includes(L.lines[0])) {
+      const who = look === 'female' ? 'hero-female' : 'hero-male';
+      standingFile(who, L.lines[0], 'sw'); standingFile(who, L.lines[0], 'ne');
     }
     data(); sheets(L, look === 'female' ? 1 : 0); file(DIR + (look === 'female' ? 'female' : 'male') + (look === 'female' ? '-cape-slash.webp' : '-cape-reel.webp')); if (expert(L)) file(DIR + 'symbol-' + L.lines[0] + '.webp')
   }
@@ -140,7 +153,12 @@
   const tierOf = level => level >= 7 ? 2 : level >= 4 ? 1 : 0;
   function allyData() { if (root.COMPANION_WEAR) return root.COMPANION_WEAR;
     if (!allyTag && root.document) { allyTag = document.createElement('script'); allyTag.src = 'js/companion-wear-data.js?v=v98.1764'; allyTag.onerror = () => { root.COMPANION_WEAR = { pics: {} } }; document.head.append(allyTag) } return null }
-  function preloadAlly(key, tier = 0) { allyData(); file(ATLAS); file(INSIGNIA); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
+  function preloadAlly(key, tier = 0, lines) {
+    if (costumes.has(key) && lines?.length === 1 && ORDER.includes(lines[0])) {
+      standingFile(key, lines[0], 'sw'); standingFile(key, lines[0], 'ne');
+      if (tier >= 2) file(DIR + 'symbol-' + lines[0] + '.webp');
+    }
+    allyData(); file(ATLAS); file(INSIGNIA); const L = { bram: 'guardian', luna: 'mage', kier: 'warrior', mil: 'rogue', berg: 'ranger', sigrid: 'warrior', ren: 'ranger', olwen: 'mage', nadia: 'rogue', orla: 'cleric' }[key]; if (L && tier >= 2) file(DIR + 'symbol-' + L + '.webp') }
   // Alternate detail sheet: source rectangles, followed by logical width and height in the 384 pose.
   const band = [22, 107, 211, 56, 67, 18], charm = [334, 25, 96, 211, 24, 51],
     sun = [582, 25, 116, 206, 31, 53], knives = [42, 279, 170, 207, 42, 51],
@@ -160,7 +178,11 @@
     const p = ally(img, src, def[0], 0, id);
     return p === img ? null : p;
   }
-  function ally(img, src, who, tier = 0, sampleId = '') {
+  function ally(img, src, who, tier = 0, sampleId = '', lines) {
+    if (!sampleId && lines?.length === 1 && costumes.has(who)) {
+      const look = { lines, tier }, fit = standing(src, look, who);
+      if (fit && loaded(fit.image)) return standingPic(fit, look);
+    }
     if (!img || !img.complete || !img.naturalWidth) return img; const D = allyData(), at = file(ATLAS), extra = file(INSIGNIA); if (!D) return img;
     const key = pictureKey(src), k = key + '|' + tier + '|' + loaded(extra) + '|' + sampleId; let c = allyPics.get(k); if (c) return c;
     const e = D.pics[key]; if (!e || !at.complete) return img; if (failed(at)) return img;
