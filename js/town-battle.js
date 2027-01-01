@@ -780,7 +780,7 @@
 
   /* ---------- HUD ---------- */
   /* v97.22 · win/lose line for the HUD, the opening banner and the pause menu */
-  const goalLine = () => 'ชนะ: ' + FB.objText(st) + ' · แพ้: ' + FB.hero(st).name + ' ล้ม' + (st.obj?.type === 'defend' ? ' หรือศัตรูยืนบนจุดสีทอง' : '');
+  const goalLine = () => 'ชนะ: ' + FB.objText(st) + ' · แพ้: ' + FB.hero(st).name + ' ล้ม' + (st.obj?.type === 'defend' ? ' หรือศัตรูยืนบนจุดสีทอง' + (st.obj.hold ? 'ครบ ' + st.obj.hold + ' รอบ' : '') : '');
   const turnGoal = () => st.obj?.turns ? '/' + st.obj.turns : '';
   function hudMake() {
     const d = document.createElement('div'); d.id = 'fbHud';
