@@ -952,10 +952,13 @@
   /* v98.1806 · Mil's: js/quests-mil.js */
   const makeMil = root.MilQuests || (typeof module !== 'undefined' && module.exports ? require('./quests-mil.js') : null), MILQ = makeMil ? makeMil({ fl, set, at, num, say, tell, sibling, travels, story, MS, hexDist: (a, b) => hexDist(a, b), soon, close7 }) : null;
   if (MILQ) { STEPS.push(...MILQ.STEPS); for (const k in MILQ.SPEAKERS) SPEAKERS[k] ||= MILQ.SPEAKERS[k]; Object.assign(PLACES, MILQ.PLACES); Object.assign(ASK, MILQ.ASK) }
+  /* v98.1813 · the front line at Mirnul: js/war-front.js */
+  const WF = root.WarFront || (typeof module !== 'undefined' && module.exports ? require('./war-front.js') : null), FRONT = WF ? WF.make({ fl, set, say, tell }) : null;
+  if (FRONT) { STEPS.push(...FRONT.STEPS); Object.assign(SPEAKERS, FRONT.SPEAKERS) }
   if (RB) { STEPS.push(...RB.STEPS); for (const k in RB.SPEAKERS) SPEAKERS[k] ||= RB.SPEAKERS[k]; Object.assign(PLACES, RB.PLACES); Object.assign(ASK, RB.ASK) }
   if (SIGRID) { STEPS.push(...SIGRID.STEPS); for (const k in SIGRID.SPEAKERS) SPEAKERS[k] ||= SIGRID.SPEAKERS[k]; Object.assign(PLACES, SIGRID.PLACES); Object.assign(ASK, SIGRID.ASK) }
   if (KIER) { STEPS.push(...KIER.STEPS); Object.assign(SPEAKERS, KIER.SPEAKERS); Object.assign(PLACES, KIER.PLACES); Object.assign(ASK, KIER.ASK) }
-  /* v98.1815 · the seals of the classes: js/quests-class.js */
+  /* v98.1817 · the seals of the classes: js/quests-class.js */
   const makeClass = root.ClassQuests || (typeof module !== 'undefined' && module.exports ? require('./quests-class.js') : null), CLASSQ = makeClass ? makeClass({ fl, set, at, num, say, tell, sibling, travels, HOME, guardian: () => STEPS.find(s => s.id === 'guardSeal') }) : null;
   if (CLASSQ) { STEPS.push(...CLASSQ.STEPS); Object.assign(SPEAKERS, CLASSQ.SPEAKERS) }
   const greetOf = g => { const n = (fl(g, 'wood') === 'living' ? 1 : 0) + (fl(g, 'boss') === 'fell' ? 1 : 0); return ['open', 'asked', 'closed'][n] };
@@ -1353,7 +1356,7 @@
     if (fl(g, 'chain') === 'high' && byTown(world, G, 'talmir', hex, 8)) return .5;
     let m = 1; const n = base(world, 'northgate'), d = base(world, 'deepcairn'); if (!n || !d) return 1;
     if (fl(g, 'road') === 'long') { if (!ways.has(world)) ways.set(world, G.path(world, d, n) || []); if (ways.get(world).some(h => G.dist(h, hex) <= 3)) m *= .5 }
-    if (fl(g, 'north') === 'fell' && G.dist(n, hex) <= 14) m *= .6; return m }
+    if (fl(g, 'north') === 'fell' && G.dist(n, hex) <= 14) m *= .6; if (WF && G.dist(n, hex) <= WF.NEAR) m *= WF.road(g); return m }
   /* the bears round the hollow leave you alone after the shared honey (js/world-map.js) */
   function calmNear(g, world, G, foe, hex) { if (foe !== 'forestBear' || fl(g, 'hive') !== 'share') return false; const h = locate(world, G, 'hive'); return !!h && G.dist(h, hex) <= 6 }
 
@@ -1404,6 +1407,7 @@
     if (name === 'จ่าฮาโรลด์' && num(fl(g, 'bram1')) >= 3) L.push(fl(g, 'bramPage') === 'given' ? 'เมื่อเช้าบรัมเดินผ่านประตูเหนือโดยไม่ดึงฮู้ด ยามเวรเช้าทำหอกหล่นเลย' : 'บรัมกลับมานั่งบันไดหินตอนเย็นอีกแล้ว ข้าให้คนขายชาเก็บร้านช้าลงหน่อย');
     if (name === 'ท่านหญิงโอเดตต์' && num(fl(g, 'slabQ')) >= 3) { L.push(fl(g, 'slab') === 'odette' ? 'แผ่นหินได้เลขทะเบียนแล้ว ข้าติดกระดิ่งไว้ที่ชั้นล่างด้วย เผื่อคนร้ายตัวเตี้ยกลับมา' : 'ซีลัสยังไม่คืนแผ่นหิน ข้าส่งใบทวงไปสามใบ เขาตอบมาเป็นรูปวาดอ่างน้ำ'); if (fl(g, 'lake')) L.push('โถงใหญ่ขนาดนั้น แต่ไม่มีใครสลักชื่อไว้สักคำ ข้าชอบคนสร้างที่ทำแบบนั้น') }
     if (name === 'อาจารย์ซีลัส' && num(fl(g, 'slabQ')) >= 3) L.push(fl(g, 'slab') === 'silas' ? 'อ่างน้ำของข้าขึ้นลงตรงเวลาแล้ว ศิษย์ขอให้เลิกเพราะพื้นเปียก แต่ข้ายังไม่เลิก' : 'ข้าไปยืนดูแผ่นหินทุกเย็น โอเดตต์เริ่มวางเก้าอี้ไว้ให้แล้ว');
+    if (FRONT) L.push(...FRONT.lines(g, name));
     if (name === 'ผู้กองโรว์แลนด์' && num(fl(g, 'fort')) >= 4) { L.push(fl(g, 'north') === 'fire' ? 'ไฟที่ป้อมเก่ายังติดอยู่ ถ้าผ่านไปทางนั้นก็พักได้ ผ้าห่มผืนหนาเป็นของข้า แต่ใช้ได้' : 'ทางเขาฝั่งป้อมเก่าเงียบดี ข้าลดเวรทางนั้นลงคนหนึ่ง ให้ไปนอนแทน'); L.push(fl(g, 'help') === 'men' ? 'คนขาหักเริ่มเดินได้แล้ว เขาขอไปยืนกำแพงป้อมเก่า ข้าบอกให้ยืนสองขาให้ได้ก่อน' : 'สี่คนนั้นเดินกลับมาเอง ช้า แต่ครบ ข้าวัดหน่วยลาดตระเวนที่คำหลังเท่านั้น') }
     if (name === 'ผู้กองโรว์แลนด์' && fl(g, 'edwin')) L.push(edwinOf(g) === 'free' ? 'มีคนมาถามว่าโรงนาทางตะวันตกว่างไหม ข้าตอบว่าไม่เคยมีโรงนา แผนที่ข้าเก่ามาก' : fl(g, 'edwin') === 'law' ? 'ข้าเขียนเรื่องแม่ของเอ็ดวินลงสำนวนแล้ว สองหน้า ตัวหนังสือบรรจงที่สุดในชีวิต' : 'เอ็ดวินเริ่มลงน้ำหนักขาได้แล้ว เขาถามถึงแม่ทุกเช้า ข้าให้คนไปดูที่วิหารมาบอก');
     if (name === 'จ่าฮาโรลด์' && fl(g, 'mum')) L.push(fl(g, 'mum') === 'missed' ? 'มีเทียนจุดหน้าวิหารทุกคืน ข้าให้ยามเดินอ้อมไปอีกทาง จะได้ไม่มีใครเตะล้ม' : fl(g, 'edwinExit') === 'pier' ? 'เช้านั้นเรือไปวิลโลว์ชอร์หนักกว่าในบัญชีหนึ่งคน ข้าเขียนว่ากระสอบเปียก' : fl(g, 'edwinExit') === 'post' ? 'เอ็ดวินเดินมาลงชื่อมอบตัวเอง ลายมือตรงกว่าตอนสมัครเป็นยามอีก' : 'มียายคนหนึ่งถูกพบเดินเล่นกลางดึกกับคนตัวใหญ่ ข้าเขียนในรายงานว่าลมดี');

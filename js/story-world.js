@@ -29,6 +29,7 @@
     const war = M.war(g), ending = M.flag(g, 'afterWorld'); let m = 1;
     if (war >= 2) { const t = WAR[Math.min(4, war)] || {}; m *= t[good] || 1; m *= (LOCAL[town] || {})[good] || (war >= 3 ? 1 : 1);
       if ((good === 'food' || good === 'fish') && M.infection(g, town) >= 2) m *= 1.08 }
+    if (root.WarFront) m *= root.WarFront.price(g, good);   /* v98.1813 · the front line at Mirnul (js/war-front.js) */
     if (ending && AFTER[ending]) { const a = AFTER[ending]; m *= a[good] || a._ || 1; if (ending === 'blackmarket' && town === 'haven') m *= .93 }
     return Math.max(.85, Math.min(1.5, Math.round(m * 1000) / 1000));
   }

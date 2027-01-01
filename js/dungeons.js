@@ -19,7 +19,7 @@
     fallen: .25          // เพื่อนที่ล้มลุกขึ้นมาหลังศึกด้วยเลือดกี่ส่วน (เท่ากับกติกาบนแผนที่โลก)
   };
   const PLACES = {
-    /* v98.1815 · a place only walked in: nobody lies in wait. people = who stands there (closed cells), looks = js/town-folk-kit.js. Who is there today and what they say comes in run.people { id: คำที่พูด } (js/quests-class.js) */
+    /* v98.1817 · a place only walked in: nobody lies in wait. people = who stands there (closed cells), looks = js/town-folk-kit.js. Who is there today and what they say comes in run.people { id: คำที่พูด } (js/quests-class.js) */
     guild: {
       id: 'guild', name: 'ลานหลังสมาคม', calm: true, reward: 0,
       rooms: [{ scene: 'sealYard', name: 'เดินไปหาครูของสายที่อยากลอง', biome: 'grass', poi: 'town', chests: [], dens: [], signs: [],

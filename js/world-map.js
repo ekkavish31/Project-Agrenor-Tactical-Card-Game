@@ -1269,7 +1269,7 @@
     /* v95.16 · no battle marks on the map: every step has a chance of an ambush (more in wild/dangerous land and at night, less on a road) */
     S.calm = Math.max(0, (S.calm || 0) - 1);
     const rc = realmCtx(t), rmul = window.RealmRules ? RealmRules.danger(rc) : 1;   /* v98.1308 · safer near a town, riskier on the frontier / in Nuleth at war */
-    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)) * sideCalm(t));
+    const odds = Math.min(.42, rmul * (.05 + dang * .24) / SCx * (t.road ? .45 : 1) * (night ? 1.6 : 1) * (VP('watch') ? .75 : 1) * cargoRisk() * (window.Offices && G.dist(S.pos, world.home) <= 4 * SCx ? 1 - .2 * Offices.perk(S, 'watch') : 1) * (1 - .08 * (window.Offices?.perk(S, 'garrison') || 0)) * (1 - (window.Progression?.craft?.('ambush') || 0)) * sideCalm(t));
     if (mine) return false;   /* v98.1580 · the way to the prologue's mine is quiet: its fight waits at the mouth of the cave */
     if (!S.calm && !t.poi && Math.random() < odds) { S.calm = 3 * SCx; log(night ? 'ถูกซุ่มโจมตีกลางดึก!' : 'ถูกซุ่มโจมตี!'); return await battle(blightFoe(t, window.RealmRules ? RealmRules.foe(rc, pickFoe(t)) : pickFoe(t)), dang, { ambush: true }) }
     if (night && Math.random() < .07 / SCx) return await nightEvent(t);
@@ -1393,7 +1393,7 @@
      A small hex field (13 × 9) drawn from the hex's land: the way in on the left, the lair / treasure room on the far right, a few things on
      the way (foes, a chest, an old tablet, a spring) under a short fog. Each step is 15 minutes. Resolves 'win' (boss beaten), 'done' (prize
      taken) or 'left'. */
-  /* v98.1815 · o.walk = a place of js/dungeons.js that is really walked in, in 3D (battle-field.html?walk=, js/dungeon-walk.js): whoever is walked up to is the answer, run() of the spot with that id says what it means */
+  /* v98.1817 · o.walk = a place of js/dungeons.js that is really walked in, in 3D (battle-field.html?walk=, js/dungeon-walk.js): whoever is walked up to is the answer, run() of the spot with that id says what it means */
   async function walkPlace(o) {
     const P = Dungeons.get(o.walk), room = P.rooms[0], box = document.createElement('div'); box.className = 'wm-area wm-walk'; busy = true;
     const party = S.party.filter(p => p.hp > 0).map(p => [p.key, p.hp, p.max, 'charge', p.level || 1, 1].join(':')).join(','), fr = document.createElement('iframe'); fr.title = P.name;
@@ -1631,7 +1631,7 @@
     /* v98.340 · remember this fight (the temporary save re-opens it); a resumed one loads the same field from the snapshot's URL */
     { const sn = (() => { try { return JSON.parse(localStorage.getItem('projectA.battleSnap') || 'null') } catch (e) { return null } })(), src0 = RS ? RS.src : fr.src;
       if (!RS) { try { localStorage.removeItem('projectA.battleSnap') } catch (e) { } } else fr.src = (RS.snapOk && sn ? sn.page + sn.search : RS.src) + '&resume=1';
-      try { localStorage.setItem('projectA.wmFight', JSON.stringify({ foe, dang, o: { boss: o.boss, ambush: o.ambush, camp: o.camp, scene: o.scene, practice: o.practice }, mini, elite, fierce, mult, atk, hst, title, poi, group, obj, src: src0 })) } catch (e) { } }
+      try { localStorage.setItem('projectA.wmFight', JSON.stringify({ foe, dang, o: { boss: o.boss, ambush: o.ambush, camp: o.camp, scene: o.scene, practice: o.practice, duty: o.duty }, mini, elite, fierce, mult, atk, hst, title, poi, group, obj, src: src0 })) } catch (e) { } }
     /* the shards stay over the screen until the arena inside the frame says it is ready (the village art may take a few seconds the first time) */
     const readyP = new Promise(resolve => { let late; const end = () => { clearTimeout(late); removeEventListener('message', on); resolve() }, wait = () => { clearTimeout(late); late = setTimeout(end, 20000) }, on = e => { const t = e.data?.type; if (t === 'agrenor-battle-ready' && !e.data.warm || t === 'failed3d' && e.source === fr.contentWindow) end(); else if (t === 'agrenor-battle-progress' && e.source === fr.contentWindow) wait() }; addEventListener('message', on); wait() });   /* 20 s without news, not 20 s in all: a 3D place may take longer on a slow line */
     const resP = new Promise(resolve => { const on = e => { if (e.data?.type === 'agrenor-battle') { removeEventListener('message', on); resolve(e.data) } }; addEventListener('message', on) });
@@ -1643,7 +1643,9 @@
     if (!o.practice) for (const k of res.dark || []) { const m = window.Bond?.useDark(WS.game(), k); if (m) { log(m); toast(m) } }
     /* v98.1772 · a practice fight (o.practice): nobody is hurt and no bag card is spent; a loss costs nothing and the hero stays where they are */
     if (o.practice) { res.hp = hp0; res.used = {}; for (const r of res.party || []) { const p = S.party.find(x => x.key === r.key); if (p) r.hp = p.hp } }
-    if (o.practice && res.outcome !== 'win') { try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { } fr.classList.remove('on'); await wait(380); fr.remove(); window.VictoryScreen?.fightUI?.(false); busy = false; hudSync(); save(); return res.outcome }
+    /* v98.1813 · a war job (o.duty, js/war-front.js): the soldiers of the pass drag a beaten team back; wounds stay, no money, experience or goods are lost */
+    if (o.duty && res.outcome !== 'win') { S.hp = Math.max(1, Math.round(S.maxHp * .25)); for (const r of res.party || []) { const p = S.party.find(x => x.key === r.key); if (p) p.hp = Math.max(Math.round(p.max * .25), Math.min(p.max, r.hp)) } const bg = WS.game().village.bag ||= {}; for (const [k, n] of Object.entries(res.used || {})) if (n > 0 && bg[k]) { bg[k] = Math.max(0, bg[k] - n); if (!bg[k]) delete bg[k] } }
+    if ((o.practice || o.duty) && res.outcome !== 'win') { try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { } fr.classList.remove('on'); await wait(380); fr.remove(); window.VictoryScreen?.fightUI?.(false); busy = false; hudSync(); save(); return res.outcome }
     try { localStorage.removeItem('projectA.wmFight'); localStorage.removeItem('projectA.battleSnap') } catch (e) { }
     /* v98.996 · a WIN keeps the battle frame under the Victory report (js/victory-screen.js) until its Continue button; every other result closes it now as before */
     const dropFrame = async () => { if (!fr.isConnected) return; fr.classList.remove('on'); await wait(380); fr.remove() };
@@ -1657,7 +1659,7 @@
     if (res.outcome !== 'win') { await dropFrame(); window.VictoryScreen?.fightUI?.(false) }
     S.hp = Math.max(0, Math.min(S.maxHp, res.hp ?? S.hp));
     /* v98.496 · bag cards spent in the fight leave the real bag */
-    { const bg = WS.game().village.bag ||= {}, AD = window.ADVENTURE_DATA?.CONSUMABLES || {}, names = []; for (const [k, n] of Object.entries(res.used || {})) { if (!(n > 0) || !bg[k]) continue; bg[k] = Math.max(0, bg[k] - n); if (!bg[k]) delete bg[k]; names.push((AD[k]?.name || k) + ' ×' + n) } if (names.length) log('🎒 ใช้การ์ดกระเป๋า: ' + names.join(', ')) }
+    { const bg = WS.game().village.bag ||= {}, AD = window.ADVENTURE_DATA?.CONSUMABLES || {}, names = []; for (const [k, n] of Object.entries(res.used || {})) { if (!(n > 0) || !bg[k]) continue; bg[k] = Math.max(0, bg[k] - n); if (!bg[k]) delete bg[k]; names.push((AD[k]?.name || window.ADVENTURE_DATA?.GOODS?.[k]?.name || k) + ' ×' + n) } if (names.length) log('🎒 ใช้การ์ดกระเป๋า: ' + names.join(', ')) }
     for (const r of res.party || []) { const p = S.party.find(x => x.key === r.key); if (p) { p.hp = Math.max(0, r.hp); if (r.order) p.order = r.order; if (p.hp <= 0) { p.hp = Math.round(p.max * .25); log(p.name + ' ล้มในการต่อสู้ ลุกขึ้นมาบาดเจ็บ'); ev('party:ko', { who: p.key, whoName: p.name }); woundRoll(p.key, p.name, res.outcome) } } }
     if ((res.hp ?? 1) <= 0) woundRoll('hero', WS.heroName?.() || 'ตัวเอก', res.outcome);   /* v98.295 · the hero fell: maybe a wound too */
     { const ST = window.Settlements; if (ST && ST.load(S) && (res.outcome === 'lose' || res.outcome === 'flee')) { const lost = ST.loseCargo(S, ST.escorted(S) ? .1 : res.outcome === 'lose' ? .5 : .25); if (lost.length) { log('📦 สินค้าหายระหว่างหนี/พ่ายแพ้: ' + lost.join(' · ')); toast('📦 สินค้าหาย ' + lost.join(' · ')) } } }   /* v97.54 · T6 */
@@ -1667,18 +1669,21 @@
     /* v98.41 · ฉายา: count the fight, award titles whose hidden condition is now true */
     let TM = {}; try { const T = window.Titles; if (T) { const g0 = WS.game(); { const ev = res.evolved || []; if (ev.length) { T.note(g0, 'evolve', ev.length); const k = ev.filter(e => e.dead).length; if (k) T.note(g0, 'evolveKill', k); window.Chaos?.seen(g0, ev) } } const got = T.battle(g0, { outcome: res.outcome, foe, boss: !!o.boss, elite, night, kills: res.kills || 0, hp0, hp1: S.hp, maxHp: S.maxHp, party: fighters.length, allyDown: (res.party || []).filter(r => r.hp <= 0).length }); TM = T.mods(g0); for (const d of got) { log('🏅 ได้รับฉายา «' + d.name + '» (' + T.TIERS[d.tier].name + ')'); toast('🏅 ฉายาใหม่ «' + d.name + '»'); if (d.tier >= 3) T.reveal(d) } if (got.length) WS.commit() } } catch (e) { }
     if (res.outcome === 'win') {
-      S.battles++; S.kills += res.kills || 0; const gold = o.boss ? 0 : Math.round((10 + dang * 30 + (elite ? 20 : 0)) * (night ? 1.5 : 1) * (1 + (TM.gold || 0)) * (OBJ_GOLD[obj.split(':')[0]] || 1)); S.gold += gold; S.hp = Math.max(1, S.hp);
+      /* v98.1814 · half of the foes with a habit were answered the right way (FlatBattle.readOf): more money, experience and class points */
+      const RD = res.read?.n ? res.read : null, readM = RD?.full ? { gold: 1.25, xp: 1.2 } : { gold: 1, xp: 1 };
+      S.battles++; S.kills += res.kills || 0; const gold = o.boss ? 0 : Math.round((10 + dang * 30 + (elite ? 20 : 0)) * (night ? 1.5 : 1) * (1 + (TM.gold || 0)) * readM.gold * (OBJ_GOLD[obj.split(':')[0]] || 1) * (1 + (window.Progression?.craft?.('pay') || 0) * (warNow() >= 2 ? 2 : 1))); S.gold += gold; S.hp = Math.max(1, S.hp);
       try { const gc = S.guild?.active; if (gc) { const was = (S.kills - (res.kills || 0)) - gc.base, now = S.kills - gc.base; if (was < gc.n && now >= gc.n) { log('📜 งานกิลด์ครบแล้ว: ' + gc.label); say('📜 งานกิลด์ครบแล้ว', 'เดินกลับหมู่บ้านไปที่โต๊ะงานกิลด์ — ◆ สีฟ้าบนหมู่บ้านชี้ทาง ส่งงานรับเงินได้เลย ไม่ต้องกดปุ่ม', 6500) } } } catch (e) { }   /* v98.1391 · 48.16 e */
       if (mini) { log('👑 ล้ม' + (MON_NAME_MINI[mini] || mini) + '!'); try { let w = window; for (let i = 0; i < 4 && w && !w.CardSources; i++) { if (w.parent === w) break; w = w.parent } if (w?.CardSources) await w.CardSources.bossDrop(MON_NAME_MINI[mini]) } catch (e) { } }   /* v98.1325 · a miniboss leaves a card too (its own first: card-sources BOSS_CARD) */
       const loot = dropLoot(foe, here.biome, dang, o.boss, res.evolved); if (loot && (loot.length || Object.keys(loot).length)) window.Sfx?.play('item-get');
       { const hp = window.Offices?.perk(S, 'hunter') || 0; if (hp) { S.food += hp; log('➶ พรานหลวงได้เสบียง +' + hp) } }   /* v97.57 · office perk */
       /* v98.1784 · companions close to the lead, still standing after the fight (js/bond.js): Mil's notes (class points) · Orla's rest (HP) · a beast brought down = meat to smoke by the next fire */
+      { const n = window.Progression?.craft?.('rest') || 0; if (n && S.hp > 0 && S.hp < S.maxHp) { const b = S.hp; S.hp = Math.min(S.maxHp, S.hp + n); log('✚ ดูแลแผลหลังศึก HP +' + (S.hp - b)) } }   /* v98.1808 · a Cleric's craft */
       const BA = window.Bond ? Bond.active(S.party.filter(p => p.hp > 0 && fighters.some(f => f.key === p.key))) : {};
       { const n = window.Bond ? Bond.num(BA, 'orla') : 0; if (n && S.hp > 0 && S.hp < S.maxHp) { const b = S.hp; S.hp = Math.min(S.maxHp, S.hp + n); log('ออร์ลา: “พักก่อนนะ” · HP +' + (S.hp - b)) } if (/wolf|charger|Bear|Hog|Ape|yeti/i.test(foe)) S.huntDay = S.day }
       /* v94.06 F2: experience — the hero and the companions who fought */
       let jobRes = null; const P = window.Progression, ch0 = WS.game().village?.character || {}, members = [{ key: 'hero', name: WS.heroName?.() || 'ตัวเอก', lv0: ch0.level || 1, xp0: ch0.xp || 0 }, ...fighters.map(p => { const m = S.party.find(x => x.key === p.key); return m && { key: m.key, name: m.name, lv0: m.level || 1, xp0: m.xp || 0, ref: m } }).filter(Boolean)];
       if (window.Progression) {
-        const xp = Math.round(Progression.battleXp({ dang, elite, boss: o.boss, kills: res.kills }) * (VP('drill') ? 1.15 : 1) * (1 + (TM.xp || 0))), ups = Progression.gainHero(WS.game(), xp);
+        const xp = Math.round(Progression.battleXp({ dang, elite, boss: o.boss, kills: res.kills }) * (VP('drill') ? 1.15 : 1) * (1 + (TM.xp || 0)) * readM.xp), ups = Progression.gainHero(WS.game(), xp);
         { const c = WS.game().village.character; Object.assign(members[0], { gain: xp, lv1: c.level, xp1: c.xp }) }
         log('✦ EXP +' + xp + (ups.length ? ' · เลเวลอัป! Lv.' + ups[ups.length - 1] + ' (HP สูงสุด ' + S.maxHp + ')' : ''));
         if (ups.length) { toast('LEVEL UP! Lv.' + ups[ups.length - 1]); window.Sfx?.play('level-up') }
@@ -1692,7 +1697,8 @@
       chatter('win', .7);
       if (!o.boss && /bandit/.test(foe)) window.Factions?.add('village', 1, 'ปราบโจรป่า');   /* v97.41 · T2 */
       log('ชนะ' + (o.boss ? 'บอส' : '') + '! ' + (gold ? '+' + gold + ' 💰' : '') + (loot ? ' · ' + loot : ''));
-      if (P) await results({ goal: res.goal, stat: res.stat, turns: res.turns, title: (obj ? '🎯 ' + OBJ_NAME[obj.split(':')[0]] + ' สำเร็จ' + (title ? ' · ' : '') : '') + title, gold, loot: loot ? loot.split(' · ') : [], kills: res.kills || 0, members: members.filter(m => m.gain != null), heroNeed: P.heroNeed, allyNeed: P.allyNeed, job: jobRes && jobRes.id !== 'adventurer' ? { ...P.JOBS[jobRes.id], ...P.jobNow(WS.game()), rank: P.RANK_TH[jobRes.rank], ups: jobRes.ups, full: jobRes.full, max: P.JOB_MAX } : null });
+      if (RD?.full) log('อ่านทางขาด ' + RD.read + '/' + RD.n + ' ตัว · เงิน +25% · EXP +20%');
+      if (P) await results({ notes: RD ? [RD.full ? 'อ่านทางขาด ' + RD.read + '/' + RD.n + ' · เงิน +25% EXP +20%' : 'อ่านทางได้ ' + RD.read + '/' + RD.n + ' · ครบ ' + RD.need + ' ตัวได้โบนัส'] : [], goal: res.goal, stat: res.stat, turns: res.turns, title: (obj ? '🎯 ' + OBJ_NAME[obj.split(':')[0]] + ' สำเร็จ' + (title ? ' · ' : '') : '') + title, gold, loot: loot ? loot.split(' · ') : [], kills: res.kills || 0, members: members.filter(m => m.gain != null), heroNeed: P.heroNeed, allyNeed: P.allyNeed, job: jobRes && jobRes.id !== 'adventurer' ? { ...P.JOBS[jobRes.id], ...P.jobNow(WS.game()), rank: P.RANK_TH[jobRes.rank], ups: jobRes.ups, full: jobRes.full, max: P.JOB_MAX } : null });
       else toast('VICTORY! ' + (gold ? '+' + gold + ' 💰' : '') + (loot ? ' · ' + loot : ''));
       await dropFrame(); window.VictoryScreen?.fightUI?.(false);
     } else if (res.outcome === 'flee') {
@@ -1712,7 +1718,7 @@
   function results(r) {
     if (window.VictoryScreen) {   /* v98.996 · the shared Victory report, over the battle scene */
       const fem = (() => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } })();
-      return VictoryScreen.show({ title: r.title, goal: r.goal, kills: r.kills, turns: r.turns, gold: r.gold, loot: r.loot, job: r.job, stat: r.stat,
+      return VictoryScreen.show({ notes: r.notes, title: r.title, goal: r.goal, kills: r.kills, turns: r.turns, gold: r.gold, loot: r.loot, job: r.job, stat: r.stat,
         members: r.members.map(m => { const p = m.key === 'hero' ? null : S.party.find(x => x.key === m.key);
           return { id: m.key, name: m.name, pic: m.key === 'hero' ? (fem ? 'hero-female' : 'hero-male') : m.key === 'sib' ? (fem ? 'hero-male' : 'hero-female') : m.key, hp: m.key === 'hero' ? S.hp : (p?.hp ?? 0), max: m.key === 'hero' ? S.maxHp : (p?.max ?? 0),
             gain: m.gain, lv0: m.lv0, lv1: m.lv1, xp0: m.xp0, xp1: m.xp1, needFn: m.key === 'hero' ? r.heroNeed : r.allyNeed,

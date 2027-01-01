@@ -43,7 +43,7 @@
   function take(S, i) { const G = contract(S), o = G.offers[i]; if (!o || G.taken || G.active) return ''; G.active = { ...o, base: S.kills || 0 }; G.taken = true; return '📜 รับงาน: ' + o.label }
   function turnin(S) {
     const G = contract(S), a = G.active; if (!a || (S.kills || 0) - a.base < a.n) return '';
-    const FC = root.Factions; a.reward = Math.round(a.reward * (FC?.payMult?.('guild') ?? 1) * (1 + .15 * (root.Offices?.perk?.(S, 'magus') || 0)));
+    const FC = root.Factions; a.reward = Math.round(a.reward * (FC?.payMult?.('guild') ?? 1) * (1 + .15 * (root.Offices?.perk?.(S, 'magus') || 0) + (root.Progression?.craft?.('guild') || 0)));
     S.gold += a.reward; FC?.add?.('guild', 6, 'ส่งงาน ' + a.label); root.Law?.service?.(S, 'fernvale'); FC?.add?.('village', 2, 'ช่วยกำจัดภัยรอบหมู่บ้าน'); G.done = (G.done || 0) + 1; G.active = null;
     const fx = forgeReward('guild');
     return '✔ ส่งงานกิลด์ +' + a.reward + '💰' + (fx ? ' · ◈ ' + fx : '');

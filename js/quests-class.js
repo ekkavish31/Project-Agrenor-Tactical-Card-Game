@@ -1,4 +1,4 @@
-/* v98.1815 · THE SEALS OF THE CLASSES, part 1 of the class quests (table approved 1 Jan 2027). js/side-quests.js calls this once with its helpers and joins the tables that come back (like js/quests-mil.js).
+/* v98.1817 · THE SEALS OF THE CLASSES, part 1 of the class quests (table approved 1 Jan 2027). js/side-quests.js calls this once with its helpers and joins the tables that come back (like js/quests-mil.js).
      One request at Frida's counter (js/guild-desk.js · desk) opens the yard behind the guild: whoever stands there speaks for a class the team has not opened yet. You walk up to one, and that is the choice.
      Warrior · Ranger · Mage · Rogue are here, Guardian's own trial is still guardSeal of js/side-quests.js. Cleric is asked for at the temple of Fernvale.
      A trial costs nothing and can be tried again at once: after a loss you stand in the yard again. The fights: js/set-pieces.js seal…; the seal: js/progression.js giveSeal (for the whole team).

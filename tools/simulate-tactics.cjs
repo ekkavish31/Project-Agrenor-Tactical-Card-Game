@@ -42,7 +42,7 @@ const DOOR_AT = [{ u: -1, v: 2 }, { u: 0, v: 3 }, { u: 1, v: 2 }], DOOR = {
 const ALONE_AT = [{ u: 0, v: -3 }, { u: 1, v: 4 }, { u: 0, v: 5 }], TRIAL_AT = [{ u: 0, v: 3 }, { u: 1, v: 4 }, { u: -2, v: 4 }], NIGHT = { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge' }, 'ตัวเอกล่อ เพื่อนอ้อม': { go: [{ u: 0, v: 1, wait: 2 }, '*'], allies: 'charge' } };
 const ROAD_AT = [{ u: 0, v: 3 }, { u: -3, v: 1 }, { u: 3, v: 1 }], ROAD_PLAN = { 'ตีตัวใกล้สุด': { go: ['*'], allies: 'charge', at: ROAD_AT }, 'เฝ้าช่องกลางคนเดียว': { go: [{ u: 0, v: 0, hold: 1 }], allies: 'charge', at: ROAD_AT }, 'เพื่อนเฝ้าซ้ายขวา เรากันช่องกลาง': { go: [{ u: 0, v: -1, hold: 1 }], allies: 'charge', at: ROAD_AT, send: { 1: { u: -4, v: 0 }, 2: { u: 4, v: 0 } } } };
 const PLANS = {
- /* v98.1815 · the trials of the classes (js/quests-class.js): the lead alone with lent cards */
+ /* v98.1817 · the trials of the classes (js/quests-class.js): the lead alone with lent cards */
  sealWarrior: { 'ตีตัวใกล้สุด': ['*'], 'ฝ่ากลางไปหาหัวหน้า': { go: ['cap'], run: 1 }, 'อ้อมข้าง': { go: [{ u: 4, v: 1 }, { u: 3, v: -3 }, 'cap'], run: 1 } },
  sealRanger: { 'ยืนยิงที่เดิม': ['*'], 'ขึ้นเนินแล้วยิง': { go: [{ u: -3, v: 3, hold: 1 }] , run: 1 } },
  sealMage: { 'ตัวใกล้สุด': ['*dummy'], 'ตามลำดับ': ['d1', 'd2', 'd3', 'd4'], 'ไปหาตัวที่แพ้การ์ดในมือ': { go: ['*'], suit: 1 } },

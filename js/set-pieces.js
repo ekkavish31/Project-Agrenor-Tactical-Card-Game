@@ -395,6 +395,24 @@
       'เชิงเทินสองข้างสูงสองระดับ ขึ้นได้ทางบันไดด้านหลังเท่านั้น ยิงหรือตีลงได้แรงขึ้น'
     ]
   };
+  /* v98.1813 · the war job at the pass (js/war-front.js): the same slope, the gap three cells wide is the only way in on foot for most; the sally port in the east lets a team out to their flank — and a soldier in.
+     hold: 2 = a foe has to stand in the gap two whole rounds before the line is lost · brace: the lead with guard up beside that foe starts the count again · habits: the soldiers keep their habit (front shield) though the scene has rules */
+  const wallGap = {
+    id: 'wallGap', name: 'ช่องกำแพงเหนือ', R: 7, biome: 'hills', noFlee: true, obj: { type: 'defend', turns: 6, hold: 2, brace: true, habits: true, cells: [{ u: 0, v: 1 }, { u: -1, v: 1 }, { u: 1, v: 1 }], leash: 5, text: 'กันช่องกำแพง (ช่องสีทอง) ไว้ 6 รอบ อย่าให้ศัตรูยืนในช่องครบ 2 รอบ' },
+    map: wallFront.map,
+    hero: { u: 0, v: 2 }, allies: [{ u: -1, v: 2 }, { u: 1, v: 2 }, { u: 0, v: 3 }],
+    enemies: [
+      { id: 'n1', kind: 'nulethSoldier', u: -2, v: -5, hp: 1.5, ct: 20 },
+      { id: 'n2', kind: 'nulethSoldier', u: 1, v: -5, hp: 1.5, ct: 22 }
+    ],
+    waves: { everyRounds: 2, first: 2, count: 2, mouths: [{ u: -3, v: -6 }, { u: 2, v: -5 }], kind: 'nulethSoldier', per: [1, 1], cap: 8, capBy: 'wave', as: { hpMul: 1.5 } },
+    waveHint: 'เสียงแตรดังมาจากหุบเขา ทหารนูเลทกำลังมาอีกระลอก', waveLog: 'ทหารนูเลทลงมาจากหุบเขา', waveSay: 'ทหารนูเลทมาเพิ่ม!',
+    hints: [
+      'กันช่องกำแพงไว้ 6 รอบ ศัตรูมา 3 ระลอก ถ้ามีใครเข้ามายืนในช่อง ต้องล้มหรือผลักมันออกก่อนครบ 2 รอบ ถ้าตัวเอกตั้งป้องกันยืนติดมันไว้ เวลาจะเริ่มนับใหม่',
+      'ทหารนูเลทยกโล่รับด้านหน้า ตีข้างหรือหลังแรงกว่า · ประตูเล็กฝั่งตะวันออกออกไปตีขนาบได้ แต่ระวังช่องว่างไม่มีคนเฝ้า',
+      'เชิงเทินสองข้างสูงสองระดับ ขึ้นได้ทางบันไดด้านหลัง ยิงลงมาได้แรงขึ้น'
+    ]
+  };
   /* ===================================================================================================
      v98.1362 · TODO §42 B5 — the last two fights that still ran on the village page (village-town.html?battle=1) now have FIXED fields on battle-field.html, like every other fight:
        • festivalRaid = the festival night raid of the prologue (bandits + wolves on the village square) — the same square as goatStreet, different fight (not "imm": the hero can fall; may retreat)
@@ -1777,7 +1795,7 @@
     intro: [{ who: null, text: 'ไม่มีใครมาช่วย เพราะไม่มีใครเคยได้อ่านหน้านั้น มิลปิดสมุด เสียบปากกาไว้บนหูของคุณ แล้วชักดาบออกมาทั้งสองเล่ม' }, { who: 'mil', text: 'ข้าขายหน้านั้นไปแล้ว วันนี้ข้าจะเขียนใหม่ ด้วยอย่างอื่น' }] };
 
   /* ===================================================================================================
-     v98.1815 · the trials of five classes (js/quests-class.js, approved 1 Jan 2027). The lead is alone (solo) and is lent the weapon and the cards of the class (lend), so that the trial shows how the class plays; nothing is lost.
+     v98.1817 · the trials of five classes (js/quests-class.js, approved 1 Jan 2027). The lead is alone (solo) and is lent the weapon and the cards of the class (lend), so that the trial shows how the class plays; nothing is lost.
      Warrior sc.dash (fell the leader in time) · Ranger sc.runners (nobody may stand beside you) · Mage sc.suit (only the right element counts) · Cleric sc.keep with rounds (the hurt one lives) · Rogue sc.eyes (behind the guards, take it, out)
      =================================================================================================== */
   const MOVES = { step: 2, walk: 7, run: 3 }, lendOf = (weapon, combat, movement = MOVES) => ({ weapon, deck: { movement, combat } });
@@ -1830,7 +1848,7 @@
     intro: [{ who: 'sqRogue', text: 'ไม่ต้องล้มใคร ถ้าล้มแปลว่ามีคนเห็นคุณแล้ว' }],
     hints: ['สีแดงคือที่ยามมองเห็นตอนนี้ เส้นประคือที่เขาจะหันไปต้นรอบหน้า', 'วิ่งผ่านสีแดงได้ แต่อย่าหยุดยืน · โดนเห็นได้หนึ่งครั้ง ครั้งที่สองต้องเริ่มใหม่'] };
 
-  const SCENES = { sealWarrior, sealWarriorKier, sealRanger, sealMage, sealCleric, sealRogue, sealYard, milRoad, milFold, milHunters, milPen, milPenAlone, orlaBed, orlaNight, orlaPost, orlaPostIll, olwenForge, olwenWild, olwenRoad, olwenRoadShaky, nadiaQuay, nadiaRope, nadiaRopeLate, lunaRuin, lunaPage, lunaVault, lunaVaultHeld, renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
+  const SCENES = { sealWarrior, sealWarriorKier, sealRanger, sealMage, sealCleric, sealRogue, sealYard, milRoad, milFold, milHunters, milPen, milPenAlone, orlaBed, orlaNight, orlaPost, orlaPostIll, olwenForge, olwenWild, olwenRoad, olwenRoadShaky, nadiaQuay, nadiaRope, nadiaRopeLate, lunaRuin, lunaPage, lunaVault, lunaVaultHeld, renThree, renWrongMan, pineGrave, pineGraveRen, emptyDen, shadowPack, shadowPackLate, wallGap, bergBait, stampede, ...LINES6, sigridPass, sigridWolves, sigridSeventh, northGate, kierAlone, kierTrial, ...KNIGHTS, stoneDoorHelp, stoneDoorShut, closedGate, edwinRun, edwinRunLate, mumRun, mumRunLate, barnEarly, barnLate, watchFence, watchCamp, guardYard, denMouth, denHall, denLair, hungerPitFreed, hungerPitVoice, hungerPitSeal, hungerPitFreedVoice, hungerPitFreedSeal, raftLanding, raftLandingPoor, hungerPit, convoyPass, campDefense, moonGuard, dragonLair, goatStreet, festivalRaid, trainingYard, ruinHut, wallFront, rootHall, rootHallSoft, shedSiege, mouthProp, mouthPropHard, railHall, railHallLeak, millYard, millYardAlert, millWheel, millSacks, millStore, sluiceHall, sunkStair, sunkStairFew, pillarRoom, pillarRoomFew, leverRoom, leverRoomFew, leverRoomKnown, leverRoomKnownFew, snowFort, snowFortMen, snowFortFar, snowFortMenFar, winchBridge, fortWall, fortWallEarly, fortWallFar, fortWallEarlyFar, fortYard, fortYardEarly, fortYardFar, fortYardEarlyFar, fortTower, fortTowerFar };
   /* v98.1299 · taller ground for the editor's play-test: levels 3..8 (the fixed scenes only use 1 and 2) */
   for (let i = 3; i <= 8; i++) TILE[i] = { k: 'normal', level: i };
   /* v98.1299 · ?labscene=1&scene=__lab — the Editor's play-test (battleground.html 🧪) fights on a chunk drawn in the lab: the page writes the scene to sessionStorage, this adds it. Never saved, never listed. */
@@ -2139,12 +2157,12 @@
     /* v98.1799 · a hurt man who stays where he is (sc.keep) */
     const keepOf = st => st.keep = st.keep || { hp: sc.keep.hp }, guarded = st => st.units.some(x => x.side === 'hero' && api.alive(x) && (x.key === sc.keep.by || x.id === 'hero') && beside(x, sc.keep.at));
     function keepTurn(st, r, steps) {
-      if (sc.keep.rounds && r > 1) { const S = sc.keep, N = keepOf(st), hu = st.units.find(u => u.id === 'hero'); N.hp = Math.max(0, N.hp - S.bleed); st.log.push(S.name + 'เสียเลือด −' + S.bleed) ; if (N.hp <= 0) { st.outcome = 'lose'; steps.push({ type: 'say', unit: hu, text: S.words.fell, big: true }); return } }   /* v98.1815 · the trial of the Cleric */
+      if (sc.keep.rounds && r > 1) { const S = sc.keep, N = keepOf(st), hu = st.units.find(u => u.id === 'hero'); N.hp = Math.max(0, N.hp - S.bleed); st.log.push(S.name + 'เสียเลือด −' + S.bleed) ; if (N.hp <= 0) { st.outcome = 'lose'; steps.push({ type: 'say', unit: hu, text: S.words.fell, big: true }); return } }   /* v98.1817 · the trial of the Cleric */
       const S = sc.keep, N = keepOf(st), W = S.words || {}; if (r < 2 || N.hp <= 0) return; const foes = st.units.filter(x => x.side === 'monster' && api.alive(x) && beside(x, S.at)), safe = guarded(st), hu = st.units.find(u => u.id === 'hero') || st.units.find(u => u.side === 'hero');
       if (!foes.length) return; const d = foes.length * Math.round(S.hit * (safe ? .5 : 1)); N.hp = Math.max(0, N.hp - d); if (S.rounds && !N.hp) st.outcome = 'lose'; st.log.push(S.name + ' −' + d + (safe ? ' (มีคนบัง)' : ''));
       steps.push(N.hp > 0 ? { type: 'say', unit: foes[0], text: S.name + ' −' + d + ' · เหลือ ' + N.hp } : { type: 'say', unit: hu, text: W.fell || S.name + 'ล้มลง', big: true });
     }
-    /* ---------- v98.1815 · the trials of the classes ---------- */
+    /* ---------- v98.1817 · the trials of the classes ---------- */
     /* a healing card played beside the hurt one helps both */
     const tend = (st, rule) => { const S = sc.keep, N = keepOf(st), h = (rule?.heal || 0) + (rule?.aura?.heal || 0), hu = st.units.find(u => u.id === 'hero'); if (!h || !beside(hu, S.at) || N.hp <= 0) return; const d = Math.min(S.hp - N.hp, h); N.hp += d; st.log.push(S.name + ' +' + d) };
     /* what a guard sees: the cells straight before him, one wider on each side from the second on; walls and crates hide what is behind them */
@@ -2219,7 +2237,7 @@
       /* the one who turns a winch this round has no hand free (js/flat-battle.js aiActCore) */
       busy: (st, u) => !!(sc.ward?.ill && u?.key === sc.ward.by || sc.marks && u?.key && (u.key === sc.marks.keep || u.key === sc.marks.by && marksOf(st).held) || sc.aim && u?.key === sc.aim.who && !u.control || sc.chain && u && st.chain?.by.includes(u.id) || sc.sway && u && (st.sway?.by.includes(u.id) || u.key === sc.sway.best && !u.control && onGold(st, u)) || sc.beat && u?.key === sc.beat.by || sc.touch && u && !u.control && !touchOf(st).awake && !st.units.some(x => x.side === 'monster' && x.woke)),   /* + nobody starts a fight before the player chose (sc.touch) */
       /* v98.1775 · the one he listens to walks to a gold cell by itself (js/flat-battle.js aiActCore); an order to guard or follow keeps it back */
-      /* v98.1815 · a blow that does nothing, and why ('' = it counts) · look: only asked, nobody struck yet */
+      /* v98.1817 · a blow that does nothing, and why ('' = it counts) · look: only asked, nobody struck yet */
       noHarm(st, tgt, el, look) { if (sc.suit) { const W = root.ElementWheel || (typeof require === 'function' ? require('./elements.js') : null); return W && el && W.mult(el, tgt.el) >= 1.3 ? '' : 'ผิดธาตุ ไม่เข้าเลย' } if (sc.eyes && sc.eyes.turn[tgt.sceneId]) { if (!look) { spotted(st, 'ยามตะโกนเรียกเพื่อน'); eyesOf(st).news = 'ยามตะโกนเรียกเพื่อน นับว่าเห็นคุณหนึ่งครั้ง' } return 'ห้ามทำร้ายยาม เขาจะเห็นคุณทันที' } return '' },
       eyes: st => sc.eyes ? { now: eyesAt(st, st.round || 1), next: eyesAt(st, (st.round || 1) + 1) } : null,
       setup(st) { if (sc.dash) for (const u of st.units) if (u.sceneId === sc.dash.who) u.leader = true; if (sc.eyes) turnGuards(st); if (sc.ward?.ill) { const she = keyed(st, sc.ward.by); if (she) she.control = false } if (sc.beat) { const he = keyed(st, sc.beat.by); if (he) he.control = false; st.obj = { ...st.obj, cells: sc.beat.gaps.map(g => g.stand) } } if (sc.marks) { const she = marker(st); if (she && sc.marks.then) she.aside = 1; if (she?.control && (sc.marks.keep || sc.marks.held)) { she.control = false; if (sc.marks.held) she.tied = 1 } markCells(st) } for (const c of sc.snares || []) (st.tiles ||= {})[c.u + ',' + c.v] = { k: 'snare', t: 99, dmg: 10, pass: 0 } },
