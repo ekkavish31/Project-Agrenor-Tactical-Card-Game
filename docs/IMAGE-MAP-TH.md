@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6627 ไฟล์ (583.1 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6642 ไฟล์ (593.2 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -30,7 +30,7 @@
 | 🌲 ฉากสนามรบ | 18 | 8.7 MB | `assets/scenes` 15 · `assets/home.webp` 1 · `assets/market.webp` 1 · `assets/workshop.webp` 1 | 18 | 0 |
 | ✨ เอฟเฟกต์ | 95 | 21.0 MB | `assets/fx` 95 | 8 | 0 |
 | 🎒 ไอเทม · อาวุธ · พืชผล | 88 | 7.2 MB | `assets/crops` 36 · `assets/weapons` 35 · `assets/action-chest.webp` 1 · `assets/action-deck.webp` 1 | 33 | 1 |
-| 📖 เปิดเรื่อง · อินโทร · ฉาก | 228 | 94.1 MB | `assets/scenes` 183 · `assets/new-game-prologue` 17 · `assets/intro` 15 · `assets/generated-village` 13 | 84 | 0 |
+| 📖 เปิดเรื่อง · อินโทร · ฉาก | 243 | 104.2 MB | `assets/scenes` 198 · `assets/new-game-prologue` 17 · `assets/intro` 15 · `assets/generated-village` 13 | 84 | 0 |
 | 🗺 แผนที่โลกในเอกสาร (lore) | 5 | 1.9 MB | `docs/lore` 5 | 0 | 0 |
 | 🗄 เก็บถาวร · ชั่วคราว · ตัวอย่าง | 18 | 7.7 MB | `docs/img` 6 · `docs/asset-fit` 3 · `art-production/bram` 2 · `art-production/facing-arrows-4.png` 1 | 0 | 0 |
 
@@ -121,7 +121,7 @@
 - ไอคอนสถานที่ / เบ็ดเตล็ด (ระดับบนสุดของ assets) — 2
 
 ### 📖 เปิดเรื่อง · อินโทร · ฉาก
-- ฉากหลังบทสนทนาตามสถานที่ — 183
+- ฉากหลังบทสนทนาตามสถานที่ — 198
 - เปิดเรื่อง · อินโทร — 32
 - ฉากสนทนาหมู่บ้าน — 13
 
