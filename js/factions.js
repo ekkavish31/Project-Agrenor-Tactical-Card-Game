@@ -48,7 +48,7 @@
     return V.rep[id];
   }
   /* perks */
-  const priceMult = id => 1 - .05 * rank(id);          // −5 % a step (merchants: shop and market · village: healer)
+  const priceMult = id => (1 - .05 * rank(id)) * (root.BondDark?.dear?.(game()) ? 1.1 : 1);   /* v98.1806 · dear() = Mil's bad stories about us are going round (js/bond-dark.js) */          // −5 % a step (merchants: shop and market · village: healer)
   const payMult = id => 1 + .1 * rank(id);             // +10 % a step (guild contracts)
   function css() {
     if (document.getElementById('fcCss')) return; const st = document.createElement('style'); st.id = 'fcCss';

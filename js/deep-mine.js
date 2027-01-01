@@ -34,7 +34,7 @@
   /* the last fight reads what was done: brought out ≥ 3 → Freed · how the collar was opened: free → Voice (he helps once) · trade → Seal (he is gone) · broke by itself → the plain scene */
   /* v98.1682 · the armour of the dull metal: whoever delivered it, and never let the smith or the list of names know, meets it again on Darren's men */
   const tired = g => !!fl(g, 'armorSupplied') && !fl(g, 'armorFlaw') && !['gus', 'list'].includes(fl(g, 'r2Told'));
-  const sceneId = g => 'hungerPit' + (freed(g) ? 'Freed' : '') + ({ free: 'Voice', trade: 'Seal' }[fl(g, 'finaleRelease')] || '') + (root.Endings?.helpers?.(g) || []).map(h => '.' + (h === 'crown' && tired(g) ? 'crownTired' : h)).join('') + (+(fl(g, 'sq_kierOutN') || 0) > 0 ? '.knights' : '') + (root.MipName?.knows(g) ? '.name' : '');   /* + who comes down with you (js/endings.js helpers) */
+  const sceneId = g => 'hungerPit' + (freed(g) ? 'Freed' : '') + ({ free: 'Voice', trade: 'Seal' }[fl(g, 'finaleRelease')] || '') + (root.Endings?.helpers?.(g) || []).map(h => '.' + (h === 'crown' && tired(g) ? 'crownTired' : h)).join('') + (+(fl(g, 'sq_kierOutN') || 0) > 0 ? '.knights' : '') + (+(fl(g, 'sq_olwen5') || 0) === 2 ? '.texia' : '') + (root.MipName?.knows(g) ? '.name' : '');   /* + who comes down with you (js/endings.js helpers) */
 
   async function deliver(g, ctx) {
     const L = following(g); if (!L.length) return false; for (const p of L) set(g, 'dm_' + p.id, 'out');
