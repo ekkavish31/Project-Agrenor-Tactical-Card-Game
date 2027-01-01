@@ -100,15 +100,21 @@
     if (poi === 'patch') T.path = (u, v) => { const R = root.FieldR; return (u + R) % 3 !== 2 && Math.abs(u) < R && Math.abs(v) < R };
     return { ...T, id: 'wild-' + biome + (poi ? '-' + poi : ''), poi };
   }
+  /* v98.1822 · the walking pages of the quests (js/walk-stage.js): a land, its light and what is beyond; the things come with the scene */
+  const WARM = { land: 'mine', light: 'mine', grand: 'house', cliff: 'ashlar', path: () => false }, STAGE = {
+    wood: { ...WILD.forest }, hills: { ...WILD.hills }, snow: { ...WILD.snow }, swamp: { ...WILD.swamp }, coast: { ...WILD.sand }, mine: { land: 'mine', light: 'mine', far: 'cave', pillar: 'mine', path: () => true },
+    town: { land: 'town', far: 'houses', paved: () => true }, harbour: { land: 'town', far: 'houses', paved: () => true }, camp: { land: 'hills', far: 'pines', path: () => true },
+    hall: { ...WARM, pillar: 'shrine', paved: () => true }, room: { ...WARM, plank: 1 } };
+  function stage(d) { const T = { light: d.night ? 'night' : 'day', ...STAGE[d.theme] || STAGE.wood, id: 'walk-' + d.theme, auto: 1, decor: d.decor, lights: d.lights, doors: d.doors }; if (d.night && T.light === 'night') T.beyond = '#191b2a'; if (d.road.length) { const k = new Set(d.road); T.path = (u, v) => k.has(u + ',' + v) } return T }
   /* a scene told apart only by its rules (SetPieces look) wears the clothes of the one it comes from */
   for (const [k, sc] of Object.entries(root.SetPieces?.SCENES || {})) if (sc.look && S[sc.look]) S[k] ||= S[sc.look];
-  const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && (id ? root.SetPieces?.get(id) : root.TacticFields?.fromQuery(q)), T = known ? S[id] : own?.look && S[own.look] || wild(q, own), map = known || own?.look && S[own.look] && Array.isArray(own.map) && own || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js · a scene made from a preset (id with a dot, SetPieces.get) is not in SCENES: its own map is used */
+  const q = new URLSearchParams(location.search), id = q.get('scene'), known = S[id] && root.SetPieces?.get(id), own = !known && (id ? root.SetPieces?.get(id) : root.TacticFields?.fromQuery(q)), T = known ? S[id] : own?.dress ? stage(own.dress) : own?.look && S[own.look] || wild(q, own), map = known || own?.dress && own || own?.look && S[own.look] && Array.isArray(own.map) && own || { R: own ? own.R : Math.max(6, Math.min(13, Math.round((+q.get('r') || 7) * 1.7))) };   /* the same size rule as js/field-host.js · a scene made from a preset (id with a dot, SetPieces.get) is not in SCENES: its own map is used */
   const O3 = root.Only3D; if (O3.test2d(q.get('look') === 'r19')) return;   /* test browsers that did not ask for 3D: a blank ground, quick to draw */
   /* v98.1736 · every place has something great round it (js/field-grand.js); goatStreet is the user's own map and stays as it is */
   if (id !== 'goatStreet') T.grand ||= T.light === 'mine' || T.far === 'cave' ? 'cave' : { houses: 'town', meadow: 'vale', forest: 'wood', swamp: 'wood', snow: 'ice', pines: 'crags' }[T.far] || { sand: 'coast', ash: 'ash', stone: 'canyon' }[T.land];
   root.FieldR19 = { ...LANDS[T.land], ...T, id: T.id || id, map };
   let settle; const A = root.FieldR18 = { ready: false, r19: true, progress: 0, done: new Promise(r => { settle = r }), settle: ok => settle(ok) };   /* what js/town-battle.js waits for before it lifts the cover */
-  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1748';
+  const add = (src, mod) => new Promise((ok, no) => { const s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) }), v = '?v=v98.1822';
   addEventListener('DOMContentLoaded', () => { if (!O3.webgl()) { A.failed = 'webgl'; O3.fail(Error('WebGL 2')); return } add('js/vendor/three-glb.js' + v).then(() => add('js/field-r19.js' + v, true)).catch(e => { A.failed = 'script'; O3.fail(Object.assign(Error('js/field-r19.js'), { name: 'Load3DError', status: 0 })) }) });
   O3.watch({ done: () => A.ready || !!A.failed });   /* 24 Dec 2026 (user): the fight waits for its 3D place however slow the line is */
 })(window);

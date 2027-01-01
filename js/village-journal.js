@@ -61,7 +61,7 @@
 
   /* ---------- requests finish by talking to the person ---------- */
   const homeGarden = () => { try { return root.HomeFarm?.read()?.garden || null } catch (e) { return null } };
-  const live = r => !r.done && !(r.until && G().day > r.until);   /* v98.1823 · a request for produce runs out quietly (js/farm-year.js) */
+  const live = r => !r.done && !(r.until && G().day > r.until);   /* v98.1824 · a request for produce runs out quietly (js/farm-year.js) */
   function farmAsk() { const j = vj(), v = V(), Y = root.FarmYear, mode = v?.story?.mode; if (!j || !Y || !['done', 'off'].includes(mode)) return; const r = Y.nextAsk(v, homeGarden(), G().day); if (!r) return; j.reqs = [r, ...j.reqs.filter(x => !x.farm || x.done)].slice(0, 12); j.log.unshift({ day: G().day, text: nm(r.who) + 'อยากได้' + r.title }); j.log = j.log.slice(0, 30); doSave(); toast(esc(nm(r.who)) + 'ฝากขอ' + esc(r.title) + ' · ดูได้ในสมุดไร่') }
   function progress(r) {
     const v = V(); if (r.need.veg) { const n = root.FarmYear?.have(v, homeGarden(), r.need.veg) || 0; return { met: n >= r.need.n, text: `มี ${Math.min(n, r.need.n)} จาก ${r.need.n}` } }

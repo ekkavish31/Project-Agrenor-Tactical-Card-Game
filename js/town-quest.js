@@ -56,7 +56,7 @@
     let list = objs.get(sp.key) || [];
     const mys = list.filter(x => x.mystery); list = list.filter(x => !x.mystery);   /* v98.472 · the odd extra goat is not one of the quest's goats: it never counts toward n */
     if (list.length > sp.n) list = list.slice(0, sp.n);
-    /* v98.1823 · a festival says where its things stand (js/fest-play.js): the same object stays while the spot stays, and moves with it */
+    /* v98.1824 · a festival says where its things stand (js/fest-play.js): the same object stays while the spot stays, and moves with it */
     if (sp.at) { const a = sp.live || sp.at[0], o = list[0] || { phase: (hash(sp.key) % 60) / 10, i: 0, mode: 'idle', t: 0, cool: 0 }; Object.assign(o, { key: sp.key, kind: sp.kind, label: sp.label || '', click: !!sp.click, touch: !!sp.touch, item: sp.item, u: a.u, v: a.v, flee: false }); objs.set(sp.key, [o]); return [o] }
     const r = rng(hash(sp.key + ':' + (sp.seed || 0))), near = [].concat(sp.near || 'square'), spread = sp.spread || 5;
     let i = 0;
@@ -90,7 +90,7 @@
   function poll(now, force) {
     if (!force && now - lastPoll < 400) return; lastPoll = now;
     try { T = story()?.questTargets?.() || null } catch (e) { T = null }
-    if (!T) try { T = root.FestPlay?.targets() || null } catch (e) { console.warn('[festival]', e) }   /* v98.1823 */
+    if (!T) try { T = root.FestPlay?.targets() || null } catch (e) { console.warn('[festival]', e) }   /* v98.1824 */
     const keys = new Set((T?.spots || []).map(s => s.key));
     for (const k of [...objs.keys()]) if (!keys.has(k)) objs.delete(k);
     for (const sp of T?.spots || []) spawn(sp);
@@ -175,7 +175,7 @@
   function update(dt, now) {
     if (frozen()) { pending = null; chaseTo = null; return }
     poll(now);
-    try { root.FestPlay?.update(now); for (const sp of T?.spots || []) if (sp.live) { const o = objs.get(sp.key)?.[0]; if (o) { o.u = sp.live.u; o.v = sp.live.v } } } catch (e) { console.warn('[festival]', e) }   /* v98.1823 */
+    try { root.FestPlay?.update(now); for (const sp of T?.spots || []) if (sp.live) { const o = objs.get(sp.key)?.[0]; if (o) { o.u = sp.live.u; o.v = sp.live.v } } } catch (e) { console.warn('[festival]', e) }   /* v98.1824 */
     for (const list of objs.values()) herdStep(list, dt);   /* v98.1332 · the flock runs as one */
     for (const list of objs.values()) for (const o of list) {
       o.cool = Math.max(0, o.cool - dt);

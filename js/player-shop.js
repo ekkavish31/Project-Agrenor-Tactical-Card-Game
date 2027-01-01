@@ -116,49 +116,42 @@
   const gearName = x => (typeof RECIPES !== 'undefined' && typeof itemRecipe === 'function' ? RECIPES[itemRecipe(x)]?.name : '') || 'อุปกรณ์';
   const gearValue = x => { try { return itemValue(x) } catch (e) { return 20 } };
   const OPT = () => ({ gearName, gearValue, bagDef });
-  const fmt = n => n.toLocaleString('th-TH');
   const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const clock = (d, h) => `วันที่ ${d} · ${String(h).padStart(2, '0')}:00`;
-  let tab = 'shelf', choosing = -1;
-
-  function shelfHtml(sh) {
-    const opt = OPT(), atMarketNow = s.village.location === 'market';
-    return `<div class="pshop-grid">${sh.slots.map((sl, i) => {
-      if (!sl) return `<div class="pshop-slot empty"><span class="pshop-n">${i + 1}</span><p>ช่องว่าง</p>${elButton('＋ วางของ', `PlayerShopUI.choose(${i})`, !atMarketNow)}</div>`;
-      const info = slotInfo(sl, opt), price = priceOf(sl, opt), ch = Math.round(sellOdds(price / info.base) * 100);
-      return `<div class="pshop-slot"><span class="pshop-n">${i + 1}</span><b>${escH(info.name)}</b><small>ราคาฐาน ◉ ${info.base}</small>
-        <div class="pshop-price">${elButton('−', `PlayerShopUI.mult(${i},-0.1)`, sl.mult <= MIN)}<strong>◉ ${price}</strong>${elButton('＋', `PlayerShopUI.mult(${i},0.1)`, sl.mult >= MAX)}</div>
-        <small>×${sl.mult.toFixed(1)} · โอกาสขาย ${ch}%</small>${elButton('เก็บคืน', `PlayerShopUI.back(${i})`, !atMarketNow)}</div>`;
-    }).join('')}</div>${upgradeCost(s) ? elButton('ขยายชั้นวางเป็น ' + SIZES[SIZES.indexOf(sh.size) + 1] + ' ช่อง · ◉ ' + upgradeCost(s), 'PlayerShopUI.grow()', !atMarketNow || s.village.coins < upgradeCost(s)) : ''}${atMarketNow ? '' : '<p class="muted small">วางหรือเก็บของได้เมื่ออยู่ที่ตลาด · ของที่วางไว้ขายต่อได้แม้ไม่อยู่</p>'}`;
+  /* v98.1823 · the shop on the merchant's stall (js/shop-stall.js): the hero stands behind it. Three signs: the shelf (a card per slot, price up and down, the chance to sell in coins), putting things out, the sales book */
+  let ui = null;
+  const here = () => s.village.location === 'market', fresh = () => { try { save() } catch (e) { } try { root.render?.() } catch (e) { } };
+  const HERO = { get name() { return s.village.heroName || 'นักผจญภัย' }, role: 'เจ้าของร้าน', src: m => `assets/portraits/hero-${root.HeroVariant?.get?.() === 'female' ? 'female' : 'male'}-${m}.webp` };
+  const bagImg = k => k.startsWith('veg_') ? 'assets/ui/trade/farm-' + k.slice(4).replace(/_[mlg]$/, '') + '.webp' : 'assets/cards/item/' + (AD().GOODS?.[k]?.art || (k === 'sporeCap' ? 'mayaSporeCap' : k)) + '.webp';
+  const gearPic = x => root.gearImg?.(itemRecipe(x)) || (typeof weaponImg === 'function' ? weaponImg(x) : '');
+  const look = sl => sl.kind === 'gear' ? { img: gearPic(sl.item), short: 'คุณภาพ ' + (sl.item.quality || 1) } : { img: bagImg(sl.key), short: bagDef(sl.key)?.text || '', ...(!sl.key.startsWith('veg_') ? { el: 'plain' } : /yarn|wool/.test(sl.key) ? { el: 'dark', sign: 'cloth' } : /egg|milk|cheese|fish|koi|flour|jam|soup|omelette/.test(sl.key) ? { el: 'fire', sign: 'food' } : { el: 'nature', sign: 'wild' }) };
+  const worn = x => s.equipped === x.id || s.equippedArmor === x.id || s.equippedTrinket === x.id || root.Progression?.offhandItem?.(s)?.id === x.id || (s.village?.party || []).some(p => p.armor === x.id);
+  const guess = o => o >= .7 ? ['happy', 'ราคานี้คงมีคนหยิบไปไม่นาน'] : o >= .4 ? ['neutral', 'ราคานี้ต้องรอคนที่อยากได้จริง ๆ'] : ['worry', 'แพงไปหรือเปล่านะ คงได้ตั้งไว้นานหน่อย'];
+  const facePic = id => { const L = root.LocalFaces?.face?.(id); return L?.src || (/^(kier|bram|luna|sigrid|ren|olwen|nadia|mil|orla|berg|marta|gus|oren|hilda|hugo|joe|ken|lin|may|mira|mom|pell|pim|pip|shep|tess|tom|bryn|ella|finn|saf|ash)$/.test(id) ? `assets/portraits/${id}-neutral.webp` : '') };
+  function open(tab) {
+    const sh = ensure(s.village), news = sh.unseen; sh.unseen = 0;
+    const odds = i => { const sl = sh.slots[i], f = slotInfo(sl, OPT()); return sellOdds(priceOf(sl, OPT()) / f.base) };
+    const spec = { title: 'ร้านของเรา', who: HERO, coins: () => s.village.coins, tabs: [['shelf', 'ชั้นวาง'], ['put', 'วางของ'], ['log', 'สมุดยอดขาย']].map(([id, name]) => ({ name, on: id === tab, go: () => open(id) })), onClose: () => { if (ui === me) ui = null } };
+    if (tab === 'shelf') Object.assign(spec, {
+      hello: news ? `มีคนซื้อของไป ${news} ชิ้นตั้งแต่ครั้งก่อน เติมชั้นหน่อยดีกว่า` : sh.slots.some(Boolean) ? 'ของเรียบร้อยดี เดี๋ยวก็มีคนแวะ' : 'ชั้นยังว่างอยู่เลย หยิบอะไรมาวางดีล่ะ', note: here() ? 'คนที่มาตลาดแวะดูทุกชั่วโมง คนที่ชอบของชิ้นนั้นจ่ายเพิ่ม 20%' : 'ปรับราคาได้จากที่นี่ วางหรือเก็บของต้องไปที่ตลาด',
+      say: { pick: g => g.blank ? 'ช่องนี้ยังว่าง วางอะไรดีนะ' : guess(g.odds)[1] },
+      goods: () => sh.slots.map((sl, i) => { if (!sl) return { id: String(i), blank: true, name: 'ว่าง', price: 0, one: true, text: 'ของที่วางไว้ขายต่อได้แม้เราไม่อยู่', act: { lab: 'ช่องว่าง', value: 0, can: here(), go: here() ? 'เลือกของมาวาง' : 'วางของได้ที่ตลาด' } };
+        const f = slotInfo(sl, OPT()), p = priceOf(sl, OPT()), o = odds(i); return { id: String(i), name: f.name, ...look(sl), price: p, one: true, odds: o, text: `ราคาปกติ ${f.base} · คนแวะดูมีโอกาสซื้อ ${Math.round(o * 100)}%`, step: { t: '×' + sl.mult.toFixed(1), d: sl.mult > MIN, u: sl.mult < MAX }, act: { lab: 'ราคาที่ตั้ง', value: p, can: here(), go: here() ? 'เก็บคืน' : 'เก็บคืนได้ที่ตลาด', fly: 'none' } } }),
+      step: (i, d) => { setMult(s, +i, sh.slots[i].mult + d * .1); fresh(); return guess(odds(i)) },
+      extra: () => { const c = upgradeCost(s); return c ? { go: `ขยายชั้นเป็น ${SIZES[SIZES.indexOf(sh.size) + 1]} ช่อง · ${c} เหรียญ`, can: here() && s.village.coins >= c, run: () => { const why = upgrade(s); if (why) { toast(why); return } fresh(); return 'กว้างขึ้นเยอะเลย วางของได้อีก' } } : null },
+      buy: i => { if (!here()) return 0; if (!sh.slots[i]) { open('put'); return 0 } takeBack(s, +i); fresh(); return 'เก็บกลับมาก่อน ไว้ค่อยวางใหม่' } });
+    else if (tab === 'put') Object.assign(spec, {
+      hello: here() ? 'มีอะไรในกระเป๋าที่พอจะขายได้บ้างนะ' : 'ของพวกนี้ไว้ไปวางที่ตลาด', empty: 'ไม่มีของให้วาง ตีอาวุธ เก็บของป่า หรือเก็บผลผลิตจากไร่มาก่อน', note: 'วางแล้วปรับราคาได้ที่ป้ายชั้นวาง', say: { pick: g => g.name + ' วางไว้หน้าร้านน่าจะดูดี' },
+      goods: () => { const full = !sh.slots.includes(null), act = b => ({ lab: 'ราคาปกติ', value: b, can: here() && !full, go: !here() ? 'วางของได้ที่ตลาด' : full ? 'ชั้นเต็มแล้ว' : 'วางบนชั้น' });
+        return [...(s.inventory || []).filter(x => !worn(x)).map(x => { const b = slotInfo({ kind: 'gear', item: x }, OPT()).base; return { id: 'g' + x.id, name: gearName(x), ...look({ kind: 'gear', item: x }), price: b, one: true, act: act(b) } }),
+          ...Object.entries(s.village.bag || {}).filter(([k, n]) => n > 0 && bagDef(k)).map(([k, n]) => { const f = slotInfo({ kind: 'bag', key: k }, OPT()), L = look({ kind: 'bag', key: k }); return { id: 'b' + k, name: f.name, ...L, text: `มีอยู่ ${n} ชิ้น ${L.short}`, price: f.base, one: true, act: act(f.base) } })] },
+      buy: id => { const why = id[0] === 'g' ? placeGear(s, s.inventory.find(x => String(x.id) === id.slice(1))?.id) : placeBag(s, id.slice(1)); if (why) { toast(why); return 0 } sh.last ??= hourOf(s); fresh(); const left = sh.slots.filter(x => !x).length; return left ? `วางแล้ว ยังเหลืออีก ${left} ช่อง` : 'เต็มชั้นพอดี ทีนี้ก็รอลูกค้า' } });
+    else Object.assign(spec, { hello: sh.log.length ? 'ดูสิว่าใครซื้ออะไรไปบ้าง' : 'หน้าแรกยังว่างอยู่ รอลูกค้าคนแรก', goods: () => [], page: { n: () => Math.max(1, Math.ceil(sh.log.length / 8)),
+      left: p => sh.log.slice(p * 8, p * 8 + 8).map((r, i) => { const f = facePic(r.who); return `<div class="s-rec" style="left:${38 + (i % 2) * 372}px;top:${34 + (i >> 1) * 74}px"><i class="f" style="background-image:url(${f || 'assets/ui/trade/st-coin.webp'})${f ? '' : ';background-size:62%;background-position:50%'}"></i><b>${escH(r.item)}</b>${escH(r.whoName || 'ชาวบ้าน')}${r.liked ? ' <img src="assets/icons/farm/heart.webp" alt="ชอบของชิ้นนี้" title="ชอบของชิ้นนี้ จ่ายเพิ่ม">' : ''} · <em>+${r.price}</em><br><small>${clock(r.day, r.hour)}</small></div>` }).join('') || '<p class="a" style="left:0;right:0;top:150px;text-align:center;font-size:20px">ยังไม่มีใครซื้อของจากร้านเรา</p>',
+      cloth: K => `<div class="a ti" style="left:20px">ขายไปแล้ว ${sh.sold} ชิ้น</div><div class="a lab" style="left:20px;top:56px">รายได้รวม</div><div class="a num" style="left:20px;top:82px">${sh.earned}</div><div class="a pile" style="left:150px;top:60px;width:440px;height:120px">${sh.earned ? K.pile(sh.earned, 440) : ''}</div>` } });
+    const me = root.ShopStall.open(spec); ui = me;
   }
-  function chooserHtml(i) {
-    const gear = (s.inventory || []).filter(x => s.equipped !== x.id && s.equippedArmor !== x.id && s.equippedTrinket !== x.id && window.Progression?.offhandItem?.(s)?.id !== x.id && !(s.village?.party || []).some(p => p.armor === x.id)), bag = Object.entries(s.village.bag || {}).filter(([k, n]) => n > 0 && bagDef(k));
-    const row = (label, base, call) => `<div class="row"><span><b>${escH(label)}</b><small class="upgrade-level">ราคาฐาน ◉ ${base}</small></span>${elButton('วางช่อง ' + (i + 1), call)}</div>`;
-    const list = [...gear.map(x => row(gearName(x) + ' · คุณภาพ ' + (x.quality || 1), gearValue(x), `PlayerShopUI.put('gear',${x.id})`)),
-      ...bag.map(([k, n]) => row(bagDef(k).name + ' ×' + n, bagDef(k).price || 5, `PlayerShopUI.put('bag','${k}')`))];
-    return `<p>เลือกของที่จะวางในช่อง ${i + 1}</p>${list.length ? list.join('') : '<div class="empty">ไม่มีของให้วาง · ตีอาวุธที่โรงตีเหล็ก หรือเก็บของป่าจากแผนที่โลก</div>'}${elButton('← กลับ', 'PlayerShopUI.choose(-1)')}`;
-  }
-  function ledgerHtml(sh) {
-    if (!sh.log.length) return '<div class="empty">ยังไม่มีการขาย</div>';
-    return `<table class="pshop-log"><thead><tr><th>เวลา</th><th>ผู้ซื้อ</th><th>ของ</th><th>ราคา</th></tr></thead><tbody>${sh.log.map(r => `<tr><td>${clock(r.day, r.hour)}</td><td>${escH(r.whoName || 'ชาวบ้าน')}${r.liked ? ' <span title="ชอบของชิ้นนี้ จ่ายเพิ่ม">♥</span>' : ''}</td><td>${escH(r.item)}</td><td>◉ ${r.price}</td></tr>`).join('')}</tbody></table>`;
-  }
-  function render() {
-    const sh = ensure(s.village); sh.unseen = 0;
-    const head = `<div class="currency-banner">◉ <strong>${fmt(s.village.coins)} เหรียญ</strong> · ขายแล้ว ${sh.sold} ชิ้น · รายได้รวม ◉ ${fmt(sh.earned)}</div>
-      <div class="pshop-tabs">${elButton('ชั้นวาง', "PlayerShopUI.tab('shelf')", false, tab === 'shelf' ? 'primary' : '')}${elButton('สมุดยอดขาย', "PlayerShopUI.tab('log')", false, tab === 'log' ? 'primary' : '')}</div>`;
-    const body = tab === 'log' ? ledgerHtml(sh) : choosing >= 0 ? chooserHtml(choosing) : shelfHtml(sh);
-    villageDialog('ร้านของเรา', head + body + '<p class="muted small">ชาวบ้านที่มาตลาดแวะดูร้านทุกชั่วโมง · ตั้งราคาสูงขายยากขึ้น · คนที่ชอบของนั้นจ่ายเพิ่ม 20% · ถ้าเกรเวนอยู่ในตลาด ลูกค้าบางส่วนจะไปร้านเขา</p>');
-  }
-  const done = () => { try { save() } catch (e) { } try { root.render?.() } catch (e) { } render() };
-  root.PlayerShopUI = {
-    open() { tab = 'shelf'; choosing = -1; render() },
-    tab(t) { tab = t; choosing = -1; render() },
-    choose(i) { choosing = i; render() },
-    put(kind, id) { const why = kind === 'gear' ? placeGear(s, id, 1) : placeBag(s, id, 1); if (why) toast(why); else { ensure(s.village).last ??= hourOf(s) } choosing = -1; done() },
-    grow() { if (s.village.location !== 'market') return; const why = upgrade(s); if (why) toast(why); done() },
-    back(i) { if (s.village.location !== 'market') return; takeBack(s, i); done() },
-    mult(i, d) { const sl = ensure(s.village).slots[i]; if (sl) setMult(s, i, sl.mult + d); done() }
-  };
+  root.PlayerShopUI = { open: () => open('shelf') };
   if (typeof openPanel === 'function') { const base = openPanel; openPanel = function (w) { if (w === 'shop') { if (typeof busy !== 'undefined' && busy) return; root.PlayerShopUI.open(); return } return base.apply(this, arguments) } }
 
   /* ---------- toast + news ---------- */
@@ -187,18 +180,12 @@
       const total = sales.reduce((a, r) => a + r.price, 0);
       toast(sales.length === 1 ? `ร้านของเรา: ${sales[0].whoName || 'ชาวบ้าน'} ซื้อ ${sales[0].item} · ◉ +${total}` : `ร้านของเรา: ขายได้ ${sales.length} ชิ้น · ◉ +${total}`);
       try { root.render?.() } catch (e) { }
-      if (document.getElementById('panel')?.open && document.getElementById('panelTitle')?.textContent === 'ร้านของเรา') render();
+      if (ui) { sh.unseen = 0; ui.draw() }
     }
     deliverNews(sh);
   }
   const st = document.createElement('style');
-  st.textContent = `.pshop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
-.pshop-slot{position:relative;border:1px solid rgba(90,60,30,.35);border-radius:10px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:4px;background:rgba(255,250,235,.6)}
-.pshop-slot.empty{border-style:dashed;opacity:.85;align-items:center;justify-content:center;min-height:120px}
-.pshop-slot small{opacity:.75}.pshop-n{position:absolute;top:6px;right:8px;font-size:11px;opacity:.5}
-.pshop-price{display:flex;align-items:center;gap:6px}.pshop-price strong{flex:1;text-align:center}.pshop-price button{min-width:30px;padding:2px 6px}
-.pshop-tabs{display:flex;gap:6px;margin:8px 0}.pshop-log{width:100%;border-collapse:collapse;font-size:13px}.pshop-log td,.pshop-log th{padding:4px 6px;border-bottom:1px solid rgba(90,60,30,.2);text-align:left}
-#pshopToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#3b2a18;color:#fbefd6;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9999;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  st.textContent = `#pshopToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#3b2a18;color:#fbefd6;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9999;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 #pshopToast.on{opacity:1;transform:translate(-50%,0)}`;
   document.head.appendChild(st);
   setInterval(tick, 2000);

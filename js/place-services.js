@@ -55,7 +55,7 @@
           { id: 'potion', name: 'ยาฟื้นฟู', short: 'ฟื้นเลือด 25', text: 'ฟื้นเลือด 25 ใช้ได้ทุกที่', img: 'assets/cards/item/potion.webp', el: 'nature', sign: 'wild', price: PRICE.potion, own: bagOf('potion') },
           { id: 'food', name: 'เสบียง 3 ห่อ', short: 'กินตอนเดินทางไกล', text: 'เสบียงสำหรับออกเดินทางไกล ซื้อหนึ่งชิ้นได้ 3 ห่อ', img: 'assets/cards/item/bread.webp', el: 'fire', sign: 'food', price: PRICE.food * 3, own: bagOf('food') },
           { id: 'flare', name: 'พลุเรียกเกวียน', short: 'กลับหมู่บ้านทันที', text: 'จุดบนแผนที่โลกเพื่อกลับหมู่บ้านทันที', img: 'assets/cards/item/returnFlare.webp', price: PRICE.flare, own: bagOf('flare') }] }); return }
-      else if (k === 'contest') { toast('ประกวดผลผลิตจัดที่ลานกลางหมู่บ้าน วันที่ 22 ถึง 28 ฤดูใบไม้ร่วง'); return }   /* v98.1823 · played in the square: js/fest-play.js */
+      else if (k === 'contest') { toast('ประกวดผลผลิตจัดที่ลานกลางหมู่บ้าน วันที่ 22 ถึง 28 ฤดูใบไม้ร่วง'); return }   /* v98.1824 · played in the square: js/fest-play.js */
       else if (k === 'bounty') { const S0 = E.S; window.Bounties.panel(S0, 'fernvale', () => { L.writeSave(S0); hud._html = ''; hudSync() }); return }
       else if (k === 'turnin') { const G = contract(), a = G.active; if (!a || (E.S.kills || 0) - a.base < a.n) return; a.reward = Math.round(a.reward * (FC()?.payMult('guild') ?? 1) * (1 + .15 * (window.Offices?.perk(E.S, 'magus') || 0))); E.S.gold += a.reward; FC()?.add('guild', 6, 'ส่งงาน ' + a.label); window.Law?.service(E.S, 'fernvale'); FC()?.add('village', 2, 'ช่วยกำจัดภัยรอบหมู่บ้าน'); G.done = (G.done || 0) + 1; G.active = null; L.writeSave(E.S); toast('✔ ส่งงานกิลด์ +' + a.reward + '💰 (ทำสำเร็จแล้ว ' + G.done + ' งาน)') }
       else if (k === 'drop') { const G = contract(); G.active = null; L.writeSave(E.S); toast('ยกเลิกงานแล้ว') }
@@ -130,7 +130,7 @@
       iron: { name: 'แท่งเหล็ก', icon: '▰', like: /เหล็ก|ดาบ|โล่/, has: () => (mats().iron || 0) > 0, take: () => { mats().iron-- } },
       wood: { name: 'ไม้', icon: '▤', like: /ไม้/, has: () => (mats().wood || 0) > 0, take: () => { mats().wood-- } }
     };
-    /* v98.1823 · produce from our farm that is in the bag (js/farm-year.js): who likes what, more for big and golden pieces, twice on a birthday */
+    /* v98.1824 · produce from our farm that is in the bag (js/farm-year.js): who likes what, more for big and golden pieces, twice on a birthday */
     const farmGift = k => { const key = String(k).startsWith('veg_') && k, X = key && window.ADVENTURE_DATA?.GOODS?.[key], b = () => window.WorldState.game()?.village?.bag || {}; return X ? { name: X.name, farm: key, has: () => b()[key] > 0, take: () => { if (--b()[key] <= 0) delete b()[key] } } : null };
     const farmGifts = () => { try { return Object.keys(window.WorldState.game()?.village?.bag || {}).filter(k => k.startsWith('veg_') && farmGift(k)?.has()) } catch (e) { return [] } };
     function mats() { try { return window.WorldState.game().village.materials || {} } catch (e) { return {} } }

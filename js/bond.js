@@ -123,7 +123,7 @@
   const num = (m, key) => m?.[key] ? status(key, m[key]).n : 0;
 
   /* ---------- ของขวัญ ---------- */
-  const taste = (key, id) => id === P[key].love ? 'love' : id === P[key].like ? 'like' : id === P[key].hate ? 'hate' : /^veg_/.test(id) && root.FarmYear?.taste(key, id) === 'like' ? 'like' : 'none';   /* v98.1823 · food from our own farm: js/farm-year.js MATES */
+  const taste = (key, id) => id === P[key].love ? 'love' : id === P[key].like ? 'like' : id === P[key].hate ? 'hate' : /^veg_/.test(id) && root.FarmYear?.taste(key, id) === 'like' ? 'like' : 'none';   /* v98.1824 · food from our own farm: js/farm-year.js MATES */
   const goodsOf = g => { const G = root.ADVENTURE_DATA?.GOODS || GIFTS, B = g.village?.bag || {}; return Object.keys(B).filter(id => B[id] > 0 && G[id]).map(id => ({ id, n: B[id], name: G[id].name })) };
   /* give one thing: { ok, d, kind, line } · one a day per person · the loved thing again within 7 days counts +1 */
   function gift(g, key, id, day, M = root.Mind) {

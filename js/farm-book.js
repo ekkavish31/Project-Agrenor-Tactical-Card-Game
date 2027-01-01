@@ -29,7 +29,7 @@
         <h3>งานที่รออยู่</h3><ul class="plain">${todo.map(x => `<li>${x}</li>`).join('') || '<li>วันนี้ไม่มีอะไรค้าง</li>'}</ul>${o.news?.length ? `<h3>เมื่อคืนที่ผ่านมา</h3><ul class="plain">${o.news.slice(0, 5).map(x => `<li>${x.replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, '').trim()}</li>`).join('')}${o.news.length > 5 ? `<li>และอีก ${o.news.length - 5} เรื่อง</li>` : ''}</ul>` : ''}${goals.length ? `<h3>เป้าหมายของไร่</h3><ul class="plain">${goals.map(x => `<li>${x.text}</li>`).join('')}</ul>` : ''}${craft ? `<p class="foot">${craft}</p>` : ''}`,
         `<h3>ผังแปลง</h3>${field(G)}<p class="foot">ดินเข้มคือได้น้ำแล้ว เส้นฟ้าคือรางน้ำ · ไถแล้ว ${c.soil} ช่อง ปลูกอยู่ ${c.planted} ช่อง<br>แห้งติดกัน 3 วันต้นจะตาย · ใส่ปุ๋ยและไม่ขาดน้ำเลยได้ดาวเพิ่ม เก็บได้มากขึ้น</p>`];
     },
-    /* v98.1823 · the season on one page: festivals, birthdays, the weather Hilda can read, and the request that is waiting (js/farm-year.js) */
+    /* v98.1824 · the season on one page: festivals, birthdays, the weather Hilda can read, and the request that is waiting (js/farm-year.js) */
     year(G) {
       const Y = root.FarmYear, g = Gd(), v = game(), d = v.day; if (!Y) return ['<h2>ปฏิทิน</h2>', '']; const [, sn] = g.season(d), C = Y.calendar(d), N = Y.nextFest(d), P = people(), nm = id => id === 'mother' ? 'แม่' : P[id]?.name || id;
       const ask = (v.village.vj?.reqs || []).find(r => r.farm && !r.done && r.until >= d), known = id => { const t = Y.PEOPLE[id]; return t ? g.GOODS[t[2]].name : '' }, soon = Object.keys(Y.PEOPLE).map(id => ({ id, left: (Y.at(Y.PEOPLE[id][0], Y.PEOPLE[id][1]) - Y.dayOfYear(d) + Y.YEAR) % Y.YEAR })).sort((a, b) => a.left - b.left).slice(0, 4);
@@ -67,7 +67,7 @@
         `<h2>รางน้ำและของในไร่</h2><p class="lead">รางหนึ่งแนวรดน้ำทุกวันให้แปลงสองแถวที่ติดกัน ใช้เวลาวาง ${g.LINE.minutes / 60} ชั่วโมง</p><ul>${Array.from({ length: g.LINES }, (_, k) => row('', `แนวที่ ${k + 1}`, k * 2 + 2 <= g.FH ? `แถว ${k * 2 + 1} และ ${k * 2 + 2}` : `แถว ${k * 2 + 1}`, G.rows?.[k] ? '<em>วางแล้ว</em>' : btn('line:' + k, `ไม้ ${c.wood} · ${c.coins} เหรียญ`, !c.ok, c.extra ? 'รวมค่าไม้ที่ขาด ' + c.extra + ' เหรียญ' : ''))).join('')}${Object.entries(g.ITEMS).map(([k, I]) => row('', I.name, I.text, G.have[k] ? '<em>มีแล้ว</em>' : btn('up:' + k, I.cost + ' เหรียญ'))).join('')}</ul>`];
     }
   };
-  function css() { if (document.getElementById('farmBookCss')) return; const l = document.createElement('link'); l.id = 'farmBookCss'; l.rel = 'stylesheet'; l.href = 'css/farm-book.css?v=v98.1823'; document.head.append(l) }
+  function css() { if (document.getElementById('farmBookCss')) return; const l = document.createElement('link'); l.id = 'farmBookCss'; l.rel = 'stylesheet'; l.href = 'css/farm-book.css?v=v98.1824'; document.head.append(l) }
   /* the quest card of the game page lies over this frame: it steps aside while the book is open */
   const aside = on => { try { for (let w = root, n = 0; n < 4; n++) { w.document.getElementById('storyTracker')?.style.setProperty('visibility', on ? 'hidden' : ''); if (w.parent === w) break; w = w.parent } } catch (e) { } };
   function open(G, o = {}) {
