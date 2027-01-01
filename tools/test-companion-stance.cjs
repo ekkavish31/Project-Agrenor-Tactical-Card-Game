@@ -36,7 +36,13 @@ function measure(pic, lift = 0) {
   ]) {
     const height = measure(await read(stand)).height;
     for (const dir of ['SW', 'SE', 'NE', 'NW']) for (let n = 1; n <= 4; n++) {
-      const f = HeroAttacks.frameInfo(id, 'slash2:' + n, dir), img = await read(f.src);
+      // Check each original body once, even when a timeline holds or repeats the picture.
+      const view = dir[0] === 'S' ? 'SW' : 'NE';
+      const key = (view === 'SW' ? 'slash2:' : 'slash2-ne:') + n;
+      const index = HeroAttacks.SETS[id].slash2.tracks[view].findIndex(frame => frame.bodyKey === key);
+      assert.ok(index >= 0, id + ' missing ' + key);
+      const f = HeroAttacks.frameInfo(id, 'slash2:' + (index + 1), dir), img = await read(f.src);
+      assert.equal(f.bodyKey, key);
       const src = f.src + '?r=1', pic = JobLook.ally(img, src, id, 1);
       assert.equal(JobLook.ally(img, src, id, 1), pic);
       const offset = JobLook.footOffset(pic);

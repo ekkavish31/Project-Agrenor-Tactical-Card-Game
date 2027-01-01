@@ -9,7 +9,7 @@ npm install --prefix tools/characters/fit07-standing --no-save --package-lock=fa
 node tools/characters/fit07-standing/assemble.cjs ../fit07-proof
 ```
 
-The build verifies 96 HD images against decoded RGBA, creates 96 lossless WebPs at 384 × 384, checks their foot lines and compares their bytes with the game files. It writes the two 4200 × 9916 comparison sheets and small previews. A different renderer or encoder may fail exact checks. Read the output before replacing anything.
+The build verifies 96 HD images against decoded RGBA, creates 96 lossless WebPs at 384 × 384, checks their foot lines and compares their bytes with the game files or the original V24 checksums for the 24 SW outfits replaced in V27. It writes the two 4200 × 9916 comparison sheets and small previews. A different renderer or encoder may fail exact checks. Read the output before replacing anything.
 
 ## Source layout
 
