@@ -11,7 +11,7 @@
     const { fl, set, at, num, say, tell, sibling, travels, story, MS, hexDist, soon } = h, K = 'luna', close7 = g => h.close7(g, K);
     const NEAR = 'ความสัมพันธ์กับลูน่าต้องถึง +7 · คุยเรื่องลายกับเธอหรือให้ของที่เธอชอบ', skip = async () => 'skip', done = (g, k) => num(fl(g, k)) === 2;
     const withL = f => (g, ctx) => travels(g, K) ? f(g, ctx) : (ctx.toast('ต้องพาลูน่ามาด้วย มีเธอคนเดียวที่อ่านลายพวกนี้ออก'), 'skip');
-    const UNLOCK = { circuit: ['สถานะ', 'อ่านวงจร', 'เห็นแผนตาถัดไปของศัตรูที่แรงที่สุด ว่าจะไปไหนและตีใคร'], glow: ['สกิล', 'แสงจากหน้ากระดาษ', 'ระยะ 4 ช่อง ดาเมจ 8 และใช้ท่าพิเศษไม่ได้ 1 ตา'], flip: ['สกิล', 'หน้าที่สลับ', 'ศัตรู 1 ตัวหันหลังให้คุณทันที'], book: ['อุปกรณ์ประจำตัว', 'สมุดปกใหม่', 'โจมตี +2 HP สูงสุด +2'], circuitFull: ['สกิลขั้นเต็ม', 'อ่านวงจร', 'ยกเลิกท่าที่อ่านเจอได้ 1 ครั้งต่อศึก'] };
+    const UNLOCK = { circuit: ['สถานะ', 'อ่านวงจร', 'เห็นแผนตาถัดไปของศัตรูที่แรงที่สุด ว่าจะไปไหนและตีใคร'], glow: ['สกิล', 'แสงจากหน้ากระดาษ', 'ระยะ 4 ช่อง ดาเมจ 12 และใช้ท่าพิเศษไม่ได้ 1 ตา ตัวที่ติดกันโดนด้วย'], flip: ['สกิล', 'หน้าที่สลับ', 'ศัตรู 1 ตัวหันหลังให้คุณทันที'], book: ['อุปกรณ์ประจำตัว', 'สมุดปกใหม่', 'โจมตี +2 HP สูงสุด +2'], circuitFull: ['สกิลขั้นเต็ม', 'อ่านวงจร', 'ยกเลิกท่าที่อ่านเจอได้ 2 ครั้งต่อศึก'] };
     /* what followed her here: with two of these the men of the supply office find her first */
     const trouble = g => [fl(g, 'lunaSpy') === 'late', fl(g, 'lunaBook') === 'took', story(g, 'lunaChoice') === 'publish'].filter(Boolean).length;
     /* is she a Rogue now (any of her class cards)? */
