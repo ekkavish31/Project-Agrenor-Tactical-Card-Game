@@ -51,7 +51,17 @@ for (const [weapon, last, all] of [['knife', 8, 12], ['hammer', 10, 15], ['spear
   const p = profiles.get(profiles.kindOf(weapon)), ms = attacks.backMs('male', weapon, undefined, 'NE'), at = ret => attacks.pick('male', weapon, 'strike', 9000, p, 'NE', undefined, undefined, ret);
   for (const s of attacks.setFor('male', weapon).backSrcs) for (const f of [s, s.replace('.webp', '-grip.webp')]) assert.ok(fs.existsSync(path.join(root, f)), f);
   assert.ok(ms > 200 && ms < 400); assert.equal(at(-1).n, last); assert.equal(at(0).n, last + 1); assert.equal(at(ms).n, all); assert.ok(anchors.get('hero-male', at(ms).anchorKey, 'NW'));
-  assert.equal(attacks.backMs('male', weapon, undefined, 'SW'), 0);
+  assert.equal(attacks.backMs('male', weapon, undefined, 'SW') > 0, weapon === 'spear');
+}
+// v98.1814 · the front two-hand thrust: 10 pictures with their own grip layer, lowered first (2), straight out, the last 4 are the way back
+for (const [weapon, dir] of [['spear', 'SW'], ['staff', 'SE']]) {
+  const p = profiles.get(profiles.kindOf(weapon)), set = attacks.setFor('male', weapon, 'thrust'), ms = attacks.backMs('male', weapon, 'thrust', dir), at = (pose, e, ret) => attacks.pick('male', weapon, pose, e, p, dir, undefined, 'thrust', ret);
+  assert.equal(set.srcs.length, 10); for (const s of set.srcs) for (const f of [s, s.replace('.webp', '-grip.webp')]) assert.ok(fs.existsSync(path.join(root, f)), f);
+  assert.deepEqual([at('windup', 0), at('windup', 9000), at('strike', 0), at('strike', 9000, -1), at('strike', 9000, 0), at('strike', 9000, ms)].map(f => f.n), [1, 2, 3, 6, 7, 10]);
+  for (let n = 1; n <= 10; n++) { const a = anchors.get('hero-male', 'thrust2:' + n, dir); assert.equal(a.layer, 'under'); assert.equal(a.f.length, 1) }
+  assert.match(at('strike', 9000, -1).grip, /thrust2-r6-grip\.webp$/);
+  assert.match(attacks.pick('male', weapon, 'strike', 0, p, dir, { thrust2Frames: set.srcs.map(src => ({ src })) }).grip, /thrust2-r3-grip\.webp$/, 'the battle hands over its own list of pictures');
+  const A = [3, 4, 5, 6].map(n => anchors.get('hero-male', 'thrust2:' + n, 'SW').a); assert.ok(Math.max(...A) - Math.min(...A) <= 3, 'the spear does not swing in the blow');
 }
 // v98.1720 · seen from behind these play their own rear pictures, and Orla's healing has both of hers in both views
 for (const [char, weapon] of [['bram', 'hammer'], ['kier', 'sword'], ['luna', 'staff'], ['mil', 'knife'], ['sigrid', 'axe'], ['nadia', 'knife'], ['olwen', 'staff'], ['orla', 'staff']])
@@ -146,7 +156,7 @@ console.log('Kier attack poses inherit approved standing scale PASS');
     }
   }
   /* v98.1809 · a drawn attack is never leaned by the game, the four-picture ones still are */
-  for (const d of ['SW', 'SE', 'NE', 'NW']) { for (const w of ['sword', 'knife', 'hammer']) assert.equal(H.drawnBody('male', w, null, d), true, w + d); assert.equal(H.drawnBody('male', 'spear', null, d), d[0] === 'N', 'spear ' + d); assert.equal(H.drawnBody('female', 'sword', null, d), false); assert.equal(H.drawnBody('kier', 'knife', null, d), d[0] === 'S') }
+  for (const d of ['SW', 'SE', 'NE', 'NW']) { for (const w of ['sword', 'knife', 'hammer']) assert.equal(H.drawnBody('male', w, null, d), true, w + d); assert.equal(H.drawnBody('male', 'spear', null, d), true, 'spear ' + d); assert.equal(H.drawnBody('female', 'sword', null, d), false); assert.equal(H.drawnBody('kier', 'knife', null, d), d[0] === 'S') }
   /* Kier and Bram: the same, their first outfit piece is painted in the pictures */
   vm.runInContext('var window = globalThis;' + fs.readFileSync(path.join(root, 'js/companion-wear-data.js'), 'utf8'), ctx);
   for (const [who, weapon] of [['kier', 'sword'], ['bram', 'hammer'], ['sigrid', 'axe']]) for (const dir of ['SW', 'SE', 'NE', 'NW']) {

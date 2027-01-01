@@ -13,13 +13,15 @@
     thrust: { wind: 2, strike: 2, follow: [60, 65, 70, 75, 80, 90] }, slash2: { wind: 2, strike: 3, follow: [70, 75, 80, 85, 90] },
     /* v98.1809 · back = ms of each picture on the way BACK to the ready stance: played once the held blow is let go (js/town-battle.js settle), so the fighter does not jump into his stance */
     'thrust-ne': { wind: 3, strike: 2, follow: [70, 80, 90], back: [55, 55, 55, 65] }, 'slash2-ne': { wind: 5, strike: 3, follow: [75, 90], back: [60, 55, 55, 60, 65] },
+    /* v98.1814 · the front two-hand thrust: lowered onto the line of the blow (2), straight out (2), the cape flies (2), back (4) */
+    thrust2: { wind: 2, strike: 2, follow: [90, 110], back: [65, 60, 60, 70] },
     'thrust2-ne': { wind: 3, strike: 2, follow: [75, 85, 90], back: [55, 55, 55, 60, 65] }
   };
   const reelFiles = (name, n) => Array.from({ length: n }, (_, i) => `${BASE}${name}-r${i + 1}.webp`);
   const SETS = {
     male: {
       slash: { srcs: reelFiles('slash', 8) }, thrust: { srcs: reelFiles('thrust', 10) },
-      thrust2: { srcs: sequence(BASE, 'thrust2') }, slash2: { srcs: reelFiles('slash2', 10) },   /* v98.1394 · the male two-hand slash / bow / read pictures are WebP now (they were PNG — the game asked for .webp first and fell back: 6 × 404 per page) */
+      thrust2: { srcs: reelFiles('thrust2', 10), frontGrip: true }, slash2: { srcs: reelFiles('slash2', 10) },   /* v98.1394 · the male two-hand slash / bow / read pictures are WebP now (they were PNG — the game asked for .webp first and fell back: 6 × 404 per page) */
       bowdraw: { srcs: [BASE + 'bowdraw.webp'] }, read: { srcs: [BASE + 'read.webp'] }
     }
   };
@@ -62,7 +64,7 @@
   /* v98.1700 · the picture the wind-up is HELD on = the one with the weapon farthest back. In the sets below that is picture 1 (picture 2 is the blow already on its way down or out,
      so the fighter stood charging with the weapon in front); picture 2 then opens the strike. In every other set picture 1 leads into picture 2, as drawn. front = SW / SE, back = NE / NW. */
   const HOLD1 = {
-    male: { thrust2: 'front' }, female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
+    female: { slash: 'front', slash2: 'both', thrust: 'front', thrust2: 'both' },
     kier: { slash: 'both', slash2: 'both', thrust: 'both', thrust2: 'both' }, luna: { slash: 'both', thrust: 'both', thrust2: 'both' }, mil: { slash: 'both', thrust: 'both' },
     sigrid: { slash2: 'both' }, nadia: { thrust: 'both' }, olwen: { thrust2: 'both' }, orla: { thrust2: 'both' }
   };
@@ -97,7 +99,7 @@
   }
   const hasBack = set => !set.checkBack || set.backSrcs.map(probe).every(Boolean);
   const backFiles = () => Object.values(SETS.male).filter(s => s.checkBack)
-    .flatMap(s => s.backSrcs.flatMap(f => [f, gripOf(f)]))
+    .flatMap(s => [...s.backSrcs, ...(s.frontGrip ? s.srcs : [])].flatMap(f => [f, gripOf(f)]))
     .concat(SETS.male.slash.backSrcs, Object.values(SETS.female).flatMap(s => s.backSrcs));
   const owner = char => char.startsWith('hero-') ? char.slice(5) : char;
   const SET_OF_KIND = { slash: 'slash', smash: 'slash', thrust: 'thrust', jab: 'thrust' };
@@ -119,18 +121,18 @@
     if (set?.backSrcs && (dir === 'NE' || dir === 'NW') && hasBack(set)) return !set.backSrcs[index] ? null : { src: set.backSrcs[index], flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(set.backSrcs[index]) : null, anchorKey: set.backKey ? (set.backSrcs.length === 1 ? set.backKey : set.backKey + ':' + (index + 1)) : null };
     const src = set?.srcs[index];
     if (set?.reelKey && (dir === 'NE' || dir === 'NW')) return null;
-    return src ? { src, flip: dir === 'SE' || dir === 'NE', ...(set.reelKey && { anchorKey: set.reelKey + ':' + (index + 1) }) } : null;
+    return src ? { src, flip: dir === 'SE' || dir === 'NE', ...(set.frontGrip && { grip: gripOf(src) }), ...(set.reelKey && { anchorKey: set.reelKey + ':' + (index + 1) }) } : null;
   }
   function framesOf(set, char, dirTable, dir) {
     let frames = dirTable?.[set.name + 'Frames'];
     /* a studio list for a rear view that only repeats the FRONT pictures is not a rear view (female lead NW) */
     if ((dir === 'NE' || dir === 'NW') && frames?.every(f => set.srcs.includes(f.src))) frames = null;
-    if (frames?.length >= set.srcs.length) return frames.slice(0, set.srcs.length).map(f => ({ src: f.src, flip: !!f.flipImage }));
+    if (frames?.length >= set.srcs.length) return frames.slice(0, set.srcs.length).map(f => ({ src: f.src, flip: !!f.flipImage, ...(set.frontGrip && { grip: gripOf(f.src) }) }));
     if (!['SW', 'SE', 'NW', 'NE'].includes(dir)) return null;
     /* v98.1540 · facing away with no rear pictures for this set (female lead · Luna · Mil · Kier): the front picture turned the fighter's back to the enemy → null,
        so the page draws that character's own rear windup / strike pose instead */
     if (dir === 'NE' || dir === 'NW') return set.backSrcs && hasBack(set) ? set.backSrcs.map(src => ({ src, flip: dir === 'NW', back: true, grip: set.checkBack ? gripOf(src) : null })) : null;
-    return set.srcs.map(src => ({ src, flip: dir === 'SE' || dir === 'NE' }));
+    return set.srcs.map(src => ({ src, flip: dir === 'SE' || dir === 'NE', ...(set.frontGrip && { grip: gripOf(src) }) }));
   }
   /* which picture of a reel is on at this moment, and how long it stays (ms): the weapon turns from the last picture's angle to this one's in that time */
   const reelOf = key => REELS[key] || null;
@@ -161,7 +163,7 @@
     const keyBase = frames[n - 1].back && set.backKey ? set.backKey : set.name;   /* rear pictures have their own grips ('slash-ne:2' …) */
     return { ...frames[n - 1], n, hold, name: set.name, keyBase, anchorKey: frames.length === 1 ? keyBase : keyBase + ':' + n };
   }
-  const backMs = (char, weapon, style, dir) => { const s = (dir === 'NE' || dir === 'NW') && owner(char) === 'male' && setFor(char, weapon, style), R = s && hasBack(s) && REELS[s.backKey]; return R && R.back ? R.back.reduce((a, b) => a + b, 0) : 0 };
+  const backMs = (char, weapon, style, dir) => { const s = owner(char) === 'male' && setFor(char, weapon, style), rear = dir === 'NE' || dir === 'NW', R = s && (rear ? hasBack(s) && REELS[s.backKey] : REELS[s.name]); return R && R.back ? R.back.reduce((a, b) => a + b, 0) : 0 };
   /* v98.1809 · the whole body movement is drawn in the pictures: the game must not lean (shear) them on top of it */
   const drawnBody = (char, weapon, style, dir) => { const s = setFor(char, weapon, style), male = owner(char) === 'male'; return !!(s && (dir === 'NE' || dir === 'NW' ? male && REELS[s.name + '-ne'] : (male || s.reelKey) && REELS[s.name])) };
   root.HeroAttacks = { backMs, drawnBody, SETS, setFor, pick, holdOf, LEAD_IN, GROUPS, REELS, groupOf, followOf, midFiles, frameInfo, backFiles, hasBack };
