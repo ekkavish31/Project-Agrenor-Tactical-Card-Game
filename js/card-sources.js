@@ -51,7 +51,6 @@
     if (!root.ShopStall || typeof villageDialog !== 'function') return;
     const sh = offers(), v = V(), CF = root.CardForge;
     if (legacy() && !CF) { villageDialog('ร้านการ์ด', '<p>เซฟนี้ใช้การ์ดได้ทุกใบอยู่แล้ว (เซฟจากก่อนมีระบบคอลเลกชัน) จึงไม่มีอะไรต้องซื้อ</p>'); return }
-    const face = id => mini => root.CardStudio?.renderCard?.(id, mini ? { mini: true } : {}) || '', sid = k => (parse(k).group === 'movement' ? 'm-' : 'a-') + parse(k).id, text = k => { const c = root.CardStudio?.cardById?.(sid(k)); return [k[0] === 'm' ? (c?.main?.value || '') + ' ' + (c?.main?.label || '') : c?.main?.label, ...(c?.effects || [])].filter(Boolean).join(' · ') };
     const spend = n => { if ((v.coins || 0) < n) { toast('เงินไม่พอ · ต้องใช้ ' + n + ' 💰'); return false } v.coins -= n; return true }, done = () => { doSave(); doRender(); return 1 };
     const chipK = sh.chip && CF ? CF.MODS[sh.chip] : null, guild = post === 'guild', st = guild && root.GuildDesk?.STAFF.appraiser;
     const goods = () => [...(legacy() ? [] : sh.list.map(k => { const t = TIER[tierOf(k)]; return { id: k, name: nameOf(k), face: face(sid(k)), short: t.label, text: text(k), price: t.price, one: true, off: sh.sold.includes(k) || owned(k) ? 'ซื้อแล้ว' : '' } })),
@@ -81,14 +80,17 @@
 
   /* ---------- 3 · trainers ---------- */
   function teaches(id) { return !!TRAINERS[id] && !legacy() }
-  function teach(id) {
-    const T = TRAINERS[id]; if (!T || typeof villageDialog !== 'function') return;
-    const v = V(), who = root.VillageLife?.P?.[id]?.name || id;
-    const rows = T.cards.map((k, i) => { const t = TIER[tierOf(k)], price = Math.round(t.price * .85), has = owned(k);
-      return `<li><b>${esc(nameOf(k))}</b> <small class="muted">${esc(t.label)}</small> <button type="button" data-learn="${i}" ${has || (v.coins || 0) < price ? 'disabled' : ''}>${has ? 'รู้แล้ว' : 'เรียน ◉ ' + price}</button></li>` }).join('');
-    villageDialog('เรียนท่ากับ' + who, `<p>${esc(T.line)} · ถูกกว่าร้านการ์ด 15%</p><ul class="cs-teach">${rows}</ul><p class="muted small">◉ ${v.coins || 0} เหรียญ</p>`);
-    document.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { const k = T.cards[+b.dataset.learn], price = Math.round(TIER[tierOf(k)].price * .85);
-      if (buy(k, price, { kicker: who + ' สอนท่าใหม่', title: nameOf(k), text: 'เพิ่มเข้าคอลเลกชันแล้ว' })) { try { document.querySelector('dialog[open]')?.close() } catch (e) { } try { root.Mind?.emit?.('train:learn', { who: id }) } catch (e) { } } });
+  /* v98.1822 · the trainer sits at a table with the cards they can teach (js/shop-stall.js) · hello, a card is picked, a card is learned */
+  const LESSON = { sigrid: ['guild', 'ดูให้ดีก่อน ท่าพวกนี้ใช้จริง ไม่ได้มีไว้โชว์', 'ใบนี้ใช้ได้ ถ้าขาเจ้าแข็งพอ', 'จำไว้ในแขน ไม่ใช่ในหัว'], orla: ['temple', 'นั่งลงก่อนสิ แล้วค่อย ๆ เลือก ผืนดินไม่เคยเร่งใคร', 'ใบนี้เรียนแล้ว ใช้ปกป้องคนข้าง ๆ ด้วยนะ', 'ดีมาก ขอให้ได้ใช้มันช่วยใครสักคน'], olwen: ['inn', 'ฮึก… เวทหรือ? เรื่องนี้ข้ายังไม่เมา เลือกมาสักใบ', 'โอ้ ใบนี้! … ระวังชั้นหนังสือด้วยล่ะ', 'เห็นไหม ไม่มีอะไรไหม้สักอย่าง … เกือบ'] };
+  const sid = k => (parse(k).group === 'movement' ? 'm-' : 'a-') + parse(k).id, face = id => mini => root.CardStudio?.renderCard?.(id, mini ? { mini: true } : {}) || '';
+  const text = k => { const c = root.CardStudio?.cardById?.(sid(k)); return [k[0] === 'm' ? (c?.main?.value || '') + ' ' + (c?.main?.label || '') : c?.main?.label, ...(c?.effects || [])].filter(Boolean).join(' · ') };
+  function teach(id, known) {
+    const T = TRAINERS[id]; if (!T || !root.ShopStall) return;
+    const v = V(), P = root.VillageLife?.P?.[id] || {}, who = P.name || id, [room, hello, pick, learned] = LESSON[id], cost = k => Math.round(TIER[tierOf(k)].price * .85);
+    root.ShopStall.open({ title: 'เรียนท่ากับ' + who, who: { name: who, up: { sigrid: 50, orla: 66, olwen: 144 }[id], role: (P.role || '').replace(/ *\(.*\)/, ''), src: m => `assets/portraits/${id}-${m}.webp` }, room: `assets/scenes/dialogue/living/fv-${room}-back.webp`, hello, say: { pick: () => pick, bought: learned }, coins: () => v.coins || 0,
+      tabs: [{ name: 'ท่าที่เรียนได้', on: !known, go: () => teach(id) }, { name: 'ท่าที่รู้แล้ว', on: !!known, go: () => teach(id, 1) }], note: T.line + ' ถูกกว่าร้านการ์ด 15%', empty: known ? 'ยังไม่ได้เรียนท่าสายนี้เลย' : 'เรียนครบทุกท่าของ' + who + 'แล้ว',
+      goods: () => T.cards.filter(k => !!known === owned(k)).map(k => ({ id: k, name: nameOf(k), face: face(sid(k)), short: TIER[tierOf(k)].label, text: text(k), price: cost(k), one: true, off: known ? 'รู้แล้ว' : '' })),
+      buy: k => { if (owned(k) || !buy(k, cost(k), { kicker: who + ' สอนท่าใหม่', title: nameOf(k), text: 'เพิ่มเข้าคอลเลกชันแล้ว' })) return 0; try { root.Mind?.emit?.('train:learn', { who: id }) } catch (e) { } return 1 } });
   }
 
   /* ---------- hooks into the market and the panel system ---------- */
