@@ -1,16 +1,16 @@
 """v98.1813 · paints the goods cards of the market (assets/ui/trade): the game's own card frames (leather + raised gold, assets/cards/frame), a plain ground, the goods seen from the front.
-  python3 tools/trade-cards/paint.py <source> <renders> <out> <card… | orbs | tags | tray>      (run from the repo, with assets/)
+  python3 tools/trade-cards/paint.py <source> <renders> <out> <card… | signs | tags | tray>      (run from the repo, with assets/)
   source  = the class cards' brush (project files, job-cards-2026-12-31/source: paint16.py)
   renders = what render.cjs (G: name_turn_height) and glyphs.cjs wrote
 Each card comes in two sizes, like CardFace: <card>.webp (750x1101) and <card>-s.webp (432x632, small frame).
-Arze, 1 Jan 2027: no stained glass behind the goods, no bright ground; frame and symbols like the other cards of the game; nothing tilted; kind and level must be seen at once."""
+Arze, 1 Jan 2027: no stained glass behind the goods, no bright ground; frame and symbols like the other cards of the game; nothing tilted; goods have no element, so no glass orb: a plain gold sign in the ring; kind and level must be seen at once."""
 import sys,zlib
 S,R,OUT=[x.rstrip('/')+'/' for x in sys.argv[1:4]]
 exec(open(S+'paint16.py').read().split('import os,zlib')[0])   # W, H, noise, blur, strokes
 from PIL import ImageDraw,ImageEnhance
 A='assets/';F=A+'cards/frame/'
-# kind = the leather of the frame (the element it is borrowed from), the plain ground, the glass of the orb · level = the corners of the game's rarities + as many stones at the foot (LEVEL in js/trade-ui.js is the same table)
-KIND=dict(food=('fire',(146,110,92),(150,38,22)),cloth=('dark',(120,112,130),(92,56,150)),ore=('water',(108,120,132),(36,84,160)),wild=('nature',(118,126,100),(52,112,40)),guard=('plain',(146,124,90),(150,98,26)),cart=('plain',(146,124,90),(150,98,26)))
+# kind = the leather of the frame (the frame it is borrowed from), the plain ground · level = the corners of the game's rarities + as many stones at the foot (LEVEL in js/trade-ui.js is the same table)
+KIND=dict(food=('fire',(146,110,92)),cloth=('dark',(120,112,130)),ore=('water',(108,120,132)),wild=('nature',(118,126,100)),guard=('plain',(146,124,90)),cart=('plain',(146,124,90)))
 RANK={1:'common',2:'good',3:'rare'}
 LEVEL=dict(fish=1,salt=2,wine=2,cloth=2,fur=2,dye=3,iron=1,ore=1,crystal=3,wood=1,herbs=1,guard=1,cart0=1,wagon1=2,wagon2=3)
 G={'fish':('market-haven-fish-crates_0_1.15','food'),'salt':('scape-pal-salt-bay_0_1.6','food'),'wine':('market-palasa-wine-barrels_0_1.15','food'),
@@ -45,25 +45,22 @@ def stones(n):   # the corner sign of the rarity, n times
   c=Image.open(f'{F}rank-{RANK[n]}.webp').convert('RGBA').crop((0,0,110,110));c=c.crop(c.getbbox());s=max(c.size);q=Image.new('RGBA',(s,s));q.paste(c,((s-c.width)//2,(s-c.height)//2));q=q.resize((88,88),1)
   o=Image.new('RGBA',(n*96,88));[o.alpha_composite(q,(i*96+4,0)) for i in range(n)];return o
 def card(k):
-  q=G[k][1];el=KIND[q][0];lv=LEVEL[k];orb=Image.open(OUT+f'orb-{q}.webp').convert('RGBA');g=stones(lv)
+  q=G[k][1];el=KIND[q][0];lv=LEVEL[k];orb=sign(q);g=stones(lv)
   for small in(0,1):
     w,h=(432,632) if small else (750,1101);fr=Image.open(F+('mini-' if small else '')+el+'.webp').convert('RGBA').resize((w,h),1)
     sc=scene(k,(375,535,600,440) if small else (375,590,590,455)).resize((w,h),1)
     m=Image.new('L',(w*2,h*2),0);ImageDraw.Draw(m).rounded_rectangle([w*.05,h*.035,w*1.95,h*1.97],w*.07,fill=255);o=Image.new('RGBA',(w,h));o.paste(sc,(0,0),m.resize((w,h),1));o.alpha_composite(fr)
     if not small:o.alpha_composite(Image.open(f'{F}rank-{RANK[lv]}.webp').convert('RGBA').resize((w,h),1))
-    a,t,b=(.385,.476,.23) if small else (.376,.557,.248);d=int(w*b);o.alpha_composite(orb.resize((d,d),1),(int(w*a),int(h*t)))
+    a,t,b=(.385,.476,.23) if small else (.376,.557,.248);b*=.86 if small else .74;a,t=(w*.5-w*b/2)/w,t+((.23 if small else .248)-b)/2*w/h;d=int(w*b);o.alpha_composite(orb.resize((d,d),1),(int(w*a),int(h*t)))
     if k!='guard':z=(w*.14 if small else w*.095)/88;e=g.resize((int(g.width*z),int(88*z)),1);o.alpha_composite(e,((w-e.width)//2,int(h*(.815 if small else .775))))
     o.save(f'{OUT}{k}{"-s" if small else ""}.webp',quality=88,method=5)
-def orbs():   # the gold claws and the glass of the element orbs (assets/cards/elements/light.webp) with the sign of a kind in it
-  L=Image.open(A+'cards/elements/light.webp').convert('RGBA');a=np.array(L).astype(float);y,x=np.mgrid[0:256,0:256];r=np.hypot(x-128,y-128);R0=84
-  for k,(el,_,c) in KIND.items():
-    c=np.array(c,float);t=(r/R0).clip(0,1);g=c*(1.55-1.15*t**2.2)[...,None]*(1+nz(256,256,46,zlib.crc32(k.encode())%99,4)[...,None]*.9)
-    g+=np.array([255,240,215.])*(.55*np.exp(-(((x-102)/30)**2+((y-82)/15)**2)))[...,None]+c*(.9*np.exp(-((r-72)/7)**2)*(((y-128)/60).clip(0,1)))[...,None]
-    gl=np.zeros((256,256));G0=np.array(Image.open(f'{R}glyph-{k}.png').convert('L').resize((136,136),1)).astype(float);gl[60:196,60:196]=G0;hal=blur(gl,9)/255;g=g*(1-.30*hal[...,None])+(c*1.5+60)*(hal*.55)[...,None];g=g*(1-gl[...,None]/255)+np.array([255,244,214.])*(gl/255)[...,None]
-    gold=(a[...,3]>150)&((np.abs(y-128)>62)&(np.abs(x-128)<44))&(a[...,0]-a[...,2]>20);gm=blur(gold*255.,1)/255;gm=gm*(a[...,3]/255)
-    rg=(1-np.abs(r-R0)/4.5).clip(0,1);ring=np.array([236,186,92.])*(.55+.6*((x+y<250)*.6+.3*(r<R0)))[...,None]
-    m=((R0-r)/1.5).clip(0,1);o=g*(1-rg[...,None])+ring*rg[...,None];al=np.maximum(m,rg.clip(0,1));o=o*(1-gm[...,None])+a[...,:3]*gm[...,None];al=np.maximum(al,gm)
-    q=im8(o).convert('RGBA');q.putalpha(im8(al*255));q.save(f'{OUT}orb-{k}.webp',quality=92,method=6)
+def sign(k):   # the sign of a kind in raised gold, like the star of the game's frame without an element
+  g=Image.open(f'{R}glyph-{k}.png').convert('L');g=g.crop(g.getbbox());z=210/max(g.size);g=g.resize((int(g.width*z),int(g.height*z)),1);q=Image.new('L',(240,240),0);q.paste(g,((240-g.width)//2,(240-g.height)//2));m=np.array(q).astype(float)/255
+  y,x=np.mgrid[0:240,0:240];h=blur(m*255,5)/255*1.3+blur(m*255,1.5)/255*.5;gy,gx=np.gradient(h);l=(-(gx+gy)*9+(.16-.3*y/240)).clip(-.62,.6);o=np.array([232,188,104.])*(1+l)[...,None]+np.array([255,246,214.])*(l.clip(0,1)*.45)[...,None]
+  e=blur(np.array(q.filter(ImageFilter.MaxFilter(9))).astype(float),2)/255;a=np.maximum(m,e*.8);o=o*m[...,None]+np.array([26,14,6.])*(1-m[...,None]);r=im8(o).convert('RGBA');r.putalpha(im8(a*255));return r
+def signs():   # the ring of the frame with its sign, for the text beside the big card
+  for k,v in KIND.items():
+    f=Image.open(F+v[0]+'.webp').convert('RGBA').resize((750,1101),1);c=f.crop((271,602,479,810)) ;M=Image.new('L',(416,416),0);ImageDraw.Draw(M).ellipse([6,6,410,410],fill=255);b=Image.new('RGBA',(208,208),(24,15,10,255));b.alpha_composite(c);g=sign(k).resize((132,132),1);b.alpha_composite(g,(38,38));b.putalpha(M.resize((208,208),1));b.resize((120,120),1).save(f'{OUT}sign-{k}.webp',quality=92,method=6)
   for n in RANK:e=stones(n);e.resize((e.width//2,44),1).save(f'{OUT}gems{n}.webp',quality=92,method=6)
 def tags():   # a leather tag with a raised gold edge, for the words cheap and dear
   for n,c in(('lo',(38,82,34)),('hi',(122,34,20))):
@@ -82,4 +79,4 @@ def tray():   # the floor of the cart: old boards between two beams
       q=np.hypot(xx-X,yy-(y0+y1)/2);o[y0:y1]*=np.where(q<7,.42+.35*(xx-X+yy-(y0+y1)/2<-3),1-.28*np.exp(-(q/12)**2))[...,None]
   e=np.minimum(np.minimum(x,w-1-x),np.minimum(y,h-1-y));o*=(1-.55*np.exp(-e/26.))[...,None];o*=(1+nz(w,h,120,9,4)*.3)[...,None]
   a=shape(w,h,lambda d:d.rounded_rectangle([6,6,w*2-6,h*2-6],30,fill=255),1.2,8);Q=im8(o).convert('RGBA');Q.putalpha(im8(a*255));Q.save(OUT+'tray.webp',quality=86,method=6)
-for k in sys.argv[4:]:{'orbs':orbs,'tags':tags,'tray':tray}.get(k,lambda:card(k))()
+for k in sys.argv[4:]:{'signs':signs,'tags':tags,'tray':tray}.get(k,lambda:card(k))()

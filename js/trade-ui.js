@@ -1,7 +1,7 @@
 /* v98.1813 · หน้าตลาดสินค้า = สมุดเปิดแบบเดียวกับหน้าอาชีพ (js/jobs-ui.js) สินค้าทุกอย่างเป็นการ์ด (Arze 1 ม.ค. 2027)
    TradeUI.open(town, S, onChange) → Promise ที่จบเมื่อปิด · เรียกผ่าน Settlements.tradePanel · กติกาและราคาทั้งหมดอยู่ใน js/settlements.js
    หน้าซ้าย: แผงของเมือง 11 ใบ + คนคุ้มกัน · หน้าขวา: ใบที่เลือก ราคา ปุ่มซื้อขาย และเกวียนของเรา
-   กรอบ ลูกแก้ว เพชรมุม และหลังการ์ดเป็นชุดเดียวกับการ์ดต่อสู้ (assets/cards/frame · js/card-face.js) วางเป็นแถวตรง ไม่เอียง (Arze 1 ม.ค. 2027)
+   กรอบ เพชรมุม และหลังการ์ดเป็นชุดเดียวกับการ์ดต่อสู้ (assets/cards/frame · js/card-face.js) วางเป็นแถวตรง ไม่เอียง (Arze 1 ม.ค. 2027)
    ใบเล็กใช้ <สินค้า>-s.webp · แจกลงหน้าสมุดตอนเปิด ยกขึ้นเมื่อชี้ พลิกตอนเลือก (prefers-reduced-motion = นิ่ง)
    กดการ์ด = เลือก · ลากจากแผงลงเกวียน = ซื้อ 1 · ลากจากเกวียนขึ้นแผง = ขาย 1
    ภาพ: assets/ui/trade/<สินค้า>.webp (สร้างด้วย tools/trade-cards/) */
@@ -9,13 +9,13 @@
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DIR = 'assets/ui/trade/', CARTS = ['cart0', 'wagon1', 'wagon2'], W = 121;
-  /* what a good is: the leather of the frame + the orb in its ring · how fine it is: the corners + the signs at its foot, as on every card of the game (1 gold star · 2 copper gems · 3 blue gems). By the base price in Settlements.TRADE;
+  /* what a good is: the leather of the frame + the gold sign in its ring (goods have no element: no glass orb) · how fine it is: the corners + the signs at its foot, as on every card of the game (1 gold star · 2 copper gems · 3 blue gems). By the base price in Settlements.TRADE;
      it only tells, no rule reads it. The pictures carry the colour and the metal: keep LEVEL the same as in tools/trade-cards/paint.py */
   const KIND = { food: 'อาหาร', cloth: 'ผ้าและหนัง', ore: 'แร่และโลหะ', wild: 'ของป่า', guard: 'คุ้มกัน', cart: 'เกวียน' };
   const KIND_OF = { fish: 'food', salt: 'food', wine: 'food', cloth: 'cloth', fur: 'cloth', dye: 'cloth', iron: 'ore', ore: 'ore', crystal: 'ore', wood: 'wild', herbs: 'wild', guard: 'guard' };
   const LEVEL = { fish: 1, salt: 2, wine: 2, cloth: 2, fur: 2, dye: 3, iron: 1, ore: 1, crystal: 3, wood: 1, herbs: 1, cart0: 1, wagon1: 2, wagon2: 3 }, LEVEL_TH = ['', 'ธรรมดา', 'ดี', 'หายาก'];
   const STALL = [['food', 'fish', 'salt', 'wine'], ['cloth', 'cloth', 'fur', 'dye'], ['ore', 'iron', 'ore', 'crystal'], ['wild', 'wood', 'herbs', 'guard']];   /* one column per kind, the finest at the bottom */
-  const sign = q => `<i class="t-sign" style="background-image:url(${DIR}orb-${q}.webp)"></i>`, gems = n => n ? `<i class="t-gems" style="width:${n * 1.17}em;background-image:url(${DIR}gems${n}.webp)"></i>` : '';
+  const sign = q => `<i class="t-sign" style="background-image:url(${DIR}sign-${q}.webp)"></i>`, gems = n => n ? `<i class="t-gems" style="width:${n * 1.17}em;background-image:url(${DIR}gems${n}.webp)"></i>` : '';
   const CSS = `#tradeUI{position:fixed;inset:0;z-index:2100;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#5a3a2cf5 0,#2c1b28f7 48%,#120c19fa 100%);font:400 17px/1.4 AgThai,VillageThai,"Noto Sans Thai",system-ui,sans-serif;color:#3b2413;user-select:none}
 #tradeUI *{box-sizing:border-box;margin:0}#tradeUI b{font-weight:700}
 #tradeUI button{all:unset;box-sizing:border-box;cursor:pointer}#tradeUI button:focus-visible{outline:3px solid #ffcf3f;outline-offset:3px;border-radius:10px}
