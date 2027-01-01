@@ -839,7 +839,7 @@
     /* v98.1796 · −9: he shut the gate himself; opening it is the last way back (js/bond-dark.js) */
     ...(root.BondDark ? [root.BondDark.openStep] : []),
     /* Guardian · "รับตรา": asked for at the registrar's counter of the guild (js/guild-desk.js · desk), a practice fight that costs nothing (js/world-map.js practice) */
-    { id: 'guardSeal', quest: 'ตราสาย Guardian', person: 'ฟรีดา', desk: 'registrar', town: HOME, offer: true, on: g => !!root.Progression?.giveSeal && !root.Progression.hasSeal(g, 'guardian'),
+    { id: 'guardSeal', quest: 'ตราสาย Guardian', person: 'ฟรีดา', desk: 'registrar', inner: true, town: HOME, offer: true, on: g => !!root.Progression?.giveSeal && !root.Progression.hasSeal(g, 'guardian'),
       goal: 'ขอลองสาย Guardian', hint: 'เคาน์เตอร์ทะเบียน สมาคมนักผจญภัยในเฟิร์นเวล',
       async play(g, ctx) {
         const bram = travels(g, 'bram'), T = bram ? 'bram' : 'sqShield';
@@ -955,6 +955,9 @@
   if (RB) { STEPS.push(...RB.STEPS); for (const k in RB.SPEAKERS) SPEAKERS[k] ||= RB.SPEAKERS[k]; Object.assign(PLACES, RB.PLACES); Object.assign(ASK, RB.ASK) }
   if (SIGRID) { STEPS.push(...SIGRID.STEPS); for (const k in SIGRID.SPEAKERS) SPEAKERS[k] ||= SIGRID.SPEAKERS[k]; Object.assign(PLACES, SIGRID.PLACES); Object.assign(ASK, SIGRID.ASK) }
   if (KIER) { STEPS.push(...KIER.STEPS); Object.assign(SPEAKERS, KIER.SPEAKERS); Object.assign(PLACES, KIER.PLACES); Object.assign(ASK, KIER.ASK) }
+  /* v98.1814 · the seals of the classes: js/quests-class.js */
+  const makeClass = root.ClassQuests || (typeof module !== 'undefined' && module.exports ? require('./quests-class.js') : null), CLASSQ = makeClass ? makeClass({ fl, set, at, num, say, tell, sibling, travels, HOME, guardian: () => STEPS.find(s => s.id === 'guardSeal') }) : null;
+  if (CLASSQ) { STEPS.push(...CLASSQ.STEPS); Object.assign(SPEAKERS, CLASSQ.SPEAKERS) }
   const greetOf = g => { const n = (fl(g, 'wood') === 'living' ? 1 : 0) + (fl(g, 'boss') === 'fell' ? 1 : 0); return ['open', 'asked', 'closed'][n] };
   async function school(g, ctx) {
     const k = greetOf(g); ctx.passTime(3);
@@ -1359,7 +1362,7 @@
   const steps = g => { if (!MS() || !g?.village || g.village.story?.mode === 'active') return []; try { return STEPS.filter(s => s.on(g) && !g.village.bonds?.[KEY[TEAM[s.quest]]]?.gone) } catch (e) { return [] } };
   const inTown = (g, town) => steps(g).filter(s => s.person && !s.villager && !s.desk && townOf(s) === town && !(!['bramOpen', 'kierArmour'].includes(s.id) && root.BondDark?.silent(g, town)));   /* v98.1796 · Chorasa does not talk about work for three days after Bram shut its gate */
   /* asked for at a counter of the guild (js/guild-desk.js); played on the world map like a villager's step */
-  const desk = g => steps(g).filter(s => s.desk);
+  const desk = g => steps(g).filter(s => s.desk && !(s.inner && CLASSQ));   /* inner = reached through the yard of js/quests-class.js */
   /* Fernvale villagers with something to say: the village draws ◆ over them; talking plays the step on the world map (V().sqRun) */
   const villagers = g => steps(g).filter(s => s.villager);
   const places = g => steps(g).filter(s => s.place).map(s => ({ id: s.id, key: s.place, name: s.placeName, quiet: !!s.quiet, secret: !!s.secret, step: s }));
@@ -1375,6 +1378,7 @@
   if (NADIA) { Object.assign(TEAM, NADIA.TEAM); Object.assign(TIE, NADIA.TIE) }
   if (OLWEN) { Object.assign(TEAM, OLWEN.TEAM); Object.assign(TIE, OLWEN.TIE) }
   if (ORLA) { Object.assign(TEAM, ORLA.TEAM); Object.assign(TIE, ORLA.TIE) }
+  if (CLASSQ) Object.assign(TEAM, CLASSQ.TEAM);
   if (MILQ) { Object.assign(TEAM, MILQ.TEAM); Object.assign(TIE, MILQ.TIE) }
   if (RB) { Object.assign(TEAM, RB.TEAM); Object.assign(TIE, RB.TIE) }
   if (SIGRID) { Object.assign(TEAM, SIGRID.TEAM); Object.assign(TIE, SIGRID.TIE) }
@@ -1441,6 +1445,6 @@
     if (!b) return L;
     return [...L, { who: null, text: b === 'fell' ? 'อุโมงค์ใต้เขาตะวันออกกว้างพอให้เกวียนผ่าน คนเริ่มข้ามไปมา แต่ป่าอีกฟากไม่เคยเงียบอีกเลยหลังจากต้นเฒ่าล้ม' : 'เจ้าไม้เฒ่าใต้เขาตะวันออกผลิใบอ่อนในที่ที่แดดส่องไม่ถึง ไม้ค้ำสี่ต้นที่ปากทางยังมีคนมาเปลี่ยนให้ทุกปี' }];
   }
-  const api = { KIER, SIGRID, RB, LUNA, NADIA, OLWEN, ORLA, MILQ, POST, STAND, OUTSIDE, vesselSum, WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
+  const api = { CLASSQ, KIER, SIGRID, RB, LUNA, NADIA, OLWEN, ORLA, MILQ, POST, STAND, OUTSIDE, vesselSum, WORKERS, PLACE, NORTH_GATE, lanternAt, hexDist, GROUPS, groupOf, tieOf, STEPS, SPEAKERS, PLACES, TUNNEL, TOWN, HOME, TOWNS, base, placeTown: k => PLACES[k]?.[2] || TOWN, steps, inTown, desk, villagers, price, townPrice, calmNear, places, locate, trackers, play, lines, epilogue, greetOf, tunnel, mill: millArea, MILL, lake: lakeArea, LAKE, LAKE_PLAN, edwinOf, close7, fort: fortArea, FORT, orePrice, calmRoad, noToll, wayTime, TOWERS, ASK, flag: fl };
   root.SideQuests = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

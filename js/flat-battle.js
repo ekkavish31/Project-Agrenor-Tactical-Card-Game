@@ -330,7 +330,7 @@
   const WEAPON_TH = { sword: 'ดาบ', knife: 'มีด', rapier: 'เรเพียร์', spear: 'หอก', axe: 'ขวาน', hammer: 'ค้อน', staff: 'ไม้เท้า', bow: 'ธนู', tome: 'ตำรา', log: 'ท่อนไม้', unarmed: 'มือเปล่า' };
   const cardEl = (id, h) => CARD_EL[id] || WEAPON_EL[h.weapon] || 'earth';
   function elOf(u) { return u.el || null }
-  function elMult(st, el, tgt, notes) { const W = EW(); if (!W || !el) return 1; const m = W.mult(el, elOf(tgt)); if (m !== 1) notes.push(W.note(el, elOf(tgt))); if (W.isSecret(el)) W.reveal(el); return m }
+  function elMult(st, el, tgt, notes) { const W = EW(); st.blowEl = el; if (!W || !el) return 1; const m = W.mult(el, elOf(tgt)); if (m !== 1) notes.push(W.note(el, elOf(tgt))); if (W.isSecret(el)) W.reveal(el); return m }
   const heightNote = m => m > 1 ? 'ที่สูง +' + Math.round((m - 1) * 100) + '%' : m < 1 ? 'ต่ำกว่า −' + Math.round((1 - m) * 100) + '%' : '';
   /* a melee blow (range 1) needs the two cells within one level of each other */
   const meleeOk = (st, a, t) => Math.abs(gap(st, a, t)) <= (a.fly || t.fly ? 3 : 1);   // flyers reach any height
@@ -467,6 +467,7 @@
   }
   const weakMult = u => u.sts?.seal ? .5 : u.sts?.weak ? .75 : 1;
   function hurt(st, tgt, raw, o) {
+    { const no = tgt.side === 'monster' && st.rules?.noHarm?.(st, tgt, st.blowEl); if (no) return { damage: 0, notes: [no] } }   /* v98.1814 · the trials of the classes: a dummy of another element, a guard nobody has to fell */
     if (tgt.straps) { const cut = tgt.cutSide && tgt.cutSide !== 'front' && tgt.hp > 0 ? 1 : 0; delete tgt.cutSide; tgt.hp -= cut; return { damage: cut, notes: [cut ? tgt.hp > 0 ? 'สายรัดขาด เหลืออีก ' + tgt.hp + ' เส้น' : 'เกราะหลุดแล้ว' : 'เกราะด้านหน้ากันไว้ ต้องตีจากข้างหรือหลัง'] } }
     /* v98.1779 · "ประตูไม่ปิด": whoever stands beside the companion who holds the door is not hit, he takes it, less 30 % · notes.took = who took it (the screen shows it on him) */
     { const g = tgt.side === 'hero' && !o?.took && st.units.find(u => u !== tgt && u.side === 'hero' && u.shelter && alive(u) && dist(u, tgt) <= 1);
@@ -1495,6 +1496,7 @@
         if (A.douse) { out.doused = out.aura.filter(u => u.sts?.burn); for (const u of out.doused) delete u.sts.burn }
         if (A.guard) out.guard = h.guard; st.log.push(name + ' → ' + out.aura.length + ' คน (' + [A.guard && 'ป้องกัน ' + A.guard, A.heal && 'ฟื้น ' + A.heal, A.amp && 'ตีครั้งถัดไป ×' + A.amp].filter(Boolean).join(' · ') + ')') }
       if (rule.baton) { const al = st.units.filter(u => u.side === h.side && u !== h && alive(u)).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (al) { al.guard = Math.max(al.guard || 0, 8); al.ambush = 1.3; out.baton = { unit: al }; st.log.push(name + ' → ' + al.name + ' (ป้องกัน 8 · ตีครั้งถัดไป ×1.3)') } else out.baton = null }
+      st.rules?.onSelf?.(st, rule);
       st.log.push(name + (out.guard ? ' ป้องกัน ' + out.guard : out.heal ? ' ฟื้น ' + out.heal : out.restore ? ' แรง +' + out.restore : out.perch ? ' (ยึดที่สูง · โบนัสความสูง ×2)' : out.climb ? ' (ตานี้ปีนต่างระดับได้ 2 · ขึ้นเนินไม่เสียแต้ม)' : out.evade ? ' (หลบการโจมตีครั้งถัดไป)' : out.counter ? ' (สวนกลับเมื่อโดนตี)' : out.ambush ? ' (ตีครั้งถัดไป ×1.6)' : ''));
       return out;
     }
@@ -1595,6 +1597,7 @@
     const first = bondHit(st, c.id, notes), k1 = mult * em * jobMult(h, c.id), raw = (rule.dmg + bonus + cardBonus(h, c.id)) * k1, guard = { v: t.guard || 0 }, n = rule.hits || 1; let total = 0, last = null;
     for (let i = 0; i < n; i++) { last = soak(st, t, raw + (i ? 0 : first * k1), guard, rule); total += last.damage }
     if (t.straps) { total = sideOf(t, h) === 'front' ? 0 : Math.min(t.hp, n); delete t.cutSide; notes.length = 0; notes.push(total ? 'ตัดสายรัดได้ ' + total + ' เส้น' : 'ตีด้านหน้าไม่มีผล') }
+    { const no = st.rules?.noHarm?.(st, t, el, true); if (no) { total = 0; last = { damage: 0, notes: [] }; notes.length = 0; notes.push(no) } }
     const all = [...new Set([...notes, ...(last?.notes || [])])];
     return { target: t, perHit: last ? last.damage : 0, hits: n, total, kill: total >= t.hp, notes: all, critTotal: Math.round(total * CRIT.mult) };
   }
