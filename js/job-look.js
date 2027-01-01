@@ -47,19 +47,20 @@
     ['assets/tactics/imported/idle-ne-mwfkzbt2-dmar/frame-01.webp', 'ne'],
     ['assets/tactics/imported/idle-nw-mwfkzbt2-dmar/frame-01.webp', 'nw']
   ]);
-  const costumes = new Set(['bram', 'kier', 'berg', 'ren', 'mil', 'sigrid']);
+  const costumes = new Set(['bram', 'kier', 'berg', 'ren', 'mil', 'sigrid', 'nadia', 'luna', 'orla', 'olwen']);
+  const villageIdle = new Set(['ren', 'nadia', 'sigrid', 'orla', 'olwen']);
   const bodies = new Map([...standingViews.keys()].map(key => [key, 'hero-male']));
   for (const dir of ['sw', 'se', 'ne', 'nw']) {
     const key = 'assets/tactics/imported/idle-' + dir + (dir[0] === 's' ? '-mwflx0mt-37a0' : '-mwfm3ei2-6j5a') + '/frame-01.webp';
     standingViews.set(key, dir);
     bodies.set(key, 'hero-female');
     for (const who of costumes) {
-      const path = who === 'ren' || who === 'sigrid' ? 'assets/village-town/npc/' + who + '/' + dir + '-stand.webp' : 'assets/tactics/' + who + '_' + dir + '_idle.webp';
+      const path = villageIdle.has(who) ? 'assets/village-town/npc/' + who + '/' + dir + '-stand.webp' : 'assets/tactics/' + who + '_' + dir + '_idle.webp';
       standingViews.set(path, dir);
       bodies.set(path, who);
     }
   }
-  const standingFile = (who, id, view) => file('assets/characters/' + who + '/class-equipment/fit-07/' + id + '-' + view + '.webp?v=fit07-v24');
+  const standingFile = (who, id, view) => file('assets/characters/' + who + '/class-equipment/fit-07/' + id + '-' + view + '.webp?v=fit07-v27');
   function standing(src, L, allyKey) {
     const id = L?.lines ? (L.lines.length === 1 && L.lines[0]) : L?.standingId;
     if (!id || !ORDER.includes(id)) return null;

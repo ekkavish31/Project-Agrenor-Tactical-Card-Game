@@ -86,7 +86,14 @@ async function build() {
   const files = await runtime();
   assert.equal(files.length, 96);
   const game = path.resolve(__dirname, '../../../assets');
-  const same = files.filter(f => fs.readFileSync(f).equals(fs.readFileSync(path.join(game, path.relative(output, f)))));
+  // Compare replaced SW outfits to their V24 baseline, not the newer live files.
+  const archived = require('./v24-runtime-hashes.json');
+  const same = files.filter(f => {
+    const rel = path.relative(output, f).split(path.sep).join('/');
+    const data = fs.readFileSync(f);
+    if (archived[rel]) return require('node:crypto').createHash('sha256').update(data).digest('hex') === archived[rel];
+    return data.equals(fs.readFileSync(path.join(game, rel)));
+  });
   console.log('Byte-identical WebPs', same.length, '/ 96');
   for (const d of directions) await sheet(d);
   assert.equal(count, 96);

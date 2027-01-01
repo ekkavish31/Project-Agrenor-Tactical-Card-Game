@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const root = path.join(__dirname, '..');
-const people = ['hero-male', 'hero-female', 'bram', 'kier', 'berg', 'ren', 'mil', 'sigrid'];
+const people = ['hero-male', 'hero-female', 'bram', 'kier', 'berg', 'ren', 'mil', 'sigrid', 'nadia', 'luna', 'orla', 'olwen'];
 const jobs = ['warrior', 'guardian', 'ranger', 'cleric', 'rogue', 'mage'];
 let request;
 const world = {
@@ -13,7 +13,7 @@ const world = {
       if (!request) return { complete: true, naturalWidth: 0 };
       const [url, image] = request;
       request = null;
-      return Object.defineProperty(image, 'src', { configurable: true, set(src) { assert.equal(src.split('?')[0], url) } });
+      return Object.defineProperty(image, 'src', { configurable: true, set(src) { assert.equal(src, url + '?v=fit07-v27') } });
     }
   }
 };
@@ -40,7 +40,7 @@ function render(im, flip) {
     for (const dir of [view, view === 'sw' ? 'se' : 'nw']) {
       const lead = who.startsWith('hero-');
       const frame = lead && world.HeroMotion.frame(world.HeroVariant.tableFor(who.slice(5)), dir.toUpperCase(), 0, false);
-      const source = lead ? frame.src : ['ren','sigrid'].includes(who) ? 'assets/village-town/npc/' + who + '/' + dir + '-stand.webp' : 'assets/tactics/' + who + '_' + dir + '_idle.webp';
+      const source = lead ? frame.src : ['ren','sigrid','nadia','olwen','orla'].includes(who) ? 'assets/village-town/npc/' + who + '/' + dir + '-stand.webp' : 'assets/tactics/' + who + '_' + dir + '_idle.webp';
       const src = 'https://example.org/' + source + '?cache=1';
       const expected = render(image, dir !== view);
       for (const tier of [0, 1, 2]) {
@@ -57,5 +57,5 @@ function render(im, flip) {
       }
     }
   }
-  console.log('PASS Fit 07 V24 —', tests, 'renders, 96 assets, 4 directions, 3 tiers');
+  console.log('PASS Fit 07 V27 —', tests, 'renders, 144 assets, 4 directions, 3 tiers');
 })().catch(e => { console.error(e); process.exitCode = 1 });
