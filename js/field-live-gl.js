@@ -10,9 +10,9 @@ import { farModels } from './town3d/far-models.js?v=v98.1729';
 import { gpuClock } from './town3d/gpu-clock.js';
 import { nature, shiftOf } from './field-live-air.js?v=v98.1738';
 import { lowSide } from './field-live-low.js?v=v98.1748';
-import { skyOf, SIDE } from './field-grand.js?v=v98.1738';
+import { skyOf, SIDE } from './field-grand.js?v=v98.1819';
 export function live(X) {
-  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP } = X, SKY = T.grand ? skyOf(THREE, T) : null, L = window.FieldLive;
+  const { THREE, S, root, land, things, RR, LIGHT, T, CELL, LV, R, EDGE, OUT, H, floorAt, inside, isWet, MODELS, PR, TREES, NIGHT, OUTER, KEEP } = X, SKY = T.grand ? skyOf(THREE, T) : null, HOUSE = T.grand === 'house', L = window.FieldLive;
   const cam = new THREE.PerspectiveCamera(30, 1, .5, 260), M = new THREE.Matrix4(); cam.matrixAutoUpdate = false;
   root.rotation.y = 0; const ALIVE = !!window.Weather?.on && (T.light !== 'mine' || !!T.grand), wood = []; const CD = { value: SIDE.value = new THREE.Vector2(.7, .7) }, FAR = { value: 0 };
   RR.shadowMap.autoUpdate = false; RR.shadowMap.needsUpdate = true; RR.autoClear = false;
@@ -70,7 +70,7 @@ export function live(X) {
       float far=1.-smoothstep(1.,6.,me);c*=mix(vec3(1.),vec3(.50,.39,.34),clamp(occ/9.,0.,1.)*.62*far);c*=mix(vec3(1.),vec3(.55,.47,.48),clamp(wide/11.,0.,1.)*.5*far);
       c=aces(c*gain);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));float l=dot(c,vec3(.2126,.7152,.0722));c*=mix(vec3(1.),mix(vec3(.97,.98,1.05),vec3(1.06,1.01,.92),smoothstep(.12,.72,l)),warm);
       c=mix(vec3(l),c,1.03);c=mix(c,sqrt(max(c,0.)),.05)*.97+vec3(.016,.013,.011);
-      vec3 w=place(v0);float out1=max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)};${SKY ? 'c=air(c,w,eye,out1,z);if(z<nf.y*.9){float open=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;open+=step(nf.y*.96,d(v+vec2(cos(a),sin(a))*1.1*px));}if(open>.5)c=mix(c,sky(normalize(w-eye)),smoothstep(0.,6.,open)*.8);}' : 'c=mix(c,haze,smoothstep(9.,62.,out1)*.94);'}gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
+      vec3 w=place(v0);float out1=${HOUSE ? 'max(abs(w.x)-9.3,abs(w.z)-6.1)' : `max(abs(w.x),abs(w.z))-${EDGE.toFixed(2)}`};${SKY ? 'c=air(c,w,eye,out1,z);if(z<nf.y*.9){float open=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;open+=step(nf.y*.96,d(v+vec2(cos(a),sin(a))*1.1*px));}if(open>.5)c=mix(c,sky(normalize(w-eye)),smoothstep(0.,6.,open)*.8);}' : 'c=mix(c,haze,smoothstep(9.,62.,out1)*.94);'}gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
   /* above the floor of its own cell (or outside the field) */
   const cover = quad(WAVE + `void main(){vec3 w=place(shift(v));vec2 c=floor(w.xz/${CELL}+.5);vec4 q=texture2D(lvl,(c+${(R + 1).toFixed(1)}+.5)/${lvl.n.toFixed(1)});float a=q.g>.5?smoothstep(.10,.19,abs(w.y-q.r-dot(q.ba,w.xz-c*${CELL}))):0.;if(a<.01)discard;gl_FragColor=vec4(texture2D(fin,v).rgb*a,a);}`, 1);
   /* at = foot of the fighter (xyz) + height of the body · box = its rectangle in the big picture */
