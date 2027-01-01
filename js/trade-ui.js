@@ -95,6 +95,10 @@
   const calm = () => root.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
   const towns = n => n.replace(/^(หมู่บ้าน|นครหลวง|นคร|ท่าเรือ|ด่าน|ป้อม)/, '');
   let shut = null;
+  /* coins in towers of ten; towers from `was` on are new and drop in */
+  const pile = (v, w, was = 1e9) => { const t = []; for (let r = v; r > 0; r -= 10) t.push(Math.min(10, r)); const st = Math.min(37, (w - 40) / Math.max(1, t.length - 1)); return t.map((c, i) => `<img alt="" class="${i * 10 + c > was ? 'nw' : ''}" src="${DIR}st-c${c}.webp" style="left:${(i * st).toFixed(1)}px">`).join('') + [0, 1, 2].slice(0, Math.min(3, Math.ceil(t.length / 2))).map(q => { const i = Math.floor((q + .5) * t.length / Math.min(3, Math.ceil(t.length / 2))); return `<i class="gl" style="left:${(i * st + [4, 20, 10][q]).toFixed(1)}px;bottom:${16 + t[i] * 4.5}px;animation-delay:${-q * 1.3 - .4}s"></i>` }).join('') };
+  const b = (cls, a, x, y, w, h, t, off) => `<button class="a t-b ${cls}" ${a} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${off ? 'disabled' : ''}>${t}</button>`;
+  const style = () => { if (!document.getElementById('tradeCss')) { const e = document.createElement('style'); e.id = 'tradeCss'; e.textContent = CSS; document.head.append(e) } };
 
   /* the person behind the stall: name, role, picture for a mood */
   function person(id) {
@@ -108,7 +112,7 @@
     shut?.();
     return new Promise(res => {
       const ST = root.Settlements, TB = root.TradeBook, T = ST?.SETTLEMENTS[id]; if (!T || !TB) return res();
-      if (!document.getElementById('tradeCss')) { const e = document.createElement('style'); e.id = 'tradeCss'; e.textContent = CSS; document.head.append(e) }
+      style();
       const back = document.activeElement, box = document.createElement('div'), $ = s => box.querySelector('.t-' + s), P = person(id), L = SAY[P.tone], who = P.name.replace(/\p{M}/gu, '').length <= 7 ? esc(P.name) : 'ทางนั้น';
       const have = k => S.cargo?.[k] || 0, gold = () => S.gold || 0, room = () => ST.cargoMax(S) - ST.load(S), next = () => ST.WAGON[S.wagon || 0], mine = () => ORDER.filter(have);
       const fee = () => ST.escortCost?.() ?? Math.round(ST.ESCORT.cost * (1 - (root.Progression?.craft?.('guard') || 0)));
@@ -125,8 +129,6 @@
       const art = k => k === 'wagon' ? CARTS[Math.min((S.wagon || 0) + 1, 2)] : k;
       const card = (k, w, o = {}) => { const name = o.name ?? nameOf(k);
         return `<span class="t-card" style="--w:${w}px;--im:url(${new URL(DIR + (o.art || art(k)) + (o.full ? '' : '-s') + '.webp', document.baseURI).href})"><span class="pa"></span>${o.tag && T.cheap.includes(k) ? '<span class="tg lo"><b>ถูก</b></span>' : o.tag && T.dear.includes(k) ? '<span class="tg hi"><b>แพง</b></span>' : ''}${num('own', o.own && '×' + o.own)}${num('pr', o.price)}<span class="nm"><span${long(name, o.full ? 10 : 9)}>${name}</span></span></span>` };
-      /* coins in towers of ten; towers from `was` on are new and drop in */
-      const pile = (v, w, was = 1e9) => { const t = []; for (let r = v; r > 0; r -= 10) t.push(Math.min(10, r)); const st = Math.min(37, (w - 40) / Math.max(1, t.length - 1)); return t.map((c, i) => `<img alt="" class="${i * 10 + c > was ? 'nw' : ''}" src="${DIR}st-c${c}.webp" style="left:${(i * st).toFixed(1)}px">`).join('') + [0, 1, 2].slice(0, Math.min(3, Math.ceil(t.length / 2))).map(q => { const i = Math.floor((q + .5) * t.length / Math.min(3, Math.ceil(t.length / 2))); return `<i class="gl" style="left:${(i * st + [4, 20, 10][q]).toFixed(1)}px;bottom:${16 + t[i] * 4.5}px;animation-delay:${-q * 1.3 - .4}s"></i>` }).join('') };
       const best = k => Object.keys(root.TradeRoads?.town || {}).filter(t => t !== id && TB.open(S, t)).map(t => ({ t, ...TB.known(S, t, k) })).map(x => ({ ...x, g: x.v - price(k, 'buy') })).sort((a, b) => b.g - a.g)[0];
 
       box.id = 'tradeUI'; box.dataset.keyOwner = 1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'ตลาดสินค้า ' + T.name);
@@ -141,7 +143,6 @@
         return keys.map((k, i) => { const g = k === 'guard', v = g ? fee() : price(k, s), on = k === pick && (g || s === side), b = big && best(k);
           return `<button class="it ${on ? 'on' : ''}" data-k="${k}" data-s="${s}" aria-pressed="${on}" aria-label="${nameOf(k)} ราคา ${v}" style="left:${34 + (big ? i * 195 : i % 6 * 131)}px;top:${big ? 420 : 414 + Math.floor(i / 6) * 171}px;--i:${i}">${card(k, big ? 168 : 108, { tag: !g, price: v, own: g ? 0 : have(k) })}${big ? `<p>${s === 'buy' ? `ขายคืนที่นี่ได้ ${price(k, 'sell')}` : `ทุนชิ้นละ ${Math.round(TB.unitCost(S, k))}`}<br>${b && (s === 'buy' ? b.g > 0 : b.v > v) ? `${b.sure ? 'ไป' : 'เล่ากันว่า '}${esc(towns(ST.SETTLEMENTS[b.t].name))} <b>ได้ ${b.v}</b>` : 'ที่อื่นไม่คุ้มกว่านี้'}</p>` : ''}</button>` }).join('');
       }
-      const b = (cls, a, x, y, w, h, t, off) => `<button class="a t-b ${cls}" ${a} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${off ? 'disabled' : ''}>${t}</button>`;
       function cloth(flip, was) {
         const k = pick, face = (o) => `<div class="a t-big ${flip ? 'flip' : ''}"><div class="t-turn">${card(k, 168, { full: 1, ...o })}<i class="t-back"></i></div></div>`;
         if (k === 'guard') return face({ price: fee() }) + `<div class="a ti">คนคุ้มกัน</div><div class="a tx" style="top:44px">ร่วมทางไปกับเกวียน ${ST.ESCORT.days} วัน ถ้าแพ้หรือหนีระหว่างทาง จะเสียสินค้าน้อยลง<br><b>${ridden() ? (S.escortUntil || 0) >= day() ? 'มีคนคุ้มกันถึงวันที่ ' + S.escortUntil : 'มีทหารร่วมทางคุ้มกันอยู่' : 'ตอนนี้ยังไม่มีคนคุ้มกัน'}</b></div>` + b('h', 'data-a="hire"', 186, 206, 300, 60, hired() ? 'จ้างไว้แล้ว' : `จ้าง ${ST.ESCORT.days} วัน ${fee()} เหรียญ`, hired() || gold() < fee());
@@ -239,5 +240,5 @@ ${top.length ? top.map((x, i) => `<button class="a trip ${x.t === dest && x.k ==
       for (const m of ['happy', 'worry', 'angry']) new Image().src = P.src(m);
     });
   }
-  root.TradeUI = { open, close: () => shut?.(), WHO, SAY };
+  root.TradeUI = { open, close: () => shut?.(), WHO, SAY, kit: { style, pile, button: b, person, calm } };   /* kit: js/shop-stall.js builds the other counters from the same pieces */
 })(window);
