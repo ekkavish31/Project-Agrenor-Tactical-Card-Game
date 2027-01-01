@@ -23,8 +23,7 @@
     herb: { name: 'สมุนไพร', icon: '🌿', days: 4, seasons: ['spring', 'summer', 'autumn', 'winter'], seed: 6, yield: 2, sell: 7, food: 0 },
     cabbage: { name: 'กะหล่ำหิมะ', icon: '🥦', days: 6, seasons: ['autumn', 'winter'], seed: 7, yield: 2, sell: 11, food: 1 }
   };
-  /* v97.81 · the pen: animals bought for the farm eat a bundle of hay a day (taken from the stock, or wheat from the basket) and give their
-     product to the basket; a well-kept animal (mood 7+) gives one more. Unfed: no product, mood −2. A daily pat: mood +1. */
+  /* v97.81 · the pen · v98.1818 hearts, care, sizes and young ones: js/farm-animals.js. every = days between two gifts of a fed animal, n = pieces each time */
   const ANIMALS = {
     chicken: { name: 'ไก่', icon: '🐔', cost: 30, product: 'egg', every: 1, n: 1 },
     goat: { name: 'แพะ', icon: '🐐', cost: 80, product: 'goatmilk', every: 1, n: 1 },
@@ -32,6 +31,8 @@
     cow: { name: 'วัว', icon: '🐄', cost: 180, product: 'milk', every: 1, n: 2 }
   };
   const PRODUCTS = { fish: { name: 'ปลาบ่อ', icon: '🐟', sell: 10, food: 2 }, koi: { name: 'ปลาคาร์ปทอง', icon: '🐠', sell: 60, food: 0 }, egg: { name: 'ไข่ไก่', icon: '🥚', sell: 5, food: 1 }, goatmilk: { name: 'นมแพะ', icon: '🥛', sell: 9, food: 1 }, milk: { name: 'นมวัว', icon: '🍶', sell: 8, food: 1 }, wool: { name: 'ขนแกะ', icon: '🧶', sell: 14, food: 0 } };
+  /* v98.1818 · medium, large and golden ones cost more: egg_m, egg_l, egg_g … (the plain key is the small one, as in older saves) */
+  for (const k of ['egg', 'goatmilk', 'milk', 'wool']) { const P = PRODUCTS[k]; for (const [x, nm, f] of [['_m', 'กลาง', 1.3], ['_l', 'ใหญ่', 1.7], ['_g', 'ทอง', 3]]) PRODUCTS[k + x] = { ...P, name: P.name + (x === '_g' ? 'สีทอง' : 'ขนาด' + nm), sell: Math.round(P.sell * f), of: k } }
   /* v97.85 · processing in the cabin: basket goods made into something worth more */
   const MADE = {
     cheese: { name: 'ชีส', icon: '🧀', from: { milk: 3 }, sell: 40, food: 3 }, goatcheese: { name: 'ชีสนมแพะ', icon: '🧀', from: { goatmilk: 3 }, sell: 42, food: 3 },
@@ -95,6 +96,7 @@
       G.ground = holder.own ? genWild(holder.id) : genGround(holder.id || 'farm'); const old = G.plots || []; G.plots = Array(FN).fill(null); old.forEach((p, i) => { if (i < FN) { G.plots[i] = p || null; if (p || (!holder.own && i < (G.size || 6))) G.ground[i] = 'soil' } });
     }
     while (G.plots.length < FN) G.plots.push(null);
+    root.FarmAnimals?.fix(G);
     if (G.have.channel) { G.rows = Array.from({ length: LINES }, (_, k) => G.rows?.[k] || G.plots.some((p, i) => p && lineOf(i) === k) ? 1 : 0); if (!G.rows.some(Boolean)) G.rows[0] = 1; delete G.have.channel }
     return G;
   }
@@ -115,13 +117,7 @@
         else { p.dry = (p.dry || 0) + 1; p.perfect = false; if (p.dry >= 3) { p.dead = true; out.push('🥀 ' + C.name + 'แปลงที่ ' + (i + 1) + ' เหี่ยวตายเพราะขาดน้ำ') } }
       }
       if (cf != null) for (let i = 0; i < G.plots.length; i++) { const p = G.plots[i]; if (p?.ripe && hash('crewh:' + d + ':' + i) < cf) { const n = harvest(G, i); if (n) out.push('🧺 ทีมดูแลเก็บ' + CROPS[p.crop].name + 'แล้ว ' + n + ' ผล') } }
-      for (const a of G.animals) {
-        const A = ANIMALS[a.kind]; let fed = false;
-        if (G.hay > 0) { G.hay--; fed = true } else if ((G.basket.wheat || 0) > 0) { G.basket.wheat--; if (!G.basket.wheat) delete G.basket.wheat; fed = true }
-        if (!fed) { a.mood = Math.max(0, (a.mood ?? 5) - 2); if (!a.hungry) out.push('🌾 ' + A.icon + ' ' + a.name + ' หิว ไม่มีฟางให้กิน'); a.hungry = true; continue }
-        a.hungry = false; a.mood = Math.min(10, (a.mood ?? 5) + (a.pat === d ? 1 : 0));
-        if ((d - a.day0) % A.every === 0 && d > a.day0) { let n = A.n + (a.mood >= 7 ? 1 : 0); if (cf != null) n = Math.floor(n * cf + hash('crewa:' + d + ':' + a.name)); G.basket[A.product] = (G.basket[A.product] || 0) + n }
-      }
+      root.FarmAnimals?.night(G, d, cf, out);
       for (let i = 0; i < (G.ground?.length || 0); i++) if (G.ground[i] === 'grass' && hash('weed:' + d + ':' + i) < .015) G.ground[i] = 'weed';   /* v97.83 · weeds creep back */
       if (G.have.compost && d - G.compostDay >= 3) { G.fert++; G.compostDay = d; out.push('🟫 กองปุ๋ยหมักพร้อมใช้ +1 ถุง') }
     }
@@ -158,8 +154,10 @@
     if (what === 'size') { const k = SIZES.indexOf(G.size) + 1; if (k >= SIZES.length) return 'ขยายสุดแล้ว'; if ((g.village.coins || 0) < SIZE_COST[k]) return 'เงินไม่พอ'; g.village.coins -= SIZE_COST[k]; G.size = SIZES[k]; of({ garden: G }); commit(); return '' }
     const I = ITEMS[what]; if (!I || G.have[what]) return 'มีแล้ว'; if ((g.village.coins || 0) < I.cost) return 'เงินไม่พอ'; g.village.coins -= I.cost; G.have[what] = true; if (what === 'compost') G.compostDay = today(); commit(); return '';
   }
-  const canMake = (G, k) => Object.entries(MADE[k]?.from || {}).every(([x, n]) => (G.basket[x] || 0) >= n);
-  function make(G, k) { const M = MADE[k]; if (!M) return 'ไม่มีสูตรนี้'; if (!canMake(G, k)) return 'วัตถุดิบในตะกร้าไม่พอ'; for (const [x, n] of Object.entries(M.from)) { G.basket[x] -= n; if (!G.basket[x]) delete G.basket[x] } G.basket[k] = (G.basket[k] || 0) + 1; commit(); return '' }
+  /* a recipe takes the small ones first, then medium and large · never the golden ones */
+  const sorts = x => [x, x + '_m', x + '_l'].filter(k => GOODS[k]), stock = (G, x) => sorts(x).reduce((n, k) => n + (G.basket[k] || 0), 0);
+  const canMake = (G, k) => Object.entries(MADE[k]?.from || {}).every(([x, n]) => stock(G, x) >= n);
+  function make(G, k) { const M = MADE[k]; if (!M) return 'ไม่มีสูตรนี้'; if (!canMake(G, k)) return 'วัตถุดิบในตะกร้าไม่พอ'; for (const [x, n] of Object.entries(M.from)) { let left = n; for (const q of sorts(x)) { const u = Math.min(left, G.basket[q] || 0); if (!u) continue; left -= u; G.basket[q] -= u; if (!G.basket[q]) delete G.basket[q] } } G.basket[k] = (G.basket[k] || 0) + 1; commit(); return '' }
   /* v97.86 · fishing at the farm pond: half an hour and a little fatigue a cast; most casts catch a pond fish, a few a golden carp */
   function fish(G, rng = Math.random) { if (fatigue() >= TIRED || !work(2)) return { why: 'เหนื่อยเกินไปแล้ว พักก่อนเถอะ' }; try { root.WorldState?.advance?.(30) } catch (e) { } const r = rng(); const k = r < .05 ? 'koi' : r < .6 + craft('fish') ? 'fish' : null; if (k) G.basket[k] = (G.basket[k] || 0) + 1; commit(); return { k } }
   /* v97.83 · clearing and tilling · returns '' or why not */
@@ -175,10 +173,9 @@
   /* v97.81 · the pen */
   function buyAnimal(G, kind, name) {
     const A = ANIMALS[kind], g = game(); if (!A) return 'ไม่มีสัตว์ชนิดนี้'; if (noRoom(G, kind)) return noRoom(G, kind); if (G.animals.length >= (G.have.barn ? PEN[1] : PEN[0])) return G.have.barn ? 'คอกเต็มแล้ว' : 'คอกเต็มแล้ว · ' + (G.home ? 'ซ่อม' : 'สร้าง') + 'โรงนาเพื่อเลี้ยงได้มากขึ้น';
-    if ((g.village.coins || 0) < A.cost) return 'เงินไม่พอ'; g.village.coins -= A.cost;
-    G.animals.push({ kind, name: name || A.name + 'ตัวที่ ' + (G.animals.filter(a => a.kind === kind).length + 1), mood: 5, day0: today(), pat: 0 }); commit(); return '';
+    if (root.FarmAnimals.room(G) < 1) return 'คอกเต็มแล้ว นับลูกที่กำลังจะเกิดด้วย'; if ((g.village.coins || 0) < A.cost) return 'เงินไม่พอ'; g.village.coins -= A.cost;
+    G.animals.push(root.FarmAnimals.make(G, kind, undefined, name)); commit(); return '';
   }
-  const patAll = G => { let n = 0; for (const a of G.animals) if (a.pat !== today()) { a.pat = today(); n++ } commit(); return n };
   function buyHay(G) { const g = game(); if ((g.village.coins || 0) < HAY.cost) return 'เงินไม่พอ'; g.village.coins -= HAY.cost; G.hay += HAY.n; commit(); return '' }
   function buildBarn(G) { if (G.home) return repair(G, 'barn'); const g = game(); if (G.have.barn) return 'มีแล้ว'; if ((g.village.coins || 0) < BARN_COST) return 'เงินไม่พอ'; g.village.coins -= BARN_COST; G.have.barn = true; commit(); return '' }
   /* raiders on open land may drive off one animal */
@@ -251,6 +248,6 @@
   }
   /* the farm's book (v98.1817: js/farm-book.js; it used to be a window drawn here) */
   const open = (G, opts) => { if (!G) return; const news = tick(G); return root.FarmBook?.open(G, { ...opts, news }) };
-  root.Garden = { LOOSE, clearLoose, giveText, REPAIR, repairCost, repairText, repair, noRoom, fish, MADE, canMake, make, FW, FH, FN, DEBRIS, clearTile, till, fieldCount, contestPanel, ANIMALS, PRODUCTS, GOODS, PEN, HAY, buyAnimal, patAll, buyHay, buildBarn, steal, toBag, bagKey, registerGoods, contestOpen, entries, contest, RIVALS, of, trample, status, badge, SEASONS, CROPS, ITEMS, SIZES, SIZE_COST, season, seasonDay, rain, tick, canPlant, plant, water, wet, LINE, LINES, lineOf, linePrice, layLine, HIRABLE, FERT_COST, BARN_COST, FIGHT, crewAct, fertilise, harvest, clear, cook, sell, upgrade, stars, open };
+  root.Garden = { LOOSE, clearLoose, giveText, REPAIR, repairCost, repairText, repair, noRoom, fish, MADE, canMake, make, FW, FH, FN, DEBRIS, clearTile, till, fieldCount, contestPanel, ANIMALS, PRODUCTS, GOODS, PEN, HAY, buyAnimal, buyHay, buildBarn, steal, toBag, bagKey, registerGoods, contestOpen, entries, contest, RIVALS, of, trample, status, badge, SEASONS, CROPS, ITEMS, SIZES, SIZE_COST, season, seasonDay, rain, tick, canPlant, plant, water, wet, LINE, LINES, lineOf, linePrice, layLine, HIRABLE, FERT_COST, BARN_COST, FIGHT, crewAct, fertilise, harvest, clear, cook, sell, upgrade, stars, open, hash };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Garden;
 })(typeof window !== 'undefined' ? window : globalThis);

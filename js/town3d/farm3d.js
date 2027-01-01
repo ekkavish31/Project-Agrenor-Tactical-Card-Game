@@ -5,10 +5,11 @@
 // A click (or the big button / E) walks the hero to the piece and does the next job there. Tiles of the field come from garden.ground / garden.plots;
 // a loose piece is known by its place in the plan (HomeFarm.cleared), so pieces of the plan must not move once a save has cleared some.
 import { loadModels } from './scene.js';
+import { makeEdge } from './edge3d.js';
 
 const DEBRIS_MODEL = { weed: 'farm-weeds', branch: 'farm-branches', rock: 'farm-rocks', stump: 'farm-stump' };
 const RUINS = { coop: 'farm-coop', barn: 'farm-barn' };
-const BIN = { model: 'farm-bin', x: -57.6, z: 17.4, rot: Math.PI / 2 }, COMPOST = { model: 'farm-compost', x: -57.6, z: 20.4, rot: Math.PI / 2 };
+const BIN = { model: 'farm-bin', x: -57.6, z: 17.4, rot: Math.PI / 2 }, COMPOST = { model: 'farm-compost', x: -57.6, z: 20.4, rot: Math.PI / 2 }, TROUGH = { model: 'farm-trough', x: -59.2, z: 21.9, rot: 0 };
 const SOUND = { weed: 'cloth', branch: 'hit-wood', rock: 'hit-mining', stump: 'chop', till: 'hit-thud', plant: 'step-grass', water: 'ui-drop', harvest: 'item-get' };
 const CHIP = { wood: 0x8a6238, stone: 0x9a978c, leaf: 0x6f8a3a, soil: 0x6b4c30, water: 0x7fc4e8, gold: 0xf0c860 };
 
@@ -20,13 +21,13 @@ export function splitFarm(PLAN) {
     PLAN[k] = PLAN[k].filter(p => !p.clutter);
   }
   for (const f of PLAN.fields) if (f.fallow) f.tiles = true;   // no painted rows: the tiles are drawn here
-  PLAN.props.push({ ...BIN, of: 'farm' });
-  const models = new Set([...loose.map(p => p.model), ...Object.values(DEBRIS_MODEL), ...Object.values(RUINS), BIN.model, COMPOST.model, 'garden-scarecrow']);
+  PLAN.props.push({ ...BIN, of: 'farm' }, { ...TROUGH, of: 'farm' });
+  const models = new Set([...loose.map(p => p.model), ...Object.values(DEBRIS_MODEL), ...Object.values(RUINS), BIN.model, COMPOST.model, TROUGH.model, 'garden-scarecrow']);
   return { ...F, loose, models };
 }
 
-export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, F, H, urlOf, walkTo, stop, isWalking, goal, groundAt, rayAt, project, uvOf, face, toast, paused }) {
-  const Gd = window.Garden, HF = window.HomeFarm, FT = window.FarmTools, FK = window.FarmWork, FW = Gd.FW, FN = Gd.FN;
+export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, F, H, urlOf, walkTo, stop, isWalking, goal, groundAt, rayAt, project, uvOf, toScreen, face, toast, paused }) {
+  const Gd = window.Garden, HF = window.HomeFarm, FT = window.FarmTools, FK = window.FarmWork, FA = window.FarmAnimals, EDGE = makeEdge(THREE, S), FW = Gd.FW, FN = Gd.FN;
   const [cx, cz, cols, rows, T] = F.field, [[X0, Z0], [X1, Z1]] = F.fence, GATE = { x: F.gate[0], z: F.gate[1] };
   const tileAt = i => ({ x: cx - rows * T / 2 + T * (Math.floor(i / FW) + .5), z: cz - cols * T / 2 + T * (i % FW + .5) });
   const tileOf = (x, z) => { const r = Math.floor((x - cx + rows * T / 2) / T), c = Math.floor((z - cz + cols * T / 2) / T); return r >= 0 && c >= 0 && r < rows && c < cols ? r * FW + c : -1 };
@@ -52,8 +53,8 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
     root.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, cap); im.name = model; im.castShadow = im.receiveShadow = true; im.count = 0; S.add(im); parts.push({ im, local: o.matrixWorld.clone() }) });
     pools.set(model, parts); return parts;
   }
-  function fill(model, list, cap = Math.max(list.length, 1)) {   // list: [Matrix4, colour?]
-    const parts = pool(model, cap); if (!parts) return;
+  function fill(model, list, cap = Math.max(list.length, 1)) {   // list: [Matrix4, colour?, whose: 't:<tile>' | 'l:<loose piece>' | a building]
+    const parts = pool(model, cap); if (!parts) return; parts.own = list.map(e => e[2]);
     for (const { im, local } of parts) {
       list.forEach(([m, c], i) => { im.setMatrixAt(i, M4.multiplyMatrices(m, local)); if (c) im.setColorAt(i, c) });
       im.count = list.length; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; if (list.length) im.computeBoundingSphere();
@@ -75,7 +76,7 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   // the frame round the tile / piece under the pointer, and round the next one of the tutorial
   const ringGeo = (() => { const s = new THREE.Shape(), a = T * .47, b = a - .09; s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); s.closePath(); const h = new THREE.Path(); h.moveTo(-b, -b); h.lineTo(-b, b); h.lineTo(b, b); h.lineTo(b, -b); h.closePath(); s.holes.push(h); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2) })();
   const ring = (color, opacity) => { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false })); m.renderOrder = 1; m.visible = false; m.layers.set(1); S.add(m); return m };
-  const hoverRing = ring(0xfff2c0, .75), reachRings = Array.from({ length: 8 }, () => ring(0xfff2c0, .4)), taskRing = ring(0xffc83c, .85);
+  const hoverRing = ring(0xffffff, .9), reachRings = Array.from({ length: 8 }, () => ring(0xffffff, .5)), taskRing = ring(0xffc83c, .85);
 
   // a line of the water channel: a low plank trough with water in it, on short legs, between two rows of tiles (Garden.layLine)
   const lines = [], wood = new THREE.MeshStandardMaterial({ color: 0x8a5f38, roughness: .95 }), water = new THREE.MeshStandardMaterial({ color: 0x4f8ea6, roughness: .18, metalness: .1 });
@@ -96,23 +97,24 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
       got.traverse(o => { if (o.isMesh) o.material = shared }); MODELS[n] = got; draw();
     });
   }
+  let drawn = 0;
   const DRY = new THREE.Color(1, 1, 1), WET = new THREE.Color(.5, .46, .46), DEAD = new THREE.Color(.62, .47, .3), LIVE = new THREE.Color(1, 1, 1), used = new Set();
   function draw() {
-    const by = new Map(), put = (m, x, z, a, s, c) => (by.get(m) || by.set(m, []).get(m)).push([mat4(x, 0, z, a, s), c]);
-    for (const p of loose) if (isLeft(p)) put(p.model, p.x, p.z, p.a, p.s);
+    const by = new Map(), put = (m, x, z, a, s, c, own) => (by.get(m) || by.set(m, []).get(m)).push([mat4(x, 0, z, a, s), c, own]); drawn++;
+    for (const p of loose) if (isLeft(p)) put(p.model, p.x, p.z, p.a, p.s, undefined, 'l:' + p.id);
     let soilN = 0, wornN = 0;
     for (let i = 0; i < FN; i++) {
       const { x, z } = tileAt(i), k = G.ground[i], p = G.plots[i];
-      if (DEBRIS_MODEL[k]) put(DEBRIS_MODEL[k], x + (rnd(i) - .5) * .3, z + (rnd(i + 99) - .5) * .3, rnd(i + 7) * 6.28, .92);
+      if (DEBRIS_MODEL[k]) put(DEBRIS_MODEL[k], x + (rnd(i) - .5) * .3, z + (rnd(i + 99) - .5) * .3, rnd(i + 7) * 6.28, .92, undefined, 't:' + i);
       else if (k === 'grass') worn.setMatrixAt(wornN++, mat4(x, .022, z, 0, 1));
       else { bed.setMatrixAt(soilN, mat4(x, 0, z, i % 2 ? Math.PI : 0, 1)); bed.setColorAt(soilN++, (p && p.w === today() || Gd.wet(G, i, today())) ? WET : DRY) }
-      if (p) { const n = 'garden-crop-' + p.crop + '-' + stageOf(p); cropModel(n); if (MODELS[n]) for (const [a, b] of p.crop === 'pumpkin' ? [[0, 0]] : [[-.45, -.45], [.45, -.45], [-.45, .45], [.45, .45]]) put(n, x + a, z + b, rnd(i * 5 + a * 3 + b) * 6.28, 1, p.dead ? DEAD : LIVE) }
+      if (p) { const n = 'garden-crop-' + p.crop + '-' + stageOf(p); cropModel(n); if (MODELS[n]) for (const [a, b] of p.crop === 'pumpkin' ? [[0, 0]] : [[-.45, -.45], [.45, -.45], [-.45, .45], [.45, .45]]) put(n, x + a, z + b, rnd(i * 5 + a * 3 + b) * 6.28, 1, p.dead ? DEAD : LIVE, 't:' + i) }
     }
     for (let k = 0; k < Gd.LINES; k++) { const on = !!G.rows?.[k]; if (on && !lines[k]) lines[k] = makeLine(k); if (lines[k]) lines[k].visible = on }
     bed.count = soilN; worn.count = wornN; for (const m of [bed, worn]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; if (m.count) m.computeBoundingSphere() }
     if (G.have.scarecrow) put('garden-scarecrow', cx, cz - .95, Math.PI / 4, 1); if (G.have.compost) put(COMPOST.model, COMPOST.x, COMPOST.z, COMPOST.rot, 1);
     // the ruins are part of the town's own meshes (same footprint as the rebuilt ones): emptied once repaired
-    for (const [k, m] of Object.entries(RUINS)) { const R = L.props.find(p => p.model === m + '-ruin'); if (G.have[k] && R) put(m, R.x, R.z, R.rot, 1); for (const o of S.children) if (o.isInstancedMesh && o.name === m + '-ruin') o.count = G.have[k] ? 0 : 1 }
+    for (const [k, m] of Object.entries(RUINS)) { const R = L.props.find(p => p.model === m + '-ruin'); if (G.have[k] && R) put(m, R.x, R.z, R.rot, 1, undefined, k); for (const o of S.children) if (o.isInstancedMesh && o.name === m + '-ruin') o.count = G.have[k] ? 0 : 1 }
     for (const [m, list] of by) { used.add(m); fill(m, list, /garden-crop/.test(m) ? FN * 4 : list.length + FN) }
     for (const m of used) if (!by.has(m)) fill(m, []);
   }
@@ -143,11 +145,13 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   const tileT = i => ({ kind: 'tile', i, ...tileAt(i), r: .7 }), looseT = p => ({ kind: 'loose', p, x: p.x, z: p.z, r: p.r });
   const spots = [
     ...Object.keys(RUINS).map(k => { const R = L.props.find(p => p.model === RUINS[k] + '-ruin'), I = info[R.model], w = (I.max[0] - I.min[0]) / 2, d = (I.max[1] - I.min[1]) / 2, side = Math.abs(Math.sin(R.rot)) > .5; return { kind: k, x: R.x, z: R.z, r: Math.max(w, d) + .3, box: side ? [d, w] : [w, d], hgt: I.hgt } }),
-    { kind: 'pond', x: -81.6, z: 25.4, r: 5, box: [3.4, 4.5], hgt: .4 }, { kind: 'bin', x: BIN.x, z: BIN.z, r: 1.1, box: [.7, 1], hgt: 1.2 }
+    { kind: 'pond', x: -81.6, z: 25.4, r: 5, box: [3.4, 4.5], hgt: .4 }, { kind: 'bin', x: BIN.x, z: BIN.z, r: 1.1, box: [.7, 1], hgt: 1.2 }, { kind: 'trough', x: TROUGH.x, z: TROUGH.z, r: 1.1, box: [1, .45], hgt: 1 }
   ].filter(s => s.kind !== 'pond' || L.props.some(p => p.model === 'farm-pond'));
   function label(t) {
     if (t.kind === 'loose') return t.p.D.verb + t.p.D.name; if (t.kind === 'pond') return 'ตกปลา'; if (t.kind === 'bin') return 'ส่งขายผลผลิต';
-    if (RUINS[t.kind]) return G.have[t.kind] ? Gd.REPAIR[t.kind].name : 'ซ่อม' + Gd.REPAIR[t.kind].name;
+    if (t.kind === 'trough') return G.animals.length ? `เติมรางอาหาร ${G.trough}/${G.animals.length * FA.FEED_DAYS}` : 'รางอาหารสัตว์';
+    if (t.kind === 'animal') { const a = G.animals[t.i]; return a ? (FA.verb(a) || 'ดู') + a.name : '' }
+    if (RUINS[t.kind]) return G.have[t.kind] ? t.kind === 'barn' && G.animals.some(FA.inBarn) ? G.out ? 'ต้อนสัตว์กลับโรงนา' : 'ปล่อยสัตว์ออกทุ่ง' : Gd.REPAIR[t.kind].name : 'ซ่อม' + Gd.REPAIR[t.kind].name;
     const n = strokeOf(t), p = G.plots[t.i], C = p && Gd.CROPS[p.crop]; if (!n.k) return C ? C.name : ''; const c = n.tiles.length, wide = c > 1 ? ' ' + c + ' ช่อง' : '', D = Gd.DEBRIS[G.ground[t.i]];
     return n.k === 'hoe' ? 'ไถดิน' + wide : n.k === 'seed' ? 'ปลูก' + (seed ? Gd.CROPS[seed].name : '') + wide : n.k === 'can' ? 'รดน้ำ' + (wide || C.name) : n.k === 'manure' ? 'ใส่ปุ๋ย' + (wide || C.name) : D ? (c > 1 ? 'ถาง' + wide : D.verb + D.name) : p.dead ? 'ถอนต้นที่ตาย' : 'เก็บ' + C.name + wide;
   }
@@ -158,6 +162,7 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   const must = i => { const p = G.plots[i]; return story()?.farm === 'water' && p && !p.ripe && !p.dead && p.w !== today() ? 'can' : '' };
   function strokeOf(t) { const m = must(t.i), k = m || FT.pickFor(G, t.i, hand); return { k, tiles: m ? [t.i] : FT.reach(G, t.i, k, t.dir || dirOf(t)) } }
   function go(t) {
+    if (t.kind === 'animal' && herd[t.i]) { herd[t.i].wait = 12; t = { ...t, x: herd[t.i].p[0], z: herd[t.i].p[1] } }
     if (!plot || paused()) return false; task = null; if (t.kind === 'tile') t.dir ||= dirOf(t); const near = Math.hypot(H.x - t.x, H.z - t.z) <= t.r + 1.35;
     if (near) { stop(); work(t); return true }
     const s = standAt(t); if (!s) { toast('มีของขวางทางอยู่ ถางชิ้นที่ใกล้กว่าก่อน'); return true }
@@ -169,7 +174,15 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
     if (t.kind === 'tile') return tile(t);
     if (t.kind === 'pond') { const r = HF.act(g => Gd.fish(g)); if (r) { sound('water'); burst(t, 'water'); toast(r.why || (r.k === 'koi' ? 'ได้ปลาคาร์ปทอง หายากมาก' : r.k ? 'ได้ปลาบ่อ 1 ตัว เข้าตะกร้าแล้ว' : 'ปลาไม่กินเหยื่อ ลองใหม่อีกที')) } changed(); return }
     if (t.kind === 'bin') { const c = HF.act(g => Gd.sell(g)); toast(c ? 'ส่งขายผลผลิตในตะกร้า ได้ ' + c + ' เหรียญ' : 'ตะกร้ายังว่าง เก็บผักก่อน'); changed(); return }
-    if (G.have[t.kind]) return manage('pen'); ruin(t.kind);
+    if (t.kind === 'animal') return tend(t);
+    if (t.kind === 'trough') return done(HF.act(g => FA.feed(g)), 'weed');
+    if (G.have[t.kind]) { if (t.kind === 'barn' && G.animals.some(FA.inBarn)) return done(HF.act(g => FA.gate(g)), 'weed'); return manage('pen') } ruin(t.kind);
+  }
+  const done = (r, snd) => { if (r?.say) { sound(snd); FT.spend(r.minutes) } toast(r?.say || r?.why || ''); changed() };
+  // one animal: what it wants next (js/farm-animals.js), crouched down beside it
+  function tend(t) {
+    const r = HF.act(g => FA.care(g, t.i)), h = herd[t.i]; if (!r) return; if (h) { h.show = performance.now() + 2600; h.wait = Math.max(h.wait, 1.6) }
+    if (r.act) { FK?.play('pet'); sound(r.act === 'collect' ? 'harvest' : 'weed'); FT.spend(r.minutes); if (r.act === 'collect') burst(t, 'gold', 9) } toast(r.say || r.why); changed();
   }
   const take = k => { if (k && k !== hand) { hand = k; barHtml = '' } };
   function tile(t) {
@@ -237,7 +250,7 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
 
   // ---- the panel while the hero is on the farm
   const css = document.createElement('style'); css.textContent = `#farmHud{position:fixed;left:14px;bottom:98px;z-index:22;width:236px;border:16px solid transparent;border-image:url(assets/ui/ivory-panel.webp) 12% fill / 16px / 0 stretch;color:#3e2a18;font:600 13px/1.5 VillageThai,system-ui,sans-serif;filter:drop-shadow(0 5px 8px #22150960)}
-  #farmHud[hidden]{display:none}#farmHud h3{margin:0 0 4px;font-size:16px;color:#6a3410}#farmHud ul{list-style:none;margin:0 0 6px;padding:0}#farmHud li::before{content:'';display:inline-block;width:6px;height:6px;margin-right:7px;border:1px solid #9b722f;transform:rotate(45deg) translateY(-1px)}
+  #farmHud[hidden],#farmPet[hidden]{display:none}#farmPet{position:fixed;z-index:21;transform:translate(-50%,-100%);pointer-events:none;border:12px solid transparent;border-image:url(assets/ui/ivory-panel.webp) 12% fill / 12px / 0 stretch;color:#3e2a18;font:600 13px/1.35 VillageThai,system-ui,sans-serif;text-align:center;white-space:nowrap;filter:drop-shadow(0 3px 5px #22150960)}#farmPet b{font-size:15px;color:#6a3410}#farmPet div{display:flex;gap:1px;justify-content:center;margin:2px 0}#farmPet img{width:15px;height:15px}#farmPet small{font-size:12px}#farmHud h3{margin:0 0 4px;font-size:16px;color:#6a3410}#farmHud ul{list-style:none;margin:0 0 6px;padding:0}#farmHud li::before{content:'';display:inline-block;width:6px;height:6px;margin-right:7px;border:1px solid #9b722f;transform:rotate(45deg) translateY(-1px)}
   #farmHud button{width:100%;min-height:32px;margin-top:4px;font:inherit;color:#493019;background:linear-gradient(#fff3d6dd,#ead5aaa6);border:1px solid #ad874d;border-radius:5px;cursor:pointer}#farmHud button:hover,#farmHud button:focus-visible{background:#fff0c9;outline:2px solid #8d652a}
   #farmHud .fold{display:none}
   @media(max-width:820px),(max-height:560px){#farmHud{left:auto;right:8px;bottom:auto;top:108px;width:200px;max-height:calc(100dvh - 116px);box-sizing:border-box;overflow:auto;z-index:40;font-size:12px;border-width:12px;border-image-width:12px}#farmHud .fold{display:block;margin:0 0 4px}#farmHud h3{display:none}#farmHud.shut{width:104px}#farmHud.shut :is(ul,p,[data-a=book]){display:none}#farmHud button{min-height:38px}}
@@ -276,40 +289,78 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   addEventListener('keydown', e => { if (bar.hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select,dialog')) return; if (e.key === 'Escape' && !sack.hidden) { seeds(false); e.preventDefault(); e.stopImmediatePropagation(); return } const k = FT.HAND[+(/^Digit([1-7])$/.exec(e.code)?.[1] || 0) - 1]; if (k) { e.preventDefault(); hold(k) } }, true);
 
   // ---- pointing
-  const hitBox = new THREE.Box3(), hp = new THREE.Vector3();
+  const hitBox = new THREE.Box3(), hp = new THREE.Vector3(), probe = new THREE.Mesh(), caster = new THREE.Raycaster(), M5 = new THREE.Matrix4(), anySide = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const FIXED = { bin: BIN.model, trough: TROUGH.model, pond: 'farm-pond', coop: 'farm-coop-ruin', barn: 'farm-barn-ruin' };
+  const ownerOf = t => t.kind === 'tile' ? 't:' + t.i : t.kind === 'loose' ? 'l:' + t.p.id : t.kind;
+  // the model parts that stand for one thing, where they stand now
+  function partsOf(own) {
+    const out = []; for (const parts of pools.values()) parts.own?.forEach((o, i) => { if (o === own) for (const { im } of parts) { if (i >= im.count) continue; im.getMatrixAt(i, M5); out.push({ geometry: im.geometry, material: im.material, matrix: M5.clone() }) } });
+    if (!out.length && FIXED[own]) for (const o of S.children) if (o.isInstancedMesh && o.name === FIXED[own] && o.count) { o.getMatrixAt(0, M5); out.push({ geometry: o.geometry, material: o.material, matrix: M5.clone().premultiply(o.matrixWorld) }) }
+    return out;
+  }
+  // how far along the ray the model itself is hit (not the box round it) · Infinity = missed
+  function exact(ray, own) { caster.ray.copy(ray); let d = Infinity; for (const p of partsOf(own)) { probe.geometry = p.geometry; probe.material = anySide; probe.matrixWorld.copy(p.matrix); const hit = []; probe.raycast(caster, hit); for (const h of hit) d = Math.min(d, h.distance) } return d }
   function pick(px, py) {
-    if (!plot) return null; const ray = rayAt(px, py), g = groundAt(px, py); if (!g || g.x < X0 - 6 || g.x > X1 + 6 || g.z < Z0 - 6 || g.z > Z1 + 6) return null; let best = null, bd = 1e9;
-    const test = (t, hx, hz, h) => { hitBox.min.set(t.x - hx, 0, t.z - hz); hitBox.max.set(t.x + hx, h, t.z + hz); const q = ray.intersectBox(hitBox, hp); if (!q) return; const d = q.distanceTo(ray.origin); if (d < bd) { bd = d; best = t } };
-    for (const s of spots) test(s, s.box[0], s.box[1], s.hgt * .85);
-    for (const p of loose) if (isLeft(p)) test(looseT(p), p.r * .85, p.r * .85, p.hgt * .85);
-    const i = tileOf(g.x, g.z); if (i >= 0) { hp.set(g.x, 0, g.z); if (hp.distanceTo(ray.origin) < bd) best = tileT(i) } return best;
+    if (!plot) return null; const ray = rayAt(px, py), g = groundAt(px, py); if (!g || g.x < X0 - 6 || g.x > X1 + 6 || g.z < Z0 - 6 || g.z > Z1 + 6) return null;
+    // whatever box the ray passes, then the model in it; the boxes are only the first sieve
+    const near = [], test = (t, hx, hz, h) => { hitBox.min.set(t.x - hx, 0, t.z - hz); hitBox.max.set(t.x + hx, h, t.z + hz); const q = ray.intersectBox(hitBox, hp); if (q) near.push({ t, box: q.distanceTo(ray.origin) }) };
+    herd.forEach((h, i) => { if (h.a) { const w = widthOf(h.a) / 52.6 * .8; test({ kind: 'animal', i, x: h.p[0], z: h.p[1], r: .5 }, w, w, w * 1.7) } }); const pets = near.length; near.forEach(n => { n.at = n.box });
+    for (const s of spots) test(s, s.box[0] + .4, s.box[1] + .4, s.hgt + .3);
+    for (const p of loose) if (isLeft(p)) test(looseT(p), p.r * 1.5, p.r * 1.5, p.hgt + .2);
+    for (let i = 0; i < FN; i++) if (G.plots[i] || DEBRIS_MODEL[G.ground[i]]) { const t = tileT(i); test(t, T * .6, T * .6, 1.6) }
+    near.forEach((n, k) => { if (k >= pets) n.at = exact(ray, ownerOf(n.t)) }); const hit = near.filter(n => n.at < Infinity).sort((a, b) => a.at - b.at)[0], i = tileOf(g.x, g.z);
+    if (hit) { const d = i < 0 ? Infinity : hp.set(g.x, 0, g.z).distanceTo(ray.origin); if (hit.at <= d + .5) return hit.t } if (i >= 0) return tileT(i);
+    return near.filter(n => n.t.kind !== 'tile' && Math.hypot(n.t.x - g.x, n.t.z - g.z) < n.t.r * .8).sort((a, b) => a.box - b.box)[0]?.t || null;   // between the leaves of a weed
   }
   // the tiles a stroke would reach from here, round the one under the pointer
   function preview(t) {
     const n = t?.kind === 'tile' ? strokeOf({ ...t, dir: dirOf(t) }) : null, rest = (n?.tiles || []).filter(j => j !== t.i); reachRings.forEach((m, k) => mark(m, rest[k] === undefined ? null : tileT(rest[k]), .1));
-    const s = t ? label(t) : '', mins = t?.kind === 'loose' ? FT.looseMinutes(t.p.D) : n?.k ? (n.tiles.some(j => G.ground[j] === 'stump') ? FT.HEAVY[FT.level('axe')] : FT.STROKE) : 0; hint = s && s + (mins ? ' · ' + mins + ' นาที' : ''); if (!bar.hidden) drawBar();
+    edgeKey = ''; const s = t ? label(t) : '', an = t?.kind === 'animal' && G.animals[t.i], mins = an ? FA.MINUTES[FA.next(an)] || 0 : t?.kind === 'trough' || t?.kind === 'barn' && G.have.barn && G.animals.some(FA.inBarn) ? 5 : t?.kind === 'loose' ? FT.looseMinutes(t.p.D) : n?.k ? (n.tiles.some(j => G.ground[j] === 'stump') ? FT.HEAVY[FT.level('axe')] : FT.STROKE) : 0; hint = s && s + (mins ? ' · ' + mins + ' นาที' : ''); if (!bar.hidden) drawBar();
+  }
+  // the white edge: what the pointer is on, with every tile the stroke will reach · without a pointer, what the big button will act on
+  let edgeKey = '', offered = new Map(); const live = () => hover || offered.get(window.Interactables?.active?.()) || null;
+  function edge(R, C) {
+    const t = plot && !paused() ? live() : null, tiles = t?.kind === 'tile' ? strokeOf({ ...t, dir: dirOf(t) }).tiles : [], key = t ? ownerOf(t) + '|' + tiles + '|' + drawn : '-';
+    if (key !== edgeKey) { edgeKey = key; EDGE.set(t && t.kind !== 'animal' && t.kind !== 'gate' ? [...new Set([ownerOf(t), ...tiles.map(i => 't:' + i)])].flatMap(partsOf) : []) } EDGE.render(R, C);
   }
   const mark = (m, t, y = .1) => { m.visible = !!t; if (t) { m.position.set(t.x, y, t.z); m.scale.setScalar(t.kind === 'tile' ? 1 : Math.max(.5, t.r / (T * .47) * 1.15)) } };
 
-  // ---- the animals of the pen (2D pictures, as every character of the town): chickens in the coop's run, the others in the paddock
-  const herd = [], areaOf = k => k === 'chicken' ? [-71.4, 16.6, -67.4, 18.6] : [-48.8, 17, -41.8, 32];
+  // ---- the animals of the pen (2D pictures, as every character of the town): chickens in the coop's run, the others in the yard before the barn, or out in the meadow
+  const herd = [], areaOf = a => a.kind === 'chicken' ? [-71.4, 16.6, -67.4, 18.6] : G.out ? [-48.8, 17, -41.8, 32] : [-60.2, 23.4, -57.8, 29.2];
+  const widthOf = a => ({ chicken: 22, sheep: 38, goat: 40 }[a.kind] || 48) * (a.grow > 0 ? .58 : 1), SIGN = { chicken: 'egg', goat: 'milk', cow: 'milk', sheep: 'wool' }, WHITE = 'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)';
+  const pics = {}, pic = src => { const i = pics[src] ||= Object.assign(new Image(), { src }); return i.complete && i.naturalWidth ? i : null };
+  function beast(g, a, x, y, w, right, t, lit) {
+    g.save(); if (lit && 'filter' in g) g.filter = WHITE;
+    if (a.kind === 'goat') { const im = pic('assets/enemies/goat.webp'); if (im) { const k = w / 285; g.save(); g.translate(x, y); if (!right) g.scale(-1, 1); g.drawImage(im, 115, 141, 285, 347, -142 * k, -347 * k, 285 * k, 347 * k); g.restore() } } else window.VillagePaintedArt?.draw(g, a.kind, x, y, w, { flip: right });
+    g.restore(); const s = a.sick ? 'cure' : a.ready && !a.grow ? SIGN[a.kind] : '', im = s && pic('assets/icons/farm/sign-' + s + '.webp'); if (im) g.drawImage(im, x - 9, y - w * (a.kind === 'goat' ? 1.25 : 1.05) - 20 + Math.sin(t / 400) * 1.5, 18, 18);
+  }
   function animals(dt, t) {
     const want = plot ? G.animals || [] : []; herd.length = Math.min(herd.length, want.length);
     return want.map((a, i) => {
-      const [x0, z0, x1, z1] = areaOf(a.kind), sp = () => [x0 + Math.random() * (x1 - x0), z0 + Math.random() * (z1 - z0)], h = herd[i] ||= { p: sp(), to: sp(), wait: Math.random() * 3 }; h.a = a;
-      const dx = h.to[0] - h.p[0], dz = h.to[1] - h.p[1], d = Math.hypot(dx, dz); if ((h.wait -= dt) <= 0) { if (d < .1) { h.to = sp(); h.wait = 1 + Math.random() * 4 } else { const s = Math.min(d, dt * .7); h.p[0] += dx / d * s; h.p[1] += dz / d * s } }
-      const uv = uvOf(h.p), p = project(uv.u, uv.v), q = project(...Object.values(uvOf(h.to))), right = q.x >= p.x, size = { chicken: 22, sheep: 38 }[a.kind] || 48;
-      return { x: p.x, y: p.y, wu: uv.u, wv: uv.v, npc: uv, key: 'animal:' + i, look: a.kind + right, calm: 250, draw: g => window.VillagePaintedArt?.draw(g, a.kind, p.x, p.y, size, { flip: right }) };
+      const [x0, z0, x1, z1] = areaOf(a), sp = () => [x0 + Math.random() * (x1 - x0), z0 + Math.random() * (z1 - z0)], h = herd[i] ||= { p: sp(), to: sp(), wait: Math.random() * 3 }; h.a = a;
+      const off = h.p[0] < x0 - .5 || h.p[0] > x1 + .5 || h.p[1] < z0 - .5 || h.p[1] > z1 + .5; if (off && !h.back) { h.back = true; h.to = sp(); h.wait = Math.min(h.wait, .6) } else if (!off) h.back = false;
+      // a close friend (6 hearts) comes to you
+      const hx = Math.max(x0, Math.min(x1, H.x)), hz = Math.max(z0, Math.min(z1, H.z)), d0 = Math.hypot(H.x - h.p[0], H.z - h.p[1]); if (!off && !a.sick && FA.hearts(a) >= 6 && d0 > 1.9 && d0 < 8 && Math.hypot(hx - H.x, hz - H.z) < 3) { const a1 = i * 2.4, q = [Math.max(x0, Math.min(x1, hx + Math.cos(a1) * 1.3)), Math.max(z0, Math.min(z1, hz + Math.sin(a1) * 1.3))]; if (Math.hypot(q[0] - h.to[0], q[1] - h.to[1]) > 1) { h.to = q; h.wait = Math.min(h.wait, .3) } }
+      const dx = h.to[0] - h.p[0], dz = h.to[1] - h.p[1], d = Math.hypot(dx, dz); if ((h.wait -= dt) <= 0) { if (d < .1) { h.to = sp(); h.wait = 1 + Math.random() * 4 } else { const s = Math.min(d, dt * (off ? 2.4 : a.sick ? .25 : .7)); h.p[0] += dx / d * s; h.p[1] += dz / d * s; const u = uvOf(h.p), v = uvOf(h.to); h.right = project(v.u, v.v).x >= project(u.u, u.v).x } }
+      const uv = uvOf(h.p), p = project(uv.u, uv.v), right = !!h.right, lit = live()?.kind === 'animal' && live().i === i;
+      return { x: p.x, y: p.y, wu: uv.u, wv: uv.v, npc: uv, key: 'animal:' + i, look: [a.kind, right, lit, a.ready, a.sick, a.grow > 0].join(), calm: 250, draw: g => beast(g, a, p.x, p.y, widthOf(a), right, t, lit) };
     });
+  }
+  // the small card over an animal: name, ten hearts, how it is · while it is pointed at, and a moment after it was cared for
+  const card = document.createElement('div'); card.id = 'farmPet'; card.hidden = true; document.body.append(card); let cardHtml = '';
+  function petCard() {
+    const now = performance.now(), l = live(), i = l?.kind === 'animal' ? l.i : herd.findIndex(h => h.show > now), a = plot && !document.getElementById('farmBook') && G.animals[i], h = herd[i]; card.hidden = !(a && h); if (card.hidden) return;
+    const n = FA.hearts(a), html = `<b>${a.name}</b><div>${Array.from({ length: 10 }, (_, k) => `<img src="assets/icons/farm/heart${k < n ? '' : '-empty'}.webp" alt="">`).join('')}</div><small>${FA.state(a) || (FA.next(a) ? 'อยาก' + ({ pat: 'ให้ลูบหัว', brush: 'ให้แปรงขน' }[FA.next(a)] || '') : 'อิ่มใจแล้ววันนี้')}</small>`;
+    if (html !== cardHtml) { cardHtml = html; card.innerHTML = html } const q = toScreen(h.p[0], widthOf(a) / 26 * 1.25 + .9, h.p[1]); card.style.left = q[0] + 'px'; card.style.top = q[1] + 'px';
   }
 
   // ---- every frame
   let slow = 0, day = 0, hover = null;
   function update(dt) {
-    effects(dt);
+    effects(dt); petCard();
     if (task) { const end = goal(); if (isWalking()) { if (end && Math.hypot(end[0] - task.goal[0], end[1] - task.goal[1]) > .8) task = null } else { const t = task.t; task = null; if (Math.hypot(H.x - t.x, H.z - t.z) <= t.r + 1.6) work(t) } }
     if ((slow -= dt) > 0) return; slow = .5;
-    const p = read(), now = JSON.stringify([!!p, today(), G.ground, G.plots, G.cleared, G.have, G.rows]);
+    const p = read(), now = JSON.stringify([!!p, today(), G.ground, G.plots, G.cleared, G.have, G.rows]); if (hover) preview(hover);
     if (p && inside(H.x, H.z) && !p.visited) { HF.act((g, q) => { q.visited = true }); taskT = undefined }
     if (p && day !== today()) { day = today(); for (const m of (HF.act(g => Gd.tick(g)) || []).slice(0, 3)) toast(m); return }
     const k = story()?.farm; if (p && (k === 'plant' || k === 'water') && !paused()) { const n = HF.assist(structuredClone(G), k); if (n) { HF.act(g => HF.assist(g, k)); toast('ฮิลดาให้เมล็ดสมุนไพรเพิ่ม ' + n + ' เมล็ด') } }
@@ -320,16 +371,17 @@ export function makeFarm({ THREE, GLTFLoader, S, L, MODELS, info, W, NAV, soil, 
   // what the big button / E can do here, and the ◆ of the tutorial (js/interactables.js)
   function interact() {
     const out = []; if (!plot) return out; const t0 = nextTask(), same = (a, b) => a && b && a.kind === b.kind && a.x === b.x && a.z === b.z;
-    const add = (t, quest) => { const u = uvOf([t.x, t.z]), p = project(u.u, u.v), gate = t.kind === 'gate'; out.push({ id: 'farm:' + t.kind + ':' + t.x + ',' + t.z, kind: 'farm', u: u.u, v: u.v, r: gate ? .1 : (t.r + 1.35) / 1.19, quest, label: gate ? 'ไร่หลังบ้าน' : label(t), icon: 'v2-farm', x: p.x, y: p.y, run: () => gate ? guide() : go(t) }) };
-    if (t0) add(t0, true); if (!inside(H.x, H.z)) return out;
+    const add = (t, quest) => { const u = uvOf([t.x, t.z]), p = project(u.u, u.v), gate = t.kind === 'gate'; const id = 'farm:' + t.kind + ':' + (t.kind === 'animal' ? t.i : t.x + ',' + t.z); offered.set(id, t); out.push({ id, kind: 'farm', u: u.u, v: u.v, r: gate ? .1 : (t.r + 1.35) / 1.19, quest, label: gate ? 'ไร่หลังบ้าน' : label(t), icon: 'v2-farm', x: p.x, y: p.y, run: () => gate ? guide() : go(t) }) };
+    offered = new Map(); if (t0) add(t0, true); if (!inside(H.x, H.z)) return out;
     const near = t => Math.hypot(t.x - H.x, t.z - H.z) <= t.r + 1.35 && !same(t, t0);
     for (const p of loose) if (isLeft(p)) { const t = looseT(p); if (near(t)) add(t) } for (const s of spots) if (near(s)) add(s);
+    herd.forEach((h, i) => { const t = { kind: 'animal', i, x: h.p[0], z: h.p[1], r: .5 }; if (h.a && near(t)) add(t) });
     const i = tileOf(H.x, H.z); for (const j of [i, i - 1, i + 1, i - FW, i + FW]) if (i >= 0 && j >= 0 && j < FN) { const t = tileT(j); if (near(t)) add(t) }
     return out;
   }
   read(); collide(); flood(); draw();
-  const api = { home: true, GATE, inside, update, interact, animals, guide, nextTask, pick, go, manage, ruin, plot: () => plot, hold, hand: () => hand, seed: k => { if (k !== undefined) { seed = k; barHtml = '' } return seed }, modal: () => dlg.open || !!document.getElementById('gdUI') || !!document.getElementById('farmBook'),
-    click: (x, y) => { const t = pick(x, y); return t ? go(t) : false }, hover: (x, y) => { hover = x == null ? null : pick(x, y); mark(hoverRing, hover, .11); preview(hover); return hover ? label(hover) : '' },
+  const api = { home: true, GATE, inside, update, interact, animals, edge, edges: () => EDGE.count(), pets: () => herd.map(h => ({ p: [...h.p], name: h.a?.name })), partsOf, guide, nextTask, pick, go, manage, ruin, plot: () => plot, hold, hand: () => hand, seed: k => { if (k !== undefined) { seed = k; barHtml = '' } return seed }, modal: () => dlg.open || !!document.getElementById('gdUI') || !!document.getElementById('farmBook'),
+    click: (x, y) => { const t = pick(x, y); return t ? go(t) : false }, hover: (x, y) => { hover = x == null ? null : pick(x, y); mark(hoverRing, hover?.kind === 'tile' ? hover : null, .11); preview(hover); return hover ? label(hover) : '' },
     enter: () => walkTo(GATE.x, GATE.z + 1.2), tileT, looseLeft: () => loose.filter(isLeft).length,
     nearestLoose: () => { for (const p of loose.filter(isLeft).sort((a, b) => Math.hypot(a.x - H.x, a.z - H.z) - Math.hypot(b.x - H.x, b.z - H.z))) { const t = looseT(p), at = standAt(t); if (at) return { t, at } } return null } };
   return window.FarmScene = api;   // the quest code (js/story-quests.js), the menus and the tests reach the farm here
