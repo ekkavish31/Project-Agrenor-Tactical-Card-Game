@@ -275,8 +275,18 @@ function Garden(scene,img,background){
   if(solo)ctx.clearRect(0,0,width,height);
   else ctx.drawImage(background,0,0,width,height);
   if(baseOnly){ctx.resetTransform();return}
+  let inLake=false;
   for(let i=0;i<layers.length;i++){
    const a=layers[i],group=a.group;
+   if(scene.shore){
+     const wet=group==='water'||group==='current'||group==='landing';
+     if(wet&&!inLake){
+       ctx.save();ctx.beginPath();
+       for(const [u,v] of scene.shore)ctx.lineTo(u,v);
+       ctx.closePath();ctx.clip();
+     }else if(!wet&&inLake)ctx.restore();
+     inLake=wet;
+   }
    if(solo?group!==solo:hidden?.has(group))continue;
    let {x,y,w,h,px,py,tilt,amp,flip,alpha}=a;
    let angle=tilt,phase=3.8*a.phase+x*.021;
@@ -336,6 +346,74 @@ function Garden(scene,img,background){
      ctx.save();ctx.translate(x,y);ctx.rotate(angle*rad);ctx.scale(flip?-1:1,1);
      ctx.globalAlpha=alpha*Math.min(1,f*8,(1-f)*8);
      ctx.drawImage(img[a.frames[pose]],-px*w,-py*h,w,h);
+     ctx.restore();continue;
+   }
+   if(group==='chime'){
+     // Two strokes, then let the yoke settle. The clapper pivots separately inside the mouth.
+     const beat=t*2*Math.PI/2.48,drive=(.5+.5*cos(beat*.25))**3;
+     const swing=(3.1+18*drive)*sin(beat)+1.8*breeze(.5*t,x);
+     angle+=swing;
+     if(a.asset==='clapper'){
+       // Occlude the upper rod with the bell's lip, in bell coordinates.
+       ctx.save();ctx.translate(x,y);ctx.rotate(swing*rad);
+       ctx.beginPath();ctx.moveTo(-57,102);ctx.bezierCurveTo(-44,81,44,81,57,102);
+       ctx.lineTo(72,152);ctx.lineTo(-72,152);ctx.closePath();ctx.clip();
+       ctx.translate(0,a.arm);ctx.rotate((8+22*drive)*sin(beat-1.26)*rad);
+       ctx.drawImage(tex[i],-px*w,-py*h,w,h);ctx.restore();continue;
+     }
+   }
+   if(group==='plume'||group==='spill'){
+     const jet=group==='plume',clock=t*a.rate+a.phase*.37;
+     const k=Math.floor(clock),blend=clock-k;
+     ctx.save();ctx.translate(x,y);ctx.scale(flip?-1:1,1);
+     if(jet)h+=4*sin(t*2.15)+1.7*sin(t*5.94);
+     for(let j=0;j<2;j++){
+       ctx.globalAlpha=alpha*(j?blend:1-blend)*(1+.58*blend*(1-blend));
+       ctx.drawImage(img[a.frames[(k+j)%3]],-px*w,-py*h,w,h);
+     }
+     if(!jet){
+       // Bright facets travel along the falling water. The lip and landing stay pinned.
+       for(let j=0;j<5;j++){
+         const u=(clock*.38+j*.2)%1;
+         ctx.globalAlpha=.73*sin(u*Math.PI);
+         ctx.drawImage(img.wave,w*(.336*u-.051),h*(.184*u+.726*u*u),w*.13,2.7);
+       }
+     }
+     ctx.restore();continue;
+   }
+   if(group==='ferry'||group==='landing'){
+     const ferry=group==='ferry';
+     ctx.save();
+     if(ferry){
+       // Keep the sloop behind the open doors and well beyond the stone posts.
+       ctx.beginPath();ctx.rect(610,327,348,126);ctx.clip();
+       x+=((t+6.3)%17)*28;
+     }else{
+       // Ease into the berth once, then ride the swell until the conversation ends.
+       const u=1-Math.max(0,1-t/8)**2;
+       x-=u*199;y+=u*78;w*=1+.52*u;h*=1+.52*u;
+     }
+     y+=amp*(.75*sin(2.12*t)+.41*sin(3.42*t+.6));
+     x+=amp*1.7*sin(1.05*t);
+     angle=rad*(1.02*sin(t*1.53)+.4*sin(t*3.12+.5));
+     ctx.translate(x,y);
+     // Broken reflection sampled only from the boat cutout.
+     if(!solo){
+       const depth=ferry?9:33;
+       for(let j=0;j<depth;j+=1.6){
+         const f=j/depth,v=(1-f*.89)*tex[i].height*.965;
+         ctx.globalAlpha=(1-f)*(.27+.08*sin(j*4+t*4));
+         ctx.drawImage(tex[i],0,v,tex[i].width,tex[i].height*.038,
+           -w*.5+4*sin(3*t+1.84*j),j-1,w,1.65);
+       }
+     }
+     ctx.rotate(angle);ctx.globalAlpha=alpha;
+     ctx.drawImage(tex[i],-w*.5,-h*.971,w,h);
+     for(let j=0;j<12;j++){
+       const u=(t*.51+j*.382)%1;
+       ctx.globalAlpha=.68*sin(u*Math.PI);
+       ctx.drawImage(ferry?img.wave:img.blueWave,(j*.078-.53+(ferry?-1:1)*.104*u)*w,4*u+sin(j*2.3)-3,w*.19,ferry?3:6);
+     }
      ctx.restore();continue;
    }
    if(group==='current'){
@@ -501,6 +579,7 @@ function Garden(scene,img,background){
    ctx.drawImage(tex[i],-px*w,-py*h,w,h);ctx.restore();
    ctx.globalCompositeOperation='source-over'
   }
+  if(inLake)ctx.restore();
   ctx.resetTransform()
  }
  return draw;
