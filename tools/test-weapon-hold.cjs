@@ -10,7 +10,7 @@ for (const k of KEYS) for (const pose of ['windup', 'strike', 'guard', 'hit', 'v
   if (['staff', 'spear', 'knife', 'rapier'].includes(wk)) assert.ok(Math.sin(a.a * Math.PI / 180) * fs > .1, id + ': the tip points at the foe');
 }
 const take = re => { const m = src.match(re); assert.ok(m, re + ' not found'); return m[0] };
-let t = 1000; const C = vm.createContext({ st: { outcome: null }, effects: [], now: () => t });
+let t = 1000; const C = vm.createContext({ st: { outcome: null }, effects: [], now: () => t, window: {} });
 vm.runInContext(take(/\n  function settle\([\s\S]*?\n  }\n/) + take(/\n  const holding = .*\n/) + ';this.settle = settle; this.holding = holding', C);
 const ally = o => ({ side: 'hero', hp: 9, pose: 'strike', dir: 'NE', ...o });
 { const u = ally(); C.effects.push({ by: u, start: 900, duration: 2600 }); C.settle(u); assert.equal(u.pose, 'idle', 'the turn goes on'); t = 3400; assert.equal(C.holding(u)?.pose, 'strike', 'still held while his effect plays'); assert.equal(C.holding(u).dir, 'NE'); t = 3501; assert.equal(C.holding(u), null, 'then put away') }

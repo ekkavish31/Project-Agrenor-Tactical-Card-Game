@@ -130,7 +130,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms / SPD()));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* raise BODY_REV when a picture of the leads or companions is redrawn under its old name: a browser or the service worker keeps the old one otherwise */
-  const BODY_REV = 'v98.1788', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
+  const BODY_REV = 'v98.1809', imgs = new Map(); function im(src) { let i = imgs.get(src); if (!i) { i = new Image(); i.src = /^assets\/(?:tactics\/|characters\/hero-)/.test(src) && !src.includes('?') ? src + '?r=' + BODY_REV : src; imgs.set(src, i) } return i.complete && i.naturalWidth ? i : null }
 
   /* ---------- loading (only on ?battle=1, so the plain village stays light) ---------- */
   /* all battle scripts are requested at once; async=false keeps their execution order */
@@ -1321,6 +1321,7 @@
     if (u.side === 'hero' && u.hp > 0 && !u.walking && !st.outcome && ['strike', 'guard'].includes(u.pose)) {
       const t = now(); let until = t + 450; for (const e of effects) if (e.by === u || !e.by && e.start >= since) until = Math.max(until, e.start + e.duration);
       u._keep = { pose: u.pose, dir: u.dir, act: ['cast', 'heal'].includes(u._act?.kind) ? { ...u._act } : null, until: Math.min(until, t + 4500) };
+      const bk = u.pose === 'strike' && !u._keep.act && window.HeroAttacks?.backMs?.(u.key === 'sib' || u === FB.hero(st) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir); if (bk) { u._keep.ret = u._keep.until; u._keep.until += bk }   /* v98.1809 · the drawn way back to the stance */
     }
     u.pose = 'idle';
   }
@@ -2445,7 +2446,8 @@
   /* v98.1546 · NO JUMPS between poses: when the pose changes, what is left of the last lean / step runs out in ~60 ms instead of vanishing in one frame
      (the wind-up lean snapped upright the moment the blow started, the lunge snapped home when it ended) */
   function poseMotion(u, t) {
-    const m = { ...poseTarget(u, t) }, key = (u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle') + (u._rdy ? 'r' : ''), S = u._ms ||= {}, K = ['dx', 'dy', 'rot', 'sx', 'sy', 'hop']; m.hop ||= 0;   /* hop = the part of dy that is in the air: the shadow follows dy - hop */
+    const m = { ...poseTarget(u, t) }; if ((u.pose === 'windup' || u.pose === 'strike') && !u._rdy && u.hp > 0 && !u.walking && u.side !== 'monster' && window.HeroAttacks?.drawnBody?.(u.side === 'hero' && (u.key === 'sib' || u === FB.hero(st)) ? heroLookOf(u) : u.key || '', u.weapon || ALLYW[u.key], u.atkStyle, u.dir)) m.rot = 0;   /* v98.1809 · Arze: the lean skewed his proportions; the lunge is already in the pictures */
+    const key = (u.hp <= 0 ? 'down' : u.walking ? 'walk' : u.pose || 'idle') + (u._rdy ? 'r' : ''), S = u._ms ||= {}, K = ['dx', 'dy', 'rot', 'sx', 'sy', 'hop']; m.hop ||= 0;   /* hop = the part of dy that is in the air: the shadow follows dy - hop */
     if (OLDPOSE || u._edPose) return m;
     if (S.key !== key) { const run = S.key && t - S.last < 200; S.r = run ? Object.fromEntries(K.map(k => [k, S.m[k] - m[k]])) : null; S.at = t; S.tau = key.startsWith('strike') ? 34 : key.startsWith('idle') || key.endsWith('r') ? 95 : 60; S.key = key }
     if (S.r) { const d = Math.exp(-(t - S.at) / S.tau); if (d < .02) S.r = null; else for (const k of K) m[k] += S.r[k] * d }
@@ -2682,7 +2684,7 @@
     }
     if (stance) f = { src: stance.src, flipImage: stance.flip }; u._stance = !!stance;
     /* v98.1205 · HERO ATTACK SETS (js/hero-attacks.js): the artist's 4-picture slash / thrust animations (facing left = SW, SE = mirrored) replace the old windup / strike picture for one-handed weapons */
-    let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle); if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
+    let atk = null; if (!OLDPOSE && !act && window.HeroAttacks && u.hp > 0 && !u._rdy && !u.walking && ['windup', 'strike'].includes(u.pose) && FLOATPOSE.includes(actState(u, t).act)) { const S0 = actState(u, t); const PRa = profOf(u); atk = window.HeroAttacks.pick(heroLookOf(u), u.weapon, u.pose, S0.e, PRa, u.dir, A.directions?.[u.dir], u.atkStyle, u._keep?.ret != null ? t - u._keep.ret : -1); if (atk) f = { ...f, src: atk.src, flipImage: atk.flip } }
     u._drawn = u.weapon === 'bow' && !(u.weaponArt && im('assets/tactics/' + u.weaponArt + '.webp') && !im('assets/tactics/' + u.weaponArt + '-drawn.webp')) && u.hp > 0 && !u.walking && (!!(stance && !act && !shift && heroLookOf(u) === 'female') || !!(atk && u.pose === 'windup'));   /* the string hand is at the chin in these pictures: the string goes with it, an arrow on it (tools/build-bow-drawn.py) */
     const artK = u._artK = window.CharScaleAdjust?.frameFactor?.(f.src) || 1;   /* v98.1564 · sets drawn at another scale (attack, cast, victory) are brought to the standing figure's size, feet fixed (js/character-scale-adjust-data.js frame) */
     const sizeId = heroLookOf(u) === 'female' ? 'hero-female' : 'hero';   /* v98.1577 · the sibling in the team takes the size of THEIR OWN look, not the lead's */
