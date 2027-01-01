@@ -226,13 +226,41 @@
    ],
    "note": "The last pictures are the way back to the ready stance (REELS back). Each has a -grip.webp.",
    "sha1": "fabcd4e50a7cb9d10ebca072f30867a198c594be"
-  }
- ],
- "notYet": [
+  },
   {
    "id": "male/thrust2/sw",
-   "label": "แทงสองมือ SW",
-   "now": "thrust2-1..4"
+   "character": "hero-male",
+   "label": "แทงสองมือ SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "video",
+   "source": "project files: video-poses/source-videos/male-thrust2-sw.mp4",
+   "version": "v98.1814",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/attack/thrust2-r{n}.webp",
+     "count": 10
+    }
+   ],
+   "note": "Pictures 3-6 are drawn lunge poses wearing the clip's flying cape; 7-10 are the way back (REELS back). Each has a -grip.webp. Front hand palm up, rear hand palm down (Arze, 1 Jan 2027).",
+   "sha1": "907ec0dac64f26738df9cfaffad379b2cce0d9cc"
+  },
+  {
+   "id": "male/stance-long/sw",
+   "character": "hero-male",
+   "label": "ท่ายืนถือหอก/ไม้เท้า SW (SE กลับด้าน)",
+   "view": "SW",
+   "from": "sheet",
+   "source": "the first picture of male-thrust2-sw.mp4, hands corrected as Arze asked, 1 Jan 2027",
+   "version": "v98.1814",
+   "pictures": [
+    {
+     "pattern": "assets/characters/hero-male/stance/long-sw.webp",
+     "count": 1
+    }
+   ],
+   "note": "Front hand palm up, rear hand palm down: the same grip as the two-hand thrust that starts from it.",
+   "sha1": "377edda5e70f5fb297773539b95a16df433477bd"
   }
- ]
+ ],
+ "notYet": []
 }

@@ -1,7 +1,7 @@
 # แผนที่รูปภาพทั้งหมดของเกม (สร้างอัตโนมัติ)
 
 > ไฟล์นี้สร้างโดย `node tools/build-image-index.cjs` — อย่าแก้มือ · ดัชนีเต็ม: `data/image-index.js` · กฎหมวดหมู่: `js/image-catalog.js`
-> **ภาพทั้งหมด 6611 ไฟล์ (583.0 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
+> **ภาพทั้งหมด 6627 ไฟล์ (583.1 MB)** — อยู่ในที่เดิม (โค้ด/manifest/เซฟอ้างพาธเหล่านี้) แต่ **ดูและค้นได้ที่เดียว**: Asset Studio → Asset Manager → เลือกหมวดหมู่
 
 ## ที่มาของรูป (แหล่งต่าง ๆ) → หมวดเดียว
 | แหล่ง | อยู่ที่ | อะไรจัดการ |
@@ -17,7 +17,7 @@
 | หมวดหมู่ | ไฟล์ | ขนาด | โฟลเดอร์หลัก | ลงทะเบียน slot | ไฟล์ซ้ำ (เนื้อหาเหมือนกัน) |
 |---|---|---|---|---|---|
 | 🗣 ภาพสนทนา (portrait) | 495 | 40.5 MB | `assets/portraits` 492 · `assets/generated-village` 3 | 127 | 4 |
-| 🧑‍🎤 ตัวเอก | 1353 | 100.5 MB | `assets/tactics` 752 · `assets/characters` 589 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1125 | 2 |
+| 🧑‍🎤 ตัวเอก | 1369 | 100.7 MB | `assets/tactics` 752 · `assets/characters` 605 · `assets/source-hd` 8 · `assets/adventurer-sword-idle.webp` 1 | 1145 | 9 |
 | 👥 ชาวบ้าน / NPC | 557 | 11.2 MB | `assets/village-town` 556 · `assets/generated-village` 1 | 473 | 22 |
 | 🤝 เพื่อนร่วมทีม | 378 | 9.7 MB | `assets/tactics` 214 · `assets/village-town` 160 · `assets/allies` 4 | 360 | 8 |
 | 👹 มอนสเตอร์ | 623 | 96.6 MB | `assets/enemies` 623 | 582 | 0 |
@@ -43,7 +43,7 @@
 
 ### 🧑‍🎤 ตัวเอก
 - ท่าตัวเอกที่นำเข้าจากสตูดิโอ — 752
-- ลุคตัวเอก (ชาย/หญิง) — 557
+- ลุคตัวเอก (ชาย/หญิง) — 573
 - assets/characters — 32
 - ท่ามือรองตัวเอกหญิง (ต้นฉบับ · ภาพที่เกมใช้อยู่ใน characters/hero-female/stance/) — 8
 - ตัวเอก (เดิม) — 2
@@ -157,6 +157,7 @@
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/ne-walk10.webp`, `assets/village-town/npc/bram/ne-walk2.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/allies/kier.webp`, `assets/tactics/kier_sw_idle.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/village-town/npc/bram/ne-walk11.webp`, `assets/village-town/npc/bram/ne-walk3.webp`
+- 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/characters/hero-male/attack/thrust2-r1.webp`, `assets/characters/hero-male/attack/thrust2-r10.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/companion-attacks/sigrid/slash-ne-1.webp`, `assets/tactics/companion-attacks/sigrid/slash-ne-2.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/tactics/companion-attacks/luna/slash-1.webp`, `assets/tactics/companion-attacks/luna/slash-2.webp`
 - 0.0 MB เสียไปกับสำเนา 2 ไฟล์: `assets/action-chest.webp`, `assets/icons/menu/treasure.webp`

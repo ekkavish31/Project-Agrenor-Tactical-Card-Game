@@ -14,16 +14,16 @@
   const ANCHOR = {
     'one-hand:SW': { x: .357, y: .375, a: 19 }, 'one-hand:NE': { x: .667, y: .324, a: 21 },   /* v98.1539 · angles measured from the purple grip layer (the blade leans with the fist; SW was drawn straight up) */
     'heavy:SW': { x: .386, y: .606, a: -86 }, 'heavy:NE': { x: .665, y: .594, a: 85 },
-    'long:SW': { x: .316, y: .514, a: -74 }, 'long:NE': { x: .68, y: .542, a: 98 },
+    'long:SW': { x: .329, y: .516, a: -75 }, 'long:NE': { x: .68, y: .542, a: 98 },
     'bow:SW': { x: .253, y: .51, a: 162 }, 'bow:NE': { x: .734, y: .487, a: 14 }   /* v98.1785 · waits with the bow lowered; it is drawn in the wind-up only */
   };
   /* v98.1721 · where the TWO fists close round the shaft in those pictures (from the purple layer): js/weapon-anchors.js lays the shaft through both. Not listed = only one hand shows */
-  const FISTS = { 'male:heavy:SW': [[.345, .592], [.45, .605]], 'male:heavy:NE': [[.70, .587], [.625, .592]], 'male:long:SW': [[.325, .515], [.575, .582]], 'male:long:NE': [[.72, .555], [.635, .543]],
+  const FISTS = { 'male:heavy:SW': [[.345, .592], [.45, .605]], 'male:heavy:NE': [[.70, .587], [.625, .592]], 'male:long:SW': [[.329, .516], [.574, .580]], 'male:long:NE': [[.72, .555], [.635, .543]],
     'female:heavy:SW': [[.41, .375], [.50, .46]], 'female:long:SW': [[.335, .40], [.645, .55]] };
   const MIR = { SE: 'SW', NW: 'NE' };
   /* v98.1489 · ART_REV goes on every battle pose picture: the pictures were redrawn (v98.1477–1480) without a new address, so a browser / service worker could keep
      the OLD body under the NEW grip anchor and blink points (weapon floating above the fist, eyelids beside the eyes). Raise it when these pictures change. */
-  const ART_REV = 'v98.1809', rev = src => src + '?v=' + ART_REV;
+  const ART_REV = 'v98.1814', rev = src => src + '?v=' + ART_REV;
   const PICS = {}, pic = src => PICS[src] || (PICS[src] = Object.assign(new Image(), { src: rev(src) }));
   const ok = i => !!(i && i.complete && i.naturalWidth);
   const groupOf = weapon => weapon ? GROUP[weapon] || null : 'unarmed';
