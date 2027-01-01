@@ -1658,7 +1658,9 @@
     /* v98.41 · ฉายา: count the fight, award titles whose hidden condition is now true */
     let TM = {}; try { const T = window.Titles; if (T) { const g0 = WS.game(); { const ev = res.evolved || []; if (ev.length) { T.note(g0, 'evolve', ev.length); const k = ev.filter(e => e.dead).length; if (k) T.note(g0, 'evolveKill', k); window.Chaos?.seen(g0, ev) } } const got = T.battle(g0, { outcome: res.outcome, foe, boss: !!o.boss, elite, night, kills: res.kills || 0, hp0, hp1: S.hp, maxHp: S.maxHp, party: fighters.length, allyDown: (res.party || []).filter(r => r.hp <= 0).length }); TM = T.mods(g0); for (const d of got) { log('🏅 ได้รับฉายา «' + d.name + '» (' + T.TIERS[d.tier].name + ')'); toast('🏅 ฉายาใหม่ «' + d.name + '»'); if (d.tier >= 3) T.reveal(d) } if (got.length) WS.commit() } } catch (e) { }
     if (res.outcome === 'win') {
-      S.battles++; S.kills += res.kills || 0; const gold = o.boss ? 0 : Math.round((10 + dang * 30 + (elite ? 20 : 0)) * (night ? 1.5 : 1) * (1 + (TM.gold || 0)) * (OBJ_GOLD[obj.split(':')[0]] || 1) * (1 + (window.Progression?.craft?.('pay') || 0) * (warNow() >= 2 ? 2 : 1))); S.gold += gold; S.hp = Math.max(1, S.hp);
+      /* v98.1814 · half of the foes with a habit were answered the right way (FlatBattle.readOf): more money, experience and class points */
+      const RD = res.read?.n ? res.read : null, readM = RD?.full ? { gold: 1.25, xp: 1.2 } : { gold: 1, xp: 1 };
+      S.battles++; S.kills += res.kills || 0; const gold = o.boss ? 0 : Math.round((10 + dang * 30 + (elite ? 20 : 0)) * (night ? 1.5 : 1) * (1 + (TM.gold || 0)) * readM.gold * (OBJ_GOLD[obj.split(':')[0]] || 1) * (1 + (window.Progression?.craft?.('pay') || 0) * (warNow() >= 2 ? 2 : 1))); S.gold += gold; S.hp = Math.max(1, S.hp);
       try { const gc = S.guild?.active; if (gc) { const was = (S.kills - (res.kills || 0)) - gc.base, now = S.kills - gc.base; if (was < gc.n && now >= gc.n) { log('📜 งานกิลด์ครบแล้ว: ' + gc.label); say('📜 งานกิลด์ครบแล้ว', 'เดินกลับหมู่บ้านไปที่โต๊ะงานกิลด์ — ◆ สีฟ้าบนหมู่บ้านชี้ทาง ส่งงานรับเงินได้เลย ไม่ต้องกดปุ่ม', 6500) } } } catch (e) { }   /* v98.1391 · 48.16 e */
       if (mini) { log('👑 ล้ม' + (MON_NAME_MINI[mini] || mini) + '!'); try { let w = window; for (let i = 0; i < 4 && w && !w.CardSources; i++) { if (w.parent === w) break; w = w.parent } if (w?.CardSources) await w.CardSources.bossDrop(MON_NAME_MINI[mini]) } catch (e) { } }   /* v98.1325 · a miniboss leaves a card too (its own first: card-sources BOSS_CARD) */
       const loot = dropLoot(foe, here.biome, dang, o.boss, res.evolved); if (loot && (loot.length || Object.keys(loot).length)) window.Sfx?.play('item-get');
@@ -1670,7 +1672,7 @@
       /* v94.06 F2: experience — the hero and the companions who fought */
       let jobRes = null; const P = window.Progression, ch0 = WS.game().village?.character || {}, members = [{ key: 'hero', name: WS.heroName?.() || 'ตัวเอก', lv0: ch0.level || 1, xp0: ch0.xp || 0 }, ...fighters.map(p => { const m = S.party.find(x => x.key === p.key); return m && { key: m.key, name: m.name, lv0: m.level || 1, xp0: m.xp || 0, ref: m } }).filter(Boolean)];
       if (window.Progression) {
-        const xp = Math.round(Progression.battleXp({ dang, elite, boss: o.boss, kills: res.kills }) * (VP('drill') ? 1.15 : 1) * (1 + (TM.xp || 0))), ups = Progression.gainHero(WS.game(), xp);
+        const xp = Math.round(Progression.battleXp({ dang, elite, boss: o.boss, kills: res.kills }) * (VP('drill') ? 1.15 : 1) * (1 + (TM.xp || 0)) * readM.xp), ups = Progression.gainHero(WS.game(), xp);
         { const c = WS.game().village.character; Object.assign(members[0], { gain: xp, lv1: c.level, xp1: c.xp }) }
         log('✦ EXP +' + xp + (ups.length ? ' · เลเวลอัป! Lv.' + ups[ups.length - 1] + ' (HP สูงสุด ' + S.maxHp + ')' : ''));
         if (ups.length) { toast('LEVEL UP! Lv.' + ups[ups.length - 1]); window.Sfx?.play('level-up') }
@@ -1684,7 +1686,8 @@
       chatter('win', .7);
       if (!o.boss && /bandit/.test(foe)) window.Factions?.add('village', 1, 'ปราบโจรป่า');   /* v97.41 · T2 */
       log('ชนะ' + (o.boss ? 'บอส' : '') + '! ' + (gold ? '+' + gold + ' 💰' : '') + (loot ? ' · ' + loot : ''));
-      if (P) await results({ goal: res.goal, stat: res.stat, turns: res.turns, title: (obj ? '🎯 ' + OBJ_NAME[obj.split(':')[0]] + ' สำเร็จ' + (title ? ' · ' : '') : '') + title, gold, loot: loot ? loot.split(' · ') : [], kills: res.kills || 0, members: members.filter(m => m.gain != null), heroNeed: P.heroNeed, allyNeed: P.allyNeed, job: jobRes && jobRes.id !== 'adventurer' ? { ...P.JOBS[jobRes.id], ...P.jobNow(WS.game()), rank: P.RANK_TH[jobRes.rank], ups: jobRes.ups, full: jobRes.full, max: P.JOB_MAX } : null });
+      if (RD?.full) log('อ่านทางขาด ' + RD.read + '/' + RD.n + ' ตัว · เงิน +25% · EXP +20%');
+      if (P) await results({ notes: RD ? [RD.full ? 'อ่านทางขาด ' + RD.read + '/' + RD.n + ' · เงิน +25% EXP +20%' : 'อ่านทางได้ ' + RD.read + '/' + RD.n + ' · ครบ ' + RD.need + ' ตัวได้โบนัส'] : [], goal: res.goal, stat: res.stat, turns: res.turns, title: (obj ? '🎯 ' + OBJ_NAME[obj.split(':')[0]] + ' สำเร็จ' + (title ? ' · ' : '') : '') + title, gold, loot: loot ? loot.split(' · ') : [], kills: res.kills || 0, members: members.filter(m => m.gain != null), heroNeed: P.heroNeed, allyNeed: P.allyNeed, job: jobRes && jobRes.id !== 'adventurer' ? { ...P.JOBS[jobRes.id], ...P.jobNow(WS.game()), rank: P.RANK_TH[jobRes.rank], ups: jobRes.ups, full: jobRes.full, max: P.JOB_MAX } : null });
       else toast('VICTORY! ' + (gold ? '+' + gold + ' 💰' : '') + (loot ? ' · ' + loot : ''));
       await dropFrame(); window.VictoryScreen?.fightUI?.(false);
     } else if (res.outcome === 'flee') {
@@ -1704,7 +1707,7 @@
   function results(r) {
     if (window.VictoryScreen) {   /* v98.996 · the shared Victory report, over the battle scene */
       const fem = (() => { try { return window.HeroVariant?.get?.() === 'female' } catch (e) { return false } })();
-      return VictoryScreen.show({ title: r.title, goal: r.goal, kills: r.kills, turns: r.turns, gold: r.gold, loot: r.loot, job: r.job, stat: r.stat,
+      return VictoryScreen.show({ notes: r.notes, title: r.title, goal: r.goal, kills: r.kills, turns: r.turns, gold: r.gold, loot: r.loot, job: r.job, stat: r.stat,
         members: r.members.map(m => { const p = m.key === 'hero' ? null : S.party.find(x => x.key === m.key);
           return { id: m.key, name: m.name, pic: m.key === 'hero' ? (fem ? 'hero-female' : 'hero-male') : m.key === 'sib' ? (fem ? 'hero-male' : 'hero-female') : m.key, hp: m.key === 'hero' ? S.hp : (p?.hp ?? 0), max: m.key === 'hero' ? S.maxHp : (p?.max ?? 0),
             gain: m.gain, lv0: m.lv0, lv1: m.lv1, xp0: m.xp0, xp1: m.xp1, needFn: m.key === 'hero' ? r.heroNeed : r.allyNeed,

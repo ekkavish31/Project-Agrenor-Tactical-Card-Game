@@ -15,8 +15,8 @@
     if (!g || !open(g)) return 0; const v = num(flag(g, 'frontV')), back = Math.max(0, Math.floor((num(g.day) - num(flag(g, 'frontAt'))) / DRIFT));
     return Math.sign(v) * Math.max(0, Math.min(2, Math.abs(v)) - back) || 0;
   }
-  /* a step is 8 % on iron and salt, 10 % on the ambushes round the pass */
-  const price = (g, good) => good === 'iron' || good === 'salt' ? 1 - .08 * level(g) : 1, road = g => 1 - .1 * level(g);
+  /* v98.1814 · a step is 15 % on iron and salt, 10 % on the ambushes round the pass */
+  const price = (g, good) => good === 'iron' || good === 'salt' ? 1 - .15 * level(g) : 1, road = g => 1 - .1 * level(g);
 
   const make = h => {
     const { fl, set, say, tell } = h, G = 'sqGeneral', QUEST = 'แนวรบด่านเมียร์นูล';

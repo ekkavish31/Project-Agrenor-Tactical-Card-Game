@@ -89,6 +89,12 @@ const all = [...'WRMCOG'].flatMap(a => [...'WRMCOG'].flatMap(b => [...'WRMCOG'].
 for (const k of all) { const st = mk(k, { monsters: [foe(7, 5, { hp: 400 }), foe(5, 7, { hp: 400 })], allies: [{ u: 4, v: 5, key: 'kier', name: 'k', hp: 30, maxHp: 50, atk: 5, move: 3, range: 1 }] }); let rel = 0;
   for (let i = 0; i < 8 && !st.outcome; i++) { for (const id of ['spell', 'attack', 'frost', 'guard', 'mend', 'spell', 'line', 'dive', 'attack', 'attack']) { if (st.outcome || st.turn !== 'hero') break; st.deck.combat.hand[0] = { id, uid: 'z', used: false }; st.spent = 0; B.hero(st).stamina = 100; const r = B.playCombat(st, 0); if (r.released) rel++ } if (st.outcome) break; rel += round(st).filter(x => x.type === 'release').length } const h = B.hero(st); ok(rel > 0 && [h.hp, h.pips, h.guard || 0].every(Number.isFinite), k + ': plays, lets loose ' + rel) }
 ok(P.LINES.every(l => B.FLOW_TH[l]?.length === 3), 'a sentence for each class in each slot');
+/* v98.1814 · reading the fight: half of the foes with a habit answered = the bonus after a win */
+{ const two = (kind, o = {}) => mk('WW', { monsters: [foe(6, 5, { kind, ...o }), foe(9, 9, { kind })] }), R = st => B.readOf(st);
+  let st = two('sandCrab'); ok(R(st).n === 2 && !R(st).read && !R(st).full, 'nothing is read at the start');
+  st = two('bat'); const d = B.hero(st); d.u = 3; play(st, 'spell'); ok(R(st).read === 1 && R(st).full, 'from afar at a dodger: one of two is enough'); st = two('bat', { hp: 1 }); B.hero(st).u = 3; play(st, 'spell'); ok(R(st).read === 1, 'also when that hit felled it');
+  st = two('slime'); play(st, 'attack'); play(st, 'attack'); ok(!R(st).read, 'the same card twice reads nothing'); st = two('slime'); for (const c of ['attack', 'spell', 'attack']) { B.hero(st).stamina = 99; play(st, c) } ok(R(st).read === 1 && !B.monsters(st)[0].sts?.open, 'three cards in a row, none repeated: read, not opened');
+  st = mk('W', { monsters: [foe(6, 5, { kind: 'bat' })] }); ok(!R(st).n && !R(st).full, 'one class card: no habits, no bonus') }
 /* v98.1813 · tuned: the stance of the first card, the correction of each job, and the words that tell the numbers */
 { Object.assign(B.TUNE, TUNED); const T = B.TUNE, dmg = (key, id, o) => play(mk(key, o), id).hits[0].damage, far = { monsters: [foe(9, 5)] };
   ok(Object.keys(T.mix).every(k => /^[WRMCOG]{3}$/.test(k)) && Object.values(T.mix).every(b => Math.abs(b) <= .25), 'a correction is for one job and stays within 25 %');
