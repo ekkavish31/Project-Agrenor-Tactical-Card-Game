@@ -188,9 +188,8 @@ body.cs-open #smithWip{display:none}
 .cs-offer.sold{opacity:.5}
 .cs-offer .cs-card{min-height:120px;display:grid;place-items:center}
 .cs-offer h3{margin:6px 0 0;font-size:15px}
-.cs-offer button,.cs-teach button{margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #b6a070;background:#3a2a18;color:#fff0c7;cursor:pointer}
-.cs-offer button:disabled,.cs-teach button:disabled{opacity:.5;cursor:default}
-.cs-teach{list-style:none;padding:0}.cs-teach li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff1a}.cs-teach li button{margin-left:auto}
+.cs-offer button{margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #b6a070;background:#3a2a18;color:#fff0c7;cursor:pointer}
+.cs-offer button:disabled{opacity:.5;cursor:default}
 /* v97.10 · cutscene tools: AUTO · hold to fast-forward · backlog */
 .cs-log{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(4,6,10,.72);backdrop-filter:blur(3px)}
 .cs-log-in{width:min(760px,92vw);max-height:76vh;display:flex;flex-direction:column;gap:8px;padding:18px 20px;border-radius:14px;background:rgba(18,22,30,.94);border:1px solid rgba(246,236,214,.25);cursor:default}

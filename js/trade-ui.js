@@ -45,7 +45,7 @@
 #tradeUI .t-cats button{position:absolute;top:316px;width:180px;height:62px;display:flex;align-items:center;justify-content:center;gap:7px;color:#dcc79f;font-weight:700;font-size:17.5px;background:url(assets/ui/trade/st-sign.webp) center/100% 100%;text-shadow:0 1px 2px #000,0 0 4px #1a0e08;filter:drop-shadow(0 6px 5px #000a);transition:transform .15s,filter .15s}
 #tradeUI .t-cats button:hover{transform:translateY(-3px);filter:brightness(1.15) drop-shadow(0 7px 6px #000a)}#tradeUI .t-cats .on{background-image:url(assets/ui/trade/st-sign-on.webp);color:#1d0e05;text-shadow:0 0 3px #f0dcaeb0,0 1px 0 #f0dcae90;filter:brightness(1.22) drop-shadow(0 4px 4px #000a);transform:translateY(4px)}
 #tradeUI .t-cats i{flex:none;width:30px;height:30px;background:center/contain no-repeat}#tradeUI .t-cats .on i{filter:brightness(.34) sepia(.4)}
-#tradeUI .t-card{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.463);font-size:calc(var(--w)/10);color:#f6e6c2;text-align:center;transition:filter .2s;filter:saturate(.84) drop-shadow(.1em .36em .3em #0c0603c0)}
+#tradeUI .t-card{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.463);font-size:calc(var(--w)/10);color:#f6e6c2;text-align:center;transition:filter .2s;filter:drop-shadow(.1em .36em .3em #0c0603c0)}
 #tradeUI .t-card .pa{position:absolute;inset:0;background:var(--im) center/100% 100% no-repeat}
 #tradeUI .t-card .pa::after{content:"";position:absolute;inset:0;opacity:0;background:linear-gradient(115deg,#0000 38%,#fff0cc66 50%,#0000 62%) 0 0/300% 100% no-repeat;-webkit-mask:var(--im) center/100% 100%;mask:var(--im) center/100% 100%}
 #tradeUI button:hover>.t-card .pa::after,#tradeUI .flip .t-card .pa::after{animation:tu-shine .7s .05s ease-out}
@@ -56,8 +56,8 @@
 #tradeUI .t-card .tg{position:absolute;left:50%;top:-2.2%;width:4.3em;height:1.57em;margin-left:-2.15em;display:grid;place-items:center;background:center/100% 100%;color:#fff3d2;text-shadow:0 1px 1px #000;white-space:nowrap}
 #tradeUI .t-card .tg b{font-size:1.14em;line-height:1}#tradeUI .lo{background-image:url(assets/ui/trade/tag-lo.webp)!important}#tradeUI .hi{background-image:url(assets/ui/trade/tag-hi.webp)!important}
 #tradeUI .t-big .nm{left:24%;right:25.5%;top:2.6%;height:6.6%;display:grid;place-items:center;font-size:.76em;line-height:1.4}#tradeUI .t-big .tg{font-size:.78em;top:10.6%}
-#tradeUI .it{position:absolute;transition:transform .2s cubic-bezier(.2,1.2,.4,1);border-radius:8px}#tradeUI .it:hover{transform:translateY(-8px);z-index:5}#tradeUI .it:hover .t-card{filter:saturate(.95) drop-shadow(.1em .9em .6em #0c0603b0)}
-#tradeUI .it.on .t-card{filter:saturate(.95) drop-shadow(0 0 2px #ffe9b0) drop-shadow(0 0 7px #d99a3c) drop-shadow(0 .3em .3em #0c0603a0)}
+#tradeUI .it{position:absolute;transition:transform .2s cubic-bezier(.2,1.2,.4,1);border-radius:8px}#tradeUI .it:hover{transform:translateY(-8px);z-index:5}#tradeUI .it:hover .t-card{filter:drop-shadow(.1em .9em .6em #0c0603b0)}
+#tradeUI .it.on .t-card{filter:drop-shadow(0 0 2px #ffe9b0) drop-shadow(0 0 7px #d99a3c) drop-shadow(0 .3em .3em #0c0603a0)}
 #tradeUI.in .t-items .it{animation:tu-deal .5s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i)*34ms)}
 #tradeUI .it p{position:absolute;left:-14px;right:-14px;top:calc(100% + 7px);text-align:center;color:#f3e2bf;font-size:16px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 6px #1a0c06,0 0 6px #1a0c06;white-space:nowrap}#tradeUI .it p b{color:#f0cb82}
 #tradeUI .t-empty{left:60px;top:540px;color:#f0deb8;font-size:20px;text-shadow:0 1px 3px #000}
