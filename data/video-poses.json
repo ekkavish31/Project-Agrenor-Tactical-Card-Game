@@ -1,5 +1,5 @@
 {
- "note": "DONE = approved poses. from = video | sheet | expansion. Only video entries are source masters for expansion. Each expansion links to its master and identifies its own character, action and view. Do not regenerate, recolour or overwrite without Arze's request. See tools/test-video-poses.cjs.",
+ "note": "Approved Arz video and sheet poses are preserved. Companion animations require direct Vdo2frames from that character, action and view. No cross-character frame copying or expansion. Fitted standing locks are separate in data/fit07-standing-lock.json.",
  "done": [
   {
    "id": "male/walk/sw",
@@ -96,8 +96,8 @@
    "character": "hero-male",
    "label": "ฟันมือเดียว SW (SE กลับด้าน)",
    "view": "SW",
-   "from": "sheet",
-   "source": "Arze's 8-picture sheet, 31 Dec 2026",
+   "from": "video",
+   "source": "Arze’s video via the 8-frame sheet, 31 Dec 2026",
    "version": "v98.1785",
    "pictures": [
     {
@@ -105,76 +105,8 @@
      "count": 8
     }
    ],
-   "note": "From a picture sheet, not a video, but finished and as smooth as the others.",
+   "note": "Video origin confirmed by Arze on 2 Jan 2027. Keep the original eight frames.",
    "sha1": "d487c8d417ad578058b18424cd88f94dee64447a"
-  },
-  {
-   "id": "kier/thrust/sw",
-   "character": "kier",
-   "label": "เคียร์ · แทงมือเดียว SW (SE กลับด้าน)",
-   "view": "SW",
-   "from": "expansion",
-   "master": "male/thrust/sw",
-   "status": "done",
-   "version": "v98.1790",
-   "pictures": [
-    {
-     "pattern": "assets/tactics/companion-attacks/kier/thrust-r{n}.webp",
-     "count": 10
-    }
-   ],
-   "sha1": "7fb138390023a587c9030b84fae25109f46bacd7"
-  },
-  {
-   "id": "kier/slash2/sw",
-   "character": "kier",
-   "label": "เคียร์ · ฟันสองมือ SW (SE กลับด้าน)",
-   "view": "SW",
-   "from": "expansion",
-   "master": "male/slash2/sw",
-   "status": "done",
-   "version": "v98.1790",
-   "pictures": [
-    {
-     "pattern": "assets/tactics/companion-attacks/kier/slash2-r{n}.webp",
-     "count": 10
-    }
-   ],
-   "sha1": "53658aad5cb88ce3232a60abd86d5f0a9307a0e1"
-  },
-  {
-   "id": "mil/thrust/sw",
-   "character": "mil",
-   "label": "มิล · แทงมือเดียว SW (SE กลับด้าน)",
-   "view": "SW",
-   "from": "expansion",
-   "master": "male/thrust/sw",
-   "status": "done",
-   "version": "v98.1791",
-   "pictures": [
-    {
-     "pattern": "assets/tactics/companion-attacks/mil/thrust-r{n}.webp",
-     "count": 10
-    }
-   ],
-   "sha1": "5dc07e65383ee8df4eb8fa37e6fdf2fdfb9eeab8"
-  },
-  {
-   "id": "mil/slash2/sw",
-   "character": "mil",
-   "label": "มิล · ฟันสองมือ SW (SE กลับด้าน)",
-   "view": "SW",
-   "from": "expansion",
-   "master": "male/slash2/sw",
-   "status": "done",
-   "version": "v98.1791",
-   "pictures": [
-    {
-     "pattern": "assets/tactics/companion-attacks/mil/slash2-r{n}.webp",
-     "count": 10
-    }
-   ],
-   "sha1": "2ac2a2a933dc872b3ca50d3c92c5efc8c420f1a4"
   },
   {
    "id": "male/thrust/ne",
@@ -260,24 +192,108 @@
    ],
    "note": "Front hand palm up, rear hand palm down: the same grip as the two-hand thrust that starts from it.",
    "sha1": "377edda5e70f5fb297773539b95a16df433477bd"
-  },
-  {
-   "id": "orla/thrust2/sw",
-   "character": "orla",
-   "label": "เออล่า · แทงสองมือ SW (SE กลับด้าน)",
-   "view": "SW",
-   "from": "expansion",
-   "master": "male/thrust2/sw",
-   "status": "done",
-   "version": "v98.1824",
-   "pictures": [
-    {
-     "pattern": "assets/tactics/companion-attacks/orla/thrust2-r{n}.webp",
-     "count": 10
-    }
-   ],
-   "sha1": "f723e179a09dccec4132bb111b9b6e784fbabe53"
   }
  ],
- "notYet": []
+ "notYet": [
+  "kier/walk/sw",
+  "kier/walk/ne",
+  "kier/slash/sw",
+  "kier/slash/ne",
+  "kier/slash2/sw",
+  "kier/slash2/ne",
+  "kier/thrust/sw",
+  "kier/thrust/ne",
+  "kier/thrust2/sw",
+  "kier/thrust2/ne",
+  "bram/walk/sw",
+  "bram/walk/ne",
+  "bram/slash/sw",
+  "bram/slash/ne",
+  "bram/slash2/sw",
+  "bram/slash2/ne",
+  "bram/thrust/sw",
+  "bram/thrust/ne",
+  "bram/thrust2/sw",
+  "bram/thrust2/ne",
+  "mil/walk/sw",
+  "mil/walk/ne",
+  "mil/slash/sw",
+  "mil/slash/ne",
+  "mil/slash2/sw",
+  "mil/slash2/ne",
+  "mil/thrust/sw",
+  "mil/thrust/ne",
+  "mil/thrust2/sw",
+  "mil/thrust2/ne",
+  "luna/walk/sw",
+  "luna/walk/ne",
+  "luna/slash/sw",
+  "luna/slash/ne",
+  "luna/slash2/sw",
+  "luna/slash2/ne",
+  "luna/thrust/sw",
+  "luna/thrust/ne",
+  "luna/thrust2/sw",
+  "luna/thrust2/ne",
+  "sigrid/walk/sw",
+  "sigrid/walk/ne",
+  "sigrid/slash/sw",
+  "sigrid/slash/ne",
+  "sigrid/slash2/sw",
+  "sigrid/slash2/ne",
+  "sigrid/thrust/sw",
+  "sigrid/thrust/ne",
+  "sigrid/thrust2/sw",
+  "sigrid/thrust2/ne",
+  "nadia/walk/sw",
+  "nadia/walk/ne",
+  "nadia/slash/sw",
+  "nadia/slash/ne",
+  "nadia/slash2/sw",
+  "nadia/slash2/ne",
+  "nadia/thrust/sw",
+  "nadia/thrust/ne",
+  "nadia/thrust2/sw",
+  "nadia/thrust2/ne",
+  "orla/walk/sw",
+  "orla/walk/ne",
+  "orla/slash/sw",
+  "orla/slash/ne",
+  "orla/slash2/sw",
+  "orla/slash2/ne",
+  "orla/thrust/sw",
+  "orla/thrust/ne",
+  "orla/thrust2/sw",
+  "orla/thrust2/ne",
+  "olwen/walk/sw",
+  "olwen/walk/ne",
+  "olwen/slash/sw",
+  "olwen/slash/ne",
+  "olwen/slash2/sw",
+  "olwen/slash2/ne",
+  "olwen/thrust/sw",
+  "olwen/thrust/ne",
+  "olwen/thrust2/sw",
+  "olwen/thrust2/ne",
+  "ren/walk/sw",
+  "ren/walk/ne",
+  "ren/slash/sw",
+  "ren/slash/ne",
+  "ren/slash2/sw",
+  "ren/slash2/ne",
+  "ren/thrust/sw",
+  "ren/thrust/ne",
+  "ren/thrust2/sw",
+  "ren/thrust2/ne",
+  "berg/walk/sw",
+  "berg/walk/ne",
+  "berg/slash/sw",
+  "berg/slash/ne",
+  "berg/slash2/sw",
+  "berg/slash2/ne",
+  "berg/thrust/sw",
+  "berg/thrust/ne",
+  "berg/thrust2/sw",
+  "berg/thrust2/ne"
+ ]
 }

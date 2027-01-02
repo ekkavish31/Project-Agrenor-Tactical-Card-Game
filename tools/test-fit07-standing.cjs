@@ -5,6 +5,14 @@ const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const root = path.join(__dirname, '..');
 const people = ['hero-male', 'hero-female', 'bram', 'kier', 'berg', 'ren', 'mil', 'sigrid', 'nadia', 'luna', 'orla', 'olwen'];
 const jobs = ['warrior', 'guardian', 'ranger', 'cleric', 'rogue', 'mage'];
+const lock = require('../data/fit07-standing-lock.json');
+assert.equal(lock.status, 'COMPLETE');
+assert.equal(Object.keys(lock.gitBlobs).length, people.length * jobs.length * 2);
+function checkStandingLock(url) {
+  const bytes = fs.readFileSync(path.join(root, url));
+  const blob = require('node:crypto').createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, lock.gitBlobs[url.slice('assets/'.length)], 'Locked Fit 07 standing art changed: ' + url);
+}
 let request;
 const world = {
   localStorage: { getItem: () => null }, document: { createElement: () => createCanvas(1, 1) },
@@ -33,6 +41,7 @@ function render(im, flip) {
   let tests = 0;
   for (const who of people) for (const id of jobs) for (const view of ['sw', 'ne']) {
     const url = 'assets/characters/' + who + '/class-equipment/fit-07/' + id + '-' + view + '.webp';
+    checkStandingLock(url);
     const image = await loadImage(path.join(root, url));
     assert.equal(image.width, size);
     assert.equal(image.height, size);

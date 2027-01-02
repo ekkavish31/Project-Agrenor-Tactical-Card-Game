@@ -4,20 +4,18 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), ROOT = path.join(__dirname, '..'), at = f => path.join(ROOT, f), FILE = at('data/video-poses.json'), LABEL = '_VIDEO-POSES.md';
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8')), write = process.argv.includes('--write'), bad = [], folders = new Map(), two = n => String(n).padStart(2, '0');
 const files = s => Array.from({ length: s.count }, (_, i) => s.pattern.replace('{nn}', two(i + 1)).replace('{n}', i + 1));
-const ids = new Set(), count = p => p.pictures.flatMap(files).length;
+const ids = new Set();
 for (const p of data.done) {
   if (ids.has(p.id)) bad.push(p.id + ': duplicate tag');
   ids.add(p.id);
-  if (p.from === 'expansion') {
-    const master = data.done.find(m => m.id === p.master);
-    if (master?.from !== 'video' || master.view !== p.view || count(master) !== count(p) ||
-        p.id !== p.character + '/' + master.id.split('/').slice(1).join('/') || p.status !== 'done')
-      bad.push(p.id + ': invalid expansion tag or video master');
-  }
+  if (p.from === 'expansion' || (p.character !== 'hero-male' && p.character !== 'hero-female' &&
+      (p.from !== 'video' || !p.source || p.master)))
+    bad.push(p.id + ': companion animation requires its own video');
+  if (data.notYet.includes(p.id)) bad.push(p.id + ': tagged both pending and done');
   const list = p.pictures.flatMap(files), gone = list.filter(f => !fs.existsSync(at(f))); if (gone.length) { bad.push(`${p.id}: missing ${gone.join(', ')}`); continue }
   const h = crypto.createHash('sha1'); for (const f of list) h.update(fs.readFileSync(at(f))); const sha1 = h.digest('hex');
   if (write && (!p.sha1 || process.argv.includes(p.id))) p.sha1 = sha1; else if (p.sha1 !== sha1) bad.push(`${p.id}: a finished picture was changed. Not on purpose: put it back. On purpose (Arze asked): run with --write ${p.id}`);
-  for (const s of p.pictures) { const d = path.posix.dirname(s.pattern); if (!folders.has(d)) folders.set(d, []); folders.get(d).push(`- **${p.label}** (\`${p.id}\`): \`${path.posix.basename(s.pattern)}\` × ${s.count} · ที่มา: ${p.from === 'expansion' ? 'ขยายจากวิดีโอ `' + p.master + '` · DONE' : p.from === 'video' ? 'วิดีโอ' : 'แผ่นภาพของผู้ใช้'} · เสร็จ ${p.version}`) }
+  for (const s of p.pictures) { const d = path.posix.dirname(s.pattern); if (!folders.has(d)) folders.set(d, []); folders.get(d).push(`- **${p.label}** (\`${p.id}\`): \`${path.posix.basename(s.pattern)}\` × ${s.count} · ที่มา: ${p.from === 'video' ? 'วิดีโอ' : 'แผ่นภาพของผู้ใช้'} · เสร็จ ${p.version}`) }
 }
 if (bad.length && write) { console.error(bad.join('\n')); process.exit(1) }
 for (const [d, rows] of folders) {
