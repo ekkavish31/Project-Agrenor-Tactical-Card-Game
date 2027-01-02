@@ -96,8 +96,8 @@
    "character": "hero-male",
    "label": "ฟันมือเดียว SW (SE กลับด้าน)",
    "view": "SW",
-   "from": "sheet",
-   "source": "Arze's 8-picture sheet, 31 Dec 2026",
+   "from": "video",
+   "source": "Arze’s video via the 8-frame sheet, 31 Dec 2026",
    "version": "v98.1785",
    "pictures": [
     {
@@ -105,7 +105,7 @@
      "count": 8
     }
    ],
-   "note": "From a picture sheet, not a video, but finished and as smooth as the others.",
+   "note": "Video origin confirmed by Arze on 2 Jan 2027. Keep the original eight frames.",
    "sha1": "d487c8d417ad578058b18424cd88f94dee64447a"
   },
   {
