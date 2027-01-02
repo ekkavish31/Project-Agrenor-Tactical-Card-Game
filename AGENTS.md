@@ -60,3 +60,5 @@
 
 - **Authoring กับ Audit (ผู้ใช้ตกลง 4 ธ.ค. 2026):** skill `*-authoring` = **สร้าง/แก้** สิ่งนั้น (creation เป็นขั้นตอนข้างใน ไม่ใช่ skill แยก) **ไม่รวมการตรวจ** · การตรวจย้อนหลังทั้งระบบอยู่ที่ Master Audit · **เพิ่ม skill `*-authoring` ตัวใหม่ต้องทำใน commit เดียวกัน 3 อย่าง:** (1) หัวข้อคู่ใน `.claude/skills/master-audit/SKILL.md` และเพิ่มแถวใน "ตารางคู่ skill" (2) เครื่องมือ `tools/audit-*.cjs` ที่ skill ระบุ (หรือเขียนใน TODO ว่ายังไม่สร้าง) (3) บรรทัดงานใน `docs/TODO.md` · ชื่อรูปแบบ `<สิ่งที่สร้าง>-authoring` (เช่น `npc-authoring` · `place-authoring` ที่ยังเป็นคอนเซปต์ `docs/PLACE-AUTHORING-CONCEPT-TH.md`)
 
+
+- ท่ายืน Fit 07 V27 ทั้ง 12 คน SW และ NE ครบ 6 คลาสเท่านั้นที่ล็อกเป็น COMPLETE สำหรับงาน Fitting (`data/fit07-standing-lock.json` ตรวจด้วย `node tools/test-fit07-standing.cjs`) ห้ามทับภาพหรืออัปเดตค่าล็อกโดยไม่ได้รับคำสั่งจากผู้ใช้ ท่าเคลื่อนไหวของสหายทุกคนต้องทำ Vdo2frames จากคลิปของตัวละคร ท่า และมุมนั้นโดยตรง ห้ามขยายผลด้วยการก๊อปเฟรมแนวราบข้ามตัวละครหรือใช้จังหวะ Arz แทนคลิปจริง เก็บแท็กเดิมของ Arz แยกไว้
